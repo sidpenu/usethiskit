@@ -1,0 +1,36 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The chooser for pinned tools: a button, and a list of every tool with a tick box.
+// What it does is in src/scripts/pins.ts. The choice is kept on this device only, and is the same in every language.
+import Icon from './Icon.astro';
+import { useLang } from '../i18n';
+import { toolsFor } from '../lib/tools';
+
+interface Props {
+  lang?: string;
+}
+const { lang } = Astro.props;
+const { t } = useLang(lang);
+---
+
+<div class="pinchooser">
+  <button class="btn btn-secondary btn-sm" type="button" data-pin-edit aria-expanded="false" aria-controls="pin-panel">
+    <Icon name="push-pin" weight="fill" size={16} />
+    <span>{t('Choose my tools')}</span>
+  </button>
+  <div class="pinchooser__panel" id="pin-panel" data-pin-panel hidden>
+    <p class="pinchooser__lead">{t('Tick the tools you use most. They are shown first. This is remembered on this device only.')}</p>
+    <ul class="pinchooser__list">
+      {
+        toolsFor(lang ?? 'en').map((tool) => (
+          <li>
+            <label class="check" for={`pin-${tool.id}`}>
+              <input type="checkbox" id={`pin-${tool.id}`} data-pin-check={tool.id} />
+              <span>{tool.manifest.name}</span>
+            </label>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>

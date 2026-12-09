@@ -1,0 +1,12 @@
+{
+  "strings": {
+    "Merge PDF": "Fusionner des PDF",
+    "Drop PDF files here": "Déposez vos fichiers PDF ici",
+    "Choose the PDFs to join": "Choisissez les PDF à assembler",
+    "Add two or more. You can change their order before merging.": "Ajoutez-en deux ou plus. Vous pouvez changer leur ordre avant de fusionner.",
+    "Join several PDFs into one file, in the order you choose.": "Assemblez plusieurs PDF en un seul fichier, dans l’ordre de votre choix.",
+    "Merge PDF files into one, without uploading them": "Fusionner des PDF en un seul, sans les envoyer en ligne",
+    "Combine PDF files into one document on your own device. Put them in order, name the result and download it. Notes and links are kept. Nothing is uploaded.": "Assemblez des PDF en un seul sur votre appareil. Mettez-les dans l’ordre, nommez le résultat et téléchargez-le. Notes et liens sont conservés. Rien n’est envoyé.",
+    "Join several PDF files into one. They are combined on this device, so contracts, statements and ID scans are never uploaded.": "Assemblez plusieurs PDF en un seul. Tout se fait sur cet appareil : contrats, relevés et pièces d’identité scannées ne sont jamais envoyés."
+  }
+}

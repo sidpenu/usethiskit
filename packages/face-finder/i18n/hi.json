@@ -1,0 +1,30 @@
+{
+  "strings": {
+    "{n} MB": "{n} MB",
+    "Find faces": "चेहरे ढूँढें",
+    "Looks for faces on this device. The first time, the face finder is downloaded from this site, about {size}.": "इस डिवाइस पर चेहरे ढूँढता है। पहली बार चेहरा ढूँढने वाला इस साइट से डाउनलोड होता है, लगभग {size}।",
+    "Starting the face finder…": "चेहरा ढूँढने वाला शुरू हो रहा है…",
+    "Looking for faces: part {n} of {count}": "चेहरे ढूँढे जा रहे हैं: {count} में से हिस्सा {n}",
+    "Looking for faces…": "चेहरे ढूँढे जा रहे हैं…",
+    "Looks for faces on this device.": "इस डिवाइस पर चेहरे ढूँढता है।",
+    "No faces were found. That does not mean there are none. Tap each face in the picture to cover it with an oval.": "कोई चेहरा नहीं मिला। इसका मतलब यह नहीं कि कोई है ही नहीं। तस्वीर में हर चेहरे पर टैप करके उसे अंडाकार से ढकें।",
+    "No faces were found. That does not mean there are none. Click each face in the picture to cover it with an oval.": "कोई चेहरा नहीं मिला। इसका मतलब यह नहीं कि कोई है ही नहीं। तस्वीर में हर चेहरे पर क्लिक करके उसे अंडाकार से ढकें।",
+    "They were already covered.": "वे पहले से ढके थे।",
+    "{ovals} added. 1 was already covered.": "{ovals} जोड़े गए। 1 पहले से ढका था।",
+    "{ovals} added. {n} were already covered.": "{ovals} जोड़े गए। {n} पहले से ढके थे।",
+    "Each one now has an oval.": "अब हर एक पर अंडाकार है।",
+    "Check the whole picture: small, turned, covered or shadowed faces can be missed. Tap any face it missed to add an oval, and remove an oval that is not on a face.": "पूरी तस्वीर जाँचें: छोटे, मुड़े, ढके या परछाईं वाले चेहरे छूट सकते हैं। जो चेहरा छूटा हो उस पर टैप करके अंडाकार जोड़ें, और जो अंडाकार चेहरे पर नहीं है उसे हटाएँ।",
+    "Check the whole picture: small, turned, covered or shadowed faces can be missed. Click any face it missed to add an oval, and remove an oval that is not on a face.": "पूरी तस्वीर जाँचें: छोटे, मुड़े, ढके या परछाईं वाले चेहरे छूट सकते हैं। जो चेहरा छूटा हो उस पर क्लिक करके अंडाकार जोड़ें, और जो अंडाकार चेहरे पर नहीं है उसे हटाएँ।",
+    "Found {faces}.": "{faces} मिले।"
+  },
+  "plurals": {
+    "oval": {
+      "one": "{n} अंडाकार",
+      "other": "{n} अंडाकार"
+    },
+    "face": {
+      "one": "{n} चेहरा",
+      "other": "{n} चेहरे"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "strings": {
+    "JPG to PDF": "JPG を PDF に",
+    "Choose photos or scans": "写真やスキャンを選ぶ",
+    "JPG, PNG or WebP. Each picture becomes one page.": "JPG、PNG、WebP に対応。1枚の画像が1ページになります。",
+    "Turn photos and scans into one PDF, in the order you choose.": "写真やスキャンを、好きな順番で1つの PDF にまとめます。",
+    "JPG to PDF: turn photos into one PDF on your device": "JPG を PDF に：写真を端末の中で1つの PDF に",
+    "Convert JPG, PNG and WebP pictures into one PDF. Reorder and turn them, pick the page size, and download. Your photos are never uploaded.": "JPG、PNG、WebP の画像を1つの PDF に変換。並べ替え、回転、用紙サイズを選んでダウンロード。写真はアップロードしません。",
+    "Turn photos, scans and screenshots into a single PDF. The pictures are put together on this device and never uploaded.": "写真、スキャン、スクリーンショットを1つの PDF にまとめます。画像はこの端末の中でまとめ、アップロードしません。"
+  }
+}

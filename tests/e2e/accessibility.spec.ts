@@ -1,0 +1,504 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Accessibility: the automatic checks of axe-core (WCAG 2.1 A and AA rules)
+// on every page and on the main states of every tool, plus the size of touch
+// targets. Automatic checks find perhaps a third of real problems. They are a
+// floor, not proof that the site is accessible.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type FrameLocator, type Page } from '@playwright/test';
+import { copyFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { chooseFiles, edit, offlineReady, openTool, startSite, writeOfflineWorker } from './helpers';
+
+const TOOLS = ['pdf-studio', 'edit-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'json-formatter', 'csv-to-json'];
+// The Spanish homepage, a Spanish trust page and a Spanish tool page are scanned too (docs/ARCHITECTURE.md#languages).
+const PAGES = ['/', '/tools/', '/apps/', '/pdf-tools/', '/image-tools/', '/data-tools/', '/privacy/', '/open-source/', '/es/', '/es/privacy/', '/fr/tools/', '/hi/', '/ru/privacy/', '/ja/'];
+const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+
+/**
+ * The same scan, started by the page itself.
+ *
+ * In Firefox, as the test tool drives it, the browser crashes ("a content process crashed") when
+ * the tool runs the scanner on the homepage after the offline copy has been made. It happens with
+ * a window and without one, and whether or not the offline worker takes over the open page. It
+ * does not happen when the page runs the very same scanner on its own: five runs out of five
+ * finished. So that is how Firefox is checked here. The scanner and a few lines that start it are
+ * added to a copy of the built site as two of its own files, and the test keeps its hands off the
+ * page until the page reports that it has finished.
+ */
+async function scanFromInsideThePage(page: Page): Promise<string[]> {
+  const fromAxe = createRequire(createRequire(import.meta.url).resolve('@axe-core/playwright'));
+  const starter = `
+(function () {
+  var timer = setInterval(function () {
+    var note = document.querySelector('[data-offline-ready]');
+    if (!note || note.hidden) return;
+    clearInterval(timer);
+    var finish = function (found) {
+      document.documentElement.setAttribute('data-scan', JSON.stringify(found));
+      fetch('/__scan-finished').catch(function () {});
+    };
+    axe.run(document, { runOnly: { type: 'tag', values: ${JSON.stringify(RULES)} } }).then(
+      function (results) {
+        finish(results.violations.map(function (v) { return v.id + ' (' + v.impact + '): ' + v.help + ' [' + v.nodes.length + '] e.g. ' + v.nodes[0].target.join(' '); }));
+      },
+      function (error) { finish(['the scanner itself failed: ' + error.message]); }
+    );
+  }, 50);
+})();
+`;
+  const site = await startSite((dist) => {
+    copyFileSync(fromAxe.resolve('axe-core/axe.min.js'), join(dist, 'axe.min.js'));
+    writeFileSync(join(dist, 'scan-self.js'), starter);
+    edit(join(dist, 'index.html'), (html) => html.replace('</body>', '<script src="/axe.min.js"></script><script src="/scan-self.js"></script></body>'));
+    // The homepage has changed, so its fingerprint in the offline worker has to be made again.
+    writeOfflineWorker(dist);
+  });
+  try {
+    await page.goto(`${site.origin}/`);
+    // The page asks the server for this address when the scan is over. Until then the test does not touch the page.
+    await expect.poll(() => site.asked.includes('/__scan-finished'), { timeout: 60_000, message: 'the page reported that its scan finished' }).toBe(true);
+    await expect(page.locator('[data-offline-ready]')).toBeVisible();
+    return JSON.parse((await page.evaluate(() => document.documentElement.getAttribute('data-scan'))) ?? '["the scan left no result"]');
+  } finally {
+    await site.remove();
+  }
+}
+
+async function check(page: Page, what: string) {
+  const scan = () => new AxeBuilder({ page }).withTags(RULES).analyze();
+  // In Firefox the checker sometimes loses its connection to the tool frame while it starts
+  // ("Execution context was destroyed"). That is the test tool failing, not the page, so the scan is
+  // tried once more. A real accessibility problem is never retried away: it is reported below.
+  const results = await scan().catch((error) => {
+    if (!/context was destroyed|Target page, context or browser has been closed/i.test(String(error))) throw error;
+    test.info().annotations.push({ type: 'retried', description: `${what}: the accessibility scan was started twice` });
+    return page.waitForTimeout(500).then(scan);
+  });
+  const found = results.violations.map((v) => `${v.id} (${v.impact}): ${v.help} [${v.nodes.length}] e.g. ${v.nodes[0].target.join(' ')}`);
+  expect(found, `${what}: accessibility problems found by axe`).toEqual([]);
+}
+
+test.describe('accessibility checks', () => {
+  // In Firefox the scanner now and then closes the test tab while it reads the sealed frame (seen in about
+  // 1 scan in 14, never in Chromium or WebKit). That is the test tool failing, not the page, so a scan that
+  // dies is run again. The test report marks such a run as "flaky", and docs/VALIDATION-REPORT.md says so.
+  test.describe.configure({ retries: 2 });
+
+  // One page per test. Scanning several pages in a row in one Firefox tab made the test tool lose the tab.
+  for (const path of PAGES) {
+    test(`page ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await check(page, path);
+    });
+  }
+
+  test('page /, once the "ready offline" note is showing', async ({ page, browserName }) => {
+    if (browserName === 'firefox') {
+      // See scanFromInsideThePage: here the test tool's own scan crashes Firefox, so the page scans itself.
+      test.info().annotations.push({ type: 'scanned by the page itself', description: 'Firefox' });
+      expect(await scanFromInsideThePage(page), '/ with the offline note: accessibility problems found by axe').toEqual([]);
+      return;
+    }
+    await page.goto('/');
+    await offlineReady(page);
+    await check(page, '/ with the offline note');
+  });
+
+  test('tool page /es/merge-pdf/, in Spanish, with the tool empty', async ({ page }) => {
+    await page.goto('/es/merge-pdf/');
+    await expect(page.locator('.toolframe.is-ready')).toBeVisible();
+    await expect(page.frameLocator('iframe.toolframe__frame').locator('.work')).toBeVisible();
+    await check(page, '/es/merge-pdf/');
+  });
+
+  test('page /merge-pdf/ with the hint offering Spanish, and the language list open', async ({ browser }) => {
+    const context = await browser.newContext({ locale: 'es-ES' });
+    const page = await context.newPage();
+    try {
+      await page.goto('/merge-pdf/');
+      await expect(page.locator('[data-langhint]')).toBeVisible();
+      await page.locator('.a-top summary.langpick__btn').click();
+      await expect(page.locator('.a-top .langpick__menu')).toBeVisible();
+      await check(page, '/merge-pdf/ with the hint and the language list');
+    } finally {
+      await context.close();
+    }
+  });
+
+  for (const id of TOOLS) {
+    test(`tool page /${id}/, with the tool empty`, async ({ page }) => {
+      await openTool(page, id);
+      await check(page, `/${id}/`);
+    });
+  }
+
+  // One test per screen, each on a fresh page.
+  const screens: [string, string, (frame: FrameLocator) => Promise<void>][] = [
+    ['Merge PDF with files and a password prompt', 'merge-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf', 'bravo.pdf', 'locked.pdf']);
+      await expect(frame.locator('.pwrow')).toBeVisible();
+    }],
+    ['Merge PDF result', 'merge-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf', 'bravo.pdf']);
+      await frame.getByRole('button', { name: 'Merge 2 files' }).click();
+      await expect(frame.getByText('Your PDF is ready')).toBeVisible();
+    }],
+    ['Organize PDF while moving a page', 'organize-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf', 'bravo.pdf']);
+      await frame.getByRole('button', { name: 'Move page 2 of file A', exact: true }).press('Enter');
+      await expect(frame.getByText('Moving this page')).toBeVisible();
+    }],
+    ['Remove Photo Location with two cleaned photos and a refused file', 'remove-photo-location', async (frame) => {
+      await chooseFiles(frame, ['photo-phone.jpg', 'photo-phone-2.jpg', 'photo-tall.png']);
+      await expect(frame.locator('.photorow.is-done')).toHaveCount(2);
+      await expect(frame.locator('.notice')).toBeVisible();
+    }],
+    ['Blur Image with two boxes and the blur warning', 'blur-image', async (frame) => {
+      await chooseFiles(frame, ['secret-shot.png']);
+      await frame.getByRole('button', { name: 'Add a box' }).click();
+      await frame.getByRole('button', { name: 'Add a box' }).click();
+      await frame.getByRole('button', { name: 'Blur', exact: true }).click();
+      await expect(frame.locator('.boxlayer__box')).toHaveCount(2);
+      await expect(frame.locator('.notice')).toBeVisible();
+    }],
+    ['Blur Image result', 'blur-image', async (frame) => {
+      await chooseFiles(frame, ['secret-shot.png']);
+      await frame.getByRole('button', { name: 'Add a box' }).click();
+      await frame.getByRole('button', { name: 'Hide this part' }).click();
+      await expect(frame.getByText('Your picture is ready')).toBeVisible();
+    }],
+    ['Redact PDF with a box on the page', 'redact-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.getByRole('button', { name: 'Add a box' }).click();
+      await expect(frame.locator('.boxlayer__box')).toHaveCount(1);
+    }],
+    ['Redact PDF result', 'redact-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.getByRole('button', { name: 'Add a box' }).click();
+      await frame.getByRole('button', { name: 'Redact this part' }).click();
+      await expect(frame.getByText('Your PDF is ready')).toBeVisible();
+    }],
+    ['Redact PDF asking for a password', 'redact-pdf', async (frame) => {
+      await chooseFiles(frame, ['locked.pdf']);
+      await expect(frame.locator('.pwrow')).toBeVisible();
+    }],
+    ['Remove PDF Metadata with the details listed', 'remove-pdf-metadata', async (frame) => {
+      await chooseFiles(frame, ['details.pdf']);
+      await expect(frame.locator('.metalist')).toBeVisible();
+    }],
+    ['Remove PDF Metadata result', 'remove-pdf-metadata', async (frame) => {
+      await chooseFiles(frame, ['details.pdf']);
+      await frame.getByRole('button', { name: 'Remove these details' }).click();
+      await expect(frame.getByText('Your PDF is ready')).toBeVisible();
+    }],
+    ['Protect PDF with two passwords that differ', 'protect-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.getByLabel('Password', { exact: true }).fill('four words in a row');
+      await frame.getByLabel('Type it again').fill('four words');
+      await expect(frame.locator('.lockstate')).toContainText('not the same');
+    }],
+    ['Protect PDF result', 'protect-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.getByLabel('Password', { exact: true }).fill('four words in a row');
+      await frame.getByLabel('Type it again').fill('four words in a row');
+      await frame.getByRole('button', { name: 'Lock this PDF' }).click();
+      await expect(frame.getByText('Your locked PDF is ready')).toBeVisible();
+    }],
+    ['Compress PDF with the size worked out', 'compress-pdf', async (frame) => {
+      await chooseFiles(frame, ['scan.pdf']);
+      await expect(frame.locator('.smallresult .sizeline__saved')).toContainText('% smaller');
+    }],
+    ['CSV to JSON with a table converted', 'csv-to-json', async (frame) => {
+      await frame.getByRole('button', { name: 'Example' }).click();
+      await expect(frame.locator('#csv-status')).toContainText('2 rows');
+    }],
+    ['Resize Image with two pictures', 'resize-image', async (frame) => {
+      await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
+      await frame.getByRole('button', { name: 'By percent' }).click();
+      await expect(frame.locator('.pictotal .sizeline__extra')).toHaveText('2 pictures');
+    }],
+    ['Compress Image with two pictures', 'compress-image', async (frame) => {
+      await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
+      await expect(frame.locator('.picrow img')).toHaveCount(2);
+    }],
+    ['Image Studio cropping', 'image-studio', async (frame) => {
+      await chooseFiles(frame, ['scene.png']);
+      await frame.getByRole('button', { name: '4:3' }).click();
+      await expect(frame.locator('.cropbox__frame')).toBeVisible();
+    }],
+    ['Image Studio adjusting', 'image-studio', async (frame) => {
+      await chooseFiles(frame, ['scene.png']);
+      await frame.locator('.studio__tool[data-tool="adjust"]').click();
+      await frame.getByRole('button', { name: 'Warmer' }).click();
+      // By id, not by label: in Firefox, after getByLabel finds a control inside the sealed frame, the test tool's
+      // link to Firefox fails ("WeakMap key null") and the browser shuts down during the scan. Found 8 December
+      // 2026: the same screen found by id scans clean in all five targets. The labels themselves are checked by
+      // the scan and by image-studio.spec.ts in the other browsers.
+      await expect(frame.locator('#studio-warmth')).toHaveValue('40');
+    }],
+    ['Image Studio hiding a part', 'image-studio', async (frame) => {
+      await chooseFiles(frame, ['scene.png']);
+      await frame.locator('.studio__tool[data-tool="hide"]').click();
+      await frame.getByRole('button', { name: 'Add a box' }).click();
+      await expect(frame.locator('.boxlayer__box')).toHaveCount(1);
+    }],
+    ['Image Studio resizing', 'image-studio', async (frame) => {
+      await chooseFiles(frame, ['scene.png']);
+      await frame.locator('.studio__tool[data-tool="resize"]').click();
+      // By id, not by label: see "Image Studio adjusting".
+      await expect(frame.locator('#studio-number')).toBeVisible();
+    }],
+    ['Image Studio saving two pictures', 'image-studio', async (frame) => {
+      await chooseFiles(frame, ['scene.png', 'photo-tall.png']);
+      await frame.locator('.studio__tool[data-tool="save"]').click();
+      await expect(frame.locator('.studio__saveinfo')).toContainText(/[KM]B/);
+    }],
+    ['Resize Image with a size from the list and its frame', 'resize-image', async (frame) => {
+      await frame.getByLabel('Choose a size').selectOption('instagram-square');
+      await chooseFiles(frame, ['quadrants.png']);
+      await expect(frame.locator('.pictemplate .sizeline__extra')).toHaveText('1080 × 1080');
+    }],
+    ['Passport Photo with a country, a photo and the head guide', 'passport-photo', async (frame) => {
+      await frame.getByLabel('Country').selectOption('uk');
+      await chooseFiles(frame, ['photo-upright.jpg']);
+      await expect(frame.locator('.passeditor .sizeline__extra')).toHaveText(/^[0-9]+ × [0-9]+$/);
+    }],
+    ['PDF Studio, pages with a selection', 'pdf-studio', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.locator('.st-card .pagecard__main').nth(1).click();
+      await expect(frame.locator('.st-count')).toHaveText('1 page selected');
+    }],
+    ['PDF Studio, every setting on and two passwords that differ', 'pdf-studio', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      if (await frame.locator('.st-tabs').isVisible()) await frame.locator('.st-tab', { hasText: 'Tools' }).click();
+      await frame.getByLabel('Compress how much').fill('60');
+      await frame.locator('label[for="studio-clean"]').click();
+      await frame.locator('.st-card__head', { hasText: 'Password Protect' }).click();
+      await frame.locator('#studio-lock').check();
+      await frame.getByLabel('Password', { exact: true }).fill('four words in a row');
+      await frame.getByLabel('Type the password again').fill('four');
+      await expect(frame.locator('.st-finishhint')).toContainText('not the same');
+    }],
+    ['PDF Studio, Edit with a text on the page', 'pdf-studio', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      if (await frame.locator('.st-tabs').isVisible()) await frame.locator('.st-tab', { hasText: 'Edit' }).click();
+      else await frame.locator('.st-railitem', { hasText: 'Edit PDF' }).click();
+      await expect(frame.locator('.st-edit__page[src]')).toBeVisible();
+      await frame.getByRole('button', { name: 'Add in the middle' }).click();
+      await frame.getByLabel('Your text').fill('Asha Rao');
+    }],
+    ['PDF Studio, the Document part', 'pdf-studio', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      if (await frame.locator('.st-tabs').isVisible()) await frame.locator('.st-tab', { hasText: 'More' }).click();
+      else await frame.locator('.st-paneltab', { hasText: 'Document' }).click();
+      await expect(frame.getByLabel('File name')).toBeVisible();
+    }],
+    ['PDF Studio result', 'pdf-studio', async (frame) => {
+      await chooseFiles(frame, ['details.pdf']);
+      await frame.locator('button:visible', { hasText: 'Export PDF' }).first().click();
+      await expect(frame.getByText('Your PDF is ready')).toBeVisible();
+    }],
+    ['Edit PDF with a text, a white box and the text panel open', 'edit-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await expect(frame.locator('.editpager__where')).toHaveText('Page 1 of 3');
+      await frame.getByRole('button', { name: 'White box' }).click();
+      await frame.getByRole('button', { name: 'Add in the middle' }).click();
+      await frame.getByRole('button', { name: 'Text', exact: true }).click();
+      await frame.getByRole('button', { name: 'Add in the middle' }).click();
+      await frame.getByLabel('Your text').fill('Asha Rao');
+      await expect(frame.locator('.boxlayer__box')).toHaveCount(2);
+    }],
+    ['Edit PDF result', 'edit-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await expect(frame.locator('.editpager__where')).toHaveText('Page 1 of 3');
+      await frame.getByRole('button', { name: 'Add in the middle' }).click();
+      await frame.getByLabel('Your text').fill('Asha Rao');
+      await frame.getByRole('button', { name: 'Save changes' }).click();
+      await expect(frame.getByText('Your PDF is ready')).toBeVisible();
+    }],
+    ['Add Pages with the choices open', 'add-pages-to-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.getByRole('button', { name: 'Add pages here, before page 2' }).click();
+      await expect(frame.locator('.pagecard-insert')).toBeVisible();
+    }],
+    ['Delete PDF Pages with a marked page and a wrong page number', 'delete-pdf-pages', async (frame) => {
+      await chooseFiles(frame, ['long.pdf']);
+      await frame.locator('.pagecard__main').nth(1).click();
+      await frame.getByLabel('Pages to remove').fill('99');
+      await frame.getByLabel('Pages to remove').press('Enter');
+      await expect(frame.locator('#range-help.is-bad')).toBeVisible();
+    }],
+    ['Split PDF options', 'split-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.getByRole('button', { name: 'Split every…' }).click();
+      await expect(frame.getByLabel('Pages in each file')).toBeVisible();
+    }],
+    ['Split PDF result list', 'split-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.getByRole('button', { name: 'One PDF per page' }).click();
+      await frame.getByRole('button', { name: 'Split into 3 files' }).click();
+      await expect(frame.getByText('Your 3 PDFs are ready')).toBeVisible();
+    }],
+    ['Rotate PDF with a turned page', 'rotate-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.locator('.pagecard__main').first().click();
+    }],
+    ['JPG to PDF with pictures', 'jpg-to-pdf', async (frame) => {
+      await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
+      await frame.getByRole('button', { name: 'A4' }).click();
+      await expect(frame.getByRole('group', { name: 'White edge' })).toBeVisible();
+    }],
+    ['PDF to JPG with pages', 'pdf-to-jpg', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await expect(frame.locator('.pagecard.is-marked')).toHaveCount(3);
+    }],
+    ['JSON Formatter with a mistake', 'json-formatter', async (frame) => {
+      await frame.getByLabel('Your JSON').fill('{"a": 1,}');
+      await expect(frame.locator('.jsonproblem')).toBeVisible();
+    }],
+  ];
+  for (const [name, id, prepare] of screens) {
+    test(`in use: ${name}`, async ({ page }) => {
+      const frame = await openTool(page, id);
+      await prepare(frame);
+      await check(page, name);
+    });
+  }
+
+  test('a tool can be used with the keyboard alone', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Phones have no keyboard.');
+    const frame = await openTool(page, 'delete-pdf-pages');
+    await chooseFiles(frame, ['alpha.pdf']);
+    await expect(frame.locator('.pagecard')).toHaveCount(3);
+    // Reach the second page with Tab, mark it with Space, and remove it with Enter.
+    await frame.locator('.pagecard__main').nth(1).focus();
+    await page.keyboard.press('Space');
+    await expect(frame.locator('.pagecard__main').nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await frame.locator('.pdffoot .btn-primary').focus();
+    await page.keyboard.press('Enter');
+    await expect(frame.getByText('Your PDF is ready')).toBeVisible();
+    // The result takes the focus, so Enter downloads it.
+    await expect(frame.getByRole('button', { name: 'Download' })).toBeFocused();
+    const [download] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
+    expect(download.suggestedFilename()).toBe('alpha-pages-removed.pdf');
+  });
+
+  test('on a phone, everything that can be tapped is at least 44 px tall', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Touch target sizes matter on touch screens.');
+    const small: string[] = [];
+    const measure = async (what: string) => {
+      const frame = page.frameLocator('iframe.toolframe__frame');
+      const found = await frame.locator('button, a[href], input:not([type=file]), textarea, select').evaluateAll((elements) =>
+        elements
+          .filter((el) => (el as HTMLElement).offsetParent !== null)
+          // Words typed on a PDF page (Edit PDF, PDF Studio) are as large as they will be on the page: their box is
+          // the size of the words, like the other boxes on the page, and is chosen by a tap on the page itself.
+          .filter((el) => !el.classList.contains('boxlayer__typing'))
+          .map((el) => {
+            // The area that takes the tap can be larger than what is drawn.
+            const box = el.getBoundingClientRect();
+            const pad = getComputedStyle(el, '::after');
+            const grow = pad.content !== 'none' && pad.position === 'absolute' ? -parseFloat(pad.top || '0') * 2 : 0;
+            return { label: (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 40), w: Math.round(box.width + grow), h: Math.round(box.height + grow) };
+          })
+          .filter((b) => b.h < 44 || b.w < 36),
+      );
+      for (const b of found) small.push(`${what}: "${b.label}" is ${b.w} x ${b.h}`);
+    };
+    let frame = await openTool(page, 'merge-pdf');
+    await measure('Merge PDF, empty');
+    await chooseFiles(frame, ['alpha.pdf', 'bravo.pdf', 'charlie.pdf']);
+    await expect(frame.locator('.filerow')).toHaveCount(3);
+    await measure('Merge PDF, files');
+    frame = await openTool(page, 'organize-pdf');
+    await chooseFiles(frame, ['alpha.pdf']);
+    await frame.getByRole('button', { name: 'Move page 2', exact: true }).press('Enter');
+    await measure('Organize PDF, moving');
+    frame = await openTool(page, 'split-pdf');
+    await chooseFiles(frame, ['alpha.pdf']);
+    await frame.getByRole('button', { name: 'Split every…' }).click();
+    await measure('Split PDF, options');
+    frame = await openTool(page, 'jpg-to-pdf');
+    await chooseFiles(frame, ['photo-wide.jpg']);
+    await frame.getByRole('button', { name: 'A4' }).click();
+    await measure('JPG to PDF, options');
+    frame = await openTool(page, 'remove-photo-location');
+    await chooseFiles(frame, ['photo-phone.jpg', 'photo-phone-2.jpg']);
+    await expect(frame.locator('.photorow.is-done')).toHaveCount(2);
+    await measure('Remove Photo Location, cleaned');
+    frame = await openTool(page, 'blur-image');
+    await chooseFiles(frame, ['secret-shot.png']);
+    await frame.getByRole('button', { name: 'Add a box' }).click();
+    await measure('Blur Image, one box');
+    await frame.getByRole('button', { name: 'Hide this part' }).click();
+    await expect(frame.getByText('Your picture is ready')).toBeVisible();
+    await measure('Blur Image, result');
+    frame = await openTool(page, 'redact-pdf');
+    await chooseFiles(frame, ['alpha.pdf']);
+    await frame.getByRole('button', { name: 'Add a box' }).click();
+    await measure('Redact PDF, one box');
+    await frame.getByRole('button', { name: 'Redact this part' }).click();
+    await expect(frame.getByText('Your PDF is ready')).toBeVisible();
+    await measure('Redact PDF, result');
+    frame = await openTool(page, 'remove-pdf-metadata');
+    await chooseFiles(frame, ['details.pdf']);
+    await expect(frame.locator('.metalist')).toBeVisible();
+    await measure('Remove PDF Metadata, details');
+    frame = await openTool(page, 'protect-pdf');
+    await chooseFiles(frame, ['alpha.pdf']);
+    await expect(frame.getByLabel('Type it again')).toBeVisible();
+    await measure('Protect PDF, form');
+    frame = await openTool(page, 'compress-pdf');
+    await chooseFiles(frame, ['scan.pdf']);
+    await expect(frame.locator('.smallresult .sizeline__saved')).toContainText('% smaller');
+    await measure('Compress PDF, slider');
+    frame = await openTool(page, 'edit-pdf');
+    await chooseFiles(frame, ['alpha.pdf']);
+    await expect(frame.locator('.editpager__where')).toHaveText('Page 1 of 3');
+    await frame.getByRole('button', { name: 'Add in the middle' }).click();
+    await frame.getByLabel('Your text').fill('Asha Rao');
+    await measure('Edit PDF, text panel');
+    frame = await openTool(page, 'pdf-studio');
+    await chooseFiles(frame, ['alpha.pdf']);
+    if (await frame.locator('.st-tabs').isVisible()) await frame.locator('.st-tab', { hasText: 'Tools' }).click();
+    await frame.getByLabel('Compress how much').fill('60');
+    await frame.locator('.st-card__head', { hasText: 'Password Protect' }).click();
+    await frame.locator('#studio-lock').check();
+    await measure('PDF Studio, settings on');
+    frame = await openTool(page, 'json-formatter');
+    await measure('JSON Formatter');
+    frame = await openTool(page, 'csv-to-json');
+    await frame.getByRole('button', { name: 'Example' }).click();
+    await measure('CSV to JSON');
+    frame = await openTool(page, 'resize-image');
+    await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
+    await frame.getByRole('button', { name: 'By percent' }).click();
+    await expect(frame.locator('.pictotal .sizeline__extra')).toHaveText('2 pictures');
+    await measure('Resize Image');
+    frame = await openTool(page, 'compress-image');
+    await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
+    await expect(frame.locator('.picrow img')).toHaveCount(2);
+    await measure('Compress Image');
+    frame = await openTool(page, 'resize-image');
+    await frame.getByLabel('Choose a size').selectOption('instagram-square');
+    await chooseFiles(frame, ['quadrants.png']);
+    await expect(frame.locator('.pictemplate .sizeline__extra')).toHaveText('1080 × 1080');
+    await measure('Resize Image, a size from the list');
+    frame = await openTool(page, 'image-studio');
+    await chooseFiles(frame, ['scene.png', 'photo-tall.png']);
+    await measure('Image Studio, cropping two pictures');
+    for (const tool of ['adjust', 'hide', 'resize', 'save']) {
+      await frame.locator(`.studio__tool[data-tool="${tool}"]`).click();
+      if (tool === 'hide') await frame.getByRole('button', { name: 'Add a box' }).click();
+      if (tool === 'save') await expect(frame.locator('.studio__saveinfo')).toContainText(/[KM]B/);
+      await measure(`Image Studio, ${tool}`);
+    }
+    frame = await openTool(page, 'passport-photo');
+    await frame.getByLabel('Country').selectOption('uk');
+    await chooseFiles(frame, ['photo-upright.jpg']);
+    await expect(frame.locator('.passeditor .sizeline__extra')).toHaveText(/^[0-9]+ × [0-9]+$/);
+    await measure('Passport Photo');
+    expect(small).toEqual([]);
+  });
+});

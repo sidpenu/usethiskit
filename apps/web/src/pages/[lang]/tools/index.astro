@@ -1,0 +1,13 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Every tool on one page. See src/views/AllTools.astro. This is the same page in every other built language (docs/ARCHITECTURE.md#languages).
+import AllTools from '../../../views/AllTools.astro';
+import { otherLanguages } from '../../../languages';
+
+export function getStaticPaths() {
+  return otherLanguages.map((l) => ({ params: { lang: l.code } }));
+}
+const { lang } = Astro.params;
+---
+
+<AllTools lang={lang!} />

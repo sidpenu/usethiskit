@@ -1,0 +1,27 @@
+UseThisKit
+Copyright (C) 2026 The UseThisKit authors
+
+"The UseThisKit authors" are the people who have written UseThisKit; each one's
+work is recorded in the project's git history.
+
+This program is free software: you can redistribute it and/or modify it under the
+terms of the GNU Affero General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License along with
+this program, in the file LICENSE. If not, see <https://www.gnu.org/licenses/>.
+
+Source code: the site links to the exact source of the version it serves, from the
+"Source code" link at the foot of every page.
+
+Third-party work: UseThisKit includes software, fonts, icons and a model made by other
+people, each under its own licence. THIRD-PARTY-NOTICES.txt lists them with their
+notices and licence texts. The PDF engine, MuPDF, is Copyright (C) Artifex Software,
+Inc., under the GNU Affero General Public License.
+
+Names and logos: the licence covers the code. It does not grant any right to use the
+name "UseThisKit" or its logo. See TRADEMARKS.md.

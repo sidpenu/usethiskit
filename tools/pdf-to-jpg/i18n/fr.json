@@ -1,0 +1,10 @@
+{
+  "strings": {
+    "PDF to JPG": "PDF en JPG",
+    "Each page you select becomes one picture.": "Chaque page choisie devient une image.",
+    "Save each page of a PDF as a JPG or PNG picture.": "Enregistrez chaque page d’un PDF en image JPG ou PNG.",
+    "PDF to JPG: save PDF pages as pictures": "PDF en JPG : enregistrer les pages d’un PDF en images",
+    "Convert PDF pages into JPG or PNG pictures on your own device. Choose the pages and the size, then download one picture or all of them in a ZIP.": "Convertissez des pages PDF en images JPG ou PNG sur votre appareil. Choisissez les pages et la taille, puis téléchargez une image ou toutes dans un ZIP.",
+    "Save the pages of a PDF as JPG or PNG pictures. Choose the pages and the size. The file never leaves this device.": "Enregistrez les pages d’un PDF en images JPG ou PNG. Choisissez les pages et la taille. Le fichier ne quitte jamais cet appareil."
+  }
+}

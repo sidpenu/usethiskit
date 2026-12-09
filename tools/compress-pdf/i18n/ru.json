@@ -1,0 +1,32 @@
+{
+  "strings": {
+    "Good for screens and ordinary printing.": "Подходит для экрана и обычной печати.",
+    "Fine for reading on screen.": "Подходит для чтения с экрана.",
+    "Small print inside a scan may get hard to read.": "Мелкий шрифт в скане может стать трудно читаемым.",
+    "Pictures up to {side} dots across. {use}": "Картинки до {side} точек в ширину. {use}",
+    "Make it small enough to email or upload. You choose how far to go, and see the size.": "Уменьшите файл, чтобы отправить по почте или загрузить. Вы выбираете, насколько, и видите размер.",
+    "Compress PDF": "Сжать PDF",
+    "Compressed": "Сжатый",
+    "Original": "Исходный",
+    "Which version to show": "Какую версию показать",
+    "Page {n}, compressed": "Страница {n}, сжатая",
+    "Page {n}, original": "Страница {n}, исходная",
+    "This setting does not make the file smaller. Move the slider to the right, or keep your original.": "С этой настройкой файл не становится меньше. Сдвиньте ползунок вправо или оставьте исходный файл.",
+    "This PDF is already about as small as it can be. Keep your original.": "Этот PDF уже почти предельно мал. Оставьте исходный файл.",
+    "This setting did not work": "Эта настройка не сработала",
+    "Make a PDF smaller for email and upload forms.": "Уменьшите PDF для почты и форм загрузки.",
+    "Compress a PDF: make it smaller without uploading it": "Сжать PDF: уменьшить файл без загрузки в интернет",
+    "Make a PDF smaller for email and upload limits. Choose how much to shrink its pictures. Text stays sharp, and the file never leaves your device.": "Уменьшите PDF для почты и лимитов загрузки. Выберите, насколько сжать картинки. Текст остаётся чётким, а файл не покидает ваше устройство.",
+    "Make a PDF small enough to email or upload. You choose how much its pictures are shrunk, and the text stays as sharp as it was. Your PDF never leaves this device.": "Уменьшите PDF, чтобы отправить по почте или загрузить. Вы выбираете, насколько сжать картинки, а текст остаётся таким же чётким. PDF не покидает это устройство.",
+    "Checked after saving: same pages, same text, and every page looks the same.": "Проверено после сохранения: те же страницы, тот же текст, и каждая страница выглядит так же.",
+    "Its photos are already stored about as small as they can be without turning blurry.": "Его фотографии уже сохранены почти настолько компактно, насколько можно без размытия.",
+    "This PDF has no photos to shrink. Its size is mostly the lettering it carries, which is needed to show its text.": "В этом PDF нет фотографий, которые можно уменьшить. Его размер в основном занимают встроенные шрифты, нужные для показа текста.",
+    "Its size is mostly the lettering it carries, which is needed to show its text.": "Его размер в основном занимают встроенные шрифты, нужные для показа текста.",
+    "This PDF has no photos to shrink. Its size is mostly its text and drawings, which are already stored tightly.": "В этом PDF нет фотографий, которые можно уменьшить. Его размер в основном занимают текст и рисунки, которые уже сохранены компактно.",
+    "Its size is mostly its text and drawings, which are already stored tightly.": "Его размер в основном занимают текст и рисунки, которые уже сохранены компактно.",
+    "Its size is mostly parts other than its pages, such as attached files.": "Его размер в основном занимают части помимо страниц, например вложенные файлы.",
+    "This PDF cannot be made noticeably smaller.": "Этот PDF нельзя заметно уменьшить.",
+    "Even the strongest setting saves less than 2%.": "Даже самая сильная настройка экономит меньше 2 %.",
+    "Keep your original. It is already about as small as it can be.": "Оставьте оригинал. Он уже почти настолько мал, насколько возможно."
+  }
+}

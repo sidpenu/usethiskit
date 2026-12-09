@@ -1,0 +1,996 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Image Studio's screen (docs/ARCHITECTURE.md#the-two-studios). The person opens one picture or several, picks a tool from one row
+// (Crop, Adjust, Hide, Resize, Save), and sees each change on the picture at once. Every change is a step in
+// steps.ts; undo and redo walk the history of steps. The preview and the saved picture are made from the
+// steps in the worker (core.ts). The browser opens and writes the picture files, so a saved file carries no
+// hidden details. Plain DOM, no framework (docs/ARCHITECTURE.md#no-framework).
+
+import type { FrameContext } from '@usethiskit/tool-sdk/frame';
+import { acceptDrops, button, cleanFileName, dropZone, fileInput, formatBytes, h, icon, iconButton, messageOf, notice, plural } from '@usethiskit/tool-sdk/ui';
+import { createBoxLayer } from '@usethiskit/tool-sdk/boxlayer';
+import { createFaceFinder } from '@usethiskit/face-finder/ui';
+import { drawable, fitLongest, savedPercent, scaleBy, type Size } from '@usethiskit/tool-sdk/imagemath';
+import { outputSize } from '@usethiskit/tool-sdk/cropmath';
+import { zipStore } from '@usethiskit/tool-sdk/zip';
+import { TEMPLATES, type Template } from '@usethiskit/tool-sdk/templates';
+import { msg, t } from '@usethiskit/tool-sdk/i18n';
+import manifest from './manifest.ts';
+import { createCropBox } from './cropbox.ts';
+import { currentAdjust, History, MAX_STRAIGHTEN, NO_ADJUST, putLast, sizeAfter, withAdjust, type Adjust, type HideBox, type HideStyle, type Step } from './steps.ts';
+
+type Tool = 'crop' | 'adjust' | 'hide' | 'resize' | 'compress' | 'convert' | 'save';
+/** The three tools that end in a saved file share one panel, each with its own part first. */
+const SAVING: Tool[] = ['compress', 'convert', 'save'];
+type Mime = 'image/jpeg' | 'image/png' | 'image/webp';
+
+/** A tapped oval is this part of the picture's shorter side wide, and this many times as tall as it is wide: about a face in a group photo. */
+const FACE_WIDTH = 1 / 8;
+const FACE_TALL = 1.3;
+/** The longest side of the preview, in dots. The saved picture is made from the full one. */
+const PREVIEW_SIDE = 1400;
+const EXT: Record<Mime, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+/** The rail of tools (computer) and the tiles under the picture (phone). Each one is something the studio really does. */
+const TOOLS: [Tool, string, Parameters<typeof icon>[0]][] = [
+  ['crop', msg('Crop & Rotate'), 'crop'],
+  ['adjust', msg('Adjust'), 'sliders'],
+  ['hide', msg('Blur & Hide'), 'hide'],
+  ['resize', msg('Resize'), 'resize'],
+  ['compress', msg('Compress'), 'stack'],
+  ['convert', msg('Convert'), 'convert'],
+  ['save', msg('Save'), 'download'],
+];
+/** On a phone the tools are one row of icons with short names. */
+const SHORT: Record<Tool, string> = { crop: msg('Crop'), adjust: msg('Adjust'), hide: msg('Hide'), resize: msg('Resize'), compress: msg('Compress'), convert: msg('Convert'), save: msg('Save') };
+const RATIOS: [string, number | null][] = [[msg('Free'), null], ['1:1', 1], ['4:3', 4 / 3], ['3:2', 3 / 2], ['16:9', 16 / 9], ['9:16', 9 / 16]];
+const SLIDERS: [keyof Adjust, string][] = [['brightness', msg('Brightness')], ['contrast', msg('Contrast')], ['colour', msg('Colour')], ['warmth', msg('Warmth')]];
+/** Ready looks: each is only a setting of the four sliders. */
+const LOOKS: [string, Adjust][] = [
+  [msg('Original'), NO_ADJUST],
+  [msg('Black and white'), { brightness: 0, contrast: 10, colour: -100, warmth: 0 }],
+  [msg('Brighter'), { brightness: 20, contrast: 10, colour: 0, warmth: 0 }],
+  [msg('Warmer'), { brightness: 0, contrast: 0, colour: 10, warmth: 40 }],
+  [msg('Cooler'), { brightness: 0, contrast: 0, colour: 0, warmth: -40 }],
+  [msg('Vivid'), { brightness: 0, contrast: 15, colour: 40, warmth: 0 }],
+];
+const STYLES: [HideStyle, string][] = [['black', msg('Black out')], ['blur', msg('Blur')], ['pixelate', msg('Pixelate')]];
+
+interface Item {
+  id: number;
+  file: File;
+  history: History;
+  thumb: HTMLCanvasElement;
+  chip: HTMLElement;
+  /** The size the picture is edited and saved at: its own, or less when it is very large. */
+  full: Size | null;
+  original: Size | null;
+}
+
+const mimeOf = (file: File): Mime => (file.type === 'image/png' || /\.png$/i.test(file.name) ? 'image/png' : file.type === 'image/webp' || /\.webp$/i.test(file.name) ? 'image/webp' : 'image/jpeg');
+const baseName = (file: File) => {
+  const dot = file.name.lastIndexOf('.');
+  return dot > 0 ? file.name.slice(0, dot) : file.name;
+};
+const toBlob = (canvas: HTMLCanvasElement, mime: string, quality?: number) => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, quality));
+const pixels = (data: Uint8ClampedArray, width: number, height: number) => new ImageData(data as Uint8ClampedArray<ArrayBuffer>, width, height);
+const sizeText = (s: Size) => `${s.width} × ${s.height}`;
+
+export function mount({ root, host, engine }: FrameContext): void {
+  const items: Item[] = [];
+  let made = 0;
+  let current: Item | null = null;
+  let bitmap: ImageBitmap | null = null;
+  let original: ImageData | null = null;
+  let tool: Tool = 'crop';
+  /** Steps shown while a slider moves, before they are kept in the history. */
+  let live: Step[] | null = null;
+  let ratio: number | null = null;
+  let template: Template | null = null;
+  let hideStyle: HideStyle = 'blur';
+  let hideShape: 'box' | 'oval' = 'box';
+  let saveMime: Mime = 'image/jpeg';
+  let quality = 90;
+  let canWebp = false;
+  let comparing = false;
+  /** The full picture after its steps, kept while the Save panel is open so that changing the quality is quick. */
+  let rendered: { key: string; canvas: HTMLCanvasElement } | null = null;
+  let encoded: { key: string; bytes: Uint8Array; mime: Mime; name: string } | null = null;
+  let drawing = false;
+  let drawAgain = false;
+  let saveRun = 0;
+
+  // ---------- the picture ----------
+
+  const canvas = h('canvas', { class: 'studio__canvas', role: 'img', 'aria-label': t('Your picture, with your changes') });
+  const ctx = canvas.getContext('2d')!;
+  const cropbox = createCropBox(() => refreshCrop());
+  const layer = createBoxLayer({
+    onChange: () => commitHide(),
+    shape: () => (hideShape === 'oval' ? 'oval' : 'box'),
+    // With Oval chosen, a tap puts an oval the size of a face where the finger or the mouse was, as in Blur Image.
+    onTap: (x, y) => {
+      if (hideShape !== 'oval') return null;
+      const size = nowSize(steps());
+      const w = Math.max(1, Math.min(size.width, size.height) * FACE_WIDTH);
+      const h = Math.min(size.height, w * FACE_TALL);
+      return { x: x - w / 2, y: y - h / 2, w, h, shape: 'oval' };
+    },
+  });
+  /** Shows the chosen shape on the Hide panel's buttons, when it is open. */
+  let showShape: () => void = () => {};
+  // "Find faces" (packages/face-finder/src/ui.ts, docs/ARCHITECTURE.md#finding-faces): the same as in Blur Image. Faces are looked for in
+  // the picture with every change made before hiding, at full size; each one found becomes an oval, an ordinary box.
+  const faces = createFaceFinder({
+    host,
+    picture: async () => {
+      const item = current;
+      if (!item?.full) return null;
+      const list = steps();
+      const before = list[list.length - 1]?.kind === 'hide' ? list.slice(0, -1) : [...list];
+      const size = nowSize(list);
+      const picture = await renderFull(item, item === current ? bitmap : null, before);
+      return item === current ? { bitmap: picture, width: size.width, height: size.height } : null;
+    },
+    boxes: () => layer.boxes,
+    add: (found) => {
+      hideShape = 'oval';
+      showShape();
+      if (!found.length || tool !== 'hide') return;
+      const size = nowSize(steps());
+      layer.reset(size.width, size.height, [...layer.boxes, ...found]);
+      commitHide();
+    },
+  });
+  const stage = h('div', { class: 'studio__stage', dataset: { original: t('Original') } }, canvas, cropbox.element, layer.element);
+  const sizeLine = h('p', { class: 'studio__size', role: 'status', 'aria-live': 'polite' });
+  const pictureRing = h('span', { class: 'studio__ring studio__ring--picture', hidden: true, 'aria-hidden': 'true' });
+  const view = h('div', { class: 'studio__view' }, stage, pictureRing, sizeLine);
+
+  // ---------- the bar above the picture ----------
+
+  const undoButton = iconButton('undo', t('Undo'), () => step('undo'));
+  const redoButton = iconButton('redo', t('Redo'), () => step('redo'));
+  const compareButton = h('button', { class: 'btn btn-quiet btn-sm studio__compare', type: 'button', 'aria-label': t('See the original. Hold to compare.') }, icon('eye', 16), h('span', { text: t('Original') }));
+  const startOverButton = button(t('Start over'), { kind: 'quiet', size: 'sm', onClick: () => step('over') });
+  const addInput = fileInput(manifest.accepts, true, (files, rejected) => addFiles(files, rejected));
+  const addButton = iconButton('plus', t('Add pictures'), () => addInput.click());
+  addButton.classList.add('studio__addbtn');
+  const bar = h('div', { class: 'studio__bar' }, undoButton, redoButton, compareButton, h('span', { class: 'studio__gap' }), addButton, startOverButton, addInput);
+
+  // The strip of open pictures starts with a tile to add more, as in the owner's mock-up.
+  const addTile = h('li', { class: 'studio__chip studio__chip--add' }, h('button', { class: 'studio__pick studio__add', type: 'button', onclick: () => addInput.click() }, icon('plus', 20), h('span', { text: t('Add') })));
+  const strip = h('ul', { class: 'studio__strip', 'aria-label': t('Your pictures') }, addTile);
+
+  // ---------- the tools ----------
+
+  const toolButtons = TOOLS.map(([id, label, glyph]) =>
+    h('button', { class: 'studio__tool', type: 'button', 'aria-pressed': 'false', dataset: { tool: id }, onclick: () => choose(id) }, icon(glyph, 22), h('span', { class: 'studio__long', text: t(label) }), h('span', { class: 'studio__short', text: t(SHORT[id]) })),
+  );
+  const toolList = h('div', { class: 'studio__toollist' }, ...toolButtons.slice(0, -1));
+  const toolRow = h('nav', { class: 'studio__tools', 'aria-label': t('Tools') }, toolList, toolButtons[toolButtons.length - 1]);
+  const panelTitle = h('h2', { class: 'studio__title' });
+  /** A button that belongs to the open tool as a whole, beside its name (Reset, in Adjust). */
+  const panelAction = h('div', { class: 'studio__action' });
+  const panelBody = h('div', { class: 'studio__body' });
+  const panel = h('section', { class: 'studio__panel', 'aria-labelledby': 'studio-title' }, h('div', { class: 'studio__head' }, panelTitle, panelAction), panelBody);
+  panelTitle.id = 'studio-title';
+
+  const problems = h('div', { class: 'studio__notes' });
+  const notes = h('div', { class: 'studio__notes' });
+  const zone = dropZone({
+    title: t('Drop pictures here'),
+    touchTitle: t('Choose pictures'),
+    hint: t('JPG, PNG or WebP, one or several. Crop, turn, brighten, hide a part and resize, then save.'),
+    buttonLabel: t('Choose pictures'),
+    icon: 'image',
+    accepts: manifest.accepts,
+    multiple: true,
+    touch: host.touch,
+    onFiles: (files, rejected) => addFiles(files, rejected),
+  });
+  const left = h('div', { class: 'studio__left' }, view, strip);
+  const main = h('div', { class: 'studio__main' }, toolRow, left, h('div', { class: 'studio__right' }, panel));
+  const editor = h(
+    'div',
+    { class: 'studio__editor', hidden: true },
+    bar,
+    notes,
+    main,
+    h('p', { class: 'lockline' }, icon('lock', 14), t('Stays on this device. Never uploaded.')),
+  );
+  const work = h('section', { class: 'work studio', 'aria-label': t('Image Studio') }, problems, zone, editor);
+  root.append(work);
+  acceptDrops(editor, manifest.accepts, (files, rejected) => addFiles(files, rejected));
+  host.onFiles((files) => addFiles(files, []));
+  host.primary(null);
+
+  // Can this browser write WebP? Safari cannot; it writes a PNG instead. Then WebP is not offered.
+  const probe = document.createElement('canvas');
+  probe.width = 1;
+  probe.height = 1;
+  void toBlob(probe, 'image/webp').then((blob) => {
+    canWebp = blob?.type === 'image/webp';
+  });
+
+  // Undo and redo from the keyboard too.
+  work.addEventListener('keydown', (e) => {
+    if (!current || !(e.ctrlKey || e.metaKey) || (e.target as HTMLElement).matches('input[type=number]')) return;
+    const key = e.key.toLowerCase();
+    if (key === 'z' && !e.shiftKey) step('undo');
+    else if ((key === 'z' && e.shiftKey) || key === 'y') step('redo');
+    else return;
+    e.preventDefault();
+  });
+
+  // Press and hold to see the original. A tap shows it for a moment too.
+  const showOriginal = (on: boolean) => {
+    if (comparing === on || !original) return;
+    comparing = on;
+    compareButton.setAttribute('aria-pressed', String(on));
+    stage.classList.toggle('is-comparing', on);
+    if (on) {
+      canvas.width = original.width;
+      canvas.height = original.height;
+      ctx.putImageData(original, 0, 0);
+      fitStage();
+    } else void draw();
+  };
+  compareButton.setAttribute('aria-pressed', 'false');
+  compareButton.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    showOriginal(true);
+  });
+  for (const type of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) compareButton.addEventListener(type, () => showOriginal(false));
+  compareButton.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      showOriginal(true);
+    }
+  });
+  compareButton.addEventListener('keyup', () => showOriginal(false));
+
+  // The picture follows the width of the space it has. Only a new width counts, and the change waits for the
+  // next frame: sizing the picture changes the height of that space, which must not start the observer again.
+  let roomWidth = 0;
+  let roomHeight = 0;
+  new ResizeObserver((entries) => {
+    const width = Math.round(entries[0]?.contentRect.width ?? 0);
+    const height = Math.round(entries[0]?.contentRect.height ?? 0);
+    if (width !== roomWidth) {
+      roomWidth = width;
+      roomHeight = height;
+      requestAnimationFrame(() => measureRoom());
+    } else if (!isWide() && height !== roomHeight) {
+      roomHeight = height;
+      requestAnimationFrame(() => fitStage());
+    }
+  }).observe(view);
+
+  // ---------- pictures ----------
+
+  function addFiles(files: File[], rejected: File[]) {
+    problems.replaceChildren(...rejected.map((f) => notice('warn', t('"{name}" is not a picture this tool takes, so it was not added. It takes JPG, PNG and WebP.', { name: f.name }))));
+    if (!files.length) return;
+    const fresh = files.map((file) => {
+      const thumb = h('canvas', { class: 'studio__thumb', width: '96', height: '96', 'aria-hidden': 'true' });
+      const item: Item = { id: ++made, file, history: new History(), thumb, chip: h('li', { class: 'studio__chip' }), full: null, original: null };
+      const pick = h('button', { class: 'studio__pick', type: 'button', 'aria-label': t('Edit {name}', { name: file.name }), onclick: () => void select(item) }, thumb);
+      const remove = iconButton('x', t('Remove {name}', { name: file.name }), () => removeItem(item), 14);
+      remove.classList.add('studio__remove');
+      item.chip.append(pick, remove);
+      void drawThumb(item);
+      return item;
+    });
+    items.push(...fresh);
+    strip.append(...fresh.map((i) => i.chip));
+    zone.hidden = true;
+    editor.hidden = false;
+    host.busy(true);
+    showStrip();
+    void select(fresh[0]);
+  }
+
+  async function drawThumb(item: Item, from?: HTMLCanvasElement) {
+    const c = item.thumb.getContext('2d')!;
+    let source: CanvasImageSource | null = from ?? null;
+    let opened: ImageBitmap | null = null;
+    if (!source) {
+      try {
+        opened = await createImageBitmap(item.file);
+        source = opened;
+      } catch {
+        return;
+      }
+    }
+    const w = (source as HTMLCanvasElement).width;
+    const hgt = (source as HTMLCanvasElement).height;
+    const k = Math.max(96 / w, 96 / hgt);
+    c.clearRect(0, 0, 96, 96);
+    c.drawImage(source, (96 - w * k) / 2, (96 - hgt * k) / 2, w * k, hgt * k);
+    opened?.close();
+  }
+
+  function showStrip() {
+    left.classList.toggle('has-several', items.length > 1);
+    for (const item of items) item.chip.classList.toggle('is-current', item === current);
+    for (const item of items) item.chip.querySelector('.studio__pick')!.setAttribute('aria-current', String(item === current));
+  }
+
+  function removeItem(item: Item) {
+    const at = items.indexOf(item);
+    items.splice(at, 1);
+    item.chip.remove();
+    if (!items.length) return startAgain();
+    if (item === current) {
+      current = null;
+      void select(items[Math.min(at, items.length - 1)]);
+    }
+    showStrip();
+    showSave();
+  }
+
+  function startAgain() {
+    faces.reset();
+    bitmap?.close();
+    bitmap = null;
+    current = null;
+    original = null;
+    items.length = 0;
+    strip.replaceChildren(addTile);
+    editor.hidden = true;
+    zone.hidden = false;
+    notes.replaceChildren();
+    host.busy(false);
+    host.primary(null);
+    host.reveal();
+  }
+
+  async function select(item: Item) {
+    if (item === current) return;
+    keepCrop();
+    let opened: ImageBitmap;
+    try {
+      opened = await createImageBitmap(item.file);
+    } catch {
+      problems.replaceChildren(notice('error', t('"{name}" could not be opened as a picture. This tool takes JPG, PNG and WebP pictures.', { name: item.file.name })));
+      if (items.length === 1) startAgain();
+      else removeItem(item);
+      return;
+    }
+    bitmap?.close();
+    bitmap = opened;
+    current = item;
+    faces.reset();
+    item.original = { width: opened.width, height: opened.height };
+    item.full = drawable(item.original);
+    const preview = fitLongest(item.full, PREVIEW_SIDE);
+    const c = document.createElement('canvas');
+    c.width = preview.width;
+    c.height = preview.height;
+    const cc = c.getContext('2d', { willReadFrequently: true })!;
+    cc.imageSmoothingQuality = 'high';
+    cc.drawImage(opened, 0, 0, preview.width, preview.height);
+    original = cc.getImageData(0, 0, preview.width, preview.height);
+    const copy = new Uint8ClampedArray(original.data);
+    await engine.call('setBase', { id: item.id, data: copy, width: preview.width, height: preview.height, full: item.full }, { transfer: [copy.buffer] });
+    live = null;
+    rendered = null;
+    encoded = null;
+    showStrip();
+    const shrunk = item.full.width < item.original.width;
+    notes.replaceChildren(...(shrunk ? [notice('info', t('This picture is very large. It is edited and saved at {size}.', { size: sizeText(item.full) }))] : []));
+    choose(tool, true);
+    changed();
+    host.reveal();
+    // Again once the page has finished bringing the tool into view, which it may do smoothly.
+    if (!isWide()) {
+      requestAnimationFrame(() => showEditor());
+      setTimeout(() => showEditor(), 500);
+    }
+  }
+
+  // ---------- steps ----------
+
+  const steps = (): readonly Step[] => current?.history.steps ?? [];
+  const nowSize = (list: readonly Step[] = live ?? steps()) => (current?.full ? sizeAfter(current.full, list) : { width: 1, height: 1 });
+
+  /** Keeps a new list of steps in the history and shows it. */
+  function commit(list: Step[]) {
+    if (!current) return;
+    live = null;
+    if (current.history.push(list)) changed();
+    else void draw();
+  }
+
+  /** Shows a list of steps without keeping it yet (while a slider moves). */
+  function preview(list: Step[]) {
+    live = list;
+    void draw();
+  }
+
+  function step(kind: 'undo' | 'redo' | 'over') {
+    if (!current) return;
+    keepCrop();
+    const h0 = current.history;
+    const done = kind === 'undo' ? h0.undo() : kind === 'redo' ? h0.redo() : h0.startOver();
+    if (done) {
+      live = null;
+      changed();
+    }
+  }
+
+  /** After the steps changed: buttons, the panel, the picture. */
+  function changed() {
+    if (!current) return;
+    undoButton.disabled = !current.history.canUndo;
+    redoButton.disabled = !current.history.canRedo;
+    startOverButton.disabled = steps().length === 0;
+    rendered = null;
+    encoded = null;
+    syncPanel();
+    void draw();
+  }
+
+  async function draw() {
+    if (!current) return;
+    if (drawing) {
+      drawAgain = true;
+      return;
+    }
+    drawing = true;
+    const item = current;
+    const ringTimer = setTimeout(() => (pictureRing.hidden = false), 150);
+    try {
+      do {
+        drawAgain = false;
+        const list = [...(live ?? steps())];
+        const result = await engine.call<{ data: Uint8ClampedArray; width: number; height: number; full: Size }>('preview', { id: item.id, steps: list });
+        if (item !== current || comparing) continue;
+        canvas.width = result.width;
+        canvas.height = result.height;
+        ctx.putImageData(pixels(result.data, result.width, result.height), 0, 0);
+        fitStage();
+        sizeLine.textContent = t('{size} dots', { size: sizeText(result.full) });
+        void drawThumb(item, canvas);
+      } while (drawAgain && item === current);
+    } catch (error) {
+      problems.replaceChildren(notice('error', messageOf(error)));
+    } finally {
+      clearTimeout(ringTimer);
+      pictureRing.hidden = true;
+      drawing = false;
+    }
+  }
+
+  /**
+   * How tall the picture may be. Normally a fixed height, so the frame, which grows with what it holds, never feeds
+   * back into it. When the page holds the frame taller than its contents (full screen, docs/ARCHITECTURE.md#full-screen), the picture
+   * takes the empty space below it too.
+   */
+  let tallest = 0;
+  const isWide = () => matchMedia('(min-width: 64rem)').matches;
+  /**
+   * The height a phone shows of the tool. The frame cannot see the page, so it is worked out from the screen:
+   * about three fifths of it is left once the browser's and the site's bars are taken away. In full screen the
+   * page holds the frame taller, and the editor then takes that height (measureRoom).
+   */
+  /**
+   * Between a phone held upright and a computer (a phone on its side, a tablet, a narrow window): the picture in
+   * a column of its own, the bar, the tools and the open tool's panel in a narrow column beside it. Decided by the
+   * frame's width only: some browsers report the computer's screen while showing a phone.
+   */
+  const sideways = () => !isWide() && innerWidth >= 560;
+  const screenRoom = () => {
+    const tall = screen.availHeight || 0;
+    const across = innerWidth || 360;
+    // On its side the browser's and the site's bars take most of the height; what is left is used.
+    if (sideways()) return Math.round(Math.min(760, Math.max(200, tall - 200)));
+    // A screen that is not believable for this width (some browsers report the computer's screen) is not used.
+    const seen = isWide() || (tall > across && tall < across * 2.6) ? tall * 0.6 : across * 1.35;
+    return Math.round(Math.min(760, Math.max(400, seen)));
+  };
+  let room = 0;
+  const usualTallest = () => (isWide() ? Math.min(560, Math.max(240, screenRoom() - 60)) : 420);
+  /** On a phone: the whole editor on the screen, so the picture and the controls are seen together. */
+  function showEditor() {
+    if (isWide() || editor.hidden) return;
+    editor.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  function setRoom(px: number) {
+    room = px;
+    if (isWide()) editor.style.removeProperty('--room');
+    else editor.style.setProperty('--room', `${room}px`);
+    // A short screen on its side (a phone turned): the panel beside the picture scrolls on its own.
+    editor.classList.toggle('is-short', isWide() && screenRoom() < 560);
+    editor.classList.toggle('is-side', sideways());
+    if (isWide()) editor.style.setProperty('--panel-max', `${screenRoom()}px`);
+  }
+  let measuring = 0;
+  /**
+   * Starts from the usual height, waits for the page to fit the frame to that (or for a moment, if the page holds
+   * the frame's height), then gives the picture any space the frame has left. Only run when the width changes.
+   */
+  function measureRoom() {
+    const run = ++measuring;
+    tallest = usualTallest();
+    editor.classList.remove('is-held');
+    // Beside the picture, the editor starts short: if the page holds the frame taller than that (full screen), the
+    // editor takes exactly the height it is given, even in a short window. Otherwise the estimate is used.
+    const side = sideways();
+    setRoom(side ? 280 : screenRoom());
+    fitStage();
+    if (editor.hidden) return;
+    let done = false;
+    const settle = () => {
+      if (done || run !== measuring) return;
+      done = true;
+      removeEventListener('resize', settle);
+      requestAnimationFrame(() => {
+        if (run !== measuring || editor.hidden) return;
+        const wide = matchMedia('(min-width: 64rem)').matches;
+        // Beside the panel, only the picture's own column counts: the panel may be the taller one.
+        const slack = wide ? main.offsetHeight - left.offsetHeight : 0;
+        // The height of what the frame holds, not scrollHeight, which is never less than the window.
+        const spare = innerHeight - Math.ceil(document.documentElement.getBoundingClientRect().height) + slack;
+        if (spare > 8) {
+          if (isWide()) tallest += spare;
+          else {
+            editor.classList.add('is-held');
+            setRoom(room + spare);
+          }
+          fitStage();
+        } else if (side) {
+          setRoom(screenRoom());
+          fitStage();
+        }
+      });
+    };
+    addEventListener('resize', settle);
+    setTimeout(settle, 300);
+  }
+
+  /** Gives the picture the largest size that fits the space, keeping its shape. Overlays follow it. */
+  function fitStage() {
+    const across = view.clientWidth || 320;
+    if (!tallest) tallest = usualTallest();
+    // On a phone the picture fills the part of the screen the controls leave it.
+    const high = isWide() ? tallest : Math.max(120, view.clientHeight - sizeLine.offsetHeight - 12);
+    const k = Math.min((across - (isWide() ? 0 : 12)) / canvas.width, high / canvas.height, 1.5);
+    stage.style.width = `${Math.max(1, Math.round(canvas.width * k))}px`;
+    stage.style.height = `${Math.max(1, Math.round(canvas.height * k))}px`;
+  }
+
+  // ---------- the panel of each tool ----------
+
+  function choose(next: Tool, quiet = false) {
+    if (next !== tool) keepCrop();
+    tool = next;
+    toolButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
+    panelTitle.textContent = t(TOOLS.find((x) => x[0] === tool)![1]);
+    panelAction.replaceChildren();
+    if (tool !== 'crop') template = null;
+    panelBody.replaceChildren(...(tool === 'crop' ? cropPanel() : tool === 'adjust' ? adjustPanel() : tool === 'hide' ? hidePanel() : tool === 'resize' ? resizePanel() : savePanel(tool)));
+    stage.dataset.tool = tool;
+    syncPanel();
+    if (SAVING.includes(tool)) void encode();
+    else host.primary({ label: t('Save'), enabled: true, run: () => choose('save'), element: toolButtons[TOOLS.length - 1] });
+    if (!quiet) {
+      if (isWide()) panel.scrollIntoView?.({ block: 'nearest' });
+      else showEditor();
+    }
+    panelBody.scrollTop = 0;
+  }
+
+  /** Brings the open panel's controls and the overlays in line with the steps. */
+  let sync: () => void = () => {};
+  function syncPanel() {
+    cropbox.element.hidden = tool !== 'crop';
+    layer.element.hidden = tool !== 'hide';
+    sync();
+  }
+
+  // Crop
+
+  const cropNote = h('p', { class: 'studio__hint' });
+  function cropPanel(): HTMLElement[] {
+    const ratioButtons = RATIOS.map(([label, value]) =>
+      h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === ratio && !template), onclick: () => { template = null; ratio = value; ratioButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(RATIOS[i][1] === ratio))); resetCrop(); } }, t(label)),
+    );
+    const apply = button(t('Apply crop'), { kind: 'primary', size: 'lg', icon: 'crop', onClick: () => keepCrop(true) });
+    const turnLeft = button(t('Turn left'), { kind: 'secondary', icon: 'rotate-left', onClick: () => geometry({ kind: 'turn', quarters: 3 }) });
+    const turnRight = button(t('Turn right'), { kind: 'secondary', icon: 'rotate-right', onClick: () => geometry({ kind: 'turn', quarters: 1 }) });
+    const flipH = button(t('Mirror'), { kind: 'secondary', icon: 'flip-h', onClick: () => geometry({ kind: 'flip', axis: 'h' }) });
+    const flipV = button(t('Upside down'), { kind: 'secondary', icon: 'flip-v', onClick: () => geometry({ kind: 'flip', axis: 'v' }) });
+    const straighten = h('input', { class: 'studio__slider', id: 'studio-straighten', type: 'range', min: String(-MAX_STRAIGHTEN), max: String(MAX_STRAIGHTEN), step: '0.5', value: '0' });
+    const degrees = h('output', { class: 'studio__value', for: 'studio-straighten' });
+    const say = () => {
+      const v = Number(straighten.value);
+      degrees.textContent = t('{n}°', { n: v });
+      straighten.setAttribute('aria-valuetext', t('{n} degrees', { n: v }));
+    };
+    const straightened = (v: number): Step[] => putLast(steps(), { kind: 'straighten', degrees: v });
+    straighten.addEventListener('input', () => {
+      say();
+      preview(straightened(Number(straighten.value)));
+    });
+    straighten.addEventListener('change', () => commit(straightened(Number(straighten.value))));
+    sync = () => {
+      const last = steps()[steps().length - 1];
+      if (!live) straighten.value = String(last?.kind === 'straighten' ? last.degrees : 0);
+      say();
+      resetCrop();
+    };
+    return [
+      h('div', { class: 'studio__group' }, h('p', { class: 'studio__label', text: t('Shape') }), h('div', { class: 'segmented studio__wrap', role: 'group', 'aria-label': t('Shape of the frame') }, ...ratioButtons)),
+      cropNote,
+      apply,
+      h('div', { class: 'studio__group' }, h('p', { class: 'studio__label', text: t('Turn and flip') }), h('div', { class: 'studio__turns' }, turnLeft, turnRight, flipH, flipV)),
+      h('div', { class: 'studio__group' }, h('div', { class: 'studio__labelrow' }, h('label', { class: 'studio__label', for: 'studio-straighten', text: t('Straighten') }), degrees), straighten),
+    ];
+  }
+
+  function resetCrop() {
+    if (!current?.full) return;
+    const size = nowSize(steps());
+    cropbox.reset(size, template ? template.width / template.height : ratio);
+    refreshCrop();
+  }
+
+  function refreshCrop() {
+    if (tool !== 'crop') return;
+    const r = cropbox.rect();
+    cropNote.textContent = template
+      ? t('Place the frame on the part to keep. It will be saved at {size}.', { size: sizeText(outputSize(r, { width: template.width, height: template.height }).size) })
+      : cropbox.whole()
+        ? t('Drag the frame or its corners to choose the part to keep.')
+        : t('The part in the frame: {size}.', { size: sizeText(r) });
+  }
+
+  /** Crops to the frame when it is not the whole picture. On leaving Crop too, so what is seen is what is saved. */
+  function keepCrop(always = false) {
+    if (!current?.full || tool !== 'crop' || (cropbox.whole() && !template)) {
+      if (always) resetCrop();
+      return;
+    }
+    const r = cropbox.rect();
+    let list = [...steps(), { kind: 'crop', ...r } as Step];
+    if (template) list = [...list, { kind: 'resize', ...outputSize(r, { width: template.width, height: template.height }).size }];
+    template = null;
+    commit(list);
+  }
+
+  function geometry(s: Step) {
+    keepCrop();
+    commit([...steps(), s]);
+  }
+
+  // Adjust
+
+  function adjustPanel(): HTMLElement[] {
+    const inputs = SLIDERS.map(([key, label]) => {
+      const id = `studio-${key}`;
+      const input = h('input', { class: 'studio__slider', id, type: 'range', min: '-100', max: '100', step: '1', value: '0', dataset: { key } });
+      const out = h('output', { class: 'studio__value', for: id });
+      return { key, input, out, row: h('div', { class: 'studio__group studio__sliderrow' }, h('div', { class: 'studio__labelrow' }, h('label', { class: 'studio__label', for: id, text: t(label) }), out), input) };
+    });
+    const values = (): Adjust => Object.fromEntries(inputs.map((i) => [i.key, Number(i.input.value)])) as unknown as Adjust;
+    const say = () => inputs.forEach((i) => (i.out.textContent = Number(i.input.value) > 0 ? `+${i.input.value}` : i.input.value));
+    for (const i of inputs) {
+      i.input.addEventListener('input', () => {
+        say();
+        preview(withAdjust(steps(), values()));
+      });
+      i.input.addEventListener('change', () => commit(withAdjust(steps(), values())));
+    }
+    const looks = LOOKS.map(([label, a]) => button(t(label), { kind: 'secondary', size: 'sm', onClick: () => commit(withAdjust(steps(), a)) }));
+    const reset = button(t('Reset'), { kind: 'quiet', size: 'sm', onClick: () => commit(withAdjust(steps(), NO_ADJUST)) });
+    panelAction.replaceChildren(reset);
+    sync = () => {
+      if (live) return;
+      const a = currentAdjust(steps());
+      for (const i of inputs) i.input.value = String(a[i.key]);
+      say();
+      looks.forEach((b, n) => b.setAttribute('aria-pressed', String(JSON.stringify(LOOKS[n][1]) === JSON.stringify(a))));
+      reset.disabled = JSON.stringify(a) === JSON.stringify(NO_ADJUST);
+    };
+    return [
+      h('div', { class: 'studio__group' }, h('p', { class: 'studio__label', text: t('Looks') }), h('div', { class: 'studio__looks', role: 'group', 'aria-label': t('Looks') }, ...looks)),
+      ...inputs.map((i) => i.row),
+    ];
+  }
+
+  // Hide
+
+  function hidePanel(): HTMLElement[] {
+    const styleButtons = STYLES.map(([value, label]) => h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === hideStyle), onclick: () => setStyle(value) }, t(label)));
+    const shapes: ['box' | 'oval', string][] = [['box', msg('Rectangle')], ['oval', msg('Oval')]];
+    const shapeButtons = shapes.map(([value, label]) => h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === hideShape), onclick: () => { hideShape = value; showShape(); } }, t(label)));
+    showShape = () => shapeButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(shapes[i][0] === hideShape)));
+    const add = button(t('Add a box'), { kind: 'secondary', size: 'sm', icon: 'plus', onClick: () => layer.add() });
+    const remove = button(t('Remove box'), { kind: 'quiet', size: 'sm', icon: 'trash', onClick: () => layer.removeSelected() });
+    const clear = button(t('Remove all'), { kind: 'quiet', size: 'sm', icon: 'clear', onClick: () => layer.clear() });
+    const warn = h('div', { class: 'studio__notes' });
+    function setStyle(next: HideStyle) {
+      hideStyle = next;
+      styleButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(STYLES[i][0] === hideStyle)));
+      if (layer.boxes.length) commitHide();
+      else sync();
+    }
+    sync = () => {
+      const last = steps()[steps().length - 1];
+      const boxes = last?.kind === 'hide' ? last.boxes : [];
+      if (last?.kind === 'hide' && last.style !== hideStyle) {
+        hideStyle = last.style;
+        styleButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(STYLES[i][0] === hideStyle)));
+      }
+      const size = nowSize(steps());
+      layer.reset(size.width, size.height, boxes.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h, ...(b.shape === 'oval' ? { shape: 'oval' as const } : {}) })));
+      remove.disabled = layer.selected < 0;
+      clear.disabled = !boxes.length;
+      warn.replaceChildren(...(hideStyle !== 'black' ? [notice('warn', t('For writing and numbers, use Black out. Blurred or pixelated writing can sometimes be guessed.'))] : []));
+    };
+    return [
+      faces.element,
+      h('div', { class: 'studio__group' }, h('p', { class: 'studio__label', text: t('How to cover') }), h('div', { class: 'segmented', role: 'group', 'aria-label': t('How to cover') }, ...styleButtons)),
+      h('div', { class: 'studio__group' }, h('p', { class: 'studio__label', text: t('Shape') }), h('div', { class: 'segmented', role: 'group', 'aria-label': t('Shape of the next box') }, ...shapeButtons)),
+      h('p', { class: 'studio__hint', text: host.touch ? t('Drag a finger across the picture to cover a part. Drag a box to move it, or its corner to resize it.') : t('Drag across the picture to cover a part. Drag a box to move it, or its corner to resize it.') }),
+      h('div', { class: 'studio__buttons' }, add, remove, clear),
+      warn,
+    ];
+  }
+
+  /** The boxes on the picture become the last step, so each box drawn can be undone. */
+  function commitHide() {
+    if (!current || tool !== 'hide') return;
+    const boxes: HideBox[] = layer.boxes.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h, shape: b.shape === 'oval' ? 'oval' : 'box' }));
+    const last = steps()[steps().length - 1];
+    const base = last?.kind === 'hide' ? steps().slice(0, -1) : [...steps()];
+    const list = boxes.length ? [...base, { kind: 'hide', style: hideStyle, boxes } as Step] : base;
+    if (current.history.push(list)) {
+      live = null;
+      undoButton.disabled = !current.history.canUndo;
+      redoButton.disabled = !current.history.canRedo;
+      startOverButton.disabled = steps().length === 0;
+      rendered = null;
+      encoded = null;
+      // The layer already shows the boxes. Only the buttons and the picture need to follow.
+      const panelButtons = panelBody.querySelectorAll<HTMLButtonElement>('.studio__buttons .btn');
+      if (panelButtons[1]) panelButtons[1].disabled = layer.selected < 0;
+      if (panelButtons[2]) panelButtons[2].disabled = !boxes.length;
+      void draw();
+    } else {
+      const panelButtons = panelBody.querySelectorAll<HTMLButtonElement>('.studio__buttons .btn');
+      if (panelButtons[1]) panelButtons[1].disabled = layer.selected < 0;
+    }
+  }
+
+  // Resize
+
+  function resizePanel(): HTMLElement[] {
+    let how: 'longest' | 'percent' = 'longest';
+    const number = h('input', { class: 'picnumber', id: 'studio-number', type: 'number', inputMode: 'numeric', min: '1', max: '20000' });
+    const label = h('label', { class: 'studio__label', for: 'studio-number' });
+    const presets = h('div', { class: 'studio__buttons' });
+    const result = h('p', { class: 'studio__hint', role: 'status' });
+    const apply = button(t('Resize'), { kind: 'primary', size: 'lg', icon: 'resize', onClick: () => { const s = wanted(); if (s) commit(putLast(steps(), { kind: 'resize', ...s })); } });
+    const modes = (['longest', 'percent'] as const).map((value) =>
+      h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === how), onclick: () => { how = value; modes.forEach((b, i) => b.setAttribute('aria-pressed', String((['longest', 'percent'] as const)[i] === how))); describe(true); } }, value === 'longest' ? t('By size') : t('By percent')),
+    );
+    /** The size before the last resize step: resizing again replaces it rather than shrinking twice. */
+    const before = () => {
+      const list = steps();
+      return nowSize(list[list.length - 1]?.kind === 'resize' ? list.slice(0, -1) : list);
+    };
+    const wanted = (): Size | null => {
+      const v = Math.round(Number(number.value));
+      if (!(v >= 1)) return null;
+      return how === 'longest' ? fitLongest(before(), Math.min(20000, v)) : scaleBy(before(), Math.min(100, v));
+    };
+    const describe = (fresh = false) => {
+      const b = before();
+      label.textContent = how === 'longest' ? t('Longest side, in dots') : t('Percent of the size');
+      number.max = how === 'longest' ? '20000' : '100';
+      if (fresh) number.value = String(how === 'longest' ? Math.max(b.width, b.height) : 100);
+      presets.replaceChildren(
+        ...(how === 'longest' ? [640, 1080, 1920, 2560] : [75, 50, 25]).map((v) =>
+          button(how === 'longest' ? String(v) : `${v}%`, { kind: 'secondary', size: 'sm', ariaLabel: how === 'longest' ? t('{n} dots', { n: v }) : t('{n} percent', { n: v }), onClick: () => { number.value = String(v); show(); } }),
+        ),
+      );
+      show();
+    };
+    const show = () => {
+      const s = wanted();
+      const b = before();
+      apply.disabled = !s || (s.width === nowSize().width && s.height === nowSize().height);
+      result.textContent = !s ? '' : s.width === b.width && s.height === b.height ? t('Now {size}. A picture is never made larger.', { size: sizeText(b) }) : t('Now {before}. After resizing: {after}.', { before: sizeText(b), after: sizeText(s) });
+    };
+    number.addEventListener('input', show);
+    number.addEventListener('focus', () => number.select());
+    const select = h(
+      'select',
+      { class: 'pickselect', id: 'studio-template' },
+      h('option', { value: '', text: t('Choose a size…') }),
+      ...(['Social', 'Screens'] as const).map((group) => h('optgroup', { label: t(group) }, ...TEMPLATES.filter((x) => x.group === group).map((x) => h('option', { value: x.id, text: `${t(x.label)}, ${x.width} × ${x.height}` })))),
+    );
+    select.addEventListener('change', () => {
+      const found = TEMPLATES.find((x) => x.id === select.value);
+      if (!found) return;
+      choose('crop');
+      template = found;
+      resetCrop();
+    });
+    sync = () => describe(true);
+    return [
+      h('div', { class: 'segmented', role: 'group', 'aria-label': t('How to set the new size') }, ...modes),
+      h('div', { class: 'studio__group' }, label, number),
+      presets,
+      result,
+      apply,
+      h('div', { class: 'studio__group' }, h('label', { class: 'studio__label', for: 'studio-template', text: t('Or a size for social media or a screen') }), select, h('p', { class: 'studio__hint', text: t('You choose the part to keep with a frame of that shape.') })),
+    ];
+  }
+
+  // Save
+
+  const saveBytes = h('span', { class: 'studio__bytes' });
+  const saveLess = h('span', { class: 'studio__less' });
+  const saveName = h('span', { class: 'studio__savename' });
+  const saveRing = h('span', { class: 'studio__ring', hidden: true });
+  const saveInfo = h('p', { class: 'studio__saveinfo', role: 'status', 'aria-live': 'polite' }, h('span', { class: 'studio__sizeline' }, saveRing, saveBytes, saveLess), saveName);
+  function showSaveInfo(bytes: string, less: string, name: string, working = false) {
+    saveRing.hidden = !working;
+    saveRing.setAttribute('aria-label', working ? t('Working…') : '');
+    saveBytes.textContent = bytes;
+    saveLess.textContent = less;
+    saveName.textContent = name;
+  }
+  const downloadButton = button(t('Download'), { kind: 'primary', size: 'lg', icon: 'download', onClick: () => encoded && host.save(encoded.name, encoded.bytes, encoded.mime) });
+  const shareButton = host.canShare ? button(t('Share'), { kind: 'secondary', size: 'lg', icon: 'share', onClick: () => encoded && host.share(encoded.name, encoded.bytes, encoded.mime) }) : null;
+  const allButton = button(t('Save all as one ZIP'), { kind: 'secondary', size: 'lg', icon: 'images', onClick: () => void saveAll() });
+  allButton.classList.add('studio__all');
+  const allInfo = h('p', { class: 'studio__hint studio__all', role: 'status' });
+
+  function showSave() {
+    allButton.hidden = items.length < 2;
+    allInfo.hidden = items.length < 2;
+    if (items.length >= 2) allInfo.textContent = t('Each picture is saved with its own changes, as {kind}.', { kind: EXT[saveMime].toUpperCase() });
+  }
+
+  function savePanel(kind: Tool): HTMLElement[] {
+    if (current) {
+      const own = mimeOf(current.file);
+      saveMime = own === 'image/webp' && !canWebp ? 'image/png' : own;
+      // Compress: a PNG keeps every dot, so it has no quality to lower. A JPG is offered instead.
+      if (kind === 'compress' && saveMime === 'image/png') saveMime = 'image/jpeg';
+    }
+    const kinds: [Mime, string][] = [['image/jpeg', 'JPG'], ['image/png', 'PNG'], ...(canWebp ? [['image/webp', 'WebP'] as [Mime, string]] : [])];
+    const kindButtons = kinds.map(([value, label]) => h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === saveMime), onclick: () => { saveMime = value; kindButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(kinds[i][0] === saveMime))); qualityRow.hidden = saveMime === 'image/png'; showSave(); void encode(); } }, label));
+    const slider = h('input', { class: 'studio__slider', id: 'studio-quality', type: 'range', min: '40', max: '100', step: '1', value: String(quality) });
+    const out = h('output', { class: 'studio__value', for: 'studio-quality', text: `${quality}%` });
+    let timer = 0;
+    slider.addEventListener('input', () => {
+      quality = Number(slider.value);
+      out.textContent = `${quality}%`;
+      clearTimeout(timer);
+      timer = setTimeout(() => void encode(), 150) as unknown as number;
+    });
+    const qualityRow = h('div', { class: 'studio__group' }, h('div', { class: 'studio__labelrow' }, h('label', { class: 'studio__label', for: 'studio-quality', text: t('Quality') }), out), slider, h('div', { class: 'picslider__ends', 'aria-hidden': 'true' }, h('span', { text: t('Smaller file') }), h('span', { text: t('Best quality') })));
+    qualityRow.hidden = saveMime === 'image/png';
+    sync = () => {};
+    showSave();
+    const kindRow = h('div', { class: 'studio__group' }, h('p', { class: 'studio__label', text: t('Save as') }), h('div', { class: 'segmented', role: 'group', 'aria-label': t('Kind of picture to save') }, ...kindButtons));
+    const lead =
+      kind === 'compress'
+        ? null
+        : kind === 'convert'
+          ? h('p', { class: 'studio__hint studio__desk', text: t('JPG is smallest for photos. PNG keeps every dot exactly, and see-through parts. WebP is small and keeps see-through parts.') })
+          : null;
+    return [
+      lead,
+      ...(kind === 'compress' ? [qualityRow, kindRow] : [kindRow, qualityRow]),
+      canWebp ? null : h('p', { class: 'studio__hint', text: t('This browser cannot write WebP pictures, so JPG and PNG are offered.') }),
+      saveInfo,
+      h('div', { class: 'studio__buttons' }, downloadButton, shareButton),
+      allButton,
+      allInfo,
+      h('p', { class: 'studio__hint', text: t('Hidden details, such as where and when a photo was taken, are not in the saved picture.') }),
+    ].filter(Boolean) as HTMLElement[];
+  }
+
+  /** Makes the full picture from its steps: decoded again from the file, at full size, once. */
+  async function renderFull(item: Item, source: ImageBitmap | null, list: readonly Step[] = item.history.steps): Promise<HTMLCanvasElement> {
+    const opened = source ?? (await createImageBitmap(item.file));
+    const full = item.full ?? drawable({ width: opened.width, height: opened.height });
+    const c = document.createElement('canvas');
+    c.width = full.width;
+    c.height = full.height;
+    const cc = c.getContext('2d', { willReadFrequently: true })!;
+    cc.imageSmoothingQuality = 'high';
+    cc.drawImage(opened, 0, 0, full.width, full.height);
+    if (!source) opened.close();
+    const image = cc.getImageData(0, 0, full.width, full.height);
+    const result = await engine.call<{ data: Uint8ClampedArray; width: number; height: number }>('render', { data: image.data, width: full.width, height: full.height, steps: list }, { transfer: [image.data.buffer] });
+    c.width = result.width;
+    c.height = result.height;
+    cc.putImageData(pixels(result.data, result.width, result.height), 0, 0);
+    return c;
+  }
+
+  /** Writes the picture in the chosen kind. A JPG has no see-through parts: they become white, not black. */
+  async function write(picture: HTMLCanvasElement, mime: Mime): Promise<{ bytes: Uint8Array; mime: Mime }> {
+    let target = picture;
+    if (mime === 'image/jpeg') {
+      target = document.createElement('canvas');
+      target.width = picture.width;
+      target.height = picture.height;
+      const c = target.getContext('2d')!;
+      c.fillStyle = '#fff';
+      c.fillRect(0, 0, target.width, target.height);
+      c.drawImage(picture, 0, 0);
+    }
+    const blob = await toBlob(target, mime, mime === 'image/png' ? undefined : quality / 100);
+    if (target !== picture) {
+      target.width = 0;
+      target.height = 0;
+    }
+    if (!blob) throw new Error(t('The browser could not write the picture. Try a smaller one.'));
+    // A browser that cannot write the kind asked for writes a PNG. The file is named for what it really is.
+    const real = (EXT[blob.type as Mime] ? blob.type : 'image/png') as Mime;
+    return { bytes: new Uint8Array(await blob.arrayBuffer()), mime: real };
+  }
+
+  const fileName = (item: Item, mime: Mime) => cleanFileName(`${baseName(item.file)}-edited.${EXT[mime]}`, `picture-edited.${EXT[mime]}`);
+
+  async function encode() {
+    if (!current || !SAVING.includes(tool)) return;
+    const mine = ++saveRun;
+    const item = current;
+    const key = `${item.id}:${JSON.stringify(item.history.steps)}`;
+    downloadButton.disabled = true;
+    if (shareButton) shareButton.disabled = true;
+    host.primary(null);
+    showSaveInfo('', '', '', true);
+    try {
+      if (!rendered || rendered.key !== key) rendered = { key, canvas: await renderFull(item, bitmap) };
+      if (mine !== saveRun) return;
+      const { bytes, mime } = await write(rendered.canvas, saveMime);
+      if (mine !== saveRun) return;
+      encoded = { key, bytes, mime, name: fileName(item, mime) };
+      const saving = savedPercent(item.file.size, bytes.length);
+      showSaveInfo(formatBytes(bytes.length), saving ? t('{n}% smaller', { n: saving }) : '', `${encoded.name} · ${sizeText(rendered.canvas)}`);
+      downloadButton.disabled = false;
+      if (shareButton) shareButton.disabled = false;
+      host.primary({ label: t('Download'), enabled: true, run: () => downloadButton.click(), element: downloadButton });
+    } catch (error) {
+      if (mine === saveRun) showSaveInfo('', '', messageOf(error));
+    }
+  }
+
+  async function saveAll() {
+    keepCrop();
+    allButton.disabled = true;
+    const entries: { name: string; bytes: Uint8Array }[] = [];
+    try {
+      for (const [n, item] of items.entries()) {
+        allInfo.textContent = t('Making picture {n} of {total}…', { n: n + 1, total: items.length });
+        if (!item.full) {
+          const opened = await createImageBitmap(item.file);
+          item.original = { width: opened.width, height: opened.height };
+          item.full = drawable(item.original);
+          opened.close();
+        }
+        const picture = await renderFull(item, item === current ? bitmap : null);
+        const { bytes, mime } = await write(picture, saveMime);
+        picture.width = 0;
+        picture.height = 0;
+        entries.push({ name: fileName(item, mime), bytes });
+      }
+      const zip = zipStore(entries);
+      allInfo.textContent = t('{pictures} in one ZIP, {bytes}.', { pictures: plural(entries.length, 'picture'), bytes: formatBytes(zip.length) });
+      host.save('edited-pictures.zip', zip, 'application/zip');
+    } catch (error) {
+      allInfo.textContent = messageOf(error);
+    } finally {
+      allButton.disabled = false;
+    }
+  }
+}

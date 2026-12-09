@@ -1,0 +1,42 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Extra rules for the document inside a tool frame. */
+html, body { background: transparent; min-height: 0; }
+body { overflow: hidden; }
+#app { padding: 2px; }
+.work { padding: var(--s-3); background: var(--surface); border: var(--card-border); border-radius: 1.625rem; box-shadow: var(--shadow-2); }
+/* In a narrow frame the card keeps one thin layer of padding: the page around it already gives almost none
+   (docs/DESIGN.md). Its shadow is a hairline that fits inside the frame: the
+   deep one was cut off by the frame's edge once the coloured rim around it became thin. */
+@media (max-width: 56.24rem) { .work { padding: var(--s-2); border-radius: 1.375rem; box-shadow: 0 1px 2px rgba(15, 29, 66, 0.06); } }
+
+/* The turning ring, while a size or a result is being worked out: the page's waiting ring (toolwait in site.css), drawn here with the frame's own styles. */
+.spin { display: inline-block; flex: none; box-sizing: border-box; border-radius: 999px; border: 0.1875rem solid color-mix(in srgb, var(--fam, var(--accent)) 18%, transparent); border-top-color: var(--fam, var(--accent)); animation: spin-turn 0.9s linear infinite; }
+.spin-sm { width: 1.125rem; height: 1.125rem; border-width: 0.15625rem; }
+.spin-md { width: 1.75rem; height: 1.75rem; }
+@keyframes spin-turn { to { transform: rotate(360deg); } }
+/* With less motion asked for, the ring stands still and pulses its colour gently instead of turning. */
+@media (prefers-reduced-motion: reduce) { .spin { animation: spin-fade 1.6s ease-in-out infinite alternate; } }
+@keyframes spin-fade { from { opacity: 1; } to { opacity: 0.45; } }
+.btn.is-working .icon { display: none; }
+.btn.is-working:disabled { opacity: 1; cursor: progress; }
+
+/* A result that shows the size (docs/DESIGN.md): the new size large and bold, the saving in green beside it, the old size small, grey and crossed out. */
+.sizeline { min-height: 2.25rem; }
+.sizeline__drawn { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem var(--s-2); }
+.sizeline__new { color: var(--ink); font-size: 1.75rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.sizeline__saved { padding: 0.125rem 0.625rem; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-size: var(--fs-14); font-weight: 700; white-space: nowrap; }
+.sizeline__old { color: var(--ink-3); font-size: var(--fs-14); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sizeline__extra { color: var(--ink-2); font-size: var(--fs-14); white-space: nowrap; }
+.sizeline [hidden] { display: none; }
+.sizeline-row { min-height: 1.5rem; }
+.sizeline-row .sizeline__new { font-size: var(--fs-17, 1.0625rem); }
+.sizeline-row .sizeline__saved { padding: 0 0.5rem; font-size: var(--fs-13); }
+.sizeline-row .sizeline__old, .sizeline-row .sizeline__extra { font-size: var(--fs-13); }
+/* The ring shows only while working. Before the first number it stands in the number's place. */
+.sizeline .spin { display: none; }
+.sizeline[data-state='waiting'] .spin, .sizeline[data-state='updating'] .spin { display: inline-block; }
+.sizeline[data-state='waiting'] .sizeline__drawn > :not(.spin) { display: none; }
+/* While a new number is on its way, or for an estimate, the last one stays, paler, so nothing jumps. */
+.sizeline[data-state='updating'] .sizeline__new, .sizeline.is-estimate .sizeline__new { color: var(--ink-3); }
+.sizeline[data-state='updating'] .sizeline__saved, .sizeline.is-estimate .sizeline__saved { opacity: 0.6; }
+.result .sizeline__drawn { justify-content: center; }

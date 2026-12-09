@@ -1,0 +1,13 @@
+{
+  "strings": {
+    "Add Pages to PDF": "Добавить страницы в PDF",
+    "Drop the PDF you want to add pages to": "Перетащите PDF, в который нужно добавить страницы",
+    "Choose the PDF to add pages to": "Выберите PDF, в который нужно добавить страницы",
+    "Next, you choose where the new pages go.": "Затем вы выберете, куда встанут новые страницы.",
+    "Insert pages from another PDF, or blank pages, exactly where you want them.": "Вставляйте страницы из другого PDF или пустые страницы точно туда, куда нужно.",
+    "Add pages to a PDF: insert pages where you want them": "Добавить страницы в PDF: вставить в нужное место",
+    "Insert pages from another PDF, or a blank page, at any point in your document. It happens on your own device, and your files are never uploaded.": "Вставляйте страницы из другого PDF или пустую страницу в любое место документа. Всё происходит на вашем устройстве, файлы не загружаются.",
+    "Add pages to a PDF": "Добавить страницы в PDF",
+    "Open a PDF, press + where the new pages belong, and choose another PDF or a blank page. Your files stay on this device.": "Откройте PDF, нажмите + там, где должны быть новые страницы, и выберите другой PDF или пустую страницу. Файлы остаются на этом устройстве."
+  }
+}

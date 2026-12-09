@@ -1,0 +1,46 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Edit PDF's screen. The password row comes from the shared PDF styles, and the boxes from the box layer. */
+@import '@usethiskit/pdf-engine/workspace.css';
+
+.editwork { display: grid; gap: var(--s-3); }
+.editwork > [hidden] { display: none; }
+.editnotes { display: grid; gap: var(--s-2); }
+.editnotes:empty { display: none; }
+.editeditor, .editdone { display: grid; gap: var(--s-3); padding: var(--s-2); }
+.editdone { justify-items: center; }
+.editname { overflow: hidden; color: var(--ink); font-size: var(--fs-15); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.edithint { color: var(--ink-2); font-size: var(--fs-14); }
+.edithint[hidden] { display: none; }
+.editstatus { color: var(--ink); font-size: var(--fs-15); font-weight: 600; }
+.editpager { display: flex; align-items: center; justify-content: center; gap: var(--s-3); }
+.editpager .btn:last-child svg { order: 1; }
+.editkinds { justify-self: start; }
+.editpager__where { min-width: 7rem; color: var(--ink); font-size: var(--fs-14); font-weight: 600; text-align: center; }
+.editactions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+/* The words of the chosen text box, and how they look. */
+.edittext { display: grid; gap: var(--s-2); }
+.edittext[hidden] { display: none; }
+.edittext__row { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
+
+/* The page. It is a "container", so the size of the letters on it can follow its width. */
+.editstage { position: relative; justify-self: center; width: 100%; min-height: 6rem; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-1); container-type: inline-size; }
+.editpage { display: block; width: 100%; height: auto; }
+
+/* On a phone: what to add across the whole width, Previous and Next as round buttons, short lines. */
+@media (max-width: 40rem) {
+  .editeditor { gap: var(--s-2); padding: var(--s-1) 0; }
+  .editkinds { justify-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .editkinds .segmented__item { min-width: 0; padding-inline: var(--s-1); }
+  .edithint { font-size: var(--fs-13); line-height: 1.4; }
+  .editpager { justify-content: space-between; }
+  .editpager .btn { width: var(--tap); min-width: var(--tap); padding: 0; justify-content: center; border-radius: 50%; }
+  .editpager .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Remove and Remove all are round buttons with their pictures; their names stay for screen readers and pointing. */
+  .edititems { gap: var(--s-1); }
+  .edititems .btn-quiet { width: var(--tap); min-width: var(--tap); padding: 0; justify-content: center; border-radius: 50%; }
+  .edititems .btn-quiet span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+.editdone__note { max-width: 38rem; color: var(--ink-2); font-size: var(--fs-14); text-align: center; }
+.editdone__note strong { color: var(--ok); }

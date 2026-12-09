@@ -1,0 +1,37 @@
+{
+  "name": "@usethiskit/tool-sdk",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The UseThisKit tool contract: manifest types, the sealed-frame policy, the worker harness, the frame runtime, the offline copy and the build steps.",
+  "exports": {
+    "./manifest": "./src/manifest.ts",
+    "./protocol": "./src/protocol.ts",
+    "./policy": "./src/policy.ts",
+    "./worker": "./src/worker.ts",
+    "./frame": "./src/frame.ts",
+    "./shell": "./src/shell.ts",
+    "./ui": "./src/ui.ts",
+    "./boxlayer": "./src/boxlayer.ts",
+    "./zip": "./src/zip.ts",
+    "./imagemath": "./src/imagemath.ts",
+    "./templates": "./src/templates.ts",
+    "./imagetool": "./src/imagetool.ts",
+    "./imagetool.css": "./src/imagetool.css",
+    "./cropmath": "./src/cropmath.ts",
+    "./cropframe": "./src/cropframe.ts",
+    "./cropframe.css": "./src/cropframe.css",
+    "./icons": "./src/frame-icons.ts",
+    "./harden": "./src/harden.ts",
+    "./offline": "./src/offline.ts",
+    "./i18n": "./src/i18n.ts",
+    "./i18n-core": "./src/i18n-core.ts"
+  },
+  "dependencies": {
+    "@phosphor-icons/core": "2.1.1",
+    "@usethiskit/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

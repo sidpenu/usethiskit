@@ -1,0 +1,19 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Remove PDF Metadata's screen. The password row comes from the shared PDF styles. */
+@import '@usethiskit/pdf-engine/workspace.css';
+
+.metawork { display: grid; gap: var(--s-3); }
+.metawork > [hidden] { display: none; }
+.metanotes { display: grid; gap: var(--s-2); }
+.metanotes:empty { display: none; }
+.metafound, .metadone { display: grid; gap: var(--s-3); padding: var(--s-2); }
+.metadone { justify-items: center; }
+.metaname { overflow: hidden; color: var(--ink); font-size: var(--fs-15); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.metahead { color: var(--ink-2); font-size: var(--fs-14); }
+.metalist { display: grid; gap: 1px; margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 0.875rem; background: var(--line); }
+.metalist div { display: grid; grid-template-columns: minmax(7rem, 12rem) minmax(0, 1fr); gap: var(--s-3); padding: var(--s-2) var(--s-3); background: var(--surface); }
+.metalist dt { color: var(--ink-2); font-size: var(--fs-14); }
+.metalist dd { margin: 0; color: var(--ink); font-size: var(--fs-14); font-weight: 600; overflow-wrap: anywhere; }
+.metaactions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.metadone__note { max-width: 38rem; color: var(--ink-2); font-size: var(--fs-14); text-align: center; }
+.metadone__note strong { color: var(--ok); }

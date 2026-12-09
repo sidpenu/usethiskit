@@ -1,0 +1,24 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* JSON Formatter screen. Shared pieces (toolbar, segmented, codearea) are in components.css. */
+
+.jsonwork { display: grid; gap: var(--s-3); }
+.jsonpanes { display: grid; gap: var(--s-3); }
+@media (min-width: 46rem) { .jsonpanes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.jsonpane { display: grid; grid-template-rows: auto 1fr; gap: var(--s-2); min-width: 0; }
+.jsonpane__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-height: 2.25rem; }
+.jsonpane__label { display: flex; align-items: center; min-height: 2.25rem; color: var(--ink); font-size: var(--fs-13); font-weight: 700; }
+.jsonpane .codearea { min-height: 19rem; height: 100%; }
+
+.jsonstatus { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-height: 2.5rem; padding: var(--s-2) var(--s-3); border-radius: 0.875rem; background: var(--bg-soft); color: var(--ink-2); font-size: var(--fs-14); font-weight: 600; }
+.jsonstatus-ok { background: var(--ok-soft); color: var(--ok); }
+.jsonstatus-error { background: var(--bad-soft); color: var(--bad); }
+.jsonstatus__note { flex-basis: 100%; color: var(--ink-2); font-weight: 500; }
+
+.jsonproblem { display: grid; align-content: start; gap: var(--s-3); min-height: 19rem; padding: var(--s-5); border: 1px solid color-mix(in srgb, var(--bad) 26%, transparent); border-radius: 1rem; background: color-mix(in srgb, var(--bad-soft) 55%, #fff); }
+.jsonproblem[hidden] { display: none; }
+.jsonproblem__title { display: flex; align-items: center; gap: var(--s-2); color: var(--bad); font-weight: 700; }
+.jsonproblem__text { color: var(--ink); font-size: var(--fs-16); font-weight: 600; line-height: 1.45; }
+.jsonproblem__code { margin: 0; padding: var(--s-3); overflow-x: auto; border-radius: 0.625rem; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-family: var(--font-mono); font-size: var(--fs-13); line-height: 1.5; }
+.jsonproblem__caret { color: var(--bad); font-weight: 700; }
+.jsonproblem__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.jsonproblem__fixes { color: var(--ink-2); font-size: var(--fs-14); }

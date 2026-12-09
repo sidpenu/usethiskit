@@ -1,0 +1,12 @@
+{
+  "strings": {
+    "Merge PDF": "Объединить PDF",
+    "Drop PDF files here": "Перетащите файлы PDF сюда",
+    "Choose the PDFs to join": "Выберите PDF для объединения",
+    "Add two or more. You can change their order before merging.": "Добавьте два или больше. Порядок можно поменять перед объединением.",
+    "Join several PDFs into one file, in the order you choose.": "Соедините несколько PDF в один файл в нужном порядке.",
+    "Merge PDF files into one, without uploading them": "Объединить PDF в один файл без загрузки в интернет",
+    "Combine PDF files into one document on your own device. Put them in order, name the result and download it. Notes and links are kept. Nothing is uploaded.": "Соедините PDF в один документ на своём устройстве. Расставьте по порядку, назовите и скачайте. Заметки и ссылки сохраняются. Ничего не загружается.",
+    "Join several PDF files into one. They are combined on this device, so contracts, statements and ID scans are never uploaded.": "Соедините несколько PDF в один. Всё происходит на этом устройстве, поэтому договоры, выписки и сканы документов никуда не загружаются."
+  }
+}

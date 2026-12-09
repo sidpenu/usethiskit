@@ -1,0 +1,13 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The page the installed site opens on. See src/views/Apps.astro. This is the same page in every other built language (docs/ARCHITECTURE.md#languages).
+import Apps from '../../../views/Apps.astro';
+import { otherLanguages } from '../../../languages';
+
+export function getStaticPaths() {
+  return otherLanguages.map((l) => ({ params: { lang: l.code } }));
+}
+const { lang } = Astro.params;
+---
+
+<Apps lang={lang!} />

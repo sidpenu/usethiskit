@@ -1,0 +1,10 @@
+{
+  "strings": {
+    "Compress Image": "Сжать картинку",
+    "JPG, PNG or WebP. Move one slider and see how small each picture gets.": "JPG, PNG или WebP. Двигайте один ползунок и смотрите, насколько уменьшается каждая картинка.",
+    "Make photos smaller in file size, and see the saving for each.": "Уменьшайте вес фото и смотрите экономию для каждого.",
+    "Compress images: smaller JPG, PNG and WebP files": "Сжать картинки: лёгкие файлы JPG, PNG и WebP",
+    "Make JPG, PNG and WebP pictures smaller. Move one slider and see the new size and the saving for each picture. Nothing is uploaded.": "Уменьшайте картинки JPG, PNG и WebP. Двигайте ползунок и смотрите новый размер и экономию для каждой. Ничего не загружается.",
+    "Make pictures small enough to email, upload or put on a website. You see the new size and the saving for each one, and your pictures never leave this device.": "Сделайте картинки достаточно лёгкими для почты, загрузки или сайта. Вы видите новый размер и экономию для каждой, а картинки не покидают это устройство."
+  }
+}

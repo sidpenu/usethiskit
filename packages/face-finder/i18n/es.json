@@ -1,0 +1,30 @@
+{
+  "strings": {
+    "{n} MB": "{n} MB",
+    "Find faces": "Buscar caras",
+    "Looks for faces on this device. The first time, the face finder is downloaded from this site, about {size}.": "Busca caras en este dispositivo. La primera vez, el buscador de caras se descarga de este sitio, unos {size}.",
+    "Starting the face finder…": "Iniciando el buscador de caras…",
+    "Looking for faces: part {n} of {count}": "Buscando caras: parte {n} de {count}",
+    "Looking for faces…": "Buscando caras…",
+    "Looks for faces on this device.": "Busca caras en este dispositivo.",
+    "No faces were found. That does not mean there are none. Tap each face in the picture to cover it with an oval.": "No se ha encontrado ninguna cara. Eso no significa que no haya. Toca cada cara de la imagen para taparla con un óvalo.",
+    "No faces were found. That does not mean there are none. Click each face in the picture to cover it with an oval.": "No se ha encontrado ninguna cara. Eso no significa que no haya. Haz clic en cada cara de la imagen para taparla con un óvalo.",
+    "They were already covered.": "Ya estaban tapadas.",
+    "{ovals} added. 1 was already covered.": "Añadido: {ovals}. 1 ya estaba tapada.",
+    "{ovals} added. {n} were already covered.": "Añadido: {ovals}. {n} ya estaban tapadas.",
+    "Each one now has an oval.": "Cada una tiene ahora un óvalo.",
+    "Check the whole picture: small, turned, covered or shadowed faces can be missed. Tap any face it missed to add an oval, and remove an oval that is not on a face.": "Revisa toda la imagen: se pueden escapar caras pequeñas, giradas, tapadas o en sombra. Toca cualquier cara que falte para añadir un óvalo, y quita un óvalo que no esté sobre una cara.",
+    "Check the whole picture: small, turned, covered or shadowed faces can be missed. Click any face it missed to add an oval, and remove an oval that is not on a face.": "Revisa toda la imagen: se pueden escapar caras pequeñas, giradas, tapadas o en sombra. Haz clic en cualquier cara que falte para añadir un óvalo, y quita un óvalo que no esté sobre una cara.",
+    "Found {faces}.": "Encontradas: {faces}."
+  },
+  "plurals": {
+    "oval": {
+      "one": "{n} óvalo",
+      "other": "{n} óvalos"
+    },
+    "face": {
+      "one": "{n} cara",
+      "other": "{n} caras"
+    }
+  }
+}

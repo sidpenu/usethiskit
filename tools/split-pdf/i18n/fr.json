@@ -1,0 +1,11 @@
+{
+  "strings": {
+    "Split PDF": "Diviser un PDF",
+    "Choose a PDF to split": "Choisissez le PDF à diviser",
+    "Pick pages to pull out, or split the whole file into parts.": "Choisissez des pages à extraire, ou divisez tout le fichier en parties.",
+    "Pull out the pages you need, or split a PDF into several files.": "Extrayez les pages utiles, ou divisez un PDF en plusieurs fichiers.",
+    "Split PDF: extract pages or split into separate files": "Diviser un PDF : extraire des pages ou séparer en fichiers",
+    "Extract pages from a PDF, save every page as its own file, or split it every few pages. It runs on your own device and nothing is uploaded.": "Extrayez des pages d’un PDF, enregistrez chaque page à part, ou divisez-le toutes les quelques pages. Tout se fait sur votre appareil, rien n’est envoyé.",
+    "Take out the pages you need as a new PDF, or split one PDF into several. It all happens on this device.": "Sortez les pages utiles dans un nouveau PDF, ou divisez un PDF en plusieurs. Tout se passe sur cet appareil."
+  }
+}

@@ -1,0 +1,20 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Protect PDF's screen. The password row and its input come from the shared PDF styles. */
+@import '@usethiskit/pdf-engine/workspace.css';
+
+.lockwork { display: grid; gap: var(--s-3); }
+.lockwork > [hidden] { display: none; }
+.locknotes { display: grid; gap: var(--s-2); }
+.locknotes:empty { display: none; }
+.lockform, .lockdone { display: grid; gap: var(--s-3); padding: var(--s-2); }
+.lockdone { justify-items: center; }
+.lockname { overflow: hidden; color: var(--ink); font-size: var(--fs-15); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.lockhead { color: var(--ink-2); font-size: var(--fs-14); }
+.lockfield { display: grid; gap: var(--s-1); max-width: 24rem; }
+.lockfield label { color: var(--ink); font-size: var(--fs-14); font-weight: 600; }
+.lockfield .pwrow__input { max-width: none; width: 100%; }
+.lockstate { min-height: 1.5rem; color: var(--ink-2); font-size: var(--fs-14); }
+.lockstate.is-bad { color: var(--bad); font-weight: 600; }
+.lockactions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.lockdone__note { max-width: 38rem; color: var(--ink-2); font-size: var(--fs-14); text-align: center; }
+.lockdone__note strong { color: var(--ok); }

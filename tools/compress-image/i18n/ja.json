@@ -1,0 +1,10 @@
+{
+  "strings": {
+    "Compress Image": "画像圧縮",
+    "JPG, PNG or WebP. Move one slider and see how small each picture gets.": "JPG、PNG、WebP に対応。スライダーを動かすだけで、各画像がどこまで小さくなるかわかります。",
+    "Make photos smaller in file size, and see the saving for each.": "写真のファイルサイズを小さくし、1枚ごとの削減量を表示します。",
+    "Compress images: smaller JPG, PNG and WebP files": "画像圧縮：JPG・PNG・WebP を軽く",
+    "Make JPG, PNG and WebP pictures smaller. Move one slider and see the new size and the saving for each picture. Nothing is uploaded.": "JPG、PNG、WebP の画像を軽くします。スライダーを動かすと、新しいサイズと削減量が画像ごとにわかります。アップロードなし。",
+    "Make pictures small enough to email, upload or put on a website. You see the new size and the saving for each one, and your pictures never leave this device.": "メールやアップロード、ウェブサイトに使えるくらいまで画像を軽くします。画像ごとに新しいサイズと削減量がわかり、画像はこの端末から出ません。"
+  }
+}

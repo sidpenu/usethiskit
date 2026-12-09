@@ -1,0 +1,25 @@
+{
+  "strings": {
+    "Protect PDF": "Защитить PDF",
+    "Lock it with a password, or remove the password from a PDF you can open.": "Поставьте пароль или снимите его с PDF, который вы можете открыть.",
+    "Lock this PDF": "Защитить этот PDF",
+    "Type the password twice.": "Введите пароль дважды.",
+    "They match. A longer password, such as four words, is much harder to guess.": "Совпадают. Длинный пароль, например из четырёх слов, угадать гораздо труднее.",
+    "They match.": "Совпадают.",
+    "Choose the password that will be needed to open the copy.": "Выберите пароль, который понадобится, чтобы открыть копию.",
+    "The file and the password stay on this device.": "Файл и пароль остаются на этом устройстве.",
+    "Remove the password": "Снять пароль",
+    "This PDF is locked, and you opened it with its password. You can save a copy that opens without one.": "Этот PDF защищён, и вы открыли его паролем. Можно сохранить копию, которая открывается без пароля.",
+    "Anyone who gets the unlocked copy can read it. Keep it somewhere safe.": "Копию без пароля прочитает любой, кто её получит. Храните её в надёжном месте.",
+    "Your locked PDF is ready": "Ваш защищённый PDF готов",
+    "Your unlocked PDF is ready": "Ваш PDF без пароля готов",
+    "The saved copy was opened again and checked: it refuses a wrong password and opens with yours.": "Сохранённую копию снова открыли и проверили: она не открывается с неверным паролем и открывается с вашим.",
+    "A forgotten password cannot be recovered, so keep your original PDF. Send the password separately from the file.": "Забытый пароль восстановить нельзя, поэтому сохраните исходный PDF. Отправляйте пароль отдельно от файла.",
+    "The saved copy was opened again and checked: it opens without a password.": "Сохранённую копию снова открыли и проверили: она открывается без пароля.",
+    "Anyone who gets it can read it.": "Её прочитает любой, кто её получит.",
+    "Lock a PDF with a password, or remove the password from one.": "Поставьте на PDF пароль или снимите его.",
+    "Protect a PDF with a password, or remove the password": "Защитить PDF паролем или снять пароль",
+    "Lock a PDF so it cannot be opened without a password, or remove the password from one you can open. The file and the password never leave your device.": "Защитите PDF, чтобы его нельзя было открыть без пароля, или снимите пароль с того, который можете открыть. Файл и пароль не покидают ваше устройство.",
+    "Lock a PDF with a password before you send it, or take the password off one you can already open. The file and the password never leave this device.": "Поставьте пароль на PDF перед отправкой или снимите его с файла, который уже можете открыть. Файл и пароль не покидают это устройство."
+  }
+}

@@ -1,0 +1,253 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The screen shared by the PDF tools (workspace.ts). Shared pieces such as
+   buttons, the drop zone and the result card are in packages/ui. */
+
+.pdfwork { display: grid; gap: var(--s-3); }
+.pdfwork > .notice, .pdfwork > .pwrow { margin: 0; }
+
+/* ---------- top bar: what is open, and the actions for the whole file ---------- */
+.pdfbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-1) 0; }
+.pdfbar__summary { display: grid; gap: 0.125rem; min-width: 0; flex: 1 1 11rem; margin-right: auto; }
+.pdfbar__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pdfbar__summary small { margin: 0; }
+
+.pdflegend { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: 0 var(--s-1); }
+.pdflegend li { display: inline-flex; align-items: center; gap: 0.375rem; max-width: 100%; padding: 0.25rem 0.625rem 0.25rem 0.25rem; border-radius: 999px; background: var(--bg-soft); font-size: var(--fs-13); color: var(--ink-2); }
+.pdflegend__letter { display: grid; place-items: center; flex: none; min-width: 1.375rem; height: 1.375rem; padding: 0 0.25rem; border-radius: 999px; background: var(--fam-ink, var(--ink)); color: #fff; font-size: var(--fs-11); font-weight: 800; }
+.pdflegend__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 14rem; font-weight: 600; color: var(--ink); }
+.pdflegend small { color: var(--ink-3); white-space: nowrap; }
+
+/* ---------- choices for the whole file ---------- */
+.pdfoptions { display: grid; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: 1rem; background: var(--bg-soft); }
+.pdfoptions__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); min-width: 0; }
+.pdfoptions__label { color: var(--ink); font-size: var(--fs-13); font-weight: 700; white-space: nowrap; }
+.pdfoptions__help { flex-basis: 100%; color: var(--ink-3); font-size: var(--fs-13); line-height: 1.4; }
+.pdfoptions__help.is-bad { color: var(--bad); font-weight: 600; }
+.pdfoptions .segmented { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); flex-wrap: wrap; border-radius: 1.25rem; }
+.pdfoptions .segmented__item[aria-pressed='true'] { background: var(--ink); color: #fff; box-shadow: none; }
+.pdfrange { display: flex; align-items: center; gap: var(--s-2); flex: 1 1 15rem; min-width: 0; max-width: 30rem; }
+.pdfrange__input, .pdfnumber, .pwrow__input {
+  min-width: 0;
+  height: 2.5rem;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  /* 16px stops iPhones from zooming the page when the box is tapped. */
+  font-size: 16px;
+}
+.pdfrange__input { flex: 1; }
+.pdfrange__input[aria-invalid='true'] { border-color: var(--bad); }
+.pdfrange__input:hover, .pdfnumber:hover, .pwrow__input:hover { border-color: var(--ink-3); }
+.pdfnumber { width: 4.75rem; text-align: center; }
+.pdfevery { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--ink-2); font-size: var(--fs-14); font-weight: 600; }
+
+.pdfmoving { align-items: center; background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.pdfmoving > span { flex: 1; }
+
+/* ---------- a file that needs its password ---------- */
+.pwrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); padding: var(--s-3) var(--s-4); border-radius: 0.875rem; background: var(--warn-soft); }
+.pwrow .tile { background: var(--surface); color: var(--warn); }
+.pwrow__text { flex: 1 1 14rem; min-width: 0; color: var(--ink); font-size: var(--fs-14); line-height: 1.45; overflow-wrap: anywhere; }
+.pwrow__input { flex: 1 1 9rem; max-width: 16rem; }
+
+/* ---------- merge: one row per file ---------- */
+.pdfbody { border-radius: 1rem; transition: background var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
+.pdfbody.is-over { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); }
+.filerow { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+.filerow__order { display: grid; place-items: center; width: 1.75rem; color: var(--ink-3); font-size: var(--fs-13); font-weight: 700; }
+.filerow__text { min-width: 0; }
+.filerow[draggable='true'] { cursor: grab; }
+.filerow.is-dragging, .pagecard.is-dragging { opacity: 0.4; }
+.filerow.is-target { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+@media (max-width: 26rem) {
+  .filerow { gap: var(--s-2); }
+  .filerow > .tile { display: none; }
+  .filerow { grid-template-columns: auto minmax(0, 1fr) auto; }
+}
+
+/* ---------- every other tool: one card per page ---------- */
+.pagegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: var(--s-3); padding: var(--s-1); }
+@media (min-width: 40rem) { .pagegrid { grid-template-columns: repeat(auto-fill, minmax(8.25rem, 1fr)); gap: var(--s-4); } }
+/* Cards that carry their own buttons need room for three 44 px targets. */
+.pdfwork-organize .pagegrid, .pdfwork-insert .pagegrid, .pdfwork-from-images .pagegrid { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+.pagegrid.has-slots { padding-inline: 1.125rem; }
+/* Phones: three pages across when a page is one big button, two when each card carries its own buttons.
+   Fixed counts, so the layout does not jump when the + buttons appear. */
+@media (max-width: 30rem) {
+  .pagegrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+  .pdfwork-organize .pagegrid, .pdfwork-insert .pagegrid, .pdfwork-from-images .pagegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pagegrid.has-slots { padding-inline: 0.875rem; }
+}
+
+.pagecard { position: relative; display: grid; align-content: start; gap: 0.125rem; min-width: 0; }
+.pagecard__main {
+  position: relative;
+  display: grid;
+  gap: 0.375rem;
+  width: 100%;
+  padding: 0.375rem 0.375rem 0.5rem;
+  border: 1.5px solid var(--line);
+  border-radius: 0.875rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+button.pagecard__main { cursor: pointer; }
+button.pagecard__main:hover { border-color: var(--ink-3); }
+.pagecard__face { position: relative; display: block; aspect-ratio: 1; border-radius: 0.5rem; background: var(--bg-soft); overflow: hidden; }
+.pagecard__img {
+  position: absolute;
+  inset: 7%;
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(11, 21, 51, 0.22));
+  transition: transform var(--dur-2) var(--ease), opacity var(--dur-1) var(--ease);
+}
+.pagecard__img[hidden] { display: none; }
+.pagecard__img[data-turn='90'] { transform: rotate(90deg); }
+.pagecard__img[data-turn='180'] { transform: rotate(180deg); }
+.pagecard__img[data-turn='270'] { transform: rotate(270deg); }
+.pagecard__blank { position: absolute; inset: 14% 22%; display: grid; place-items: center; border: 1.5px dashed var(--line-strong); border-radius: 0.25rem; background: var(--surface); color: var(--ink-3); font-size: var(--fs-12); font-weight: 600; }
+.pagecard__label { color: var(--ink-2); font-size: var(--fs-12); font-weight: 700; line-height: 1.2; }
+.pagecard__badge { position: absolute; top: 0.625rem; right: 0.625rem; display: none; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--action); color: var(--action-ink); box-shadow: var(--shadow-1); }
+.pagecard.is-marked .pagecard__badge, .pagecard.is-turned .pagecard__badge { display: grid; }
+.pagecard.is-turned .pagecard__badge { background: var(--surface); color: var(--ink); }
+
+.pagecard.is-marked .pagecard__main { border-color: var(--action); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--action); }
+.pagecard.is-marked .pagecard__label { color: var(--ink); }
+.pdfwork-delete .pagecard.is-marked .pagecard__main { border-color: var(--bad); background: var(--bad-soft); box-shadow: 0 0 0 1px var(--bad); }
+.pdfwork-delete .pagecard.is-marked .pagecard__img { opacity: 0.4; }
+.pdfwork-delete .pagecard.is-marked .pagecard__badge { background: var(--bad); color: #fff; }
+.pdfwork-delete .pagecard.is-marked .pagecard__label { color: var(--bad); text-decoration: line-through; }
+
+.pagecard__tools { display: flex; justify-content: center; min-height: var(--tap); }
+.pagecard__tools .iconbtn { flex: 0 1 var(--tap); width: auto; min-width: 2.25rem; height: var(--tap); }
+.pagecard__tools .btn { align-self: center; }
+.pagecard[draggable='true'] .pagecard__main { cursor: grab; }
+.pagecard.is-target .pagecard__main { border-color: var(--accent); box-shadow: -4px 0 0 0 var(--accent); }
+.pagecard.is-moving .pagecard__main { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); }
+.pagegrid.is-placing .pagecard:not(.is-moving) .pagecard__tools { visibility: hidden; }
+
+/* The round button in the gap before a page: "add here" or "move it here". */
+.pagecard__slot {
+  position: absolute;
+  z-index: 2;
+  top: calc(50% - var(--tap) / 2);
+  left: 0;
+  transform: translate(calc(-50% - var(--s-3) / 2), -50%);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--action);
+  color: var(--action-ink);
+  box-shadow: var(--shadow-1);
+  transition: transform var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+@media (min-width: 40rem) { .pagecard__slot { transform: translate(calc(-50% - var(--s-4) / 2), -50%); } }
+/* A larger area to press than the circle that is drawn. */
+.pagecard__slot::after { content: ''; position: absolute; inset: -0.5rem; }
+.pagecard__slot:hover { background: var(--action-hover); }
+.pagegrid.is-placing .pagecard__slot { background: var(--accent); color: #fff; }
+
+.pagecard__endslot {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.375rem;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: var(--s-3);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 0.875rem;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.pagecard__endslot:hover { border-color: var(--ink-3); background: var(--bg-soft); color: var(--ink); }
+.pagegrid.is-placing .pagecard__endslot { border-color: var(--accent); color: var(--accent-ink); }
+
+.pagecard-insert { align-content: center; justify-items: stretch; gap: var(--s-2); padding: var(--s-3); border: 1.5px solid var(--action); border-radius: 0.875rem; background: var(--accent-soft); }
+.pagecard__inserttitle { color: var(--ink); font-size: var(--fs-13); font-weight: 700; text-align: center; }
+.pagecard-insert .btn { width: 100%; padding-inline: var(--s-2); }
+
+/* ---------- foot: the file name and the main action ---------- */
+.pdffoot { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3) var(--s-4); margin-top: var(--s-1); padding: var(--s-4) var(--s-1) var(--s-1); border-top: 1px solid var(--line); }
+.pdffoot .field { flex: 1 1 14rem; }
+.pdffoot__hint { flex: 1 1 12rem; align-self: center; color: var(--ink-3); font-size: var(--fs-14); line-height: 1.4; text-align: right; }
+.pdffoot__hint:empty { flex-basis: 0; }
+.pdffoot .field input { font-size: 16px; width: 100%; }
+@media (max-width: 40rem) {
+  .pdffoot .field { max-width: none; flex-basis: 100%; }
+  .pdffoot__hint { flex-basis: 100%; text-align: left; }
+  .pdffoot .btn-primary { width: 100%; }
+}
+
+/* ---------- several results ---------- */
+.outlist { display: grid; gap: var(--s-2); }
+.outrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--s-2) var(--s-3); padding: var(--s-1) var(--s-1) var(--s-1) var(--s-2); border: 1px solid var(--line); border-radius: 0.875rem; background: var(--surface); }
+.outrow__text { min-width: 0; }
+.outrow-more { display: block; padding: var(--s-3) var(--s-4); color: var(--ink-3); font-size: var(--fs-14); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pagecard__img, .pagecard__main, .pagecard__slot { transition: none; }
+}
+
+@media (pointer: coarse) {
+  .pdfrange__input, .pdfnumber, .pwrow__input { height: var(--tap); }
+  .pagecard__slot { width: 2rem; height: 2rem; }
+  .pagecard__slot::after { inset: -0.5rem; }
+}
+
+/* With a mouse, a page is moved by dragging it, so the Move button would only be clutter. It stays
+   for touch screens, and it appears for anyone who reaches it with the keyboard. */
+@media (hover: hover) and (pointer: fine) {
+  .pagecard[draggable='true'] .pagecard__tools [data-act='move']:not(:focus-visible) { position: absolute; opacity: 0; pointer-events: none; }
+  .pagecard[draggable='true'] { cursor: grab; }
+}
+
+/* ---------- PDF Studio: the "Before you save" panel ---------- */
+/* Dragging a page with a finger: the handle must not scroll the screen, and a copy of the page follows the finger. */
+.pagecard__tools [data-act='move'] { touch-action: none; }
+.pagecard__ghost { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; padding: var(--s-1); border-radius: 0.75rem; background: var(--surface); box-shadow: var(--shadow-2, 0 8px 24px rgba(17, 24, 39, 0.2)); opacity: 0.9; }
+.pagecard__ghost > * { width: 100%; }
+.pdftouchhint { display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-1); color: var(--ink-2); font-size: var(--fs-13); line-height: 1.35; }
+.pdftouchhint .icon { flex: none; }
+
+.studiofinish { display: grid; gap: var(--s-2); margin-top: var(--s-4); padding: var(--s-4); border-radius: 1rem; background: var(--bg-soft); }
+.studiofinish__title { color: var(--ink); font-size: var(--fs-16); font-weight: 800; }
+.studiofinish__lead { color: var(--ink-2); font-size: var(--fs-14); }
+.studiostep { display: grid; gap: 0.125rem; padding: var(--s-2) var(--s-3); border-radius: 0.875rem; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.studiostep .check { font-size: var(--fs-15); font-weight: 700; }
+.studiostep__help { padding-left: 1.75rem; color: var(--ink-2); font-size: var(--fs-13); line-height: 1.4; }
+.studiostep__body { display: grid; gap: var(--s-2); padding: var(--s-2) 0 var(--s-2) 1.75rem; }
+.studiostep__body[hidden] { display: none; }
+.studiostep__body .studiostep__help { padding-left: 0; }
+.studioslider { width: 100%; height: var(--tap); margin: 0; accent-color: var(--accent); cursor: pointer; }
+.studioslider__wrap { display: grid; gap: 0.125rem; }
+.studioslider__ends { display: flex; justify-content: space-between; color: var(--ink-2); font-size: var(--fs-13); }
+.studiosize { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-height: 2rem; color: var(--ink); }
+.studiosize__note { color: var(--ink-2); font-size: var(--fs-14); }
+.studiosize strong { font-size: 1.375rem; font-weight: 800; line-height: 1.1; }
+.studiosize__saved { padding: 0.125rem 0.625rem; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-size: var(--fs-14); font-weight: 700; }
+.studiosize__saved.is-none { background: var(--warn-soft); color: var(--warn); }
+.studiopreview { display: grid; gap: var(--s-2); margin-top: var(--s-3); padding: var(--s-4); border-radius: 1rem; background: var(--bg-soft); }
+.studiopreview[hidden] { display: none; }
+.studiopreview__title { color: var(--ink); font-size: var(--fs-16); font-weight: 800; }
+.studiopreview__meta { color: var(--ink-2); font-size: var(--fs-14); }
+.studiopreview__where { min-width: 6.5rem; color: var(--ink); font-size: var(--fs-14); font-weight: 600; text-align: center; }
+.studiopreview__page { display: block; justify-self: center; max-width: 100%; width: auto; height: auto; max-height: 40rem; background: #fff; box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-1); }
+.studiopreview__page:not([src]) { display: none; }
+.studiopw { display: grid; gap: var(--s-2); max-width: 24rem; }
+.studiopw .pwrow__input { max-width: none; width: 100%; }
+.studiodone { display: grid; gap: var(--s-1); max-width: 38rem; margin: var(--s-3) auto 0; padding-left: 1.25rem; color: var(--ink-2); font-size: var(--fs-14); line-height: 1.45; text-align: left; }

@@ -1,0 +1,137 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Credits and source: the licence of UseThisKit, where its source code is, and every third-party part
+// the site sends to a browser. The list is read from third-party/inventory.json when the site is built,
+// so it cannot drift from the inventory (docs/LICENSING.md). The full notices are served at
+// /licenses/third-party-notices.txt, made from the same inventory by packages/tool-sdk/src/notices.mjs.
+import Base from '../layouts/Base.astro';
+import { useLang } from '../i18n';
+import { toolsFor } from '../lib/tools';
+import { commit, sourceUrl } from '../lib/source';
+import { site } from '../site';
+import inventory from '../../../../third-party/inventory.json';
+import noticeText from '../../../../NOTICE?raw';
+
+interface Props {
+  lang: string;
+}
+const { lang } = Astro.props;
+const { t } = useLang(lang);
+
+interface Part {
+  name: string;
+  version?: string;
+  license: string;
+  source: string;
+  onlyWhenUsed?: string;
+  bundled?: { libraries: Bundled[]; fonts: Bundled[] };
+  correspondingSource?: { mupdf: string; wrapper: string };
+}
+interface Bundled {
+  name: string;
+  license: string;
+  source: string;
+  notice: string;
+}
+const shipped = inventory.shipped as Part[];
+/** The first web address in a source field, which may also hold notes. */
+const firstUrl = (text: string) => text.match(/https?:\/\/[^\s;),]+/)?.[0] ?? '';
+
+// Which tools use each part, from the tools' own manifests (their `credits`).
+const usedBy = new Map<string, string[]>();
+for (const tool of toolsFor(lang)) {
+  for (const c of tool.manifest.credits) {
+    const key = shipped.find((p) => p.name.toLowerCase().startsWith(c.name.toLowerCase().split(' ')[0]))?.name;
+    if (key) usedBy.set(key, [...(usedBy.get(key) ?? []), tool.manifest.name]);
+  }
+}
+const engine = shipped.find((p) => p.bundled);
+const astro = inventory.buildAndTest.find((p) => p.package === 'astro');
+// Our copyright line, as written in NOTICE: one source for the page, the notices file and the repository.
+const copyright = noticeText.split(/\r?\n/).find((line) => line.startsWith('Copyright (C) '));
+if (!copyright) throw new Error('NOTICE has no line starting "Copyright (C) "');
+---
+
+<Base
+  title={`${t('Open source and credits')} | ${site.name}`}
+  description={t("UseThisKit is free software built on other people's open-source work. These are the projects it uses, and their licences.")}
+  path="/open-source/"
+  lang={lang}
+>
+  <div class="wrap">
+    <header class="pagehead">
+      <h1 class="h1">{t('Open source and credits')}</h1>
+      <p class="lead">{t('UseThisKit is free software, built on the work of people who share theirs. This page names them.')}</p>
+    </header>
+
+    <div class="a-tool__body mt-lg">
+      <article class="prose">
+        <h2>{t("UseThisKit's own code")}</h2>
+        <p>{t('UseThisKit is free software under the GNU Affero General Public License, version 3 or any later version. You may use, study, share and change it. Anyone who runs a changed copy for other people must share their changes in the same way.')}</p>
+        <p lang="en">{copyright}.</p>
+        <p>{t('Like all software under this licence, the code itself comes with no warranty.')} <a href="/licenses/agpl-3.0.txt">{t('Read the licence')}</a> · <a href="/licenses/notice.txt">{t('Copyright notice')}</a></p>
+
+        <h2 id="source">{t('Source code')}</h2>
+        {
+          sourceUrl ? (
+            <p>
+              {t('The source code of the version of the site you are using:')} <a href={sourceUrl}>{sourceUrl.replace('https://', '')}</a>
+              {commit && <span> ({t('version {version}', { version: commit.slice(0, 12) })})</span>}
+            </p>
+            <p>{t('It includes everything needed to build the site, and the list of every part below with its exact version.')}</p>
+          ) : (
+            <p>{t('The source code will be published together with the first public release.')}</p>
+          )
+        }
+        {
+          engine?.correspondingSource && (
+            <p>
+              {t('The PDF engine, MuPDF, is published by Artifex Software. Its source code:')} <a href={engine.correspondingSource.mupdf.split(' ')[0]} rel="noopener">MuPDF {engine.version}</a>, <a href={engine.correspondingSource.wrapper} rel="noopener">MuPDF.js</a>.
+            </p>
+          )
+        }
+
+        <h2>{t('Made with the work of others')}</h2>
+        <p>{t('Each of these parts keeps its own licence. The full notices and licence texts are in one file:')} <a href="/licenses/third-party-notices.txt">{t('Notices and licences')}</a>.</p>
+        <ul>
+          {
+            shipped.map((p) => (
+              <li>
+                <a href={firstUrl(p.source)} rel="noopener">{p.name}</a>
+                {p.version && !p.version.includes(' ') ? ` ${p.version}` : ''}, {p.license}.
+                {usedBy.has(p.name) && <> {t('Used by {tools}.', { tools: usedBy.get(p.name)!.join(', ') })}</>}
+                {p.onlyWhenUsed && <> {t('Sent to your device only when you use it.')}</>}
+              </li>
+            ))
+          }
+          {
+            astro && (
+              <li>
+                <a href={astro.source} rel="noopener">{astro.name}</a>, {astro.license}. {t('Builds the pages')}.
+              </li>
+            )
+          }
+        </ul>
+
+        {
+          engine?.bundled && (
+            <>
+              <h3>{t('Inside the PDF engine')}</h3>
+              <p>{t('MuPDF is built with these libraries and fonts. Their notices are in English, as their authors wrote them.')}</p>
+              <ul>
+                {[...engine.bundled.libraries, ...engine.bundled.fonts].map((b) => (
+                  <li>
+                    <a href={firstUrl(b.source)} rel="noopener">{b.name}</a>, {b.license}. <span lang="en">{b.notice}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+
+        <h2>{t('How a tool is built')}</h2>
+        <p>{t('Each tool is one small folder: a description, the processing code, the screen, the page text and the tests. The processing code runs in a sealed box that the browser keeps off the network, so a tool can be reviewed on its own.')}</p>
+      </article>
+    </div>
+  </div>
+</Base>

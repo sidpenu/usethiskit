@@ -1,0 +1,54 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// A page that lists every tool for one kind of file, in one language: the same shelf of icons as
+// All tools.
+import { useLang } from '../i18n';
+import Base from '../layouts/Base.astro';
+import { site, type FamilyInfo } from '../site';
+import Icon from './Icon.astro';
+import ToolShelf from './ToolShelf.astro';
+
+interface Props {
+  family: FamilyInfo;
+  lang?: string;
+}
+const { family, lang = 'en' } = Astro.props;
+const { t, href } = useLang(lang);
+const path = `/${family.hub}/`;
+const name = t(family.name);
+const heading = t('{family} tools', { family: name });
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t('Home'), item: site.url + href('/') },
+      { '@type': 'ListItem', position: 2, name: heading, item: site.url + href(path) },
+    ],
+  },
+];
+---
+
+<Base title={`${t('Free {family} tools that never upload your files', { family: name })} | ${site.name}`} description={t(family.intro)} path={path} lang={lang} active="tools" jsonLd={jsonLd}>
+  <div class="wrap" data-family={family.id}>
+    <nav class="crumbs a-tool__crumbs pt-sm" aria-label={t('Breadcrumb')}>
+      <a href={href('/')}>{t('Home')}</a>
+      <Icon name="caret-right" weight="bold" size={12} />
+      <span aria-current="page">{heading}</span>
+    </nav>
+    <header class="pagehead pagehead--hub">
+      <div class="headrow">
+        <span class="tile tile-lg"><Icon name={family.icon} weight="duotone" size={28} /></span>
+        <h1 class="h1">{heading}</h1>
+      </div>
+      <p class="lead">{t(family.intro)}</p>
+      <ul class="promisechips promisechips--start" aria-label={t('Our promise')}>
+        <li class="chip chip-ok"><Icon name="lock-simple" weight="fill" size={13} />{t('Files never leave your device')}</li>
+        <li class="chip">{t('No sign-up')}</li>
+        <li class="chip">{t('Free forever')}</li>
+      </ul>
+    </header>
+
+    <ToolShelf lang={lang} families={[family]} />
+  </div>
+</Base>

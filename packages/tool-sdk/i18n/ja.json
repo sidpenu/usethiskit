@@ -1,0 +1,182 @@
+{
+  "strings": {
+    "Covered part": "隠した部分",
+    "{noun} {n} of {count}. Arrow keys move it. Shift with an arrow key changes its size. Delete removes it.": "{noun} {n}/{count}。矢印キーで移動、Shift と矢印キーで大きさを変更、Delete で削除します。",
+    "The part to keep. Arrow keys move it. Plus and minus make it larger or smaller.": "残す部分です。矢印キーで移動、プラスとマイナスで大きさを変えられます。",
+    "Frame size": "枠の大きさ",
+    "The tool stopped unexpectedly. Reload the page and try again.": "ツールが予期せず止まりました。ページを読み込み直して、もう一度お試しください。",
+    "Cancelled.": "キャンセルしました。",
+    "B": "B",
+    "KB": "KB",
+    "MB": "MB",
+    "GB": "GB",
+    "Best quality. The difference cannot be seen.": "最高画質。違いは見えません。",
+    "High quality.": "高画質。",
+    "Good quality. Fine for websites and email.": "標準画質。ウェブサイトやメールに十分です。",
+    "Lower quality. Fine for small pictures.": "低めの画質。小さな画像なら十分です。",
+    "Smallest file. Blocks and smudges can show.": "最小サイズ。ブロック状のノイズやにじみが出ることがあります。",
+    "Your pictures": "あなたの画像",
+    "Download all": "すべてダウンロード",
+    "Drop pictures here": "ここに画像をドロップ",
+    "Choose pictures": "画像を選ぶ",
+    "Add more pictures": "画像を追加",
+    "Start again": "最初からやり直す",
+    "Made on your device. Nothing was uploaded.": "お使いの端末で作成しました。何もアップロードしていません。",
+    "Your picture. The bright part inside the frame is what will be saved.": "あなたの画像です。枠の中の明るい部分が保存されます。",
+    "Download": "ダウンロード",
+    "Share": "共有",
+    "Drag the frame to the part you want to keep. The slider makes it larger or smaller.": "残したい部分に枠を動かしてください。スライダーで大きさを変えられます。",
+    "Drag the frame to the part you want to keep. Drag its corner or use the slider to make it larger or smaller.": "残したい部分に枠を動かしてください。角をドラッグするか、スライダーで大きさを変えられます。",
+    "Choose another picture": "別の画像を選ぶ",
+    "Custom size, for one picture or many": "サイズを指定（1枚でも複数でも）",
+    "Choose a size": "サイズを選ぶ",
+    "\"{name}\" could not be opened as a picture. It takes JPG, PNG and WebP.": "「{name}」を画像として開けませんでした。使えるのは JPG、PNG、WebP です。",
+    "Working…": "処理中…",
+    "The browser could not write this picture.": "ブラウザーがこの画像を作れませんでした。",
+    "The part in the frame has {have} dots, fewer than the {want} this size asks for. It will be saved at {size}, because a picture is never made larger.": "枠の中は {have} ピクセルで、このサイズに必要な {want} より少なめです。画像を拡大することはないので、{size} で保存します。",
+    "This picture could not be made.": "この画像を作れませんでした。",
+    "Longest side, in dots": "長い辺（ピクセル）",
+    "Percent of the original size": "元のサイズに対する割合",
+    "{n} dots": "{n} ピクセル",
+    "{n} percent": "{n} パーセント",
+    "By size": "サイズで指定",
+    "By percent": "割合で指定",
+    "How to set the new size": "新しいサイズの決め方",
+    "{step} of 100. {words}": "100 のうち {step}。{words}",
+    "Compress how much?": "どのくらい圧縮しますか？",
+    "Best quality": "画質優先",
+    "Smallest file": "サイズ優先",
+    "Save as": "保存形式",
+    "Kind of picture to save": "保存する画像の形式",
+    "\"{name}\" is not a picture this tool takes, so it was not added. It takes JPG, PNG and WebP.": "「{name}」はこのツールで扱えない画像のため、追加しませんでした。使えるのは JPG、PNG、WebP です。",
+    "A size from the list works on one picture at a time, so only \"{name}\" was opened.": "リストのサイズは1枚ずつしか使えないため、「{name}」だけを開きました。",
+    "The browser could not write this picture. It may be too large.": "ブラウザーがこの画像を作れませんでした。大きすぎるのかもしれません。",
+    "\"{name}\" could not be opened as a picture.": "「{name}」を画像として開けませんでした。",
+    "Remove {name} from the list": "{name} をリストから外す",
+    "{n}% smaller": "{n}% 小さく",
+    "Download {name}": "{name} をダウンロード",
+    "Share {name}": "{name} を共有",
+    "These pictures are already this size or smaller. Set a smaller size.": "これらの画像はすでにこのサイズ以下です。もっと小さいサイズを指定してください。",
+    "None of these pictures got smaller at this step.": "この設定では、どの画像も小さくなりませんでした。",
+    "Social": "SNS",
+    "Screens": "画面",
+    "Instagram square": "Instagram 正方形",
+    "Instagram tall": "Instagram 縦長",
+    "Story": "ストーリーズ",
+    "YouTube thumbnail": "YouTube サムネイル",
+    "HD screen": "HD 画面",
+    "Full HD screen": "フル HD 画面",
+    "Our promise": "私たちの約束",
+    "Never uploaded": "アップロードなし",
+    "No account": "登録不要",
+    "Free forever": "ずっと無料",
+    "Something went wrong. Please try again.": "問題が起きました。もう一度お試しください。",
+    "Something went wrong inside the tool: {detail}": "ツールの中で問題が起きました：{detail}",
+    "Choose a PDF": "PDF を選ぶ",
+    "Rectangle": "四角形",
+    "Oval": "楕円",
+    "Add a box": "枠を追加",
+    "Remove box": "枠を削除",
+    "Shape of the next box": "次の枠の形",
+    "Stays on this device. Never uploaded.": "この端末の中だけで処理。アップロードしません。",
+    "Change the boxes": "枠を変更する",
+    "Drop a PDF here": "ここに PDF をドロップ",
+    "Previous": "前へ",
+    "Previous page": "前のページ",
+    "Next": "次へ",
+    "Next page": "次のページ",
+    "Choose another PDF": "別の PDF を選ぶ",
+    "Page {n} of {count}": "{n} / {count} ページ",
+    "Result": "結果",
+    "Copy": "コピー",
+    "Open file": "ファイルを開く",
+    "Example": "例",
+    "Clear": "クリア",
+    "Your JSON": "あなたの JSON",
+    "Paste JSON here, or open a file": "ここに JSON を貼り付けるか、ファイルを開いてください",
+    "Paste JSON on the left, or open a file. The result appears as you type.": "左に JSON を貼り付けるか、ファイルを開いてください。入力するとすぐに結果が出ます。",
+    "Copied": "コピーしました",
+    "Select and copy": "選択してコピーしてください",
+    "Remove all on this page": "このページの分をすべて削除",
+    "Page {n} of {name}": "{name} の {n} ページ目",
+    "Page {n} of the PDF": "PDF の {n} ページ目",
+    "Your PDF is ready": "PDF ができました",
+    "Choose PDF files": "PDF ファイルを選ぶ",
+    "Password": "パスワード",
+    "Getting this tool ready": "ツールを準備中",
+    "Getting the face finder ready": "顔検出を準備中",
+    "{loaded} of {total} MB": "{total} MB 中 {loaded} MB",
+    "This happens once. After that it works without the internet, until you clear this site’s data in your browser.": "これは1回だけです。そのあとは、ブラウザーでこのサイトのデータを消すまで、インターネットなしで動きます。",
+    "It comes from this site. Your files are not sent anywhere.": "このサイトから届きます。ファイルはどこにも送られません。",
+    "Tool ready": "ツールの準備ができました",
+    "Face finder ready": "顔検出の準備ができました",
+    "{what}, {size} MB. This happens once.": "{what}、{size} MB。これは1回だけです。",
+    "{what}, {size} MB.": "{what}、{size} MB。",
+    "Keep your original: this one is no better.": "元のファイルをお使いください。こちらは改善されていません。",
+    "was {size}": "元は{size}",
+    "About {size}": "約 {size}",
+    "100% secure and private": "100% 安全でプライベート"
+  },
+  "plurals": {
+    "picture": {
+      "other": "{n} 枚の画像"
+    },
+    "part": {
+      "other": "{n} か所"
+    },
+    "page": {
+      "other": "{n} ページ"
+    },
+    "cell": {
+      "other": "{n} 個のセル"
+    },
+    "row": {
+      "other": "{n} 行"
+    },
+    "column": {
+      "other": "{n} 列"
+    },
+    "item": {
+      "other": "{n} 個"
+    },
+    "text": {
+      "other": "{n} 個のテキスト"
+    },
+    "white box": {
+      "other": "{n} 個の白い枠"
+    },
+    "key": {
+      "other": "{n} 個のキー"
+    },
+    "object": {
+      "other": "{n} 個のオブジェクト"
+    },
+    "list": {
+      "other": "{n} 個のリスト"
+    },
+    "number": {
+      "other": "{n} 個の数値"
+    },
+    "note": {
+      "other": "{n} 件の注釈"
+    },
+    "link": {
+      "other": "{n} 件のリンク"
+    },
+    "form box": {
+      "other": "{n} 個の入力欄"
+    },
+    "letter or digit": {
+      "other": "{n} 文字"
+    },
+    "attached file": {
+      "other": "{n} 件の添付ファイル"
+    },
+    "kind": {
+      "other": "{n} 種類"
+    },
+    "photo": {
+      "other": "{n} 枚の写真"
+    }
+  }
+}

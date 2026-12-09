@@ -1,0 +1,10 @@
+{
+  "strings": {
+    "Resize Image": "तस्वीर का साइज़ बदलें",
+    "JPG, PNG or WebP. Set the size once, and every picture is made to fit it.": "JPG, PNG या WebP। एक बार साइज़ तय करें, और हर तस्वीर उसमें फ़िट हो जाती है।",
+    "Fit pictures to a size in dots, or crop one to an Instagram or YouTube size.": "तस्वीरों को पिक्सेल वाले साइज़ में फ़िट करें, या किसी एक को Instagram या YouTube के साइज़ में काटें।",
+    "Resize images to a size in pixels or by percent": "तस्वीरों का साइज़ पिक्सेल या प्रतिशत में बदलें",
+    "Resize pictures to a size in pixels or by percent, or crop one to an Instagram, Story or YouTube size with a frame. Your pictures never leave your device.": "तस्वीरों का साइज़ पिक्सेल या प्रतिशत में बदलें, या किसी एक को Instagram, स्टोरी या YouTube के साइज़ में काटें। आपकी तस्वीरें डिवाइस से बाहर नहीं जातीं।",
+    "Make photos and screenshots fit a size, one or many at a time, or crop one to a social media or screen size. Your pictures never leave this device.": "फ़ोटो और स्क्रीनशॉट को किसी साइज़ में फ़िट करें, एक या कई एक साथ, या किसी एक को सोशल मीडिया या स्क्रीन के साइज़ में काटें। आपकी तस्वीरें इस डिवाइस से कभी बाहर नहीं जातीं।"
+  }
+}

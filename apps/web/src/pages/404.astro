@@ -1,0 +1,16 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Icon from '../components/Icon.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+---
+
+<Base title={`Page not found | ${site.name}`} description="This page does not exist." path="/404/" indexable={false}>
+  <div class="wrap">
+    <header class="pagehead pb-xl">
+      <h1 class="h1">This page does not exist</h1>
+      <p class="lead">The address may be mistyped, or the page may have moved. Your files are safe either way: nothing was uploaded.</p>
+      <p><a class="btn btn-primary btn-lg" href="/tools/">See all tools<Icon name="arrow-right" weight="bold" size={18} /></a></p>
+    </header>
+  </div>
+</Base>

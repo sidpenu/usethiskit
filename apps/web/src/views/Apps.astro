@@ -1,0 +1,33 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The page the installed site opens on: every tool as an icon, in a box per kind of file, with the
+// person's pinned tools in their own box on top (components/ToolShelf.astro). It repeats the list of /tools/ in another shape, so it is
+// kept out of search engines and out of the sitemap.
+import Icon from '../components/Icon.astro';
+import PinChooser from '../components/PinChooser.astro';
+import ToolSearch from '../components/ToolSearch.astro';
+import ToolShelf from '../components/ToolShelf.astro';
+import Base from '../layouts/Base.astro';
+import { useLang } from '../i18n';
+import { site } from '../site';
+
+interface Props {
+  lang: string;
+}
+const { lang } = Astro.props;
+const { t, href } = useLang(lang);
+---
+
+<Base title={`${t('Your tools')} | ${site.name}`} description={t('Every UseThisKit tool as an icon, with the ones you pinned first. Your files stay on your own device and are never uploaded.')} path="/apps/" lang={lang} active="tools" indexable={false}>
+  <div class="wrap">
+    <header class="pagehead">
+      {/* The shelf says what the page is. The heading stays for screen readers and the page outline. */}
+      <h1 class="visually-hidden">{t('Your tools')}</h1>
+      <ToolSearch lang={lang} />
+    </header>
+
+    <ToolShelf lang={lang} pinnable />
+
+    <PinChooser lang={lang} />
+  </div>
+</Base>

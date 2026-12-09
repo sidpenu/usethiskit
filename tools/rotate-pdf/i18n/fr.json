@@ -1,0 +1,11 @@
+{
+  "strings": {
+    "Rotate PDF": "Faire pivoter un PDF",
+    "Choose a PDF to rotate": "Choisissez le PDF à faire pivoter",
+    "Tap any page to turn it a quarter turn.": "Touchez une page pour la faire pivoter d’un quart de tour.",
+    "Turn sideways or upside-down pages the right way, and keep them that way.": "Remettez à l’endroit les pages couchées ou à l’envers, pour de bon.",
+    "Rotate PDF pages and save them the right way up": "Faire pivoter des pages PDF et les enregistrer à l’endroit",
+    "Turn single pages or a whole PDF and save the result, so it opens the right way up everywhere. It runs on your own device. Nothing is uploaded.": "Faites pivoter des pages ou tout un PDF et enregistrez le résultat, pour qu’il s’ouvre à l’endroit partout. Tout se fait sur votre appareil. Rien n’est envoyé.",
+    "Tap a page to turn it, or turn every page at once, then save. The PDF stays on this device.": "Touchez une page pour la faire pivoter, ou faites pivoter toutes les pages d’un coup, puis enregistrez. Le PDF reste sur cet appareil."
+  }
+}

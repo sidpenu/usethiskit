@@ -1,0 +1,6 @@
+# Security problems are reported privately, never in a public issue (SECURITY.md).
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/sidpenu/usethiskit/security/policy
+    about: "Never put a security problem in a public issue. Report it here, privately."

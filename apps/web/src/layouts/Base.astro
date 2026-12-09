@@ -1,0 +1,169 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The frame around every UseThisKit page: head, top bar, footer, phone tab bar.
+// Each page carries its own security policy in a <meta> tag (docs/SECURITY-MODEL.md).
+// Each page is in one language, with links to the same page in the others (docs/ARCHITECTURE.md#languages).
+import '@usethiskit/ui/fonts.css';
+import '@usethiskit/ui/tokens.css';
+import '@usethiskit/ui/theme.css';
+import '@usethiskit/ui/base.css';
+import '@usethiskit/ui/components.css';
+import '@usethiskit/ui/site.css';
+import { shellPolicy, type FrameSeal } from '@usethiskit/tool-sdk/policy';
+import BottomTabs from '../components/BottomTabs.astro';
+import Icon from '../components/Icon.astro';
+import LanguageChoice from '../components/LanguageChoice.astro';
+import Logo from '../components/Logo.astro';
+import { useLang } from '../i18n';
+import { builtLanguages, DEFAULT_LANGUAGE, languageOf, localPath } from '../languages';
+import { EARLY_FULL_HASH, EARLY_FULL_SCRIPT } from '../lib/fullscreen';
+import { familiesWithTools, toolsFor } from '../lib/tools';
+import { site } from '../site';
+import { sourceHref } from '../lib/source';
+
+interface Props {
+  title: string;
+  description: string;
+  /** The page's English address, starting and ending with a slash. In another language it is put under /<code>/. */
+  path: string;
+  /** The page's language. */
+  lang?: string;
+  /** The languages this page exists in. All built languages, unless the page has fewer. */
+  pageLanguages?: string[];
+  /** Seals of the tool frames on this page, so the policy allows exactly those. */
+  seals?: FrameSeal[];
+  /** False keeps the page out of search engines. */
+  indexable?: boolean;
+  active?: 'home' | 'tools' | 'privacy' | 'none';
+  jsonLd?: object[];
+  /** A tool page: it applies the remembered full-screen mode before the first paint (docs/ARCHITECTURE.md#full-screen). */
+  fullScreen?: boolean;
+}
+const { title, description, path, lang = DEFAULT_LANGUAGE, pageLanguages = builtLanguages.map((l) => l.code), seals = [], active = 'none', jsonLd = [] } = Astro.props;
+const words = useLang(lang);
+const { t } = words;
+const language = words.language;
+// A page in a language nobody has checked yet stays out of search engines (docs/ARCHITECTURE.md#languages).
+const indexable = (Astro.props.indexable ?? true) && language.checked;
+const own = localPath(lang, path);
+const canonical = new URL(own, site.url).href;
+// hreflang: English (also as x-default), every checked language that has this page, and this page itself.
+const linked = pageLanguages.filter((code) => code === DEFAULT_LANGUAGE || code === lang || languageOf(code)?.checked);
+const fullScreen = Astro.props.fullScreen ?? false;
+const policy = shellPolicy(seals, fullScreen ? [EARLY_FULL_HASH] : []);
+const ld = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
+const footTools = toolsFor(lang).slice(0, 6);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={policy} />}
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {/* Before anything is drawn: full screen, if this device chose it. Allowed by its hash in the policy above. */}
+    {fullScreen && <script is:inline set:html={EARLY_FULL_SCRIPT} />}
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {linked.length > 1 && linked.map((code) => <link rel="alternate" hreflang={code} href={new URL(localPath(code, path), site.url).href} />)}
+    {linked.length > 1 && <link rel="alternate" hreflang="x-default" href={new URL(path, site.url).href} />}
+    {!indexable && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/og.png', site.url).href} />
+    {lang !== DEFAULT_LANGUAGE && <meta property="og:locale" content={lang} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd.map((data) => <script type="application/ld+json" set:html={ld(data)} />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t('Skip to content')}</a>
+
+    <header class="a-top">
+      <div class="wrap a-top__in">
+        <a class="brand" href={words.href('/')} aria-label={t('UseThisKit home')}><Logo /><span>UseThis<b>Kit</b></span></a>
+        <nav class="a-top__nav" aria-label={t('Sections')}>
+          <a href={words.href('/tools/')} aria-current={active === 'tools' ? 'page' : undefined}>{t('All tools')}</a>
+          {familiesWithTools.map((f) => <a href={words.href(`/${f.hub}/`)}>{t(f.name)}</a>)}
+          <a href={words.href('/privacy/')} aria-current={active === 'privacy' ? 'page' : undefined}>{t('How it stays private')}</a>
+        </nav>
+        <div class="a-top__right">
+          <LanguageChoice lang={lang} path={path} pageLanguages={pageLanguages} />
+          <a class="btn btn-secondary" href={words.href('/tools/')}>{t('Browse tools')}</a>
+        </div>
+      </div>
+    </header>
+    {/* Offers the visitor's own language, if this page has it. It never moves anyone (docs/ARCHITECTURE.md#languages). */}
+    <LanguageChoice hint lang={lang} path={path} pageLanguages={pageLanguages} />
+    {
+      !language.reviewed && (
+        <p class="langnote wrap" data-langnote>
+          <Icon name="globe-simple" size={14} />
+          {t('Translated by a computer and not yet checked by a person.')}
+        </p>
+      )
+    }
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="a-foot">
+      <div class="wrap a-foot__in">
+        <div class="a-foot__brand">
+          <a class="brand" href={words.href('/')}><Logo size={30} /><span>UseThis<b>Kit</b></span></a>
+          <p>{t(site.tagline)}</p>
+          <p class="lockline"><Icon name="lock-simple" weight="fill" size={14} />{t('Free forever. No account. No tracking.')}</p>
+          {/* Shown by the offline script once this device holds a complete copy of the site (docs/SECURITY-MODEL.md#the-offline-copy). */}
+          <p class="lockline a-foot__offline" data-offline-ready hidden><Icon name="check-circle" weight="fill" size={14} />{t('Ready to use offline')}</p>
+        </div>
+        <div class="a-foot__cols">
+          <div>
+            <h2>{t('Tools')}</h2>
+            {footTools.map((tool) => <a href={tool.href}>{tool.manifest.name}</a>)}
+            <a href={words.href('/tools/')}>{t('All tools')}</a>
+          </div>
+          <div>
+            <h2>{t('By file type')}</h2>
+            {familiesWithTools.map((f) => <a href={words.href(`/${f.hub}/`)}>{t('{family} tools', { family: t(f.name) })}</a>)}
+          </div>
+          <div>
+            <h2>{t('Trust')}</h2>
+            <a href={words.href('/privacy/')}>{t('How it stays private')}</a>
+            <a href={`${words.href('/privacy/')}#check`}>{t('Check it yourself')}</a>
+            <a href={words.href('/open-source/')}>{t('Open source and credits')}</a>
+            {/* On every page: the AGPL asks for the source to be offered to everyone who uses the site (docs/LICENSING.md). */}
+            <a href={sourceHref(words.href)}>{t('Source code')}</a>
+          </div>
+          <div>
+            <h2>{t('Contact')}</h2>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <a href={`${words.href('/privacy/')}#contact`}>{t('Before you write')}</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <BottomTabs active={active} lang={lang} />
+
+    <script>
+      // Keeps an offline copy of the site on this device (docs/SECURITY-MODEL.md#the-offline-copy).
+      // The development server has no offline worker, so this runs in the real build only.
+      import { startOffline } from '@usethiskit/tool-sdk/offline';
+      // Pinned tools: kept on this device, see src/scripts/pins.ts.
+      import '../scripts/pins.ts';
+      // The language choice and the hint: see src/scripts/lang.ts.
+      import '../scripts/lang.ts';
+      // Full screen on tool pages, and Back's memory of the page before: see src/scripts/fullscreen.ts.
+      import '../scripts/fullscreen.ts';
+      if (import.meta.env.PROD) startOffline();
+    </script>
+  </body>
+</html>

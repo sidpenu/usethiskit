@@ -1,0 +1,202 @@
+{
+  "strings": {
+    "Covered part": "ढका हुआ हिस्सा",
+    "{noun} {n} of {count}. Arrow keys move it. Shift with an arrow key changes its size. Delete removes it.": "{noun} {n} / {count}. ऐरो कुंजियाँ इसे खिसकाती हैं। Shift के साथ ऐरो कुंजी इसका साइज़ बदलती है। Delete इसे हटाता है।",
+    "The part to keep. Arrow keys move it. Plus and minus make it larger or smaller.": "रखने वाला हिस्सा। ऐरो कुंजियाँ इसे खिसकाती हैं। प्लस और माइनस इसे बड़ा या छोटा करते हैं।",
+    "Frame size": "फ़्रेम का साइज़",
+    "The tool stopped unexpectedly. Reload the page and try again.": "टूल अचानक रुक गया। पेज दोबारा लोड करें और फिर से कोशिश करें।",
+    "Cancelled.": "रद्द किया गया।",
+    "B": "B",
+    "KB": "KB",
+    "MB": "MB",
+    "GB": "GB",
+    "Best quality. The difference cannot be seen.": "सबसे अच्छी क्वालिटी। फ़र्क़ दिखाई नहीं देता।",
+    "High quality.": "अच्छी क्वालिटी।",
+    "Good quality. Fine for websites and email.": "ठीक-ठाक क्वालिटी। वेबसाइट और ईमेल के लिए सही।",
+    "Lower quality. Fine for small pictures.": "कम क्वालिटी। छोटी तस्वीरों के लिए सही।",
+    "Smallest file. Blocks and smudges can show.": "सबसे छोटी फ़ाइल। चौकोर धब्बे दिख सकते हैं।",
+    "Your pictures": "आपकी तस्वीरें",
+    "Download all": "सब डाउनलोड करें",
+    "Drop pictures here": "तस्वीरें यहाँ छोड़ें",
+    "Choose pictures": "तस्वीरें चुनें",
+    "Add more pictures": "और तस्वीरें जोड़ें",
+    "Start again": "फिर से शुरू करें",
+    "Made on your device. Nothing was uploaded.": "आपके डिवाइस पर बनी। कुछ भी अपलोड नहीं हुआ।",
+    "Your picture. The bright part inside the frame is what will be saved.": "आपकी तस्वीर। फ़्रेम के अंदर का चमकीला हिस्सा ही सेव होगा।",
+    "Download": "डाउनलोड करें",
+    "Share": "शेयर करें",
+    "Drag the frame to the part you want to keep. The slider makes it larger or smaller.": "फ़्रेम को उस हिस्से पर खिसकाएँ जिसे रखना है। स्लाइडर उसे बड़ा या छोटा करता है।",
+    "Drag the frame to the part you want to keep. Drag its corner or use the slider to make it larger or smaller.": "फ़्रेम को उस हिस्से पर खिसकाएँ जिसे रखना है। उसे बड़ा या छोटा करने के लिए उसका कोना खींचें या स्लाइडर इस्तेमाल करें।",
+    "Choose another picture": "दूसरी तस्वीर चुनें",
+    "Custom size, for one picture or many": "अपना साइज़, एक या कई तस्वीरों के लिए",
+    "Choose a size": "साइज़ चुनें",
+    "\"{name}\" could not be opened as a picture. It takes JPG, PNG and WebP.": "\"{name}\" तस्वीर के रूप में नहीं खुल सकी। यह JPG, PNG और WebP लेता है।",
+    "Working…": "काम हो रहा है…",
+    "The browser could not write this picture.": "ब्राउज़र यह तस्वीर नहीं बना सका।",
+    "The part in the frame has {have} dots, fewer than the {want} this size asks for. It will be saved at {size}, because a picture is never made larger.": "फ़्रेम वाले हिस्से में {have} पिक्सेल हैं, जो इस साइज़ के लिए ज़रूरी {want} से कम हैं। यह {size} पर सेव होगी, क्योंकि तस्वीर को कभी बड़ा नहीं किया जाता।",
+    "This picture could not be made.": "यह तस्वीर नहीं बन सकी।",
+    "Longest side, in dots": "सबसे लंबी साइड, पिक्सेल में",
+    "Percent of the original size": "असली साइज़ का प्रतिशत",
+    "{n} dots": "{n} पिक्सेल",
+    "{n} percent": "{n} प्रतिशत",
+    "By size": "साइज़ से",
+    "By percent": "प्रतिशत से",
+    "How to set the new size": "नया साइज़ कैसे चुनें",
+    "{step} of 100. {words}": "100 में से {step}। {words}",
+    "Compress how much?": "कितना छोटा करें?",
+    "Best quality": "सबसे अच्छी क्वालिटी",
+    "Smallest file": "सबसे छोटी फ़ाइल",
+    "Save as": "इस रूप में सेव करें",
+    "Kind of picture to save": "सेव होने वाली तस्वीर का प्रकार",
+    "\"{name}\" is not a picture this tool takes, so it was not added. It takes JPG, PNG and WebP.": "\"{name}\" ऐसी तस्वीर नहीं है जो यह टूल लेता है, इसलिए यह नहीं जोड़ी गई। यह JPG, PNG और WebP लेता है।",
+    "A size from the list works on one picture at a time, so only \"{name}\" was opened.": "सूची वाला साइज़ एक बार में एक ही तस्वीर पर काम करता है, इसलिए सिर्फ़ \"{name}\" खोली गई।",
+    "The browser could not write this picture. It may be too large.": "ब्राउज़र यह तस्वीर नहीं बना सका। शायद यह बहुत बड़ी है।",
+    "\"{name}\" could not be opened as a picture.": "\"{name}\" तस्वीर के रूप में नहीं खुल सकी।",
+    "Remove {name} from the list": "{name} को सूची से हटाएँ",
+    "{n}% smaller": "{n}% छोटी",
+    "Download {name}": "{name} डाउनलोड करें",
+    "Share {name}": "{name} शेयर करें",
+    "These pictures are already this size or smaller. Set a smaller size.": "ये तस्वीरें पहले से इतनी या इससे छोटी हैं। छोटा साइज़ चुनें।",
+    "None of these pictures got smaller at this step.": "इस स्तर पर इनमें से कोई तस्वीर छोटी नहीं हुई।",
+    "Social": "सोशल मीडिया",
+    "Screens": "स्क्रीन",
+    "Instagram square": "Instagram चौकोर",
+    "Instagram tall": "Instagram लंबी",
+    "Story": "स्टोरी",
+    "YouTube thumbnail": "YouTube थंबनेल",
+    "HD screen": "HD स्क्रीन",
+    "Full HD screen": "Full HD स्क्रीन",
+    "Our promise": "हमारा वादा",
+    "Never uploaded": "कभी अपलोड नहीं",
+    "No account": "कोई अकाउंट नहीं",
+    "Free forever": "हमेशा मुफ़्त",
+    "Something went wrong. Please try again.": "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
+    "Something went wrong inside the tool: {detail}": "टूल के अंदर कुछ गड़बड़ हो गई: {detail}",
+    "Choose a PDF": "PDF चुनें",
+    "Rectangle": "आयत",
+    "Oval": "अंडाकार",
+    "Add a box": "बॉक्स जोड़ें",
+    "Remove box": "बॉक्स हटाएँ",
+    "Shape of the next box": "अगले बॉक्स का आकार",
+    "Stays on this device. Never uploaded.": "इसी डिवाइस पर रहता है। कभी अपलोड नहीं होता।",
+    "Change the boxes": "बॉक्स बदलें",
+    "Drop a PDF here": "PDF यहाँ छोड़ें",
+    "Previous": "पिछला",
+    "Previous page": "पिछला पेज",
+    "Next": "अगला",
+    "Next page": "अगला पेज",
+    "Choose another PDF": "दूसरी PDF चुनें",
+    "Page {n} of {count}": "पेज {n} / {count}",
+    "Result": "नतीजा",
+    "Copy": "कॉपी करें",
+    "Open file": "फ़ाइल खोलें",
+    "Example": "उदाहरण",
+    "Clear": "साफ़ करें",
+    "Your JSON": "आपका JSON",
+    "Paste JSON here, or open a file": "JSON यहाँ पेस्ट करें, या फ़ाइल खोलें",
+    "Paste JSON on the left, or open a file. The result appears as you type.": "JSON बाईं ओर पेस्ट करें, या फ़ाइल खोलें। टाइप करते ही नतीजा दिखता है।",
+    "Copied": "कॉपी हो गया",
+    "Select and copy": "चुनकर कॉपी करें",
+    "Remove all on this page": "इस पेज पर सब हटाएँ",
+    "Page {n} of {name}": "{name} का पेज {n}",
+    "Page {n} of the PDF": "PDF का पेज {n}",
+    "Your PDF is ready": "आपकी PDF तैयार है",
+    "Choose PDF files": "PDF फ़ाइलें चुनें",
+    "Password": "पासवर्ड",
+    "Getting this tool ready": "यह टूल तैयार हो रहा है",
+    "Getting the face finder ready": "चेहरा ढूँढने वाला तैयार हो रहा है",
+    "{loaded} of {total} MB": "{total} MB में से {loaded}",
+    "This happens once. After that it works without the internet, until you clear this site’s data in your browser.": "ऐसा सिर्फ़ एक बार होता है। उसके बाद यह बिना इंटरनेट चलता है, जब तक आप ब्राउज़र में इस साइट का डेटा साफ़ न करें।",
+    "It comes from this site. Your files are not sent anywhere.": "यह इसी साइट से आता है। आपकी फ़ाइलें कहीं नहीं भेजी जातीं।",
+    "Tool ready": "टूल तैयार है",
+    "Face finder ready": "चेहरा ढूँढने वाला तैयार है",
+    "{what}, {size} MB. This happens once.": "{what}, {size} MB। ऐसा सिर्फ़ एक बार होता है।",
+    "{what}, {size} MB.": "{what}, {size} MB।",
+    "Keep your original: this one is no better.": "अपनी मूल फ़ाइल रखें: यह उससे बेहतर नहीं है।",
+    "was {size}": "पहले {size}",
+    "About {size}": "लगभग {size}",
+    "100% secure and private": "100% सुरक्षित और निजी"
+  },
+  "plurals": {
+    "picture": {
+      "one": "{n} तस्वीर",
+      "other": "{n} तस्वीरें"
+    },
+    "part": {
+      "one": "{n} हिस्सा",
+      "other": "{n} हिस्से"
+    },
+    "page": {
+      "one": "{n} पेज",
+      "other": "{n} पेज"
+    },
+    "cell": {
+      "one": "{n} सेल",
+      "other": "{n} सेल"
+    },
+    "row": {
+      "one": "{n} पंक्ति",
+      "other": "{n} पंक्तियाँ"
+    },
+    "column": {
+      "one": "{n} कॉलम",
+      "other": "{n} कॉलम"
+    },
+    "item": {
+      "one": "{n} चीज़",
+      "other": "{n} चीज़ें"
+    },
+    "text": {
+      "one": "{n} टेक्स्ट",
+      "other": "{n} टेक्स्ट"
+    },
+    "white box": {
+      "one": "{n} सफ़ेद बॉक्स",
+      "other": "{n} सफ़ेद बॉक्स"
+    },
+    "key": {
+      "one": "{n} कुंजी",
+      "other": "{n} कुंजियाँ"
+    },
+    "object": {
+      "one": "{n} ऑब्जेक्ट",
+      "other": "{n} ऑब्जेक्ट"
+    },
+    "list": {
+      "one": "{n} सूची",
+      "other": "{n} सूचियाँ"
+    },
+    "number": {
+      "one": "{n} संख्या",
+      "other": "{n} संख्याएँ"
+    },
+    "note": {
+      "one": "{n} नोट",
+      "other": "{n} नोट"
+    },
+    "link": {
+      "one": "{n} लिंक",
+      "other": "{n} लिंक"
+    },
+    "form box": {
+      "one": "{n} फ़ॉर्म बॉक्स",
+      "other": "{n} फ़ॉर्म बॉक्स"
+    },
+    "letter or digit": {
+      "one": "{n} अक्षर या अंक",
+      "other": "{n} अक्षर और अंक"
+    },
+    "attached file": {
+      "one": "{n} अटैच फ़ाइल",
+      "other": "{n} अटैच फ़ाइलें"
+    },
+    "kind": {
+      "one": "{n} तरह की जानकारी",
+      "other": "{n} तरह की जानकारी"
+    },
+    "photo": {
+      "one": "{n} फ़ोटो",
+      "other": "{n} फ़ोटो"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "strings": {
+    "JPG to PDF": "JPG en PDF",
+    "Choose photos or scans": "Choisissez des photos ou des scans",
+    "JPG, PNG or WebP. Each picture becomes one page.": "JPG, PNG ou WebP. Chaque image devient une page.",
+    "Turn photos and scans into one PDF, in the order you choose.": "Transformez photos et scans en un seul PDF, dans l’ordre de votre choix.",
+    "JPG to PDF: turn photos into one PDF on your device": "JPG en PDF : vos photos en un seul PDF, sur votre appareil",
+    "Convert JPG, PNG and WebP pictures into one PDF. Reorder and turn them, pick the page size, and download. Your photos are never uploaded.": "Convertissez des images JPG, PNG et WebP en un seul PDF. Changez l’ordre, pivotez, choisissez le format de page et téléchargez. Vos photos ne sont jamais envoyées.",
+    "Turn photos, scans and screenshots into a single PDF. The pictures are put together on this device and never uploaded.": "Transformez photos, scans et captures d’écran en un seul PDF. Les images sont assemblées sur cet appareil et jamais envoyées."
+  }
+}

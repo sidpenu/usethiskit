@@ -1,0 +1,24 @@
+{
+  "name": "@usethiskit/pdf-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PDF work shared by every UseThisKit PDF tool. Wraps MuPDF (AGPL-3.0-or-later). Runs in a worker and in Node tests.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./api": "./src/api.ts",
+    "./zip": "./src/zip.ts",
+    "./pages": "./src/pages.ts",
+    "./fixtures": "./src/fixtures.ts",
+    "./workspace": "./src/workspace.ts",
+    "./onefile": "./src/onefile.ts",
+    "./compress-steps": "./src/compress-steps.ts",
+    "./edit-text": "./src/edit-text.ts",
+    "./text-box": "./src/text-box.ts",
+    "./workspace.css": "./src/workspace.css"
+  },
+  "dependencies": {
+    "mupdf": "1.28.6",
+    "@usethiskit/tool-sdk": "workspace:*"
+  }
+}

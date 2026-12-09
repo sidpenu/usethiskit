@@ -1,0 +1,11 @@
+{
+  "name": "suppixa-pdf-engine-test",
+  "private": true,
+  "type": "module",
+  "description": "Compares PDF engines on the same awkward files. Not part of the product workspace.",
+  "dependencies": {
+    "@cantoo/pdf-lib": "2.11.1",
+    "mupdf": "1.28.6",
+    "pdfjs-dist": "6.5.438"
+  }
+}

@@ -1,0 +1,496 @@
+{
+  "about": "Every piece of third-party work UseThisKit ships, builds with, or has studied. Add an entry BEFORE merging anything that came from outside. Fields: name, version or commit, license (SPDX), source, role, shippedToBrowser, changes, attribution, licenseFiles (paths in this repo or node_modules whose full text goes into THIRD-PARTY-NOTICES.txt). scripts/notices.mjs builds the notices file and the site's /licenses/ files from this list, and the credits page (/open-source/) reads it directly, so neither can go stale.",
+  "updated": "2026-12-08",
+  "platformLicense": {
+    "license": "AGPL-3.0-or-later",
+    "status": "Confirmed by the owner on 8 December 2026. LICENSE holds the full text; NOTICE holds \"Copyright (C) 2026 The UseThisKit authors\"."
+  },
+  "shipped": [
+    {
+      "name": "Plus Jakarta Sans (variable)",
+      "package": "@fontsource-variable/plus-jakarta-sans",
+      "version": "5.3.1",
+      "license": "OFL-1.1",
+      "source": "https://github.com/tokotype/PlusJakartaSans",
+      "role": "Text and heading font of the Daylight design. Four subsets (latin, latin-ext, cyrillic-ext, vietnamese) are served from /_astro/, and the latin subset is also written into every tool frame as a data: address, because a frame may not fetch anything.",
+      "shippedToBrowser": true,
+      "changes": "None to the font data. Served from our own origin as the woff2 subsets of the npm package; the latin subset is base64-encoded into each frame's style sheet.",
+      "attribution": "Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans). OFL-1.1 condition 2: each copy must carry the copyright notice and the licence, as a separate file or in the font's own metadata. The site serves the full text at /licenses/third-party-notices.txt. The logo files in docs/brand/ use the letters of this font turned into outlines, which the OFL allows (a document made with the font, not the font itself).",
+      "licenseFiles": [
+        "packages/ui/node_modules/@fontsource-variable/plus-jakarta-sans/LICENSE"
+      ]
+    },
+    {
+      "name": "Phosphor Icons",
+      "package": "@phosphor-icons/core",
+      "version": "2.1.1",
+      "license": "MIT",
+      "source": "https://github.com/phosphor-icons/core",
+      "role": "Icon artwork, inlined as SVG into the pages and the tool frames at build time.",
+      "shippedToBrowser": true,
+      "changes": "Width, height, class and accessibility attributes are added to the <svg> tag when an icon is inlined.",
+      "attribution": "Copyright (c) 2023 Phosphor Icons. MIT: the notice and permission text must go with copies. The inlined SVGs carry no comment, so the notice is served at /licenses/third-party-notices.txt and named on the credits page.",
+      "licenseFiles": [
+        "packages/ui/node_modules/@phosphor-icons/core/LICENSE"
+      ]
+    },
+    {
+      "name": "MuPDF.js",
+      "package": "mupdf",
+      "version": "1.28.6",
+      "license": "AGPL-3.0-or-later",
+      "source": "MuPDF.js from npm, package \"mupdf\" 1.28.6 (author Artifex Software, Inc.; the lockfile pins its integrity). The MuPDF source it reports is version 1.28.6, tag 1.28.6 of https://github.com/ArtifexSoftware/mupdf (commit da5f5eb, 29 October 2026; the mirror of https://cgit.ghostscript.com/mupdf.git/). Wrapper: https://github.com/ArtifexSoftware/mupdf.js. Documentation: https://mupdf.readthedocs.io",
+      "role": "The PDF engine behind every PDF tool: opens, rearranges, draws and writes PDF files. Chosen by test, see docs/ARCHITECTURE.md#the-pdf-engine.",
+      "shippedToBrowser": true,
+      "pullsIn": "Nothing. The package has no dependencies.",
+      "whatItCanDo": "It is WebAssembly plus a JavaScript loader. It runs only inside a tool worker, which has no page, no navigation and no network (docs/SECURITY-MODEL.md). The loader would fetch the .wasm file by itself, so the shell hands the bytes over instead.",
+      "changes": "None. mupdf-wasm.wasm (10,416,688 bytes) is served unmodified from our own origin under a hashed name in /_engine/. The JavaScript wrapper (dist/mupdf.js and dist/mupdf-wasm.js) is bundled into each PDF tool's worker script; the bundler drops its comment header, so its notice is served at /licenses/third-party-notices.txt.",
+      "attribution": "Copyright (C) 2004-2026 Artifex Software, Inc. (header of dist/mupdf.js; the MuPDF 1.28.6 README says 2006-2026). AGPL-3.0-or-later. What it requires of us: keep the notices; give every visitor who receives it the Corresponding Source of MuPDF (and, because our worker scripts combine it with our code, of UseThisKit too) under the AGPL; section 13 adds that the source must be offered to people who use a changed version over a network. Artifex also sells a commercial licence.",
+      "licenseFiles": [
+        "packages/pdf-engine/node_modules/mupdf/LICENSE"
+      ],
+      "correspondingSource": {
+        "note": "Where the source of the shipped WebAssembly is. Read 8 December 2026. The npm package has no build script in it (its prepack runs tools/build.sh, which is not in the package) and the public mupdf.js repository shows no build script either, so the exact build flags of mupdf-wasm.wasm could not be confirmed. See docs/LICENSING.md, \"MuPDF's source\".",
+        "mupdf": "https://github.com/ArtifexSoftware/mupdf/tree/1.28.6 (with its submodules in thirdparty/ and fonts in resources/fonts/)",
+        "wrapper": "https://github.com/ArtifexSoftware/mupdf.js",
+        "recommendation": "Keep our own copy of the MuPDF 1.28.6 source (with submodules) next to each release of UseThisKit, so the offer of source does not depend on Artifex keeping its pages up. AGPL section 6(d) lets the source sit on another party's server only while we make sure it stays available."
+      },
+      "bundled": {
+        "note": "Found inside mupdf-wasm.wasm by reading its text (8 December 2026): function names, messages and font names. Licences as stated in each project's own files, read on its public page that day; the copies pinned by MuPDF 1.28.6 were not each read. The full texts are in the MuPDF 1.28.6 source, thirdparty/<name>/ and resources/fonts/<name>/.",
+        "libraries": [
+          {
+            "name": "FreeType",
+            "license": "FTL or GPL-2.0-or-later (FreeType's choice of either); used under the FTL",
+            "source": "https://freetype.org",
+            "notice": "Portions of this software are copyright © The FreeType Project (https://freetype.org). All rights reserved. This software is based in part on the work of the FreeType Team.",
+            "requires": "FTL section 2: binary distributions must say in their documentation that the software is based in part on the work of the FreeType Team."
+          },
+          {
+            "name": "HarfBuzz",
+            "license": "MIT-Modern-Variant (\"Old MIT\")",
+            "source": "https://github.com/harfbuzz/harfbuzz",
+            "notice": "Copyright © 2010-2022 Google, Inc., and the other holders listed in HarfBuzz's COPYING.",
+            "requires": "Keep the copyright notice and permission text in all copies."
+          },
+          {
+            "name": "jbig2dec",
+            "license": "AGPL-3.0-or-later (Artifex)",
+            "source": "https://github.com/ArtifexSoftware/jbig2dec",
+            "notice": "Copyright (C) Artifex Software, Inc.",
+            "requires": "As MuPDF."
+          },
+          {
+            "name": "Little CMS (lcms2mt, Artifex's thread-safe fork)",
+            "license": "MIT",
+            "source": "https://github.com/ArtifexSoftware/thirdparty-lcms2",
+            "notice": "Copyright (c) Marti Maria Saguer and contributors.",
+            "requires": "Keep the copyright notice and permission text."
+          },
+          {
+            "name": "libjpeg (Independent JPEG Group)",
+            "license": "IJG",
+            "source": "https://github.com/ArtifexSoftware/thirdparty-libjpeg",
+            "notice": "This software is based in part on the work of the Independent JPEG Group. Copyright (C) 1991-2026, Thomas G. Lane, Guido Vollbeding.",
+            "requires": "IJG condition 2: when only executable code is distributed, its documentation must state that \"this software is based in part on the work of the Independent JPEG Group\". The IJG authors' names may not be used in advertising."
+          },
+          {
+            "name": "OpenJPEG",
+            "license": "BSD-2-Clause",
+            "source": "https://github.com/uclouvain/openjpeg",
+            "notice": "Copyright (c) the OpenJPEG authors (see its LICENSE).",
+            "requires": "Keep the copyright notice, conditions and disclaimer in the documentation of binary copies."
+          },
+          {
+            "name": "zlib",
+            "license": "Zlib",
+            "source": "https://github.com/madler/zlib",
+            "notice": "(C) 1995-2026 Jean-loup Gailly and Mark Adler.",
+            "requires": "Do not misrepresent its origin. An acknowledgment is appreciated, not required."
+          },
+          {
+            "name": "Brotli (decoder)",
+            "license": "MIT",
+            "source": "https://github.com/google/brotli",
+            "notice": "Copyright (c) the Brotli Authors.",
+            "requires": "Keep the copyright notice and permission text."
+          },
+          {
+            "name": "Gumbo HTML parser",
+            "license": "Apache-2.0",
+            "source": "https://github.com/google/gumbo-parser",
+            "notice": "Copyright Google Inc.",
+            "requires": "Apache-2.0 section 4: give a copy of the licence, keep notices, carry any NOTICE file text."
+          },
+          {
+            "name": "cmark-gfm (Markdown parser)",
+            "license": "BSD-2-Clause and others, as stated in its COPYING (not read first-hand)",
+            "source": "https://github.com/github/cmark-gfm",
+            "notice": "Copyright (c) John MacFarlane and GitHub, and others listed in its COPYING.",
+            "requires": "Keep the copyright notices and conditions. Licence not confirmed first-hand."
+          }
+        ],
+        "fonts": [
+          {
+            "name": "URW base 35 fonts (Nimbus Sans, Nimbus Roman, Nimbus Mono PS, Standard Symbols PS, Dingbats)",
+            "license": "OFL-1.1",
+            "source": "https://github.com/ArtifexSoftware/mupdf/tree/1.28.6/resources/fonts/urw",
+            "notice": "Copyright 2016 by (URW)++ Design & Development.",
+            "requires": "Keep the copyright notice and the OFL with the fonts."
+          },
+          {
+            "name": "Charis SIL",
+            "license": "OFL-1.1",
+            "source": "https://github.com/ArtifexSoftware/mupdf/tree/1.28.6/resources/fonts/sil",
+            "notice": "Copyright (c) 1997-2014, SIL International.",
+            "requires": "Keep the copyright notice and the OFL with the font."
+          }
+        ],
+        "notFound": "MuJS, extract, Tesseract, Leptonica, curl, zxing-cpp and zint are MuPDF submodules, but no sign of them was found in the WebAssembly text. The names \"SourceHanSerif\", \"Noto\" and \"Droid\" appear only as font names MuPDF can ask for, not as font data that could be confirmed. Whether the build leaves them out is not confirmed."
+      }
+    },
+    {
+      "name": "ONNX Runtime Web",
+      "package": "onnxruntime-web",
+      "version": "1.31.1",
+      "license": "MIT",
+      "source": "https://github.com/microsoft/onnxruntime (npm package \"onnxruntime-web\" 1.31.1, https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.1.tgz, integrity sha512-5GeH+bWQ+HxM10z7erGlsWqryrwMbSvm/1tkIsKTT48g0fI19VXVVC435t4t7VsPdSQeS7NmuZPXrQ73k82URw==)",
+      "role": "Runs the YuNet face finder for \"Find faces\" in Blur Image. WebAssembly only, one thread, no WebGPU, no multi-thread build. Decided in docs/ARCHITECTURE.md#finding-faces.",
+      "shippedToBrowser": true,
+      "onlyWhenUsed": "Fetched from our own site only when a visitor presses \"Find faces\" (/_ondemand/). Visitors who never press it never download it. The offline copy keeps it only once used (docs/SECURITY-MODEL.md#the-offline-copy).",
+      "files": [
+        {
+          "file": "dist/ort-wasm-simd-threaded.wasm",
+          "bytes": 14848852,
+          "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
+          "compressed": "about 3.8 MB with gzip (docs/LOCAL-AI-RESEARCH.md)",
+          "how": "Served unchanged under a hashed name."
+        },
+        {
+          "file": "dist/ort.wasm.bundle.min.mjs",
+          "bytes": 77024,
+          "sha256": "51bd7168175767324ab0acfcfc4ca94a096a3826e3ebac9ccc4f195eb865f8dd",
+          "how": "Bundled with our own face-finding code into one worker script, faces-worker.<hash>.js, about 78 KB."
+        }
+      ],
+      "pullsIn": "onnxruntime-common 1.31.1, flatbuffers, guid-typescript, long, platform and protobufjs 7 (which brings @types/node, types only). They sit in node_modules for the build; none of them is shipped: the two files above are self-contained. protobufjs has an install script, which pnpm does not run (pnpm-workspace.yaml, onlyBuiltDependencies is empty). The npm package itself is 150 MB unpacked, almost all of it builds we do not use (WebGPU, JSPI, asyncify, WebGL).",
+      "whatItCanDo": "Read 7 December 2026 in the shipped bundle: it can fetch its WebAssembly file (4 places call fetch), start a proxy worker or thread workers (2 \"new Worker\"), and load a script with a dynamic import() (1). None of these runs as we use it: the WebAssembly is handed over as bytes (env.wasm.wasmBinary), numThreads is 1 and proxy is off. All of them would be refused anyway: it runs only in a second worker inside the sealed frame, under the frame policy (connect-src none, scripts by hash only, workers from blob: only). The hostile-frame test and the browser tests check that no request leaves the page except the three files from our own site.",
+      "changes": "None to either file. The bundler drops the /*! MIT header of ort.wasm.bundle.min.mjs; packages/tool-sdk/src/build.mjs now keeps such headers (legalComments: \"eof\") and the notice is also served at /licenses/third-party-notices.txt.",
+      "attribution": "Copyright (c) Microsoft Corporation. MIT. The npm package has no licence file, so third-party/onnxruntime-web/ keeps LICENSE and ThirdPartyNotices.txt from the v1.31.1 tag of the GitHub repository. ThirdPartyNotices.txt lists the work compiled into the WebAssembly file.",
+      "licenseFiles": [
+        "third-party/onnxruntime-web/LICENSE",
+        "third-party/onnxruntime-web/ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "name": "YuNet face detector, 2023mar (OpenCV Zoo)",
+      "version": "face_detection_yunet_2023mar.onnx at commit f12e12798e8314f7c074a6656816c048dcc95b7a",
+      "license": "MIT",
+      "source": "https://github.com/opencv/opencv_zoo/tree/f12e12798e8314f7c074a6656816c048dcc95b7a/models/face_detection_yunet (training code: https://github.com/ShiqiYu/libfacedetection.train, BSD-3-Clause)",
+      "role": "The model \"Find faces\" in Blur Image runs: finds faces of about 10 dots and up in a 640 by 640 square. Decided in docs/ARCHITECTURE.md#finding-faces.",
+      "shippedToBrowser": true,
+      "onlyWhenUsed": "Fetched from our own site only when a visitor presses \"Find faces\", like ONNX Runtime Web above.",
+      "files": [
+        {
+          "file": "third-party/yunet/face_detection_yunet_2023mar.onnx",
+          "bytes": 232589,
+          "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+          "how": "Kept in this repository, served unchanged under a hashed name. The fingerprint is the one in the Git LFS pointer of that commit."
+        }
+      ],
+      "pullsIn": "Nothing. It is a data file.",
+      "whatItCanDo": "Nothing by itself: it is a table of numbers that ONNX Runtime reads.",
+      "changes": "None.",
+      "attribution": "Copyright (c) 2020 Shiqi Yu. MIT. LICENSE is kept in third-party/yunet/. Trained on WIDER FACE, whose terms could not be read (docs/LOCAL-AI-RESEARCH.md, docs/LICENSING.md).",
+      "licenseFiles": [
+        "third-party/yunet/LICENSE"
+      ]
+    }
+  ],
+  "buildAndTest": [
+    {
+      "name": "Astro",
+      "package": "astro",
+      "version": "7.4.14",
+      "license": "MIT",
+      "source": "https://github.com/withastro/astro",
+      "role": "Static site generator. Build time only.",
+      "shippedToBrowser": false
+    },
+    {
+      "name": "Playwright",
+      "package": "@playwright/test",
+      "version": "1.65.2",
+      "license": "Apache-2.0",
+      "source": "https://github.com/microsoft/playwright",
+      "role": "Browser tests, sandbox experiment, screenshots. Development only.",
+      "shippedToBrowser": false
+    },
+    {
+      "name": "Astro Markdown support",
+      "package": "@astrojs/markdown-remark",
+      "version": "7.3.10",
+      "license": "MIT",
+      "source": "https://github.com/withastro/astro",
+      "role": "Turns each tool's content.md into HTML at build time.",
+      "shippedToBrowser": false
+    },
+    {
+      "name": "esbuild",
+      "package": "esbuild",
+      "version": "0.28.2",
+      "license": "MIT",
+      "source": "https://github.com/evanw/esbuild",
+      "role": "Bundles each tool into one sealed frame document at build time (packages/tool-sdk/src/build.mjs).",
+      "shippedToBrowser": false
+    },
+    {
+      "name": "TypeScript",
+      "package": "typescript",
+      "version": "7.0.2",
+      "license": "Apache-2.0",
+      "source": "https://github.com/microsoft/TypeScript",
+      "role": "Type checking during development. Not part of the build output.",
+      "shippedToBrowser": false
+    },
+    {
+      "name": "axe-core for Playwright",
+      "package": "@axe-core/playwright",
+      "version": "4.14.1",
+      "license": "MPL-2.0",
+      "source": "https://github.com/dequelabs/axe-core-npm",
+      "role": "Accessibility checks in the browser tests. Development only.",
+      "shippedToBrowser": false,
+      "pullsIn": "axe-core 4.14.1 (MPL-2.0), which has no dependencies.",
+      "whatItCanDo": "During a test it adds its checker script to the page under test, in the test browser only. It is never part of the built site."
+    },
+    {
+      "name": "axe-core",
+      "package": "axe-core",
+      "version": "4.14.1",
+      "license": "MPL-2.0",
+      "source": "https://github.com/dequelabs/axe-core",
+      "role": "The accessibility rules used by @axe-core/playwright. Development only.",
+      "shippedToBrowser": false
+    }
+  ],
+  "testData": [
+    {
+      "name": "JSONTestSuite",
+      "commit": "1ef36fa01286573e846ac449e8683f8833c5b26a",
+      "license": "MIT",
+      "source": "https://github.com/nst/JSONTestSuite",
+      "role": "The 318 files in test_parsing/ check that the JSON Formatter accepts and rejects exactly what the JSON standard says. Used by tests only.",
+      "shippedToBrowser": false,
+      "changes": "None. Copied to third-party/JSONTestSuite/ with its LICENSE.",
+      "attribution": "Copyright (c) 2016 Nicolas Seriot. Keep the MIT notice.",
+      "licenseFiles": [
+        "third-party/JSONTestSuite/LICENSE"
+      ]
+    }
+  ],
+  "studiedOnly": {
+    "note": "Read for research. No code from these has been copied into UseThisKit. The clones live in a reference folder outside this repository.",
+    "repos": [
+      {
+        "name": "slaveofcode/goodwebtools",
+        "commit": "8b10fb9aa74c1e8ab47e24ca83672d9d270140cf",
+        "license": "MIT (package.json says ISC)",
+        "source": "https://github.com/slaveofcode/goodwebtools"
+      },
+      {
+        "name": "iib0011/omni-tools",
+        "commit": "9244e02923d99cde143ddd5b8d761d9ed0997da4",
+        "license": "MIT",
+        "source": "https://github.com/iib0011/omni-tools"
+      },
+      {
+        "name": "alam00000/bentopdf",
+        "commit": "f1d685bcf607c904f0c6fb385e8048974a2bc8b0",
+        "license": "AGPL-3.0-only (also sold commercially)",
+        "source": "https://github.com/alam00000/bentopdf"
+      },
+      {
+        "name": "CorentinTh/it-tools",
+        "commit": "d505845f918e946ec300af7b36efc107e2f66e9e",
+        "license": "GPL-3.0",
+        "source": "https://github.com/CorentinTh/it-tools"
+      },
+      {
+        "name": "AndonyEmmanuelVelazquez/bytefork-tools",
+        "commit": "83c744d6e3a6abd976671a6870070c35fec0a9fa",
+        "license": "MIT",
+        "source": "https://github.com/AndonyEmmanuelVelazquez/bytefork-tools"
+      },
+      {
+        "name": "gchq/CyberChef",
+        "commit": "d5bf6b50fe9677b04f490c30232d16a15990b6a8",
+        "license": "Apache-2.0",
+        "source": "https://github.com/gchq/CyberChef"
+      },
+      {
+        "name": "microsoft/fluentui",
+        "commit": "not cloned; assessed from npm package @fluentui/react-components 9.75.3",
+        "license": "MIT for code; fonts and icons it references are under a separate Microsoft asset license",
+        "source": "https://github.com/microsoft/fluentui"
+      },
+      {
+        "name": "microsoft/fluentui-system-icons",
+        "commit": "not cloned; assessed from npm package @fluentui/svg-icons 1.1.347",
+        "license": "MIT",
+        "source": "https://github.com/microsoft/fluentui-system-icons"
+      }
+    ],
+    "localAiCandidates": {
+      "note": "Models and runtimes studied for background removal and face finding (docs/LOCAL-AI-RESEARCH.md, docs/ARCHITECTURE.md#finding-faces). None is a dependency and none is in the build. Facts read from the listed sources on 2026-12-07. 'license' is the licence of the model weights where the source states one. Sizes are of the file as downloaded.",
+      "models": [
+        {
+          "name": "MediaPipe Selfie Segmenter (square, 256x256)",
+          "version": "selfie_segmenter.tflite, float16",
+          "license": "Apache-2.0 (Google)",
+          "source": "https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Square ; https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter",
+          "size": "249,537 bytes",
+          "verdict": "Licence fine. Too coarse for a passport photo edge (256x256 mask). Runs only in MediaPipe or after conversion."
+        },
+        {
+          "name": "MediaPipe Hair Segmenter",
+          "version": "hair_segmenter.tflite, float32",
+          "license": "Apache-2.0 (Google)",
+          "source": "https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Hair",
+          "size": "781,618 bytes",
+          "verdict": "Hair only, not the whole person. Model card: may miss thin strands and braids."
+        },
+        {
+          "name": "MediaPipe Selfie Multiclass (256x256)",
+          "version": "selfie_multiclass_256x256.tflite, float32",
+          "license": "Apache-2.0 (Google)",
+          "source": "https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Multiclass",
+          "size": "16,371,837 bytes",
+          "verdict": "Model card puts pixel-perfect masks out of scope; mean IoU 68-79% across skin tones. Not recommended."
+        },
+        {
+          "name": "MODNet (photographic portrait matting), ONNX export by Xenova",
+          "version": "onnx/model_quantized.onnx and onnx/model_fp16.onnx",
+          "license": "Apache-2.0 (README: code, models and demos; maintained by Zhanghan Ke)",
+          "source": "https://github.com/ZHKKKe/MODNet ; https://huggingface.co/Xenova/modnet/tree/main/onnx",
+          "size": "6,632,188 bytes (quantized), 12,984,781 bytes (fp16), 25.9 MB (fp32)",
+          "verdict": "Recommended candidate for Passport Photo, subject to a quality test on real portraits. Ran in the sealed-frame experiment."
+        },
+        {
+          "name": "U2-Net / U2-Netp / U2-Net human segmentation",
+          "version": "u2net.pth, u2netp.pth, u2net_human_seg.pth",
+          "license": "Apache-2.0 (repository licence; weights not licensed separately)",
+          "source": "https://github.com/xuebinqin/U-2-Net",
+          "size": "176.3 MB (u2net), 4.7 MB (u2netp); human_seg size not stated",
+          "verdict": "Full model too large for phones; README says the human model will not give hair-level accuracy."
+        },
+        {
+          "name": "IS-Net (DIS), general use",
+          "version": "isnet-general-use.pth",
+          "license": "Apache-2.0 for code and metric; weights not licensed separately; dataset under its own terms (not read)",
+          "source": "https://github.com/xuebinqin/DIS",
+          "size": "not stated on page; IMG.LY ships it as ~40 MB (quantized) and ~80 MB (fp16)",
+          "verdict": "Too large for the first version."
+        },
+        {
+          "name": "BiRefNet_lite",
+          "version": "onnx-community/BiRefNet_lite-ONNX",
+          "license": "MIT",
+          "source": "https://github.com/ZhengPeng7/BiRefNet ; https://huggingface.co/onnx-community/BiRefNet_lite-ONNX/tree/main/onnx",
+          "size": "224 MB (fp32), 115 MB (fp16); input 1024x1024",
+          "verdict": "Best edges by reputation, but too large for phones. Revisit if a much smaller variant appears."
+        },
+        {
+          "name": "BRIA RMBG-1.4 and RMBG-2.0",
+          "license": "Non-commercial (bria-rmbg-1.4; RMBG-2.0 is CC BY-NC 4.0). Commercial use needs an agreement with BRIA",
+          "source": "https://huggingface.co/briaai/RMBG-1.4 ; https://huggingface.co/briaai/RMBG-2.0",
+          "verdict": "Refused: non-commercial licence (docs/LICENSING.md)."
+        },
+        {
+          "name": "@imgly/background-removal",
+          "license": "AGPL-3.0 (code); its ThirdPartyLicenses.json lists the ISNET model as MIT",
+          "source": "https://github.com/imgly/background-removal-js",
+          "size": "~40 MB small, ~80 MB medium model, by default fetched from IMG.LY's servers",
+          "verdict": "Licence compatible, but its models are large and it loads them from IMG.LY by default. Studied, not chosen."
+        },
+        {
+          "name": "YuNet (OpenCV Zoo)",
+          "version": "face_detection_yunet_2023mar.onnx",
+          "license": "MIT (Copyright (c) 2020 Shiqi Yu); training code BSD-3-Clause; trained on WIDER FACE, whose terms were not read",
+          "source": "https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet ; https://github.com/ShiqiYu/libfacedetection.train",
+          "size": "232,589 bytes",
+          "verdict": "Recommended candidate for Blur Image 'blur all faces'. Ran in the sealed-frame experiment."
+        },
+        {
+          "name": "MediaPipe BlazeFace short range and full range",
+          "version": "blaze_face_short_range.tflite, blaze_face_full_range.tflite",
+          "license": "Apache-2.0 (Google)",
+          "source": "https://huggingface.co/litert-community/MediaPipe-FaceDetector-BlazeFace-Short-Range ; https://huggingface.co/litert-community/MediaPipe-FaceDetector-BlazeFace-Full-Range",
+          "size": "229,746 bytes (short), 1,083,786 bytes (full)",
+          "verdict": "Good fairness data, but built for selfies and faces within 2 m (short) or 5 m (full); group photos and crowds are out of scope in its own model card. Needs the MediaPipe runtime."
+        },
+        {
+          "name": "Ultra-Light-Fast-Generic-Face-Detector-1MB",
+          "license": "MIT (repository sidebar; LICENSE file not read)",
+          "source": "https://github.com/Linzaer/Ultra-Light-Fast-Generic-Face-Detector-1MB",
+          "size": "1.04-1.1 MB",
+          "verdict": "Weaker on small faces than YuNet by the authors' own numbers. Reserve."
+        },
+        {
+          "name": "InsightFace SCRFD",
+          "license": "Code Apache-2.0/MIT; pretrained models non-commercial research only",
+          "source": "https://github.com/deepinsight/insightface",
+          "verdict": "Refused: non-commercial weights."
+        },
+        {
+          "name": "face-api.js TinyFaceDetector",
+          "license": "MIT (repository sidebar)",
+          "source": "https://github.com/justadudewhohacks/face-api.js",
+          "size": "about 190 KB",
+          "verdict": "Depends on an old TensorFlow.js build; no recent release seen. Not chosen."
+        }
+      ],
+      "runtimes": [
+        {
+          "name": "ONNX Runtime Web",
+          "package": "onnxruntime-web",
+          "version": "1.31.1",
+          "license": "MIT (Microsoft)",
+          "source": "https://github.com/microsoft/onnxruntime ; https://onnxruntime.ai/docs/tutorials/web/",
+          "size": "ort-wasm-simd-threaded.wasm 14,848,852 bytes; ort.wasm.bundle.min.mjs 77,024 bytes",
+          "verdict": "Recommended. Ran from bytes in the sealed-frame experiment."
+        },
+        {
+          "name": "MediaPipe Tasks Vision",
+          "package": "@mediapipe/tasks-vision",
+          "version": "1.3.0",
+          "license": "Apache-2.0 (Google)",
+          "source": "https://developers.google.com/edge/mediapipe/solutions/setup_web",
+          "size": "vision_wasm_internal.wasm 14.9 MB plus a 337 kB loader script",
+          "verdict": "Not tried. Loads its own loader script by address, which the sealed frame's policy forbids; would need adapting."
+        },
+        {
+          "name": "TensorFlow.js",
+          "package": "@tensorflow/tfjs",
+          "license": "Apache-2.0 (Google)",
+          "source": "https://github.com/tensorflow/tfjs",
+          "verdict": "Not chosen: the candidate models are published as ONNX or TFLite, not TF.js."
+        },
+        {
+          "name": "OpenCV.js",
+          "license": "Apache-2.0 (OpenCV 4.x)",
+          "source": "https://github.com/opencv/opencv/blob/4.x/LICENSE",
+          "verdict": "Not chosen: its documentation could not be read (refused automated reading); a general build is large and contains far more than face finding."
+        }
+      ]
+    }
+  },
+  "neverRedistributed": [
+    {
+      "name": "Two visual reference images supplied by the owner",
+      "license": "Other people's work (a Microsoft product image and a third-party design shot)",
+      "location": "A reference folder outside this repository, on the maintainer's machine",
+      "rule": "Mood references only. Never committed, never copied."
+    }
+  ],
+  "portedCode": []
+}

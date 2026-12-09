@@ -1,0 +1,10 @@
+{
+  "strings": {
+    "Compress Image": "Compresser une image",
+    "JPG, PNG or WebP. Move one slider and see how small each picture gets.": "JPG, PNG ou WebP. Déplacez un seul curseur et voyez le poids de chaque image.",
+    "Make photos smaller in file size, and see the saving for each.": "Allégez vos photos et voyez le gain pour chacune.",
+    "Compress images: smaller JPG, PNG and WebP files": "Compresser des images : JPG, PNG et WebP plus légers",
+    "Make JPG, PNG and WebP pictures smaller. Move one slider and see the new size and the saving for each picture. Nothing is uploaded.": "Allégez vos images JPG, PNG et WebP. Déplacez un curseur et voyez la nouvelle taille et le gain de chaque image. Rien n’est envoyé.",
+    "Make pictures small enough to email, upload or put on a website. You see the new size and the saving for each one, and your pictures never leave this device.": "Rendez vos images assez légères pour un e-mail, un envoi ou un site web. Vous voyez la nouvelle taille et le gain de chacune, et vos images ne quittent jamais cet appareil."
+  }
+}

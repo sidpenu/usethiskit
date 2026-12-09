@@ -1,0 +1,12 @@
+{
+  "strings": {
+    "Organize PDF": "PDF 整理",
+    "Choose a PDF to organize": "整理する PDF を選ぶ",
+    "Every page appears as a small picture you can move, turn or remove.": "各ページが小さな画像で表示され、移動、回転、削除ができます。",
+    "Reorder, turn and remove pages, or mix pages from several PDFs.": "ページの並べ替え、回転、削除や、複数の PDF のページを混ぜることができます。",
+    "Organize PDF pages: reorder, rotate and remove": "PDF ページ整理：並べ替え・回転・削除",
+    "Rearrange the pages of a PDF on your own device. Move, turn and remove pages, add pages from other files, then save a new PDF. Nothing is uploaded.": "端末の中で PDF のページを並べ直します。移動、回転、削除、ほかのファイルのページ追加をして、新しい PDF を保存。アップロードなし。",
+    "Organize PDF pages": "PDF のページを整理",
+    "See every page, then move, turn or remove them. Add pages from other PDFs if you need to. Your file stays on this device.": "すべてのページを見ながら、移動、回転、削除ができます。必要ならほかの PDF のページも追加できます。ファイルはこの端末から出ません。"
+  }
+}

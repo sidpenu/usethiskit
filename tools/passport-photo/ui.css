@@ -1,0 +1,26 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Passport Photo's screen. It borrows the picture screen's pieces (imagetool.css) and the crop frame (cropframe.css). */
+@import '@usethiskit/tool-sdk/imagetool.css';
+
+.passwork > [hidden], .passwork [hidden] { display: none; }
+.passwork { display: grid; gap: var(--s-3); }
+.passfacts { display: grid; gap: var(--s-2); margin: 0 var(--s-2); padding: var(--s-4); border-radius: 1rem; background: var(--bg-soft); color: var(--ink-2); font-size: var(--fs-14); line-height: 1.4; }
+.passfacts strong { color: var(--ink); }
+.passfacts__size { color: var(--ink); font-size: var(--fs-15); }
+/* The folded line: the size, with a marker to open the rest. Before a photo is open it is not needed. */
+.passfacts__summary { display: list-item; min-height: var(--tap); line-height: var(--tap); margin: calc(-1 * var(--s-2)) 0; color: var(--ink); font-size: var(--fs-15); cursor: pointer; }
+.passfacts[open] > .passfacts__summary { display: none; }
+.passfacts:not([open]) { padding-block: var(--s-2); }
+.passfacts__decides { color: var(--ink); font-weight: 600; }
+.passfacts__source { color: var(--ink-3); font-size: var(--fs-13); }
+.passwait { margin: 0 var(--s-2); color: var(--ink-2); font-size: var(--fs-15); }
+.passeditor { display: grid; gap: var(--s-3); padding: var(--s-2); }
+.passsheet { display: grid; gap: var(--s-2); justify-items: start; padding: var(--s-4); border-radius: 1rem; border: 1px solid var(--line); }
+.passpaper { display: grid; gap: var(--s-1); justify-items: start; width: min(100%, 13rem); padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-tile); background: var(--bg-soft); }
+.passpaper__pic { width: 100%; height: 7rem; margin-bottom: var(--s-1); }
+.passpaper__sheet { fill: #fff; stroke: var(--line-strong); stroke-width: 0.8; }
+.passpaper__copy { fill: #e8edf3; stroke: #9ca3af; stroke-width: 0.6; }
+.passpaper__person { fill: #a3adbb; }
+.passpaper__name { font-weight: 600; font-size: var(--fs-15); color: var(--ink); }
+.passpaper__count { color: var(--ink-2); font-size: var(--fs-14); }
+.passpaper__cut { fill: none; stroke: #c9ced6; stroke-width: 0.6; }

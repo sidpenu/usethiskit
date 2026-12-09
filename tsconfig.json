@@ -1,0 +1,17 @@
+{
+  "//": "Type checking for the code that runs in the browser: the tool SDK, the PDF engine, the face finder and the tools. Run with: pnpm typecheck. The Astro site and the Node scripts are not covered by this file. The offline worker has its own file, packages/tool-sdk/tsconfig.offline-sw.json, because it runs in a service worker.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": false,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["packages/tool-sdk/src/**/*.ts", "packages/pdf-engine/src/**/*.ts", "packages/face-finder/src/**/*.ts", "tools/**/*.ts", "tools-test/**/*.ts"],
+  "exclude": ["**/*.test.ts", "**/node_modules/**", "packages/tool-sdk/src/offline-sw.ts"]
+}

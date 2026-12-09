@@ -1,0 +1,16 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The UseThisKit mark, drawn from the one definition in packages/ui/src/brand.ts.
+import { MARK, MARK_SIZE } from '@usethiskit/ui/brand';
+
+interface Props {
+  size?: number;
+}
+const { size = 34 } = Astro.props;
+---
+
+<svg class="logo" width={size} height={size} viewBox={`0 0 ${MARK_SIZE} ${MARK_SIZE}`} aria-hidden="true" focusable="false">
+  <path fill="var(--logo-a, #2563eb)" d={MARK.container}></path>
+  <path fill="var(--logo-a, #2563eb)" d={MARK.check}></path>
+  <path fill="var(--logo-b, #299cf0)" d={MARK.rays}></path>
+</svg>

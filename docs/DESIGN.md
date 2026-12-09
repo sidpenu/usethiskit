@@ -1,0 +1,70 @@
+# Design rules
+
+The look and the wording every page and tool follows. The styles are in [packages/ui](../packages/ui/src/); screenshots of every page at desktop, iPhone and Android sizes are in [design/screens](design/screens/). Show screenshots at those three sizes for any visible change (`pnpm screenshots`).
+
+## The look ("Daylight")
+
+- **White pages, soft sky and lavender tints, deep navy ink**, pill buttons, generous radius, soft blue-tinted shadows. No dark theme.
+- **Type:** Plus Jakarta Sans, one variable font served from our own site. Languages it lacks (Hindi, Russian, Japanese) use the device's own fonts.
+- **Icons:** Phosphor, inlined as SVG at build time. A pin, not a star, marks pinning.
+- **One colour pair per kind of file:** PDF coral, images blue, data violet.
+- **Tokens only.** Colours are CSS variables in `theme.css`, sizes and spacing in `tokens.css`. Components read only those.
+- **Decoration is CSS and SVG.** No hero images. The homepage leads with a working file box.
+- **Line length:** `--measure-read` (44rem) for reading text, `--measure-short` (64rem) for leads and the lines under headings, so short lines do not break early beside empty space (`node scripts/wrap-check.mjs` finds them).
+
+## Words for visitors
+
+The audience is not technical.
+
+- Lead with plain promises: "Free forever", "Your files never leave your device", "safe for personal documents". Do not lead with "open source" or "runs on your device".
+- Give a proof anyone can try: switch on airplane mode and the tool still works.
+- Say why it is free: the visitor's own device does the work.
+- Put reassurance where people decide: under the file button and on the result.
+- Do not promise "no ads", and do not mention what the site costs to run.
+- No tool counts in visitor words ("See all tools", not "See all 21 tools").
+- "100% secure and private" is the site's headline claim; every other claim needs a test behind it (`AGENTS.md`). Each tool's `tested:` line says what was really run.
+- Never show what does not work: no greyed-out buttons, no "coming soon".
+
+## A tool page
+
+- **The first screen of a tool page on a phone shows the tool's start button** ([first-screen.spec.ts](../tests/e2e/first-screen.spec.ts)).
+- Order: breadcrumbs on one line; the icon, the name, a Pin and a Full screen button on one line; the description (two lines on a phone, all of it in the page as text); the tool; then how-to, good to know, questions, what was tested.
+- Under the tool's button, four promise tags: "Files stay on your device" (green, with the lock), "Never uploaded", "No account", "Free forever".
+- The tool's box runs nearly edge to edge under 900 px wide (a 3 px coloured rim, 6 px from the window's edge); the page text keeps the page's margin.
+
+## Results show the size
+
+- **A result shows the new size, large and bold**, with "52% smaller" beside it in green when the file got smaller (under 2% is not shown as a saving) and the old size small, grey and crossed out. No sentence repeats the numbers.
+- Dimensions only where they changed or matter.
+- **The size sits right above the control that changes it**, so a thumb on a slider never covers it.
+- At most one short line of advice, only when it helps a decision.
+- On a phone, explanations fold away once the work starts, so the work is on the first screen.
+
+[size-first.spec.ts](../tests/e2e/size-first.spec.ts) checks these.
+
+## Waiting
+
+- **While something is worked out, a turning ring** stands where the number will appear, not a sentence such as "Working on 1 picture…". A number already shown stays, paler, with the ring beside it.
+- **The getting-ready ring.** While a tool's engine downloads for the first time, a ring fills with the real percent, then becomes a green tick with "Tool ready" for 1.8 seconds. "This happens once. After that it works without the internet…" is said only where this browser keeps the offline copy. Nothing shows when the engine is already on the device or arrives within 0.4 seconds. The button works all the time. Screen readers hear it at the start and at the end, never at every percent. The words are in [ready-words.ts](../packages/tool-sdk/src/ready-words.ts); [ready-ring.spec.ts](../tests/e2e/ready-ring.spec.ts) checks it.
+- Long work with a real percent (the PDF tools) shows a progress bar.
+
+## Touch and keyboard
+
+- Every control takes taps of at least 44 px, even when drawn smaller (the Pin is drawn 36 px; the "i" on a shelf icon 22 px).
+- Text fields are at least 16 px.
+- Nothing depends on hover or on dragging: every drag has a tap or keyboard alternative (Arrange on the shelf, Move in the PDF tools).
+- With reduced motion, rings and ticks simply appear.
+
+## The tool shelf
+
+One shelf of tools everywhere (`/apps/`, `/tools/`, the homepage, the family pages; [ToolShelf.astro](../apps/web/src/components/ToolShelf.astro)):
+
+- Every tool as an icon, in a box per kind of file, each box headed by a band in its colour.
+- Each icon's one-line description is real text, linked by `aria-describedby`. It shows in a bubble on pointing or keyboard focus, and from a small "i" on devices that cannot hover.
+- Pinned tools sit in their own box on top; a pinned tool shows only there. Tools are pinned by dragging, or with "Arrange" (pin, cross, move with a finger or the arrow keys) for phones and keyboards.
+- A tool without a page in the visitor's language shows "In English" under its name.
+- A quick search above the shelf shows at most six tools as you type. What is typed is never stored or sent ([tool-search.spec.ts](../tests/e2e/tool-search.spec.ts)).
+
+## The logo
+
+The mark and the name are drawn from one definition ([brand.ts](../packages/ui/src/brand.ts)); the files are in [brand](brand/README.md). The name and logo are not covered by the code's licence ([TRADEMARKS.md](../TRADEMARKS.md)).

@@ -1,0 +1,11 @@
+{
+  "strings": {
+    "Split PDF": "Разделить PDF",
+    "Choose a PDF to split": "Выберите PDF для разделения",
+    "Pick pages to pull out, or split the whole file into parts.": "Выберите страницы, которые нужно извлечь, или разделите весь файл на части.",
+    "Pull out the pages you need, or split a PDF into several files.": "Извлеките нужные страницы или разделите PDF на несколько файлов.",
+    "Split PDF: extract pages or split into separate files": "Разделить PDF: извлечь страницы или разбить на файлы",
+    "Extract pages from a PDF, save every page as its own file, or split it every few pages. It runs on your own device and nothing is uploaded.": "Извлекайте страницы из PDF, сохраняйте каждую отдельным файлом или делите через каждые несколько страниц. Всё работает на вашем устройстве.",
+    "Take out the pages you need as a new PDF, or split one PDF into several. It all happens on this device.": "Сохраните нужные страницы в новый PDF или разделите один PDF на несколько. Всё происходит на этом устройстве."
+  }
+}

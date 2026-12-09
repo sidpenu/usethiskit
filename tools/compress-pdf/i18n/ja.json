@@ -1,0 +1,32 @@
+{
+  "strings": {
+    "Good for screens and ordinary printing.": "画面表示と普通の印刷に向いています。",
+    "Fine for reading on screen.": "画面で読むには十分です。",
+    "Small print inside a scan may get hard to read.": "スキャンの中の小さな文字は読みにくくなることがあります。",
+    "Pictures up to {side} dots across. {use}": "画像の幅は最大 {side} ドット。{use}",
+    "Make it small enough to email or upload. You choose how far to go, and see the size.": "メールやアップロードできる大きさに小さくします。どこまで小さくするかを選び、サイズを確認できます。",
+    "Compress PDF": "PDF 圧縮",
+    "Compressed": "圧縮後",
+    "Original": "元のファイル",
+    "Which version to show": "表示する版",
+    "Page {n}, compressed": "{n} ページ目（圧縮後）",
+    "Page {n}, original": "{n} ページ目（元のファイル）",
+    "This setting does not make the file smaller. Move the slider to the right, or keep your original.": "この設定ではファイルは小さくなりません。スライダーを右に動かすか、元のファイルをそのままお使いください。",
+    "This PDF is already about as small as it can be. Keep your original.": "この PDF はすでにほぼ最小です。元のファイルをそのままお使いください。",
+    "This setting did not work": "この設定ではうまくいきませんでした",
+    "Make a PDF smaller for email and upload forms.": "メールやアップロード用に PDF を小さくします。",
+    "Compress a PDF: make it smaller without uploading it": "PDF 圧縮：アップロードせずに小さく",
+    "Make a PDF smaller for email and upload limits. Choose how much to shrink its pictures. Text stays sharp, and the file never leaves your device.": "メールやアップロードの上限に合わせて PDF を小さく。画像の縮小度を選べます。文字はくっきり、ファイルは端末から出ません。",
+    "Make a PDF small enough to email or upload. You choose how much its pictures are shrunk, and the text stays as sharp as it was. Your PDF never leaves this device.": "メールやアップロードできる大きさに PDF を小さくします。画像をどれだけ縮めるかを選べ、文字はくっきりしたまま。PDF はこの端末から出ません。",
+    "Checked after saving: same pages, same text, and every page looks the same.": "保存後に確認済み：ページも文字も同じで、どのページも見た目が変わりません。",
+    "Its photos are already stored about as small as they can be without turning blurry.": "写真はすでに、ぼやけない範囲でほぼ最小のサイズで保存されています。",
+    "This PDF has no photos to shrink. Its size is mostly the lettering it carries, which is needed to show its text.": "このPDFには縮小できる写真がありません。サイズの大半は埋め込まれたフォントで、文字を表示するのに必要です。",
+    "Its size is mostly the lettering it carries, which is needed to show its text.": "サイズの大半は埋め込まれたフォントで、文字を表示するのに必要です。",
+    "This PDF has no photos to shrink. Its size is mostly its text and drawings, which are already stored tightly.": "このPDFには縮小できる写真がありません。サイズの大半は文字と図形で、すでにコンパクトに保存されています。",
+    "Its size is mostly its text and drawings, which are already stored tightly.": "サイズの大半は文字と図形で、すでにコンパクトに保存されています。",
+    "Its size is mostly parts other than its pages, such as attached files.": "サイズの大半は、添付ファイルなどページ以外の部分です。",
+    "This PDF cannot be made noticeably smaller.": "このPDFはこれ以上目立って小さくできません。",
+    "Even the strongest setting saves less than 2%.": "最も強い設定でも、減るのは2%未満です。",
+    "Keep your original. It is already about as small as it can be.": "元のファイルをそのままお使いください。すでにほぼ最小のサイズです。"
+  }
+}

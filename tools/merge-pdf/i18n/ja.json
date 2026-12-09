@@ -1,0 +1,12 @@
+{
+  "strings": {
+    "Merge PDF": "PDF 結合",
+    "Drop PDF files here": "ここに PDF ファイルをドロップ",
+    "Choose the PDFs to join": "結合する PDF を選ぶ",
+    "Add two or more. You can change their order before merging.": "2つ以上追加してください。結合する前に順番を変えられます。",
+    "Join several PDFs into one file, in the order you choose.": "複数の PDF を、好きな順番で1つのファイルにまとめます。",
+    "Merge PDF files into one, without uploading them": "PDF をアップロードせずに1つに結合",
+    "Combine PDF files into one document on your own device. Put them in order, name the result and download it. Notes and links are kept. Nothing is uploaded.": "複数の PDF を端末の中で1つにまとめます。並べて名前を付け、ダウンロード。注釈やリンクも残ります。アップロードしません。",
+    "Join several PDF files into one. They are combined on this device, so contracts, statements and ID scans are never uploaded.": "複数の PDF ファイルを1つにまとめます。この端末の中で結合するので、契約書や明細、身分証のスキャンもアップロードしません。"
+  }
+}

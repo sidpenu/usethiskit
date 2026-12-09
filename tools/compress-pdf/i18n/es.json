@@ -1,0 +1,32 @@
+{
+  "strings": {
+    "Compress PDF": "Comprimir PDF",
+    "Make a PDF smaller for email and upload forms.": "Haz un PDF más ligero para enviarlo por correo o subirlo a un formulario.",
+    "Good for screens and ordinary printing.": "Bien para pantallas e impresión normal.",
+    "Fine for reading on screen.": "Suficiente para leer en pantalla.",
+    "Small print inside a scan may get hard to read.": "La letra pequeña de un escaneo puede costar de leer.",
+    "Pictures up to {side} dots across. {use}": "Imágenes de hasta {side} puntos de ancho. {use}",
+    "Make it small enough to email or upload. You choose how far to go, and see the size.": "Hazlo lo bastante pequeño para enviarlo por correo o subirlo. Tú eliges cuánto y ves el tamaño.",
+    "Compressed": "Comprimido",
+    "Original": "Original",
+    "Which version to show": "Qué versión mostrar",
+    "Page {n}, compressed": "Página {n}, comprimida",
+    "Page {n}, original": "Página {n}, original",
+    "This setting does not make the file smaller. Move the slider to the right, or keep your original.": "Con este ajuste el archivo no se hace más pequeño. Mueve el control a la derecha, o quédate con el original.",
+    "This PDF is already about as small as it can be. Keep your original.": "Este PDF ya es casi tan pequeño como puede ser. Quédate con el original.",
+    "This setting did not work": "Este ajuste no ha funcionado",
+    "Compress a PDF: make it smaller without uploading it": "Comprimir un PDF: hazlo más pequeño sin subirlo",
+    "Make a PDF smaller for email and upload limits. Choose how much to shrink its pictures. Text stays sharp, and the file never leaves your device.": "Haz un PDF más pequeño para el correo o los límites de subida. Elige cuánto reducir sus imágenes. El texto sigue nítido y el archivo no sale de tu dispositivo.",
+    "Make a PDF small enough to email or upload. You choose how much its pictures are shrunk, and the text stays as sharp as it was. Your PDF never leaves this device.": "Haz un PDF lo bastante pequeño para enviarlo por correo o subirlo. Tú eliges cuánto se reducen sus imágenes, y el texto sigue igual de nítido. Tu PDF nunca sale de este dispositivo.",
+    "Checked after saving: same pages, same text, and every page looks the same.": "Comprobado tras guardar: mismas páginas, mismo texto y cada página se ve igual.",
+    "Its photos are already stored about as small as they can be without turning blurry.": "Sus fotos ya están guardadas casi tan pequeñas como es posible sin que se vean borrosas.",
+    "This PDF has no photos to shrink. Its size is mostly the lettering it carries, which is needed to show its text.": "Este PDF no tiene fotos que reducir. Su tamaño se debe sobre todo a las letras (fuentes) que lleva, que hacen falta para mostrar el texto.",
+    "Its size is mostly the lettering it carries, which is needed to show its text.": "Su tamaño se debe sobre todo a las letras (fuentes) que lleva, que hacen falta para mostrar el texto.",
+    "This PDF has no photos to shrink. Its size is mostly its text and drawings, which are already stored tightly.": "Este PDF no tiene fotos que reducir. Su tamaño se debe sobre todo a su texto y sus dibujos, que ya están guardados de forma compacta.",
+    "Its size is mostly its text and drawings, which are already stored tightly.": "Su tamaño se debe sobre todo a su texto y sus dibujos, que ya están guardados de forma compacta.",
+    "Its size is mostly parts other than its pages, such as attached files.": "Su tamaño se debe sobre todo a partes que no son páginas, como archivos adjuntos.",
+    "This PDF cannot be made noticeably smaller.": "Este PDF no se puede hacer notablemente más pequeño.",
+    "Even the strongest setting saves less than 2%.": "Incluso el ajuste más fuerte ahorra menos de un 2 %.",
+    "Keep your original. It is already about as small as it can be.": "Quédate con el original. Ya es casi tan pequeño como puede ser."
+  }
+}

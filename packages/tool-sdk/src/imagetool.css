@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The screen shared by Resize Image and Compress Image. Shared pieces (drop, btn, notice, segmented) are in components.css. */
+@import './cropframe.css';
+
+.picwork > [hidden], .picfilled[hidden] { display: none; }
+.picfilled { display: grid; gap: var(--s-3); padding: var(--s-2); }
+.picnotes { display: grid; gap: var(--s-2); }
+.picnotes:empty { display: none; }
+.picsettings { display: grid; gap: var(--s-2); padding: var(--s-3) var(--s-4); border-radius: 1rem; background: var(--bg-soft); }
+.picsettings__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.picsettings__label { color: var(--ink); font-size: var(--fs-15); font-weight: 700; }
+.picsettings__hint { color: var(--ink-2); font-size: var(--fs-14); line-height: 1.35; }
+.picnumber { width: 7rem; height: var(--tap); padding: 0 var(--s-3); border: 1px solid var(--line-strong); border-radius: 0.75rem; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; }
+.picslider { width: 100%; height: var(--tap); margin: 0; accent-color: var(--accent); cursor: pointer; }
+.picslider__ends { display: flex; justify-content: space-between; color: var(--ink-2); font-size: var(--fs-13); }
+.picstatus { color: var(--ink-2); font-size: var(--fs-14); }
+.picstatus:empty { display: none; }
+/* The total: the size large, at the top of the settings, right above the control that changes it. */
+.pictotal { display: grid; gap: var(--s-1); padding-bottom: var(--s-2); border-bottom: 1px solid var(--line); }
+.pictotal .picnote[hidden] { display: none; }
+.picsettings__hint[hidden] { display: none; }
+/* One picture, large, above the settings: what the slider does to it is seen while the thumb is on the slider. */
+.picpreview { display: block; justify-self: center; max-width: 100%; max-height: 15rem; width: auto; height: auto; border-radius: 0.75rem; background: var(--bg-soft); object-fit: contain; }
+.picpreview[hidden] { display: none; }
+/* With one picture, its row only holds its name and buttons: the size is the total above, the picture the large one. */
+.piclist.is-one .picrow > .picrow__thumb, .piclist.is-one .picrow .sizeline { display: none; }
+.piclist.is-one .picrow { grid-template-columns: minmax(0, 1fr); }
+
+.piclist { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.picrow { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-3); padding: var(--s-3); border: 1px solid var(--line); border-radius: calc(var(--r-card) - 8px); background: var(--surface); }
+.picrow__thumb { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 0.75rem; background: var(--bg-soft); color: var(--ink-3); object-fit: cover; }
+.picrow__body { display: grid; gap: 0.125rem; min-width: 0; }
+.picrow__name { overflow: hidden; color: var(--ink); font-size: var(--fs-15); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.picrow__meta { color: var(--ink-2); font-size: var(--fs-14); }
+.picrow__meta strong { color: var(--ok); }
+.picrow__problem { color: var(--bad); font-size: var(--fs-14); font-weight: 600; }
+.picrow__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); grid-column: 1 / -1; }
+.picrow__actions .iconbtn { margin-left: auto; }
+.picactions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.picactions [hidden] { display: none; }
+
+@media (min-width: 46rem) {
+  .picrow { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .picrow__actions { grid-column: auto; }
+}
+
+/* Resize Image: the list of sizes, and the frame for a size from the list. */
+.picchooser { display: grid; gap: var(--s-1); padding: var(--s-2) var(--s-2) 0; }
+.pictemplate[hidden] { display: none; }

@@ -1,0 +1,12 @@
+{
+  "strings": {
+    "Organize PDF": "Organiser un PDF",
+    "Choose a PDF to organize": "Choisissez le PDF à organiser",
+    "Every page appears as a small picture you can move, turn or remove.": "Chaque page apparaît en petite image, à déplacer, faire pivoter ou retirer.",
+    "Reorder, turn and remove pages, or mix pages from several PDFs.": "Réorganisez, faites pivoter et retirez des pages, ou mélangez plusieurs PDF.",
+    "Organize PDF pages: reorder, rotate and remove": "Organiser les pages d’un PDF : ordre, rotation, suppression",
+    "Rearrange the pages of a PDF on your own device. Move, turn and remove pages, add pages from other files, then save a new PDF. Nothing is uploaded.": "Réorganisez les pages d’un PDF sur votre appareil. Déplacez, pivotez et retirez des pages, ajoutez celles d’autres fichiers, puis enregistrez. Rien n’est envoyé.",
+    "Organize PDF pages": "Organiser les pages d’un PDF",
+    "See every page, then move, turn or remove them. Add pages from other PDFs if you need to. Your file stays on this device.": "Voyez toutes les pages, puis déplacez-les, faites-les pivoter ou retirez-les. Ajoutez des pages d’autres PDF si besoin. Votre fichier reste sur cet appareil."
+  }
+}

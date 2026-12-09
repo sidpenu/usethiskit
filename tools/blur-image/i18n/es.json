@@ -1,0 +1,53 @@
+{
+  "strings": {
+    "Blur Image": "Difuminar imagen",
+    "Black out or blur names, numbers and faces in a picture.": "Tapa en negro o difumina nombres, números y caras en una imagen.",
+    "Blur or black out part of a picture, for good": "Difumina o tapa en negro parte de una imagen, para siempre",
+    "Cover names, numbers and faces in a screenshot or photo. The covered parts are replaced in the picture itself, so they cannot be uncovered. Nothing is uploaded.": "Tapa nombres, números y caras en una captura o una foto. Lo tapado se sustituye en la propia imagen, así que no se puede destapar. No se sube nada.",
+    "Cover the parts of a screenshot or photo that others should not see. They are replaced in the picture itself, and your picture never leaves this device.": "Tapa las partes de una captura o una foto que otros no deben ver. Se sustituyen en la propia imagen, y tu imagen nunca sale de este dispositivo.",
+    "The picture could not be read. Try another file.": "No se ha podido leer la imagen. Prueba con otro archivo.",
+    "Choose Black out, Blur or Pixelate.": "Elige Tapar en negro, Difuminar o Pixelar.",
+    "Black out": "Tapar en negro",
+    "Blur": "Difuminar",
+    "Pixelate": "Pixelar",
+    "Rectangle": "Rectángulo",
+    "Oval": "Óvalo",
+    "Your picture, with the covered parts": "Tu imagen, con las partes tapadas",
+    "Add a box": "Añadir un recuadro",
+    "Remove box": "Quitar recuadro",
+    "Remove all": "Quitar todos",
+    "Hide these parts": "Ocultar estas partes",
+    "Choose another picture": "Elegir otra imagen",
+    "Drop a picture here": "Suelta aquí una imagen",
+    "Choose a picture": "Elegir una imagen",
+    "A screenshot or a photo. Cover names, numbers and faces before you share it.": "Una captura o una foto. Tapa nombres, números y caras antes de compartirla.",
+    "How to cover": "Cómo tapar",
+    "Shape of the next box": "Forma del siguiente recuadro",
+    "Stays on this device. Never uploaded.": "Se queda en este dispositivo. Nunca se sube.",
+    "\"{name}\" could not be opened as a picture. This tool takes JPG, PNG and WebP pictures.": "No se ha podido abrir «{name}» como imagen. Esta herramienta acepta imágenes JPG, PNG y WebP.",
+    "Tap a face to put an oval on it, or drag a finger across a part. Drag an oval to move it, or its corner to resize it.": "Toca una cara para ponerle un óvalo, o pasa el dedo por encima de una parte. Arrastra un óvalo para moverlo, o su esquina para cambiar su tamaño.",
+    "Click a face to put an oval on it, or drag across a part. Drag an oval to move it, or its corner to resize it.": "Haz clic en una cara para ponerle un óvalo, o arrastra por encima de una parte. Arrastra un óvalo para moverlo, o su esquina para cambiar su tamaño.",
+    "Drag a finger across the picture to cover a part. Drag a box to move it, or its corner to resize it.": "Pasa el dedo por la imagen para tapar una parte. Arrastra un recuadro para moverlo, o su esquina para cambiar su tamaño.",
+    "Drag across the picture to cover a part. Drag a box to move it, or its corner to resize it.": "Arrastra por la imagen para tapar una parte. Arrastra un recuadro para moverlo, o su esquina para cambiar su tamaño.",
+    "{parts} covered.": "Tapado: {parts}.",
+    "Nothing is covered yet. Drag across the picture, or press Add a box.": "Todavía no hay nada tapado. Arrastra por la imagen, o pulsa Añadir un recuadro.",
+    "Hide these {n} parts": "Ocultar estas {n} partes",
+    "Hide this part": "Ocultar esta parte",
+    "For writing and numbers, use Black out. Blurred or pixelated writing can sometimes be guessed.": "Para texto y números, usa Tapar en negro. Un texto difuminado o pixelado a veces se puede adivinar.",
+    "This picture is very large. The copy is saved at {size}.": "Esta imagen es muy grande. La copia se guarda a {size}.",
+    "Hide": "Ocultar",
+    "The browser could not write the picture. Try a smaller one.": "El navegador no ha podido crear la imagen. Prueba con una más pequeña.",
+    "Your picture is ready": "Tu imagen está lista",
+    "Change the boxes": "Cambiar los recuadros",
+    "1 part was replaced in the picture itself. What was under it is not in this copy. Hidden details such as the place and time of a photo are not in it either.": "Se ha sustituido 1 parte en la propia imagen. Lo que había debajo no está en esta copia. Tampoco están los datos ocultos, como el lugar y la hora de una foto.",
+    "{parts} were replaced in the picture itself. What was under them is not in this copy. Hidden details such as the place and time of a photo are not in it either.": "Se han sustituido {parts} en la propia imagen. Lo que había debajo no está en esta copia. Tampoco están los datos ocultos, como el lugar y la hora de una foto.",
+    "The picture with the covered parts": "La imagen con las partes tapadas",
+    "Download": "Descargar"
+  },
+  "plurals": {
+    "part": {
+      "one": "{n} parte",
+      "other": "{n} partes"
+    }
+  }
+}

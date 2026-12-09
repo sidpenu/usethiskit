@@ -1,0 +1,84 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Daylight: the UseThisKit theme. Airy white pages, soft sky and lavender tints,
+   deep navy ink, pill buttons, soft blue shadows. Colours, fonts, radii and
+   shadows only. Components read these and nothing else. */
+
+:root {
+  color-scheme: light;
+
+  --font-display: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-text: var(--font-display);
+  --display-weight: 800;
+  --display-tracking: -0.04em;
+  --display-leading: 1.03;
+  --heading-weight: 700;
+  --heading-tracking: -0.025em;
+
+  --bg: #ffffff;
+  --bg-soft: #f4f7fc;
+  --surface: #ffffff;
+  --line: #e7ebf3;
+  --line-strong: #cdd5e4;
+
+  --ink: #0b1533;
+  --ink-2: #3d4861;
+  --ink-3: #5c6883;
+
+  --action: #0f1d42;
+  --action-hover: #1b2d60;
+  --action-ink: #ffffff;
+  --shadow-action: 0 1px 2px rgba(15, 29, 66, 0.2), 0 8px 20px -8px rgba(15, 29, 66, 0.45);
+
+  --accent: #2563eb;
+  --accent-ink: #1e4fd6;
+  --accent-soft: #e7efff;
+
+  --ok: #096b47;
+  --ok-soft: #dcf5ea;
+  --warn: #9a5a00;
+  --warn-soft: #fff0cf;
+  --bad: #c2302a;
+  --bad-soft: #ffe6e3;
+
+  --fam-pdf: #dc4a25;
+  --fam-pdf-soft: #ffe8df;
+  --fam-image: #2470e6;
+  --fam-image-soft: #e0edff;
+  --fam-data: #6748ee;
+  --fam-data-soft: #ebe6ff;
+  --fam-text: #0b8f60;
+  --fam-text-soft: #daf5e9;
+  --fam-file: #b46f00;
+  --fam-file-soft: #ffefcc;
+  --fam-safe: #cf3a74;
+  --fam-safe-soft: #ffe2ed;
+  /* Each family colour again, darker: for words and numbers on the soft tint (contrast of at least 4.5 to 1). */
+  --fam-pdf-ink: #ad3516;
+  --fam-image-ink: #1b5fd0;
+  --fam-data-ink: #5a3be0;
+  --fam-text-ink: #08724c;
+  --fam-file-ink: #8a5400;
+  --fam-safe-ink: #b02a5e;
+
+  --shadow-1: 0 1px 2px rgba(15, 29, 66, 0.04), 0 3px 10px rgba(15, 29, 66, 0.04);
+  --shadow-2: 0 2px 4px rgba(15, 29, 66, 0.04), 0 16px 32px -8px rgba(15, 29, 66, 0.12);
+  --shadow-3: 0 4px 10px rgba(15, 29, 66, 0.05), 0 36px 70px -20px rgba(30, 64, 160, 0.3);
+
+  --r-control: 999px;
+  --r-card: 1.5rem;
+  --r-panel: 2.25rem;
+  --r-tile: 0.875rem;
+  --card-border: 1px solid rgba(15, 29, 66, 0.07);
+
+  --tabbar-bg: #ffffff;
+  --logo-a: #2563eb;
+  --logo-b: #299cf0;
+}
+
+/* Hindi and Japanese are drawn with the device's own fonts (docs/ARCHITECTURE.md#languages). Tight tracking made
+   for the Latin display face squeezes Devanagari joins and Japanese characters, so it is off there. */
+:root:lang(hi),
+:root:lang(ja) {
+  --display-tracking: 0;
+  --heading-tracking: 0;
+}

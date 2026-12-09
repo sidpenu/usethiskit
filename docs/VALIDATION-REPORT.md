@@ -1,0 +1,411 @@
+# Validation report
+
+7 December 2026, with the test numbers and nine tools added on 8 December 2026. Written at the end of Phase 5, for the owner's review at Stop 2.
+
+This report says what was run, what it found, and what was **not** tested. Every number here comes from a run on the owner's PC that day. The logs are in `test-results/` (not committed).
+
+## The short version
+
+- **Twenty-one tools work** (Passport Photo is the newest): Merge PDF, Split PDF, Organize PDF, Delete PDF Pages, Add Pages to PDF, Rotate PDF, JPG to PDF, PDF to JPG, Compress PDF, Redact PDF, Remove PDF Metadata, Protect PDF, Remove Photo Location, Blur Image, Resize Image, Compress Image, the JSON Formatter, CSV to JSON, PDF Studio, which does several of the PDF jobs in one sitting, and Edit PDF, which adds text, pictures and white boxes to pages. Each was driven through a real browser, and every file it produced was opened again and read back.
+- **They work in three browser engines**: Chromium 159, Firefox 161 and WebKit 27.2 (Safari's engine), and at an iPhone and an Android screen size.
+- **Nothing a tool opens can be sent anywhere.** A deliberately hostile tool tried 58 ways out on each of the five targets. Nothing arrived.
+- **The tests found real faults**, which were fixed. The worst: the first version of the PDF engine silently dropped highlights, comments, links and filled-in form contents. They are listed below.
+- **Nothing was tested on a real phone.** Every "iPhone" and "Android" result is a desktop browser set to a phone's screen size and touch input. This is the largest gap, and only the owner can close it.
+
+## The offline copy: two rare faults found (8 December 2026)
+
+Two faults had come once per full run for two days and never on a repeat. Both were made to happen on purpose, then settled. The details and the evidence are in [offline copy](SECURITY-MODEL.md#the-offline-copy).
+
+| Fault | Cause | Change | Proving test, before → after |
+|---|---|---|---|
+| The PDF engine downloaded twice on a first visit to a PDF tool (Chromium, Android, and a Firefox engine request in `edit-pdf.spec.ts` and `languages.spec.ts`) | The page awaited a look into the browser's caches before it began to fetch the engine. In Firefox that look took 0.86 s in one trace. When the page finished loading meanwhile, the offline worker was let start and fetched the engine too | The page starts the engine's fetch first (`shell.ts`, the change on the branch `fix/engine-once`) | New test in `offline.spec.ts` (the look always ends after the page has loaded; the engine takes 3 s): **40 of 40 failed** before (2 downloads, 3 in Chromium), **40 of 40 passed** after, on the five targets, 8 runs each |
+| Firefox: "A ServiceWorker intercepted the request and encountered an unexpected error" in `pins.spec.ts` | Not a fault of the worker. The test left Split PDF while the copy was still passing it the engine, and Firefox reports that cancelled transfer with this message. A page that cancels its own engine fetch gets it every time, in Firefox only, however the worker answers (four ways were tried) | The Pin test waits for the engine before leaving. A new test checks that a cancelled transfer harms nothing | The Pin test in Firefox: **5 of 40 failed** before, **40 of 40 passed** after, with no such error, on a quiet machine. An earlier 80-run attempt, made while another checkout ran its own browser tests, never showed the error either, but 7 runs failed in other ways during that load: 5 went over the 60 s limit (in one, every step had passed, just slowly), and 2 saw the page fetch its own icons during the check that pinning talks to nobody |
+
+Also changed: the worker now treats a copy the browser cannot read as no copy, and lets the site answer. That was not tested on its own.
+
+What was run after the changes, on all five targets: `offline.spec.ts`, `sealed-frame.spec.ts`, `pins.spec.ts`, `languages.spec.ts` and `ready-ring.spec.ts` together: 266 passed, 13 skipped on purpose (phone-only or mouse-only tests, and the every-tool language test, which runs in Chromium only), **1 failed**: in Firefox, "Merge PDF works in es" showed no file rows within 15 s. That test then passed 20 of 20 runs (each of the five languages 4 times). Its trace was overwritten by the repeat, so its cause is not known. The new test that cancels the engine half way also passed 40 of 40 on the five targets. A first run of the five files had failed it in WebKit, which does not stop such a transfer at all; the test now only notes whether the transfer stopped. `pnpm typecheck` and `pnpm build:test` exited 0
+
+**Not tested:** the whole suite (a separate session runs it after merging). A tool opened in place from the homepage on a first visit, which may still download the engine twice if the worker is making the copy at that moment. A real phone.
+
+## Languages: six languages, every page and every tool (8 December 2026)
+
+Built on the branch `claude/hungry-yalow-2b001e`, with `dev` merged into it, not yet merged back. Decided in [languages](ARCHITECTURE.md#languages). English, Spanish, French, Hindi, Russian and Japanese: every page of the site and all 21 tools, screens and page texts. **No language but English has been read by a person who speaks it.** Every translated page says so in one line, carries `noindex` and is left out of the sitemap.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck`, `pnpm test` | Clean; 253 of 253 |
+| `pnpm test` | 209 of 209 passed |
+| `node scripts/i18n-check.mjs --strict` | Nothing missing, stale, or with differing `{places}`, in any of the five languages |
+| Browser tests, desktop half (Chromium, Firefox, WebKit), whole suite | 686 passed, 74 skipped on purpose, 12 Firefox accessibility scans passed on their second try (the known fault below), **11 failed**. Nine were the tool search in all three engines: a script edit had stripped the backslashes from its letter pattern, so it found nothing. Fixed; the tool search and language tests then passed on all three (46 passed, 2 skipped on purpose). One was `offline.spec.ts` in Chromium, which saw the PDF engine downloaded twice on a first visit; that file then passed 21 of 21 runs. One was `edit-pdf.spec.ts` in Firefox, which saw an engine request during the test; that file then passed 15 of 15 runs. Cause of those two not found then; found on 8 December, see "The offline copy: two rare faults found" |
+| Browser tests, phone half (iPhone and Android profiles), whole suite | 507 passed, 16 skipped on purpose, **1 failed**: on the Android profile, `/ru/apps/` was 11 px wider than the screen, because the Russian word "Форматирование" did not fit its app icon. Fixed; the language and accessibility tests then passed on both phone profiles (164 passed, 4 skipped) |
+| After the last change (the footer's "Contact" column, translated) | Language, site and tool-search tests on Chromium and Android: 53 passed, 1 skipped |
+| Hostile-frame test | Passed on all five targets in the whole-suite runs. No message was added between a frame and the shell |
+| `pnpm build` | 175 pages: 30 in English (with the "not found" page) and 29 in each other language. No test tool in it |
+
+The whole suite was **not** run again from start to finish after the three fixes. What was run after them is listed above.
+
+What the language tests check (`tests/e2e/languages.spec.ts`), on all five targets unless said:
+
+- Every page of the site and every tool page exists in each of the five languages, says its language in `<html lang>`, has its own canonical address, `hreflang` links to itself, its English page and `x-default`, `noindex`, and the "translated by a computer" line. The site's pages are also checked not to be wider than the screen. English pages stay indexable and name no translated page. The sitemap has none.
+- Merge PDF works in each of the five languages: its heading, its button and its page count are in that language; two PDFs in, one out, its five pages read back; nothing is asked of any server after the page has loaded.
+- Every tool opens in every language with its screen in that language (105 tool pages). **Chromium only**, because it takes several minutes.
+- The language button offers every language on every page, keeps the visitor on the same page, remembers the choice in this browser only, and sends nothing. A page with no translation (only the test tool now) offers each language's homepage.
+- The hint, in Spanish for a Spanish browser and in Japanese for a Japanese one; it moves nobody and stays closed once closed.
+- The tool search finds tools by their Japanese and Hindi names, and by the English word, from the Japanese and Hindi pages.
+- Pins are shared between languages. A file chosen on the Spanish homepage opens the Spanish tool.
+- Offline (`offline.spec.ts`): an English-only visitor keeps the shared and English files and nothing of the other five languages, and none of the on-demand face-finder files; a visitor who opens `/es/` first keeps the shared files and Spanish only, and Merge PDF in Spanish works with the server switched off; English then Spanish keeps both, and the engine is fetched once.
+- Accessibility (`accessibility.spec.ts`): `/es/`, `/es/privacy/`, `/fr/tools/`, `/hi/`, `/ru/privacy/`, `/ja/`, `/es/merge-pdf/` with its tool, and an English page with the hint and the language list open.
+
+Screenshots at desktop, iPhone and Android sizes are in `docs/design/screens/*/lang-*.png` (`node scripts/language-screenshots.mjs` after `pnpm build`): the language choice, the hint, the Spanish homepage and Merge PDF, and for French, Hindi, Russian and Japanese the homepage and one tool, plus the Russian icon page.
+
+**Not tested:**
+
+- **Nobody who speaks Spanish, French, Hindi, Russian or Japanese has read the translations.** They were written by Claude. Mistakes in meaning, tone and grammar are expected, most of all in Hindi and Japanese.
+- No right-to-left language; none is built.
+- Hindi, Russian and Japanese fonts on real phones. The test browsers on this PC drew them with Windows' own fonts; an old Android phone may lack some Devanagari or Japanese letters.
+- Each tool doing its whole job in every language. Only Merge PDF was used start to finish in all five; Compress Image and Blur Image were opened in Spanish; the rest were opened and their language checked, in Chromium only.
+- Search engines reading the `hreflang` links: nothing is deployed.
+- A real phone, as for everything else.
+## Image Studio: Find faces and its tile (8 December 2026, branch `claude/image-studio-faces`)
+
+Find faces in Image Studio's Blur & Hide ([finding faces](ARCHITECTURE.md#finding-faces), [the two studios](ARCHITECTURE.md#the-two-studios)), shared with Blur Image through `packages/face-finder/src/ui.ts`; Image Studio's tile filled like PDF Studio's (`standout`). Not merged.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck`, `pnpm test`, `i18n-check` | Clean; 253 of 253; nothing missing or stale in five languages |
+| `tests/e2e/studio-faces.spec.ts` (new, 4 tests) | Passed on the five targets. Drawn faces (made-up drawings, no real person): four ovals in the right places, the Oval shape chosen, the saved PNG black at each face and unchanged far from them, only the finder's three files fetched, from this site; the same after a mirror; a picture without faces says so, and a tap then places an oval; on phone sizes the picture stays on the screen; after one use it works again with the server switched off, with nothing downloaded twice |
+| `blur-faces`, `sealed-frame` (hostile frame), `offline`, `ready-ring` specs | Passed on the five targets (227 tests in the run with studio-faces, which then had one test changed, below) |
+| `image-studio`, `first-screen`, `pins` specs | 137 passed, none failed |
+| Accessibility: Image Studio's and Blur Image's scans, 44 px, keyboard | 40 passed |
+| Screenshots | `docs/design/faces/`: desktop, iPhone and Android, with ovals, the "none found" answer, and the tool shelf |
+
+**Found on the way:** the first version of one new test turned the picture a quarter before looking. No faces were found: the finder looks for upright faces, and a quarter turn lays them on their side. That is how the finder works, not a fault of the new code; the test now uses a mirror, and [the two studios](ARCHITECTURE.md#the-two-studios) says it.
+
+**Not tested:** photos of real people (the check on consented photos of real people in [finding faces](ARCHITECTURE.md#finding-faces) still stands for both tools), a real phone, pictures over 12 million dots in Image Studio, other languages on the screen.
+
+## Image Studio between a phone and a computer (8 December 2026, branch `claude/image-studio-sizes`)
+
+The in-between layout of [the two studios](ARCHITECTURE.md#the-two-studios) ("Between a phone and a computer"). Not merged.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Clean |
+| Measured with a script (not kept) | Every tool's panel at 360, 412 (Pixel 7), iPhone 15, 560, 650, 768, 900, 1024, 1280 and 1920 px wide, and 650, 900, 1280 at 600 px tall, in the normal page and full screen: no button in a panel taller than 52 px (before: up to 175 px at 650 and 768). The picture's box is 51 to 67% of the tool from 650 to 1024 px wide (before: 28 to 43%), and the picture reaches its box's edges one way |
+| `tests/e2e/image-studio.spec.ts` (15 tests, 2 new) and `first-screen.spec.ts` | 108 passed on the five targets, none failed (the skips are tests for the other kind of screen). New: at 650 and 900 px wide, with each of the seven tools open, no button in the panel is taller than 56 px, the picture's box is at least half of the tool, and the picture fills its box one way. Firefox hung when a running test resized the window, so the width is set when the browser starts |
+| Accessibility: Image Studio's scans, touch sizes of at least 44 px, the keyboard test | 30 passed on the five targets |
+| Screenshots | `docs/design/sizes/`: before and after at 650 px (normal, full screen, full screen 600 px tall), 900 px, iPhone and 1280 px |
+
+**Not tested:** the installed desktop app itself (its window was imitated by a browser window of the same width); a real phone on its side or a real tablet; the other languages in the narrow column; the rest of the browser suite.
+
+## Image Studio on a phone (8 December 2026, branch `claude/image-studio-phone`)
+
+The phone layout of [the two studios](ARCHITECTURE.md#the-two-studios) ("Phone layout"). Not merged.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck`, `pnpm test` | Clean; 253 of 253 |
+| `tests/e2e/image-studio.spec.ts` (13 tests, 2 new) and `first-screen.spec.ts` | 102 passed on the five targets, none failed (the skips are tests for the other kind of screen). New: on iPhone and Android sizes the picture, the panel and the tools are inside the visible screen with each of the seven tools open, and the picture does not move while the Warmth slider is dragged by a finger (events made in the page); on Android a drag by the test tool's pointer moves a slider with the picture still on the screen |
+| Accessibility: Image Studio's five scans, touch sizes of at least 44 px, the keyboard test | 30 passed on the five targets |
+| `i18n-check` | Nothing missing or stale (two new short names: Crop, Hide) |
+| Screenshots | `docs/design/phone/`: every tool at iPhone and Android size, full screen, a phone on its side, Russian and Hindi, and the computer |
+
+**Not tested:** a real phone and a real finger; the on-screen keyboard (the test browsers have none; the layout does not depend on the window's height, so it should not jump); the real height Safari and Chrome leave on a real phone (worked out from the screen, and checked only in the test browsers); the rest of the browser suite.
+
+## Image Studio, first version (8 December 2026, branch `claude/image-studio-ec39e6`)
+
+Plan in [the two studios](ARCHITECTURE.md#the-two-studios). Finished for merging at the owner's "yes, finish it", after merging `dev` (PDF Studio workspace, full screen for tool pages). Not merged.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Clean |
+| `pnpm test` | 253 of 253 passed, 23 of them in `tools/image-studio/core.test.ts`: turn, flip, crop, straighten, resize and each adjustment against hand-worked dots, the order of steps, undo and redo, a covered part overwritten, the preview scaled like the full picture, the crop frame's corners |
+| `tests/e2e/image-studio.spec.ts`, 11 tests | Passed on all five targets: 1:1 crop saved at exactly 800 × 800 with the right dots; leaving Crop keeps the frame; a corner dragged by touch; turn and mirror; Black and white and Warmer; Black out; undo, redo, Start over; two pictures in one ZIP; Compress makes a smaller JPG; a phone photo saved upright with no Exif; full screen (nothing runs off the side, the picture grows on a computer, Exit gives back the usual size). No request and no browser error in the first and the last |
+| The picture tools and shared pages: `blur-image`, `blur-faces`, `image-tools`, `resize-templates`, `passport-photo`, `remove-photo-location`, `site`, `ready-ring`, `first-screen`, `languages` (with `image-studio`) | Desktop targets: 225 passed, 72 skipped by the files themselves, none failed. Phones: 192 passed, 6 skipped, none failed |
+| Accessibility scans of Image Studio's five screens | 25 of 25 passed on all five targets, none retried |
+| The two Firefox scans that failed before (Adjust, Resize) | Explained and fixed in the test. Both screens found their control with Playwright's `getByLabel`; in Firefox, after that call inside the sealed frame, the test tool's link to Firefox fails ("WeakMap key null must be an object", in Firefox's remote agent) and the browser shuts down during the scan. The same screens found by id scan clean, 5 runs of 5. The page was never at fault |
+| `node scripts/i18n-check.mjs` | Nothing missing or stale in es, fr, hi, ru, ja. Translations written by Claude, not checked by a native speaker |
+| `pnpm build` | Clean. Image Studio passes the index gate and is in the sitemap |
+| Full screen measured | 1440 × 900: the picture already fills the window. 1920 × 1200: a tall picture grows from 560 to 750 px high in full screen and stays 560 in the normal page |
+
+Screenshots: `docs/design/screens/{desktop,iphone,android}/image-studio-*.png` and `docs/design/full-screen/image-studio-{normal,full}-{desktop,narrow,iphone,android}.png`.
+
+**Not run:** the rest of the browser suite (PDF tools, data tools, `full-screen.spec.ts`, `pins`, `tool-search`), the hostile-frame test (no new message between frame and shell), `offline.spec.ts`. **Not tested:** real photos, a real phone, pictures over 12 million dots, Image Studio offline, the translations read by native speakers.
+
+## Compress PDF shrinks more kinds of PDF (8 December 2026, branch `claude/compress-more-73b15a`)
+
+The owner tried a real 8-page PDF of 2.23 MB: the tool said "No smaller" at every point, and a well-known online PDF service made it 1.62 MB. **Why:** 85% of the file (1.99 MB) is the pages' drawing instructions. It carries no fonts: every letter is drawn as curves (about 179,000 curve commands), and every number is written with six decimals, most of them zeros. Its 193 pictures are only 296 KB, and 187 of them were under the 4,096-byte floor. The old compressor only stored large pictures again, so it had nothing to work on. Diagnosed with a local script that printed structure only; nothing of the document is in the repository or the logs.
+
+What changed (`packages/pdf-engine/src/index.ts`, "making a PDF smaller"; decided in [PDF engine](ARCHITECTURE.md#the-pdf-engine)):
+
+- Every setting writes the drawing instructions out again with MuPDF's own rewriter, which writes numbers without trailing zeros, and packs them again at the strongest Flate setting.
+- Pictures are sized by how large they are printed: 300, 220, 160 and 120 dots per inch at the four steps, by the largest use of a picture drawn more than once, and still at most 2400 to 1100 dots across.
+- Each picture is stored as JPEG or without loss (Flate with PNG predictors), whichever is smaller. Tiny pictures usually come out smaller without loss.
+- A picture with a soft mask is shrunk with its mask by the same factor. Stencil masks, colour-key masks and shared masks are left alone, with their pictures.
+- Embedded fonts are cut down to the letters used (MuPDF's `subsetFonts`), except in a file with a form.
+- The check after saving now also draws every page of both files and compares them. Outside pictures, no more than 1 dot in 100,000 (at least 2) may move by more than 24 of 255; inside pictures, colours may change by 16 on average at most. A copy that fails is made again without the rewrite and without cutting fonts, and if that fails too, no file is made.
+- When even the strongest setting saves less than 2%, the screen puts the slider away and says why, from what the file's bytes are spent on.
+
+One real document (not in the repository), sizes only, on the development PC (Node 24, the same MuPDF build the site uses):
+
+| Slider | Size | Saved | Time, fresh file | Time, file already open | Check |
+|---|---|---|---|---|---|
+| Before | 2,340,870 bytes | | | | |
+| 0 | 1,803,795 | 22.9% | 3.3 s | 2.8 s | Passed |
+| 25 | 1,629,194 | 30.4% | 3.7 s | 3.1 s | Passed |
+| 50 | 1,583,403 | 32.4% | 3.8 s | 3.7 s (first run, includes the study of the file) | Passed |
+| 75 | 1,558,740 | 33.4% | 3.6 s | 3.1 s | Passed |
+| 100 | 1,545,357 | 34.0% | 3.6 s | 3.1 s | Passed |
+
+That service's 1.62 MB (about 1,620,000 bytes) is beaten from slider 25 on. What is left: about 1.5 MB is still the drawing of the letters as curves, already written compactly; only fewer decimals would shrink it further, which changes the shapes, so it was not done.
+
+The made-up files (built by `packages/pdf-engine/src/fixtures.ts`), bytes after at each slider point:
+
+| File | Before | 0 | 25 | 50 | 75 | 100 |
+|---|---|---|---|---|---|---|
+| Letters drawn as curves, 3 pages | 243,910 | 216,860 | 216,860 | 216,860 | 216,860 | 216,860 |
+| A 2400-dot photo drawn 2 inches wide | 142,946 | 142,898 | 14,078 | 8,581 | 6,361 | 5,299 |
+| The same, drawn twice (2 and 4 inches) | 142,961 | 142,912 | 32,857 | 14,661 | 9,350 | 7,087 |
+| A photo with see-through parts | 593,959 | 593,834 | 75,304 | 47,178 | 31,783 | 23,089 |
+| 200 tiny pictures | 171,060 | 165,752 | 73,067 | 63,108 | 57,385 | 54,294 |
+| A fully embedded font | 45,941 | 44,097 | 10,694 | 10,694 | 10,694 | 10,694 |
+| The same, with a form (font kept whole) | 46,058 | 44,157 | 44,157 | 44,157 | 44,157 | 44,157 |
+| A black-and-white scan and a colour-key picture (left alone) | 480,958 | 200,343 | 200,343 | 200,343 | 200,343 | 200,343 |
+| 40 pages of text | 13,949 | 6,070 | 6,070 | 6,070 | 6,070 | 6,070 |
+| Notes, links, a form field and bookmarks | 2,612 | 1,570 | 1,570 | 1,570 | 1,570 | 1,570 |
+| One 3000 × 2000 picture filling its page | 14,944,375 | 14,944,323 | 1,829,827 | 415,015 | 119,708 | 41,234 |
+
+Every one passed the check. The black-and-white file shrinks at 0 only because its test data was written as hexadecimal text, which any save packs.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Clean |
+| `pnpm test` | 221 of 221 passed, `keep.test.ts` included. 12 tests are new in `compress.test.ts` |
+| `tests/e2e/compress-pdf.spec.ts` and `tests/e2e/pdf-studio.spec.ts`, with a fresh test build | 65 passed on all five targets, including a new test: a file no setting can shrink puts the slider away, says why, and offers no download |
+| `node scripts/i18n-check.mjs` | Nothing missing or stale in any language. The new sentences and the page text were translated by Claude and not read by a speaker |
+
+**Not run:** the rest of the browser suite (a lighter session runs it after merging), the hostile-frame test (no message between frame and shell was added), screenshots of the new message, and `pnpm build` of the real site. **Not tested:** real scans, real photo-heavy files, files with real forms or real embedded fonts, any real file but the owner's one, time on a phone, and how other PDF readers show the rewritten files (the check draws pages with MuPDF only).
+
+## Find faces in Blur Image (7 December 2026, branch `claude/blur-all-faces-357143`)
+
+See [finding faces](ARCHITECTURE.md#finding-faces). Not merged at the time. **Not finished for the public**: the check on consented photos of real people has not been done.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Clean |
+| `pnpm test` | 199 of 199 passed, 22 of them new: 21 for the face arithmetic (`packages/face-finder/src/yunet.test.ts`) and 1 for the offline worker's second list |
+| `tests/e2e/blur-faces.spec.ts`, 7 tests | Passed on all five targets. Four drawn faces get four ovals in the right places and the saved PNG is black at each face and untouched elsewhere; six small faces in a 4,000 × 3,000 photo are found; a picture without faces says so and a tap then places an oval; pressing twice covers nothing twice; only the three finder files are fetched, all from this site; after one use it works with the server switched off; a new version keeps the finder without fetching it again; a damaged finder file is refused and not kept |
+| Whole browser suite, desktop half (Chromium, Firefox, WebKit) | 590 passed, 69 skipped on purpose, 12 Firefox accessibility scans passed on their second try (the known fault below), **4 failed**. Three were the same fault in `offline.spec.ts`, a test reading `sw.js`: the build wrote the Blur Image page's size, exactly 27,000 bytes, as `27e3`, which the test's pattern did not read. The pattern was fixed and the test then passed on all three engines. The fourth: `pins.spec.ts` in Firefox saw one console error, "A ServiceWorker intercepted the request and encountered an unexpected error", for an empty address. It did not happen again in 4 more runs of that file, and it comes from the part of the offline worker that answers for files kept in advance, which this work did not change. Cause not found then; found on 8 December, see "The offline copy: two rare faults found" |
+| Whole browser suite, phone half (iPhone and Android sizes) | 436 passed, 14 skipped on purpose, 0 failed |
+| Hostile-frame test | Passed on all five targets, now also asking through the new door for files that are not its own |
+| `pnpm build` | Clean. The normal build has no test tool in it |
+
+Made-up test pictures only: cartoon heads drawn by `tests/faces-fixture.mjs`. **Not tested:** real photos of real people, and so how often faces are missed across skin tones, ages, glasses, head coverings, lighting or crowds; a real phone (speed, memory, iPhone Safari holding the runtime and a large photo); a real host and its compression; photos over 12 million dots. Time on this PC and the download size are in [finding faces](ARCHITECTURE.md#finding-faces).
+
+## What was run
+
+| Check | Command | Result |
+|---|---|---|
+| Type check of the browser code | `pnpm typecheck` | Clean. It found one fault first (see below) |
+| Unit tests | `pnpm test` | 177 of 177 passed |
+| Browser tests, five targets | `pnpm e2e` | 1,090 runs: **1,007 passed, 83 skipped on purpose, 2 of the passes came on a second try (both Firefox accessibility scans), 0 failed**. Run in two halves, desktop targets and phone targets, because the whole suite no longer fits the ten minutes one run is given here |
+| The real site builds | `pnpm build` | 30 pages. All twenty-one tool pages pass the index gate. The gate first refused the three newest for descriptions that were too long, and they were shortened |
+| The real site has no test tool in it | part of `pnpm e2e`, and checked by hand on the final build | Confirmed |
+
+The browser tests are about 180 tests, each run on five targets: desktop Chromium, desktop Firefox, desktop WebKit, the "iPhone 15" profile (WebKit, 393 px wide, touch) and the "Pixel 7" profile (Chromium, 412 px wide, touch).
+
+These numbers are from the full run of 8 December 2026, made after Passport Photo, the sizes list of Resize Image, the ovals of Blur Image and the compact top of tool pages were merged. Nothing was changed in the code after it. Before this run, one Resize Image test failed about four times in ten on the iPhone target with a WebKit "ResizeObserver loop" error. The frame now reports its height without a ResizeObserver, and the same tests then passed 60 times out of 60. The real build and the new tools' screenshots were made afterwards. The other screenshots are from 7 December. The hand check of page widths below was not repeated for the ten new pages.
+
+After that run, Find faces in Blur Image and two Passport Photo changes (one 4 × 6 inch print sheet with cut lines, and a starting country) were merged. A second full run on that code gave: unit tests 203 of 203; desktop targets 605 passed and 1 more on a second try; phone targets 434 passed and 2 failed. Both failures were one fault: Passport Photo's file button was below a phone's first screen. The file box was moved above the country list. Then only four test files were run again on all five targets (first screen, Passport Photo, accessibility, Find faces): 401 passed, 1 more on a second try, 68 skipped on purpose, 0 failed. The whole suite was not run a third time. The table above still shows the earlier run.
+
+One check was run once by hand and is not part of the suite: all 15 pages were opened at 320, 360, 768, 834, 1024 and 1920 px wide in Chromium and WebKit, with the tools empty, and none was wider than the screen.
+
+**The 20 skipped runs** are tests that do not apply to a target: mouse and keyboard tests on the two phone profiles (14), the touch-target test on the three desktop targets (3), and three mouse-drag tests in Firefox (see "Limits of the test tool").
+
+In the run of 7 December one accessibility scan in Firefox passed only when run again. See "Limits of the test tool". On 8 December this happened more often: between 2 and 9 of the Firefox scans in each full run, and always only those, each on a different page from run to run, and each passed on its second try. The development server was running on the same PC during these runs, which may be why.
+
+## What each tool was made to do
+
+Every result was saved through the browser's own download, then opened by a separate program that reads the file back (`tests/inspect.mjs`).
+
+| Tool | Tested in the browser |
+|---|---|
+| Merge PDF | Two files joined in a changed order and named. The same with the connection switched off. A locked file: wrong password refused, right password accepted, result has no password. A picture renamed to .pdf, an empty file and a cut-short file each explained. Sort by name, remove a file, go back, start again. Mouse drag to reorder (not Firefox) |
+| Organize PDF | Move a page with Move and a slot, turn one, remove one, save: order and turn confirmed. Pages from two files mixed, a blank page added. Cancel a move, also with Escape. Mouse drag (not Firefox) |
+| Add Pages to PDF | A second PDF inserted before page 2 and a blank page at the end: all six pages in the right place. A blank page takes the size of the page before it. An added page can be removed again |
+| Delete PDF Pages | Pages marked by tap and by typed ranges, the rest kept in order. Refuses to remove every page. Explains a page number that does not exist. Notes, links and bookmarks kept on the pages that stay. Shift and click marks a run of pages |
+| Split PDF | Chosen pages into one PDF. Every page as its own file, as a ZIP and one at a time. A 12-page file split every 5 pages into 5, 5 and 2 |
+| Rotate PDF | One page, then all pages, turns confirmed in the saved file. Undo. A file with notes, links, a form box and bookmarks kept all of them |
+| JPG to PDF | A JPG, a PNG and a photo marked "taken sideways": three pages of the right size and direction. A4 with reorder and a turn. A WebP picture. A text file refused with a reason |
+| PDF to JPG | Three pages as JPGs in a ZIP, with the right size in pixels. One chosen page as a small PNG |
+| Remove Photo Location | A made-up photo with a place, a time, a phone name and a hidden small copy: each is shown, the saved copy holds none of that text, and it still opens as a picture of the same size. Three photos saved as one ZIP, and a photo with nothing hidden comes back byte for byte. A PNG is refused with a reason. **Not tested with a photo from a real phone** |
+| Blur Image | A black box on a made-up PNG: in the saved file every dot under the box is pure black and every other dot is unchanged. Pixelate: only squares of one colour are left under the box. A phone photo comes out upright, as a JPG, with none of its hidden details. A box moved, resized and removed with the keyboard, and one drawn with the mouse (not Firefox). A file that is not a picture is explained. **Not tested: drawing with a finger, and very large photos** |
+| Compress PDF | A made-up scan: the size and the saving in percent are shown for the chosen point on the slider, pressing harder saves more, an estimate marked "About" is shown while the slider moves and gives way to the exact size, a preview shows the compressed page with the original to compare and pages to step through, and the saved file has exactly the saving shown, with the page the same size. A text PDF shrinks at the first step with its text unchanged. A PDF that cannot shrink says so and offers no download. **Not tested: scans from a real scanner or phone, so real savings will differ** |
+| The page buttons | Move, turn and remove are present on every page in Organize, Delete Pages, Split, Rotate, Add Pages and PDF to JPG. A moved and a turned page are saved that way in Delete Pages and Rotate. A turned page comes out as a turned picture in PDF to JPG. The tests found that Rotate and Delete Pages did not switch on their Save button after these buttons were used, and that was fixed |
+| PDF Studio | Pages from two files arranged, one turned and one removed, then saved with all three boxes ticked: the result needs its password, opens with it, has the pages in order, carries none of the hidden details and is smaller. With no box ticked the details are kept. Each box alone. The choices survive going back to the pages. Every PDF tool page links to it |
+| Edit PDF | Text typed on two pages is in the saved file on those pages, as real text and not as a note. A white box leaves the words under it in the file, as the tool says. A picture chosen once and placed with a tap, and text in Hindi added as a picture of the words. An item added without tapping, then removed, and an empty text not saved. A locked PDF asks for its password. Taps and drags are made inside the page. **Not tested: other PDF readers, a real phone, and how closely the letters on screen match the saved ones** |
+| PDF Studio, the size and the Preview | With Compress ticked, the new size and a green saving appear under the slider, and change with the slider and the pages. Preview shows the result page by page without leaving the screen, and closes when something changes |
+| Pinned tools | A tool pinned on its page becomes the first screen of the homepage and is still there after a reload. Pinning makes no request to anywhere. Tools chosen in the tick list on the homepage, and the usual six back when none is chosen. The page the installed site opens on shows every tool as an icon with pinned ones first, and is kept out of search engines and the sitemap. **Not tested: installing the site and opening it from a home screen, and whether Safari keeps the pins** |
+| Dragging a page with a finger | A page dragged by its move button to an earlier and to a later place, with a copy following the finger and the target marked. The events are made inside the page. **Not tested with a real finger** |
+| Redact PDF | An oval takes the words inside it. Boxes drawn on two pages of a made-up PDF: the covered words are gone from the saved file and the rest is kept. A locked file opened with its password, redacted, saved without one. A filled form box under a cover is removed while the notes and links of another page stay. The boxes changed after a first result. A picture file refused. The boxes are drawn by events made inside the page, as a finger would, because the test tool cannot drag in Firefox. **Not tested: a real finger, scanned documents, right-to-left writing** |
+| Remove PDF Metadata | A made-up PDF with a title, author, program names, dates and an attached file: all listed, and none in the saved copy. Attached files kept when unticked. A PDF with nothing to remove reported as fine |
+| Protect PDF | A locked copy needs its password and opens with it. Mismatched passwords and a comma refused. A known password removed. Notes, links, a form box and bookmarks still there in a locked copy. **Not tested: opening the locked copies in other PDF readers** |
+| Resize Image | A 640 by 400 picture set to a longest side of 320 comes out 320 by 200, and a PNG stays a PNG. By percent, a phone photo comes out upright at half size without its hidden details. A picture that needs no resizing is not offered for download. Two results saved as one ZIP. In Firefox the test tool does not clear a number box inside the sealed frame, so the tests empty it first. **Not tested: large photos from real phones** |
+| Compress Image | The sizes follow the slider while it moves, and the rows never go blank. A point further right gives a smaller JPG with the same number of dots, and the saving shown equals the saving of the saved file. Two pictures saved as one ZIP, a PNG becoming a JPG. **Not tested: photos from real phones. How a picture looks at each step was judged by eye only** |
+| CSV to JSON | A table becomes JSON with a code with leading zeros and a 20-digit ID kept as text. A file with semicolons opened and saved under its name. JSON becomes a table with a long number copied as written. An unclosed quote and a single value explained |
+| JSON Formatter | A 20-digit number kept exact through format and minify. A mistake explained with line and column, and repaired. A file opened and saved under its own name |
+
+Also tested: with an 80-page file the main button follows at the bottom of the screen, and the result is scrolled into view. Only pages near the screen get a preview drawn.
+
+## The promise: files never leave the device
+
+`tests/e2e/sealed-frame.spec.ts`. A test-only tool plays a tool that has turned hostile. A server run by the test, on another address, records anything that arrives. So does the site's own test server.
+
+| On each of the five targets | Attempts | Arrived |
+|---|---|---|
+| From the tool's page, no click needed | 33 | 0 |
+| From the tool's worker, where third-party engines run | 13 | 0 |
+| After a real click (pop-ups, forms, sending the page elsewhere, downloads) | 12 | 0 |
+| Bare connections opened to the outside server | | 0 |
+| Packets by WebRTC or WebTransport | | 0 |
+
+The frame could not read the page around it, cookies, or anything stored for the site. The page was never sent elsewhere, no window opened, nothing downloaded.
+
+The attack is run a second time with the offline copy in place and the page opened through the offline worker, which is how most visits will run. Same result on all five targets: 33 and 13 attempts, nothing arrived. The hostile tool also tries to find the offline worker, to register one of its own in its place, and to list or add to the offline copy. Every one of these is refused in all three engines, and the list of what the copy holds is the same after the attack as before.
+
+Separately, the Merge PDF test switches the connection off after the page has loaded and merges two files. It passes on all five targets. That is the "airplane mode" proof the site offers visitors.
+
+## The offline copy
+
+Added on 7 December 2026 ([offline copy](SECURITY-MODEL.md#the-offline-copy)). After one visit the browser holds a checked copy of the whole site, and the foot of each page says "Ready to use offline". `tests/e2e/offline.spec.ts` gives each test a server of its own, so the test can switch it off.
+
+| Test, on each of the five targets | Result |
+|---|---|
+| Visit once, wait for the note, **switch the server off**. Open all 15 pages. Merge two PDFs and read the saved result back. Choose a file on the homepage and reach the tool. Open an address without its last slash, and one that does not exist | Passed. Every page still carried its security policy |
+| What the browser kept is exactly the worker's list: every file on it, and nothing else | Passed |
+| A new build is published while a page is open. The open page goes on unchanged. The next page opened comes from the new build, the old copy is deleted, and the 10 MB engine is not downloaded again | Passed |
+| One page is changed after the build, as a host that rewrites pages would do. No copy is kept, not even half of one, the engine is never fetched, and the site works from the server as before | Passed |
+| A first visit that lands on a PDF tool asks the server for the engine once | Passed |
+| The worker's own file is served so that it is always checked for a newer one, and may fetch from its own site only | Passed |
+
+These are five tests (the first two rows are one). All five were then run four times over on all five targets at once, 100 runs, to look for faults that only show under load. That is how fault 12 below was found. After the fixes: 100 of 100.
+
+An experiment came first, before any of it was built: a bare page and a bare worker in all three engines, to see whether the idea works under a policy as strict as the site's. It does, with one word added to the policy ([security model](SECURITY-MODEL.md)).
+
+Also checked once by hand, not part of the suite: the Edge 158 and Chrome 158 installed on this PC both accept the built site in their own "can this be installed?" check.
+
+**What this does not show.** It shows that the routes tried are closed in these three engines today. It cannot show that no other route exists. DNS look-ups could not be observed. Malware on the device, or a browser extension that reads pages, is outside what any website can prevent.
+
+## Faults the tests found, all fixed
+
+1. **The PDF engine dropped what was not printed on the page.** Highlights, comments, links and the contents of filled-in forms were lost on every operation. A merged, filled-in form came out blank. The engine was rewritten to keep them ([PDF engine](ARCHITECTURE.md#the-pdf-engine)), with eleven tests in `packages/pdf-engine/src/keep.test.ts`.
+2. **Removing a form's page could have left that page inside the file.** Putting the form list back after rearranging would have kept a removed page reachable. The list is now pruned first, and a test searches the saved file, compressed parts included, for the removed page's text.
+3. **No PDF tool worked in a browser at first.** The engine tried to work out its own address and failed inside the sealed frame. The unit tests had passed, because Node is not a sealed frame. Only the browser tests showed it.
+4. **A file chosen on the homepage did not reach the tool in WebKit.** The browser would not keep the file between two pages. The tool's page now replaces the homepage in place, and the file stays in memory.
+5. **On the iPhone profile the bottom action bar covered buttons.** The page now keeps scrolled-to items clear of the bars at the screen edges.
+6. **In Firefox, "split every N pages" ignored the number typed.** It now reacts to every keystroke.
+7. **On the homepage, the list of tools for a chosen file was cut off**, and the file box stayed on screen above it.
+8. **The JSON Formatter could show the word "null"** when a mistake was on an empty line. Found by the type check.
+9. **Phone layout:** the page grid jumped from two columns to one when Move was pressed. Touch targets were 36 px high and are now at least 44 px.
+10. **Accessibility:** see the next section.
+11. **The offline copy could not be registered at all.** The site's own security policy refused it, in all three engines. Found by an experiment before anything was built. One word was added to the policy, and a unit test now pins the policy's wording.
+12. **A new version of the site sometimes did not take over** in Chromium. It failed about one full run in two and never on its own. A browser lets the old worker stop before the new one takes over. The page was asking the old worker a question at that very moment, which woke it, and Chromium then waited about 30 seconds for it to go quiet. My first explanation, that the previous page still counted as open, was wrong, and the fix built on it was removed. Logging inside the worker showed the real cause. The page now stays silent while a switch is under way. After that the whole Chromium set passed six times in a row.
+13. **The PDF engine was downloaded twice** on a first visit that landed on a PDF tool: once by the page and once for the offline copy. That is 3.6 MB wasted on a phone. The page now leaves the engine where the offline worker looks first, and the worker checks it like any other file.
+
+Added on 8 December 2026: **a "ResizeObserver loop" error in WebKit**, once in about three full runs, when a tool changed height. The frame answered a size change inside the same pass. It now reports its height one drawing later (`packages/tool-sdk/src/frame.ts`). It added no message between frame and shell.
+
+Also on 8 December 2026: **one full run never ended.** Every test had reported, but the test tool hung while closing down, with three test browsers left open, and printed no summary. The counts for that run were read from its per-test lines. It has not happened since the suite was split into two halves. The cause was not found.
+
+## Accessibility
+
+Automatic checks with axe-core 4.14 (WCAG 2.1 A and AA rules), on all five targets. At the time of the full run the suite scanned 8 site pages (the homepage once more with the offline note showing), 20 tool pages with the tool empty, and 29 tool screens in use or showing a result. **No problems are reported in the final run.** The suite has since grown to 21 tool pages and 31 screens. What the newer scans found is not recorded here.
+
+What it found on the way, all fixed:
+
+- Green text on its pale green background had a contrast of 4.49 to 1. The rule is 4.5. It is now 5.7.
+- The coral, blue and other tool-family colours were used for small text on their own tints at about 3.5 to 1. Each family now has a darker shade for text.
+- The hidden file boxes inside tools had no name.
+- A code sample on the homepage scrolled sideways on phones and could not be reached by keyboard.
+- One button's spoken name did not contain its visible words.
+
+Also tested: a tool can be used with the keyboard alone (mark a page, remove it, download the result). On the two phone profiles, every button and field is at least 44 px high in the tool screens the test measures (19 at the time of the full run, 21 in the suite now).
+
+**Automatic checks are a floor.** They catch perhaps a third of real accessibility problems. No screen reader was used: not VoiceOver, not TalkBack, not NVDA.
+
+## Limits of the test tool
+
+These are limits of Playwright with this setup, not known faults in UseThisKit. Each leaves something less certain than a plain pass, so they are spelled out.
+
+- **Playwright's own Firefox does not start on this PC.** The installed Firefox 161 is used instead. No security setting was changed.
+- **In Firefox, the test tool cannot fill a file box inside the sealed frame.** The call never returns. In Firefox the tests put the file into the same box by script and send the same event. A separate test confirms that pressing "Choose PDF files" opens Firefox's real file window from inside the frame. So in Firefox the two halves are tested, but not a person choosing a file from start to finish.
+- **In Firefox, the test tool cannot finish a mouse drag.** The drag starts (the browser fires `dragstart`) and then nothing more is delivered. Mouse-drag reordering is confirmed in Chromium and WebKit only. Moving with the buttons is confirmed everywhere.
+- **In Firefox, an accessibility scan sometimes loses its tab** ("Target page, context or browser has been closed"). It happened in about 1 scan in 14. Those scans are run again, up to twice. In the final run, 1 of the 27 Firefox scans needed it, and it then completed with no problems reported. It never happened in Chromium or WebKit.
+- **In Firefox, one accessibility scan crashes the browser when the test tool runs it.** It is the scan of the homepage once the offline copy has been made. Firefox reports "a content process crashed". It happens every time, with a window and without one, and whether or not the offline worker takes over the open page. It does not happen when the page runs the very same scanner by itself: five runs out of five finished, with no problems reported. So in Firefox that scan is done by the page itself. A crash like this is a fault in Firefox or in the way the test tool drives it. What sets it off was not found, so it cannot be ruled out that something else could set it off for a visitor. Nothing else in the Firefox tests crashed, and those tests use every tool with the offline worker active.
+- **WebKit, as run by the test tool, behaves like a private window.** It keeps no stored files between pages. That is how fault 4 was found. Whether an ordinary Safari window behaves the same was not tested, and no longer matters for that feature.
+
+## Not tested
+
+Stated plainly, because a missing test is not a pass.
+
+**Devices and browsers**
+
+- **No real iPhone, no real Android phone, no tablet.** Not one tap on real glass.
+- No Safari on a Mac or an iPhone. WebKit on Windows is the same engine, but not the same browser.
+- No Edge, no Samsung Internet, no older browser versions.
+
+**Things only a real phone can show**
+
+- **Sharing.** The Share buttons appear only where a device can share files. No test browser can, so the buttons were never shown and never pressed.
+- **Saving a file on an iPhone**, and where it ends up.
+- **Picking photos from a phone's library**, including iPhone photos in HEIC format.
+- **Memory.** How large a PDF a phone can handle before the tab gives up.
+- Installing the site, on a phone's home screen or on a computer. The files for it are in place and the offline copy works in the test browsers. Nobody has pressed Install, and an installed copy has never been opened.
+- Whether a phone's browser keeps the offline copy. Safari is known to clear what a site has stored after about a week without a visit, unless the site was added to the home screen.
+
+**Files**
+
+- **Every test file is made by a script.** No real scan, no PDF saved from Word or a browser, no bank statement, no signed document, no form made in Acrobat was used.
+- **Large files in a browser.** The largest file used in a browser test has 80 pages and is 27 KB. The engine was timed on larger files outside the browser, in Node, on this PC: two 60-page scans of 45 MB each merged in 130 ms, two 1,500-page files merged in 441 ms, and a 1,500-page file was split into 1,500 files in 11 seconds. A phone will be slower, by an amount nobody has measured.
+- PDF to JPG at Print size on a long document.
+
+**Other**
+
+- **Speed.** No Lighthouse run, no measurement on a slow phone or a slow connection. The PDF tools download a 10.4 MB engine file (3.6 MB compressed) when their page opens.
+- Screen readers.
+- **The offline copy on a real host.** Every test used the local test server. A real host compresses files and adds headers of its own, and one that rewrites pages would stop the copy from being made. This has to be checked after the first deploy.
+- The offline copy on a slow or broken connection, and what a browser does with it when the device runs short of space.
+- Search engines. Nothing is deployed, so nothing about indexing or ranking has been observed.
+- An automatic check of dependency licences. `third-party/inventory.json` is kept by hand.
+- The original starter (since removed) was not re-tested.
+
+## Numbers
+
+Counts are from the code on 8 December 2026. Sizes were measured on 7 December 2026, when there were nine tools, and have not been measured again.
+
+| | |
+|---|---|
+| Pages in a normal build | 30: 21 tool pages, 3 family pages and 6 others |
+| Site scripts, styles and fonts | 121 KB |
+| A PDF tool's sealed frame | 217 KB, screen, worker and styles in one document |
+| The JSON Formatter's frame | 96 KB |
+| The PDF engine file, shared by all 14 PDF tools | 10.4 MB, 3.6 MB compressed |
+| Whole built site | 13 MB |
+| The offline copy | 42 files, 12.8 MB, about 4.4 MB compressed. Its worker file is 10 KB |
+
+## How to repeat
+
+```
+pnpm install
+pnpm check          # type check, unit tests, browser tests. About fifteen minutes. See docs/TESTING.md for running the browser tests in two halves
+pnpm build          # the real site, without the test tool
+pnpm screenshots    # docs/design/screens, at desktop, iPhone and Android sizes
+```
+
+## What the owner can do that the tests could not
+
+1. Open the site on a real iPhone and a real Android phone. Merge two PDFs, save the result, share it.
+2. Use a real document: a scan, a filled-in form, a PDF with highlights.
+3. Switch on airplane mode after a tool has loaded, and use it.
+4. Open the built site, wait for "Ready to use offline" at the foot of the page, switch on airplane mode or stop the server, close the tab, and open the site again.
+5. In Chrome or Edge, press the install button in the address bar and open the installed copy.
+6. Open the built site in your own Firefox and use a few tools. This is the one browser where the test tool saw a crash.
+7. Look at the screenshots in `docs/design/screens/` and say what looks wrong.

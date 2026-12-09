@@ -1,0 +1,70 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The language choice at the top of every page, and the hint under the top bar (docs/ARCHITECTURE.md#languages).
+//   <LanguageChoice …/>        a small button with the language's code, which opens the list of languages
+//   <LanguageChoice hint …/>   a bar, hidden until src/scripts/lang.ts finds that the visitor's language
+//                              is another one this page has. It offers the page in that language and moves nobody.
+// Each entry links to the same page in that language, or to that language's homepage when the page has none.
+import { useLang } from '../i18n';
+import { builtLanguages, localPath } from '../languages';
+import { msg } from '@usethiskit/tool-sdk/i18n-core';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: string;
+  /** The page's English address. */
+  path: string;
+  /** The languages this page exists in. */
+  pageLanguages: string[];
+  hint?: boolean;
+}
+const { lang, path, pageLanguages, hint = false } = Astro.props;
+const { t, language } = useLang(lang);
+const HINT = msg('This page is also in your language.');
+const CLOSE = msg('Close');
+const target = (code: string) => localPath(code, pageLanguages.includes(code) ? path : '/');
+// What the hint says, in each language it may offer. It is written in the language it offers.
+const hints = Object.fromEntries(
+  builtLanguages
+    .filter((l) => l.code !== lang)
+    .map((l) => {
+      const words = useLang(l.code);
+      return [l.code, { text: words.t(HINT), go: l.name, close: words.t(CLOSE), href: target(l.code) }];
+    }),
+);
+---
+
+{
+  hint ? (
+    <div class="langhint" data-langhint={JSON.stringify(hints)} hidden>
+      <div class="wrap langhint__in">
+        <Icon name="globe-simple" size={18} />
+        <p class="langhint__text">
+          <span data-langhint-text />
+          <a class="langhint__go" data-langhint-go data-lang-choice="" href="/" />
+        </p>
+        <button class="iconbtn langhint__close" type="button" data-langhint-close aria-label="Close">
+          <Icon name="x" weight="bold" size={16} />
+        </button>
+      </div>
+    </div>
+  ) : (
+    <details class="langpick" data-langpick>
+      <summary class="langpick__btn" aria-label={t('{code}, {name}. Choose a language', { code: lang.toUpperCase(), name: language.name })}>
+        <Icon name="globe-simple" size={18} />
+        <span class="langpick__code">{lang.toUpperCase()}</span>
+        <Icon name="caret-down" weight="bold" size={12} />
+      </summary>
+      <ul class="langpick__menu" role="list">
+        {builtLanguages.map((l) => (
+          <li>
+            <a href={target(l.code)} hreflang={l.code} lang={l.code} aria-current={l.code === lang ? 'true' : undefined} data-lang-choice={l.code}>
+              <span>{l.name}</span>
+              {l.code === lang && <Icon name="check" weight="bold" size={14} />}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}

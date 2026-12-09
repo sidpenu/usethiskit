@@ -1,0 +1,32 @@
+{
+  "strings": {
+    "Good for screens and ordinary printing.": "स्क्रीन और आम प्रिंट के लिए ठीक।",
+    "Fine for reading on screen.": "स्क्रीन पर पढ़ने के लिए ठीक।",
+    "Small print inside a scan may get hard to read.": "स्कैन के अंदर के छोटे अक्षर पढ़ने में मुश्किल हो सकते हैं।",
+    "Pictures up to {side} dots across. {use}": "तस्वीरें ज़्यादा से ज़्यादा {side} डॉट चौड़ी। {use}",
+    "Make it small enough to email or upload. You choose how far to go, and see the size.": "इसे इतना छोटा करें कि ईमेल या अपलोड हो सके। कितना छोटा, यह आप चुनते हैं, और साइज़ देखते हैं।",
+    "Compress PDF": "PDF छोटी करें",
+    "Compressed": "छोटी की हुई",
+    "Original": "असली",
+    "Which version to show": "कौन-सा वर्शन दिखाएँ",
+    "Page {n}, compressed": "पेज {n}, छोटी की हुई",
+    "Page {n}, original": "पेज {n}, असली",
+    "This setting does not make the file smaller. Move the slider to the right, or keep your original.": "इस सेटिंग से फ़ाइल छोटी नहीं होती। स्लाइडर को दाईं ओर ले जाएँ, या अपनी असली फ़ाइल रखें।",
+    "This PDF is already about as small as it can be. Keep your original.": "यह PDF पहले से ही लगभग जितनी छोटी हो सकती है उतनी है। अपनी असली फ़ाइल रखें।",
+    "This setting did not work": "यह सेटिंग काम नहीं की",
+    "Make a PDF smaller for email and upload forms.": "ईमेल और अपलोड फ़ॉर्म के लिए PDF छोटी करें।",
+    "Compress a PDF: make it smaller without uploading it": "PDF छोटी करें, बिना अपलोड किए",
+    "Make a PDF smaller for email and upload limits. Choose how much to shrink its pictures. Text stays sharp, and the file never leaves your device.": "ईमेल और अपलोड की सीमा के लिए PDF छोटी करें। चुनें कि तस्वीरें कितनी छोटी हों। टेक्स्ट साफ़ रहता है, और फ़ाइल आपके डिवाइस से बाहर नहीं जाती।",
+    "Make a PDF small enough to email or upload. You choose how much its pictures are shrunk, and the text stays as sharp as it was. Your PDF never leaves this device.": "PDF को इतना छोटा करें कि ईमेल या अपलोड हो सके। तस्वीरें कितनी छोटी हों, यह आप चुनते हैं, और टेक्स्ट पहले जितना साफ़ रहता है। आपकी PDF इस डिवाइस से कभी बाहर नहीं जाती।",
+    "Checked after saving: same pages, same text, and every page looks the same.": "सेव करने के बाद जाँचा गया: वही पेज, वही टेक्स्ट, और हर पेज वैसा ही दिखता है।",
+    "Its photos are already stored about as small as they can be without turning blurry.": "इसकी फ़ोटो पहले से ही लगभग उतनी छोटी रखी हैं जितनी धुंधली हुए बिना हो सकती हैं।",
+    "This PDF has no photos to shrink. Its size is mostly the lettering it carries, which is needed to show its text.": "इस PDF में छोटी करने के लिए कोई फ़ोटो नहीं है। इसका आकार ज़्यादातर इसके अक्षरों (फ़ॉन्ट) से है, जो इसका टेक्स्ट दिखाने के लिए ज़रूरी हैं।",
+    "Its size is mostly the lettering it carries, which is needed to show its text.": "इसका आकार ज़्यादातर इसके अक्षरों (फ़ॉन्ट) से है, जो इसका टेक्स्ट दिखाने के लिए ज़रूरी हैं।",
+    "This PDF has no photos to shrink. Its size is mostly its text and drawings, which are already stored tightly.": "इस PDF में छोटी करने के लिए कोई फ़ोटो नहीं है। इसका आकार ज़्यादातर इसके टेक्स्ट और ड्रॉइंग से है, जो पहले से कसकर रखे हैं।",
+    "Its size is mostly its text and drawings, which are already stored tightly.": "इसका आकार ज़्यादातर इसके टेक्स्ट और ड्रॉइंग से है, जो पहले से कसकर रखे हैं।",
+    "Its size is mostly parts other than its pages, such as attached files.": "इसका आकार ज़्यादातर पेजों के अलावा दूसरे हिस्सों से है, जैसे जुड़ी हुई फ़ाइलें।",
+    "This PDF cannot be made noticeably smaller.": "इस PDF को खास छोटा नहीं किया जा सकता।",
+    "Even the strongest setting saves less than 2%.": "सबसे तेज़ सेटिंग भी 2% से कम बचाती है।",
+    "Keep your original. It is already about as small as it can be.": "अपनी मूल फ़ाइल रखें। वह पहले से ही लगभग जितनी छोटी हो सकती है उतनी है।"
+  }
+}

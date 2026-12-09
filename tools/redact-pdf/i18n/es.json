@@ -1,0 +1,22 @@
+{
+  "strings": {
+    "Redact PDF": "Censurar PDF",
+    "Black out text in a PDF so that it is really gone, not just covered.": "Tapa en negro texto de un PDF para que desaparezca de verdad, no solo quede tapado.",
+    "Redact": "Censurar",
+    "Cover names, numbers and addresses. They are removed from the file, not just hidden.": "Tapa nombres, números y direcciones. Se quitan del archivo, no solo se ocultan.",
+    "Drag a finger across the page to cover a part, as wide or as tall as you need. Drag a box to move it.": "Pasa el dedo por la página para tapar una parte, tan ancha o alta como necesites. Arrastra un recuadro para moverlo.",
+    "Drag across the page to cover a part, as wide or as tall as you need. Drag a box to move it, or its corner to resize it.": "Arrastra por la página para tapar una parte, tan ancha o alta como necesites. Arrastra un recuadro para moverlo, o su esquina para cambiar su tamaño.",
+    "{parts} covered on {pages}.": "Tapado: {parts} en {pages}.",
+    "Nothing is covered yet. Drag across the page, or press Add a box.": "Todavía no hay nada tapado. Arrastra por la página, o pulsa Añadir un recuadro.",
+    "Redact {n} parts": "Censurar {n} partes",
+    "Redact this part": "Censurar esta parte",
+    "{parts} on {pages} was removed from the file itself, with {letters} under it.": "Se ha quitado del propio archivo {parts} en {pages}, con {letters} debajo.",
+    "{parts} on {pages} were removed from the file itself, with {letters} under them.": "Se han quitado del propio archivo {parts} en {pages}, con {letters} debajo.",
+    "Also removed, because a box touched them: {list}.": "También se han quitado, porque un recuadro los tocaba: {list}.",
+    "The saved copy was opened again and checked: nothing readable is left under the boxes.": "La copia guardada se volvió a abrir y se comprobó: bajo los recuadros no queda nada legible.",
+    "Only what you covered was removed. The same words on another page, in a bookmark or in the title of the file are still there.": "Solo se ha quitado lo que tapaste. Las mismas palabras en otra página, en un marcador o en el título del archivo siguen ahí.",
+    "Redact a PDF: remove text for good, not just cover it": "Censurar un PDF: quita texto de verdad, no solo lo tapa",
+    "Black out names and numbers in a PDF. The text under each box is removed from the file and checked, so copy and search cannot find it. Nothing is uploaded.": "Tapa en negro nombres y números en un PDF. El texto bajo cada recuadro se quita del archivo y se comprueba: ni copiar ni buscar lo encuentran. No se sube nada.",
+    "Cover what others should not read. The text under each box is taken out of the file itself, and the saved copy is checked. Your PDF never leaves this device.": "Tapa lo que otros no deben leer. El texto bajo cada recuadro se saca del propio archivo, y la copia guardada se comprueba. Tu PDF nunca sale de este dispositivo."
+  }
+}

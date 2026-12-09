@@ -1,0 +1,242 @@
+{
+  "strings": {
+    "Covered part": "Закрытая часть",
+    "{noun} {n} of {count}. Arrow keys move it. Shift with an arrow key changes its size. Delete removes it.": "{noun} {n} из {count}. Стрелки двигают её. Shift со стрелкой меняет размер. Delete удаляет.",
+    "The part to keep. Arrow keys move it. Plus and minus make it larger or smaller.": "Часть, которая останется. Стрелки двигают её. Плюс и минус увеличивают и уменьшают её.",
+    "Frame size": "Размер рамки",
+    "The tool stopped unexpectedly. Reload the page and try again.": "Инструмент неожиданно остановился. Обновите страницу и попробуйте снова.",
+    "Cancelled.": "Отменено.",
+    "B": "Б",
+    "KB": "КБ",
+    "MB": "МБ",
+    "GB": "ГБ",
+    "Best quality. The difference cannot be seen.": "Лучшее качество. Разницы не видно.",
+    "High quality.": "Высокое качество.",
+    "Good quality. Fine for websites and email.": "Хорошее качество. Подходит для сайтов и почты.",
+    "Lower quality. Fine for small pictures.": "Качество ниже. Подходит для небольших картинок.",
+    "Smallest file. Blocks and smudges can show.": "Самый маленький файл. Могут появиться квадраты и пятна.",
+    "Your pictures": "Ваши картинки",
+    "Download all": "Скачать всё",
+    "Drop pictures here": "Перетащите картинки сюда",
+    "Choose pictures": "Выбрать картинки",
+    "Add more pictures": "Добавить ещё картинки",
+    "Start again": "Начать заново",
+    "Made on your device. Nothing was uploaded.": "Сделано на вашем устройстве. Ничего не загружено в интернет.",
+    "Your picture. The bright part inside the frame is what will be saved.": "Ваша картинка. Сохранится светлая часть внутри рамки.",
+    "Download": "Скачать",
+    "Share": "Поделиться",
+    "Drag the frame to the part you want to keep. The slider makes it larger or smaller.": "Передвиньте рамку на нужную часть. Ползунок увеличивает и уменьшает её.",
+    "Drag the frame to the part you want to keep. Drag its corner or use the slider to make it larger or smaller.": "Передвиньте рамку на нужную часть. Потяните за угол или используйте ползунок, чтобы увеличить или уменьшить её.",
+    "Choose another picture": "Выбрать другую картинку",
+    "Custom size, for one picture or many": "Свой размер, для одной или нескольких картинок",
+    "Choose a size": "Выберите размер",
+    "\"{name}\" could not be opened as a picture. It takes JPG, PNG and WebP.": "Не удалось открыть «{name}» как картинку. Подходят JPG, PNG и WebP.",
+    "Working…": "Обработка…",
+    "The browser could not write this picture.": "Браузер не смог создать эту картинку.",
+    "The part in the frame has {have} dots, fewer than the {want} this size asks for. It will be saved at {size}, because a picture is never made larger.": "В рамке {have} пикселей — меньше, чем {want}, нужные для этого размера. Картинка сохранится в размере {size}, потому что картинки никогда не увеличиваются.",
+    "This picture could not be made.": "Не удалось создать эту картинку.",
+    "Longest side, in dots": "Длинная сторона, в пикселях",
+    "Percent of the original size": "Процент от исходного размера",
+    "{n} dots": "{n} пикселей",
+    "{n} percent": "{n} процентов",
+    "By size": "По размеру",
+    "By percent": "В процентах",
+    "How to set the new size": "Как задать новый размер",
+    "{step} of 100. {words}": "{step} из 100. {words}",
+    "Compress how much?": "Насколько сжать?",
+    "Best quality": "Лучшее качество",
+    "Smallest file": "Самый маленький файл",
+    "Save as": "Сохранить как",
+    "Kind of picture to save": "Формат картинки для сохранения",
+    "\"{name}\" is not a picture this tool takes, so it was not added. It takes JPG, PNG and WebP.": "«{name}» — не та картинка, с которой работает этот инструмент, поэтому она не добавлена. Подходят JPG, PNG и WebP.",
+    "A size from the list works on one picture at a time, so only \"{name}\" was opened.": "Размер из списка применяется к одной картинке за раз, поэтому открыта только «{name}».",
+    "The browser could not write this picture. It may be too large.": "Браузер не смог создать эту картинку. Возможно, она слишком большая.",
+    "\"{name}\" could not be opened as a picture.": "Не удалось открыть «{name}» как картинку.",
+    "Remove {name} from the list": "Убрать {name} из списка",
+    "{n}% smaller": "на {n}% меньше",
+    "Download {name}": "Скачать {name}",
+    "Share {name}": "Поделиться {name}",
+    "These pictures are already this size or smaller. Set a smaller size.": "Эти картинки уже такого размера или меньше. Задайте размер поменьше.",
+    "None of these pictures got smaller at this step.": "На этом уровне ни одна картинка не стала меньше.",
+    "Social": "Соцсети",
+    "Screens": "Экраны",
+    "Instagram square": "Instagram, квадрат",
+    "Instagram tall": "Instagram, вертикально",
+    "Story": "Сторис",
+    "YouTube thumbnail": "Обложка YouTube",
+    "HD screen": "Экран HD",
+    "Full HD screen": "Экран Full HD",
+    "Our promise": "Наше обещание",
+    "Never uploaded": "Не загружаются в интернет",
+    "No account": "Без регистрации",
+    "Free forever": "Бесплатно навсегда",
+    "Something went wrong. Please try again.": "Что-то пошло не так. Попробуйте снова.",
+    "Something went wrong inside the tool: {detail}": "Внутри инструмента что-то пошло не так: {detail}",
+    "Choose a PDF": "Выбрать PDF",
+    "Rectangle": "Прямоугольник",
+    "Oval": "Овал",
+    "Add a box": "Добавить рамку",
+    "Remove box": "Удалить рамку",
+    "Shape of the next box": "Форма следующей рамки",
+    "Stays on this device. Never uploaded.": "Остаётся на этом устройстве. Не загружается в интернет.",
+    "Change the boxes": "Изменить рамки",
+    "Drop a PDF here": "Перетащите PDF сюда",
+    "Previous": "Назад",
+    "Previous page": "Предыдущая страница",
+    "Next": "Вперёд",
+    "Next page": "Следующая страница",
+    "Choose another PDF": "Выбрать другой PDF",
+    "Page {n} of {count}": "Страница {n} из {count}",
+    "Result": "Результат",
+    "Copy": "Копировать",
+    "Open file": "Открыть файл",
+    "Example": "Пример",
+    "Clear": "Очистить",
+    "Your JSON": "Ваш JSON",
+    "Paste JSON here, or open a file": "Вставьте JSON сюда или откройте файл",
+    "Paste JSON on the left, or open a file. The result appears as you type.": "Вставьте JSON слева или откройте файл. Результат появляется по мере ввода.",
+    "Copied": "Скопировано",
+    "Select and copy": "Выделите и скопируйте",
+    "Remove all on this page": "Удалить всё на этой странице",
+    "Page {n} of {name}": "Страница {n} файла {name}",
+    "Page {n} of the PDF": "Страница {n} PDF",
+    "Your PDF is ready": "Ваш PDF готов",
+    "Choose PDF files": "Выбрать файлы PDF",
+    "Password": "Пароль",
+    "Getting this tool ready": "Инструмент готовится",
+    "Getting the face finder ready": "Поиск лиц готовится",
+    "{loaded} of {total} MB": "{loaded} из {total} МБ",
+    "This happens once. After that it works without the internet, until you clear this site’s data in your browser.": "Это происходит один раз. Потом он работает без интернета, пока вы не очистите данные этого сайта в браузере.",
+    "It comes from this site. Your files are not sent anywhere.": "Он загружается с этого сайта. Ваши файлы никуда не отправляются.",
+    "Tool ready": "Инструмент готов",
+    "Face finder ready": "Поиск лиц готов",
+    "{what}, {size} MB. This happens once.": "{what}, {size} МБ. Это происходит один раз.",
+    "{what}, {size} MB.": "{what}, {size} МБ.",
+    "Keep your original: this one is no better.": "Оставьте оригинал: эта копия не лучше.",
+    "was {size}": "было {size}",
+    "About {size}": "Около {size}",
+    "100% secure and private": "100% безопасно и приватно"
+  },
+  "plurals": {
+    "picture": {
+      "one": "{n} картинка",
+      "few": "{n} картинки",
+      "many": "{n} картинок",
+      "other": "{n} картинки"
+    },
+    "part": {
+      "one": "{n} часть",
+      "few": "{n} части",
+      "many": "{n} частей",
+      "other": "{n} части"
+    },
+    "page": {
+      "one": "{n} страница",
+      "few": "{n} страницы",
+      "many": "{n} страниц",
+      "other": "{n} страницы"
+    },
+    "cell": {
+      "one": "{n} ячейка",
+      "few": "{n} ячейки",
+      "many": "{n} ячеек",
+      "other": "{n} ячейки"
+    },
+    "row": {
+      "one": "{n} строка",
+      "few": "{n} строки",
+      "many": "{n} строк",
+      "other": "{n} строки"
+    },
+    "column": {
+      "one": "{n} столбец",
+      "few": "{n} столбца",
+      "many": "{n} столбцов",
+      "other": "{n} столбца"
+    },
+    "item": {
+      "one": "{n} элемент",
+      "few": "{n} элемента",
+      "many": "{n} элементов",
+      "other": "{n} элемента"
+    },
+    "text": {
+      "one": "{n} текст",
+      "few": "{n} текста",
+      "many": "{n} текстов",
+      "other": "{n} текста"
+    },
+    "white box": {
+      "one": "{n} белая рамка",
+      "few": "{n} белые рамки",
+      "many": "{n} белых рамок",
+      "other": "{n} белые рамки"
+    },
+    "key": {
+      "one": "{n} ключ",
+      "few": "{n} ключа",
+      "many": "{n} ключей",
+      "other": "{n} ключа"
+    },
+    "object": {
+      "one": "{n} объект",
+      "few": "{n} объекта",
+      "many": "{n} объектов",
+      "other": "{n} объекта"
+    },
+    "list": {
+      "one": "{n} список",
+      "few": "{n} списка",
+      "many": "{n} списков",
+      "other": "{n} списка"
+    },
+    "number": {
+      "one": "{n} число",
+      "few": "{n} числа",
+      "many": "{n} чисел",
+      "other": "{n} числа"
+    },
+    "note": {
+      "one": "{n} заметка",
+      "few": "{n} заметки",
+      "many": "{n} заметок",
+      "other": "{n} заметки"
+    },
+    "link": {
+      "one": "{n} ссылка",
+      "few": "{n} ссылки",
+      "many": "{n} ссылок",
+      "other": "{n} ссылки"
+    },
+    "form box": {
+      "one": "{n} поле формы",
+      "few": "{n} поля формы",
+      "many": "{n} полей формы",
+      "other": "{n} поля формы"
+    },
+    "letter or digit": {
+      "one": "{n} буква или цифра",
+      "few": "{n} буквы и цифры",
+      "many": "{n} букв и цифр",
+      "other": "{n} буквы и цифры"
+    },
+    "attached file": {
+      "one": "{n} вложенный файл",
+      "few": "{n} вложенных файла",
+      "many": "{n} вложенных файлов",
+      "other": "{n} вложенного файла"
+    },
+    "kind": {
+      "one": "{n} вид",
+      "few": "{n} вида",
+      "many": "{n} видов",
+      "other": "{n} вида"
+    },
+    "photo": {
+      "one": "{n} фото",
+      "few": "{n} фото",
+      "many": "{n} фото",
+      "other": "{n} фото"
+    }
+  }
+}

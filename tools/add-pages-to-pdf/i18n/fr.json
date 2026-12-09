@@ -1,0 +1,13 @@
+{
+  "strings": {
+    "Add Pages to PDF": "Ajouter des pages à un PDF",
+    "Drop the PDF you want to add pages to": "Déposez le PDF auquel ajouter des pages",
+    "Choose the PDF to add pages to": "Choisissez le PDF auquel ajouter des pages",
+    "Next, you choose where the new pages go.": "Ensuite, vous choisissez où vont les nouvelles pages.",
+    "Insert pages from another PDF, or blank pages, exactly where you want them.": "Insérez des pages d’un autre PDF, ou des pages blanches, exactement où vous voulez.",
+    "Add pages to a PDF: insert pages where you want them": "Ajouter des pages à un PDF, exactement où vous voulez",
+    "Insert pages from another PDF, or a blank page, at any point in your document. It happens on your own device, and your files are never uploaded.": "Insérez des pages d’un autre PDF, ou une page blanche, n’importe où dans votre document. Tout se fait sur votre appareil, et vos fichiers ne sont jamais envoyés.",
+    "Add pages to a PDF": "Ajouter des pages à un PDF",
+    "Open a PDF, press + where the new pages belong, and choose another PDF or a blank page. Your files stay on this device.": "Ouvrez un PDF, appuyez sur + là où vont les nouvelles pages, et choisissez un autre PDF ou une page blanche. Vos fichiers restent sur cet appareil."
+  }
+}

@@ -1,0 +1,23 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Inlines one icon as SVG at build time. No JavaScript reaches the browser.
+import { icons, type IconName, type IconWeight } from '@usethiskit/ui/icons';
+
+interface Props {
+  name: IconName;
+  weight?: IconWeight;
+  size?: number;
+  class?: string;
+  /** Give a label only when the icon carries meaning on its own. */
+  label?: string;
+}
+
+const { name, weight = 'regular', size = 20, class: cls = '', label } = Astro.props;
+const set = icons[weight] as Record<string, string>;
+const raw = set[name] ?? (icons.regular as Record<string, string>)[name];
+if (!raw) throw new Error(`Unknown icon "${name}". Add it in packages/ui/scripts/gen-icons.mjs.`);
+const a11y = label ? `role="img" aria-label="${label.replace(/"/g, '&quot;')}"` : 'aria-hidden="true" focusable="false"';
+const svg = raw.replace('<svg ', `<svg width="${size}" height="${size}" class="icon ${cls}" ${a11y} `);
+---
+
+<Fragment set:html={svg} />

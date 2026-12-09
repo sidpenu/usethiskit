@@ -1,0 +1,53 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* UseThisKit design tokens: the values that do not change between themes.
+   Colours, fonts, radii and shadows live in themes/*.css. */
+
+:root {
+  /* Spacing on a 4px grid */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.25rem;
+  --s-6: 1.5rem;
+  --s-8: 2rem;
+  --s-10: 2.5rem;
+  --s-12: 3rem;
+  --s-16: 4rem;
+  --s-20: 5rem;
+  --s-24: 6rem;
+
+  /* Type scale. Sizes are rem so they follow the reader's browser setting. */
+  --fs-11: 0.6875rem;
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-15: 0.9375rem;
+  --fs-16: 1rem;
+  --fs-17: 1.0625rem;
+  --fs-18: 1.125rem;
+  --fs-20: 1.25rem;
+  --fs-24: 1.5rem;
+  --fs-h1: clamp(1.875rem, 1.45rem + 1.9vw, 2.75rem);
+  --fs-h2: clamp(1.625rem, 1.3rem + 1.4vw, 2.375rem);
+  --fs-display: clamp(2.375rem, 1.35rem + 4.4vw, 4.25rem);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 360ms;
+
+  /* Layout */
+  --page-max: 75rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --tap: 2.75rem; /* 44px: the smallest touch target */
+  /* Line lengths. Reading text (how-to, questions) keeps a comfortable measure. Headings, leads and other
+     short lines may use the width of the page on a wide window, so they do not break early beside empty space. */
+  --measure-read: 44rem;
+  --measure-short: 64rem;
+  --tabbar-h: 4rem;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+}

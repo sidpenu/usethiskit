@@ -1,0 +1,25 @@
+{
+  "strings": {
+    "Protect PDF": "Protéger un PDF",
+    "Lock it with a password, or remove the password from a PDF you can open.": "Verrouillez-le avec un mot de passe, ou retirez le mot de passe d’un PDF que vous pouvez ouvrir.",
+    "Lock this PDF": "Verrouiller ce PDF",
+    "Type the password twice.": "Tapez le mot de passe deux fois.",
+    "They match. A longer password, such as four words, is much harder to guess.": "Ils sont identiques. Un mot de passe plus long, par exemple quatre mots, est bien plus difficile à deviner.",
+    "They match.": "Ils sont identiques.",
+    "Choose the password that will be needed to open the copy.": "Choisissez le mot de passe qu’il faudra pour ouvrir la copie.",
+    "The file and the password stay on this device.": "Le fichier et le mot de passe restent sur cet appareil.",
+    "Remove the password": "Retirer le mot de passe",
+    "This PDF is locked, and you opened it with its password. You can save a copy that opens without one.": "Ce PDF est verrouillé, et vous l’avez ouvert avec son mot de passe. Vous pouvez enregistrer une copie qui s’ouvre sans.",
+    "Anyone who gets the unlocked copy can read it. Keep it somewhere safe.": "Toute personne qui obtient la copie déverrouillée peut la lire. Gardez-la en lieu sûr.",
+    "Your locked PDF is ready": "Votre PDF verrouillé est prêt",
+    "Your unlocked PDF is ready": "Votre PDF déverrouillé est prêt",
+    "The saved copy was opened again and checked: it refuses a wrong password and opens with yours.": "La copie enregistrée a été rouverte et vérifiée : elle refuse un mauvais mot de passe et s’ouvre avec le vôtre.",
+    "A forgotten password cannot be recovered, so keep your original PDF. Send the password separately from the file.": "Un mot de passe oublié ne peut pas être récupéré : gardez votre PDF d’origine. Envoyez le mot de passe séparément du fichier.",
+    "The saved copy was opened again and checked: it opens without a password.": "La copie enregistrée a été rouverte et vérifiée : elle s’ouvre sans mot de passe.",
+    "Anyone who gets it can read it.": "Toute personne qui l’obtient peut la lire.",
+    "Lock a PDF with a password, or remove the password from one.": "Verrouillez un PDF avec un mot de passe, ou retirez-le.",
+    "Protect a PDF with a password, or remove the password": "Protéger un PDF par mot de passe, ou retirer le mot de passe",
+    "Lock a PDF so it cannot be opened without a password, or remove the password from one you can open. The file and the password never leave your device.": "Verrouillez un PDF par mot de passe, ou retirez le mot de passe d’un PDF que vous pouvez ouvrir. Fichier et mot de passe ne quittent jamais votre appareil.",
+    "Lock a PDF with a password before you send it, or take the password off one you can already open. The file and the password never leave this device.": "Verrouillez un PDF avec un mot de passe avant de l’envoyer, ou retirez le mot de passe d’un PDF que vous pouvez déjà ouvrir. Le fichier et le mot de passe ne quittent jamais cet appareil."
+  }
+}

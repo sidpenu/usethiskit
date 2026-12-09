@@ -1,0 +1,11 @@
+{
+  "strings": {
+    "Delete PDF Pages": "PDF ページ削除",
+    "You will see every page and tap the ones to remove.": "すべてのページが表示されるので、削除したいページをタップします。",
+    "Remove the pages you do not want and save the rest.": "いらないページを削除して、残りを保存します。",
+    "Delete pages from a PDF, without uploading it": "PDF のページをアップロードせずに削除",
+    "Remove pages from a PDF on your own device. Tap the pages or type their numbers, then save. Removed pages are truly gone from the new file.": "端末の中で PDF のページを削除します。ページをタップするか番号を入力して保存。削除したページは新しいファイルから完全に消えます。",
+    "Delete PDF pages": "PDF のページを削除",
+    "Tap the pages you want to remove and save a new PDF without them. The file never leaves this device.": "削除したいページをタップし、それを除いた新しい PDF を保存します。ファイルはこの端末から出ません。"
+  }
+}

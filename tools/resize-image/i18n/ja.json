@@ -1,0 +1,10 @@
+{
+  "strings": {
+    "Resize Image": "画像サイズ変更",
+    "JPG, PNG or WebP. Set the size once, and every picture is made to fit it.": "JPG、PNG、WebP に対応。サイズを一度決めれば、すべての画像をそれに合わせます。",
+    "Fit pictures to a size in dots, or crop one to an Instagram or YouTube size.": "画像をピクセル数で指定したサイズに合わせたり、Instagram や YouTube のサイズに切り抜いたりします。",
+    "Resize images to a size in pixels or by percent": "画像サイズをピクセルや割合で変更",
+    "Resize pictures to a size in pixels or by percent, or crop one to an Instagram, Story or YouTube size with a frame. Your pictures never leave your device.": "画像をピクセルや割合でサイズ変更。枠で Instagram、ストーリーズ、YouTube のサイズに切り抜くこともできます。画像は端末から出ません。",
+    "Make photos and screenshots fit a size, one or many at a time, or crop one to a social media or screen size. Your pictures never leave this device.": "写真やスクリーンショットを、1枚でも複数でもサイズに合わせます。SNS や画面のサイズに切り抜くこともできます。画像はこの端末から出ません。"
+  }
+}

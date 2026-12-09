@@ -1,0 +1,28 @@
+{
+  "strings": {
+    "{n} MB": "{n} MB",
+    "Find faces": "顔を探す",
+    "Looks for faces on this device. The first time, the face finder is downloaded from this site, about {size}.": "この端末で顔を探します。初回は、顔検出をこのサイトからダウンロードします（約 {size}）。",
+    "Starting the face finder…": "顔検出を起動中…",
+    "Looking for faces: part {n} of {count}": "顔を探しています：{count} 中 {n}",
+    "Looking for faces…": "顔を探しています…",
+    "Looks for faces on this device.": "この端末で顔を探します。",
+    "No faces were found. That does not mean there are none. Tap each face in the picture to cover it with an oval.": "顔は見つかりませんでした。顔がないという意味ではありません。画像の顔をそれぞれタップして、楕円で隠してください。",
+    "No faces were found. That does not mean there are none. Click each face in the picture to cover it with an oval.": "顔は見つかりませんでした。顔がないという意味ではありません。画像の顔をそれぞれクリックして、楕円で隠してください。",
+    "They were already covered.": "すでに隠してありました。",
+    "{ovals} added. 1 was already covered.": "{ovals}を追加しました。1 か所はすでに隠してありました。",
+    "{ovals} added. {n} were already covered.": "{ovals}を追加しました。{n} か所はすでに隠してありました。",
+    "Each one now has an oval.": "それぞれに楕円を付けました。",
+    "Check the whole picture: small, turned, covered or shadowed faces can be missed. Tap any face it missed to add an oval, and remove an oval that is not on a face.": "画像全体を確かめてください。小さい顔、横を向いた顔、隠れた顔、影になった顔は見落とすことがあります。見落とした顔はタップして楕円を追加し、顔にない楕円は削除してください。",
+    "Check the whole picture: small, turned, covered or shadowed faces can be missed. Click any face it missed to add an oval, and remove an oval that is not on a face.": "画像全体を確かめてください。小さい顔、横を向いた顔、隠れた顔、影になった顔は見落とすことがあります。見落とした顔はクリックして楕円を追加し、顔にない楕円は削除してください。",
+    "Found {faces}.": "{faces}が見つかりました。"
+  },
+  "plurals": {
+    "oval": {
+      "other": "{n} 個の楕円"
+    },
+    "face": {
+      "other": "{n} 人の顔"
+    }
+  }
+}

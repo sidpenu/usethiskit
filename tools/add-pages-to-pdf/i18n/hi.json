@@ -1,0 +1,13 @@
+{
+  "strings": {
+    "Add Pages to PDF": "PDF में पेज जोड़ें",
+    "Drop the PDF you want to add pages to": "जिस PDF में पेज जोड़ने हैं, उसे यहाँ छोड़ें",
+    "Choose the PDF to add pages to": "जिस PDF में पेज जोड़ने हैं, उसे चुनें",
+    "Next, you choose where the new pages go.": "इसके बाद आप चुनेंगे कि नए पेज कहाँ लगें।",
+    "Insert pages from another PDF, or blank pages, exactly where you want them.": "दूसरी PDF के पेज या ख़ाली पेज ठीक वहीं डालें जहाँ आप चाहें।",
+    "Add pages to a PDF: insert pages where you want them": "PDF में पेज जोड़ें: जहाँ चाहें वहाँ डालें",
+    "Insert pages from another PDF, or a blank page, at any point in your document. It happens on your own device, and your files are never uploaded.": "अपने डॉक्यूमेंट में कहीं भी दूसरी PDF के पेज या ख़ाली पेज डालें। यह आपके अपने डिवाइस पर होता है, और आपकी फ़ाइलें कभी अपलोड नहीं होतीं।",
+    "Add pages to a PDF": "PDF में पेज जोड़ें",
+    "Open a PDF, press + where the new pages belong, and choose another PDF or a blank page. Your files stay on this device.": "PDF खोलें, जहाँ नए पेज लगाने हैं वहाँ + दबाएँ, और दूसरी PDF या ख़ाली पेज चुनें। आपकी फ़ाइलें इसी डिवाइस पर रहती हैं।"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "strings": {
+    "Rotate PDF": "PDF 回転",
+    "Choose a PDF to rotate": "回転する PDF を選ぶ",
+    "Tap any page to turn it a quarter turn.": "ページをタップすると 90 度回転します。",
+    "Turn sideways or upside-down pages the right way, and keep them that way.": "横向きや逆さまのページを正しい向きに直し、そのまま保存します。",
+    "Rotate PDF pages and save them the right way up": "PDF のページを回転して正しい向きで保存",
+    "Turn single pages or a whole PDF and save the result, so it opens the right way up everywhere. It runs on your own device. Nothing is uploaded.": "1ページずつでも全体でも回転して保存。どこで開いても正しい向きになります。端末の中で動き、アップロードしません。",
+    "Tap a page to turn it, or turn every page at once, then save. The PDF stays on this device.": "ページをタップして回転するか、全ページをまとめて回転して保存します。PDF はこの端末から出ません。"
+  }
+}

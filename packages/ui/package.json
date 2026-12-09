@@ -1,0 +1,22 @@
+{
+  "name": "@usethiskit/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "UseThisKit design tokens, base styles and shared components.",
+  "exports": {
+    "./tokens.css": "./src/tokens.css",
+    "./theme.css": "./src/theme.css",
+    "./fonts.css": "./src/fonts.css",
+    "./base.css": "./src/base.css",
+    "./components.css": "./src/components.css",
+    "./site.css": "./src/site.css",
+    "./frame.css": "./src/frame.css",
+    "./icons": "./src/icons.ts",
+    "./brand": "./src/brand.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "5.3.1",
+    "@phosphor-icons/core": "2.1.1"
+  }
+}

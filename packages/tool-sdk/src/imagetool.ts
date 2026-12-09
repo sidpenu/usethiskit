@@ -1,0 +1,481 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The screen shared by Resize Image and Compress Image. Pictures are opened and written by the
+// browser itself, so no outside code touches them. The sizes come from imagemath.ts.
+// Plain DOM, like every tool screen (docs/ARCHITECTURE.md#no-framework).
+
+import type { FrameContext } from './frame.ts';
+import type { FileKind } from './manifest.ts';
+import { acceptDrops, button, cleanFileName, dropZone, fileInput, h, icon, iconButton, notice, plural, sizeLine, type SizeLine } from './ui.ts';
+import { zipStore } from './zip.ts';
+import { drawable, fitLongest, qualityAt, qualityWords, scaleBy, type Size } from './imagemath.ts';
+import { createCropFrame } from './cropframe.ts';
+import { outputSize } from './cropmath.ts';
+import { TEMPLATES, type Template } from './templates.ts';
+import { t } from './i18n.ts';
+
+export interface ImageToolConfig {
+  mode: 'resize' | 'compress';
+  name: string;
+  accepts: FileKind[];
+  dropHint: string;
+}
+
+interface Item {
+  file: File;
+  bitmap: ImageBitmap | null;
+  original: Size;
+  out: { bytes: Uint8Array; mime: string; size: Size; name: string; url: string } | null;
+  error: string;
+  /** True when the result would not be smaller, so the original is the better file. */
+  kept: boolean;
+  /** True while the picture is being made again with new settings. */
+  busy: boolean;
+  /** The row's size: the new size, the saving, the old size (docs/DESIGN.md). */
+  size: SizeLine;
+  row: HTMLElement;
+}
+
+const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+
+/** The kind of picture a file is, by its type or its ending. Anything else is treated as a JPG. */
+const mimeOf = (file: File) => (file.type === 'image/png' || /\.png$/i.test(file.name) ? 'image/png' : file.type === 'image/webp' || /\.webp$/i.test(file.name) ? 'image/webp' : 'image/jpeg');
+const baseName = (file: File) => {
+  const dot = file.name.lastIndexOf('.');
+  return dot > 0 ? file.name.slice(0, dot) : file.name;
+};
+
+export function mountImageTool({ root, host }: FrameContext, config: ImageToolConfig): void {
+  const resize = config.mode === 'resize';
+  const items: Item[] = [];
+  let how: 'longest' | 'percent' = 'longest';
+  let longest = 1920;
+  let percent = 50;
+  /** Where the Compress Image slider stands, from 0 (best quality) to 100 (smallest file). */
+  let step = 50;
+  let format: 'same' | 'image/jpeg' | 'image/webp' = resize ? 'same' : 'image/jpeg';
+  let run = 0;
+  let timer = 0;
+
+  const list = h('ul', { class: 'piclist', 'aria-label': t('Your pictures') });
+  const problems = h('div', { class: 'picnotes' });
+  // The total, large, right above the control that changes it, so a thumb on the slider does not hide it.
+  const total = sizeLine('hero');
+  const totalNote = h('p', { class: 'picsettings__hint picnote', hidden: true });
+  // One picture is shown large above the settings, to judge it while they change.
+  const preview = h('img', { class: 'picpreview', alt: '', decoding: 'async', hidden: true });
+  const addInput = fileInput(config.accepts, true, addFiles);
+  const allButton = button(t('Download all'), { kind: 'primary', size: 'lg', icon: 'download', onClick: downloadAll });
+  const settings = h('div', { class: 'picsettings' }, h('div', { class: 'pictotal' }, total.element, totalNote), ...(resize ? resizeSettings() : compressSettings()));
+  const zone = dropZone({
+    title: t('Drop pictures here'),
+    touchTitle: t('Choose pictures'),
+    hint: config.dropHint,
+    buttonLabel: t('Choose pictures'),
+    icon: 'image',
+    accepts: config.accepts,
+    multiple: true,
+    touch: host.touch,
+    onFiles: addFiles,
+  });
+  const filled = h(
+    'div',
+    { class: 'picfilled', hidden: true },
+    preview,
+    settings,
+    list,
+    h('div', { class: 'picactions' }, allButton, button(t('Add more pictures'), { kind: 'secondary', icon: 'plus', onClick: () => addInput.click() }), button(t('Start again'), { kind: 'quiet', onClick: reset }), addInput),
+    h('p', { class: 'lockline' }, icon('lock', 14), t('Made on your device. Nothing was uploaded.')),
+  );
+  // ---------- a size from the list (Resize Image only) ----------
+  // One picture at a time: a frame of the chosen shape is laid over it, and the part in the frame is
+  // saved at exactly the chosen size, or smaller when the part has fewer dots. It is never made larger.
+
+  let template: Template | null = null;
+  let single: { file: File; bitmap: ImageBitmap } | null = null;
+  let singleOut: { bytes: Uint8Array; mime: string; name: string } | null = null;
+  let tplRun = 0;
+  let tplTimer = 0;
+  const crop = createCropFrame({ onChange: () => laterTemplate(), label: t('Your picture. The bright part inside the frame is what will be saved.') });
+  const tplSize = sizeLine('hero');
+  const tplStatus = h('p', { class: 'picstatus', role: 'status', 'aria-live': 'polite' });
+  const tplDownload = button(t('Download'), { kind: 'primary', size: 'lg', icon: 'download', onClick: saveTemplate });
+  const tplShare = host.canShare ? button(t('Share'), { kind: 'secondary', size: 'lg', icon: 'share', onClick: () => singleOut && host.share(singleOut.name, singleOut.bytes, singleOut.mime) }) : null;
+  const tplEditor = h(
+    'div',
+    { class: 'picfilled pictemplate', hidden: true },
+    crop.element,
+    tplSize.element,
+    tplStatus,
+    crop.sizeControl,
+    h('p', { class: 'picsettings__hint', text: host.touch ? t('Drag the frame to the part you want to keep. The slider makes it larger or smaller.') : t('Drag the frame to the part you want to keep. Drag its corner or use the slider to make it larger or smaller.') }),
+    h('div', { class: 'picactions' }, tplDownload, tplShare, button(t('Choose another picture'), { kind: 'quiet', size: 'lg', onClick: resetSingle })),
+    h('p', { class: 'lockline' }, icon('lock', 14), t('Made on your device. Nothing was uploaded.')),
+  );
+  const chooser = resize ? templateChooser() : null;
+
+  const view = h('section', { class: 'work picwork', 'aria-label': config.name }, problems, zone, chooser, filled, resize ? tplEditor : null);
+  root.append(view);
+  acceptDrops(filled, config.accepts, addFiles);
+  if (resize) acceptDrops(tplEditor, config.accepts, addFiles);
+  host.onFiles((files) => addFiles(files));
+  host.primary(null);
+
+  function templateChooser(): HTMLElement {
+    const select = h(
+      'select',
+      { class: 'pickselect', id: 'pic-template' },
+      h('option', { value: 'custom', text: t('Custom size, for one picture or many') }),
+      ...(['Social', 'Screens'] as const).map((group) =>
+        h('optgroup', { label: t(group) }, ...TEMPLATES.filter((tpl) => tpl.group === group).map((tpl) => h('option', { value: tpl.id, text: `${t(tpl.label)}, ${tpl.width} × ${tpl.height}` }))),
+      ),
+    );
+    select.addEventListener('change', () => chooseTemplate(TEMPLATES.find((tpl) => tpl.id === select.value) ?? null));
+    return h('div', { class: 'picchooser' }, h('label', { class: 'picklabel', for: 'pic-template', text: t('Choose a size') }), select);
+  }
+
+  function chooseTemplate(next: Template | null) {
+    template = next;
+    problems.replaceChildren();
+    if (next) {
+      if (single) crop.setShape(next.width / next.height);
+      else if (items.length) void loadSingle(items[0].file);
+    } else {
+      host.primary(null);
+    }
+    if (!next && single && !items.length) {
+      // Back to Custom: the picture that was open comes along.
+      addFiles([single.file]);
+    }
+    refresh();
+    laterTemplate(0);
+  }
+
+  async function loadSingle(file: File) {
+    let opened: ImageBitmap;
+    try {
+      opened = await createImageBitmap(file);
+    } catch {
+      problems.append(notice('error', t('"{name}" could not be opened as a picture. It takes JPG, PNG and WebP.', { name: file.name })));
+      return;
+    }
+    if (!template) {
+      opened.close();
+      return;
+    }
+    single?.bitmap.close();
+    single = { file, bitmap: opened };
+    crop.show(opened, template.width / template.height);
+    refresh();
+    host.reveal();
+  }
+
+  function resetSingle() {
+    tplRun++;
+    single?.bitmap.close();
+    single = null;
+    singleOut = null;
+    problems.replaceChildren();
+    refresh();
+    host.reveal();
+  }
+
+  function laterTemplate(pause = 200) {
+    if (!template || !single) return;
+    tplRun++;
+    singleOut = null;
+    tplSize.waiting();
+    tplStatus.textContent = '';
+    tplDownload.disabled = true;
+    if (tplShare) tplShare.disabled = true;
+    host.primary(null);
+    clearTimeout(tplTimer);
+    tplTimer = setTimeout(makeTemplate, pause) as unknown as number;
+  }
+
+  /** Cuts the part in the frame out of the full picture, at the template's size or smaller. */
+  async function makeTemplate() {
+    const mine = ++tplRun;
+    if (!single || !template) return;
+    const part = crop.crop();
+    const wanted = { width: template.width, height: template.height };
+    const { size, smaller } = outputSize(part, wanted);
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = size.width;
+      canvas.height = size.height;
+      const ctx = canvas.getContext('2d')!;
+      const mime = mimeOf(single.file);
+      if (mime === 'image/jpeg') {
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, size.width, size.height);
+      }
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(single.bitmap, part.x, part.y, part.width, part.height, 0, 0, size.width, size.height);
+      const blob = await toBlob(canvas, mime, 0.92);
+      canvas.width = 0;
+      canvas.height = 0;
+      if (!blob) throw new Error(t('The browser could not write this picture.'));
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      if (mine !== tplRun) return;
+      const realMime = EXT[blob.type] ? blob.type : mime;
+      singleOut = { bytes, mime: realMime, name: cleanFileName(`${baseName(single.file)}-${template.id}-${size.width}x${size.height}.${EXT[realMime]}`, `picture.${EXT[realMime]}`) };
+      tplSize.set(bytes.length, { extra: `${size.width} × ${size.height}` });
+      // Advice only when it helps a decision: the part chosen is smaller than the size asked for.
+      tplStatus.textContent = smaller
+        ? t('The part in the frame has {have} dots, fewer than the {want} this size asks for. It will be saved at {size}, because a picture is never made larger.', { have: `${part.width} × ${part.height}`, want: `${wanted.width} × ${wanted.height}`, size: `${size.width} × ${size.height}` })
+        : '';
+      tplDownload.disabled = false;
+      if (tplShare) tplShare.disabled = false;
+      host.primary({ label: t('Download'), enabled: true, run: saveTemplate, element: tplDownload });
+    } catch (error) {
+      if (mine !== tplRun) return;
+      tplSize.clear();
+      tplStatus.textContent = error instanceof Error ? error.message : t('This picture could not be made.');
+    }
+  }
+
+  function saveTemplate() {
+    if (singleOut) host.save(singleOut.name, singleOut.bytes, singleOut.mime);
+  }
+
+  // ---------- settings ----------
+
+  function later(pause = 250) {
+    clearTimeout(timer);
+    // A short pause, so that typing a number or sliding quickly does not start the work over and over.
+    timer = setTimeout(redo, pause) as unknown as number;
+  }
+
+  function resizeSettings(): HTMLElement[] {
+    const number = h('input', { class: 'picnumber', id: 'pic-number', type: 'number', inputMode: 'numeric', min: '1', max: '20000', value: String(longest) });
+    const label = h('label', { class: 'picsettings__label', for: 'pic-number', text: t('Longest side, in dots') });
+    const presets = h('div', { class: 'picsettings__row' });
+    const describe = () => {
+      label.textContent = how === 'longest' ? t('Longest side, in dots') : t('Percent of the original size');
+      number.max = how === 'longest' ? '20000' : '100';
+      number.value = String(how === 'longest' ? longest : percent);
+      presets.replaceChildren(
+        ...(how === 'longest' ? [640, 1080, 1920, 2560] : [75, 50, 25]).map((v) =>
+          button(how === 'longest' ? String(v) : `${v}%`, { kind: 'secondary', size: 'sm', ariaLabel: how === 'longest' ? t('{n} dots', { n: v }) : t('{n} percent', { n: v }), onClick: () => { number.value = String(v); number.dispatchEvent(new Event('input')); } }),
+        ),
+      );
+    };
+    const modes = (['longest', 'percent'] as const).map((value) =>
+      h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === how), onclick: () => { how = value; modes.forEach((b, i) => b.setAttribute('aria-pressed', String((['longest', 'percent'] as const)[i] === how))); describe(); later(); } }, value === 'longest' ? t('By size') : t('By percent')),
+    );
+    number.addEventListener('input', () => {
+      const v = Math.round(Number(number.value));
+      if (!(v >= 1)) return;
+      if (how === 'longest') longest = Math.min(20000, v);
+      else percent = Math.min(100, v);
+      later();
+    });
+    // Tapping into the box selects the number in it, so typing replaces it.
+    number.addEventListener('focus', () => number.select());
+    describe();
+    return [h('div', { class: 'picsettings__row' }, h('div', { class: 'segmented', role: 'group', 'aria-label': t('How to set the new size') }, ...modes)), h('div', { class: 'picsettings__row' }, label, number), presets];
+  }
+
+  function compressSettings(): HTMLElement[] {
+    const slider = h('input', { class: 'picslider', id: 'pic-step', type: 'range', min: '0', max: '100', step: '1', value: String(step) });
+    const hint = h('p', { class: 'picsettings__hint', id: 'pic-step-text' });
+    slider.setAttribute('aria-describedby', 'pic-step-text');
+    const describe = () => {
+      // Said in words only where it helps decide: at the far end, where the picture can suffer.
+      hint.textContent = step > 85 ? t(qualityWords(step)) : '';
+      hint.hidden = step <= 85;
+      slider.setAttribute('aria-valuetext', t('{step} of 100. {words}', { step, words: t(qualityWords(step)) }));
+    };
+    // The pictures are made again while the slider moves, a moment after each move, and the sizes follow.
+    // The rows keep their last numbers meanwhile, so nothing jumps.
+    slider.addEventListener('input', () => {
+      step = Number(slider.value);
+      describe();
+      later(120);
+    });
+    const formats = ([['image/jpeg', 'JPG'], ['image/webp', 'WebP']] as const).map(([value, label]) =>
+      h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === format), onclick: () => { format = value; formats.forEach((b, i) => b.setAttribute('aria-pressed', String((['image/jpeg', 'image/webp'] as const)[i] === format))); later(); } }, label),
+    );
+    describe();
+    return [
+      h('label', { class: 'picsettings__label', for: 'pic-step', text: t('Compress how much?') }),
+      slider,
+      h('div', { class: 'picslider__ends', 'aria-hidden': 'true' }, h('span', { text: t('Best quality') }), h('span', { text: t('Smallest file') })),
+      hint,
+      h('div', { class: 'picsettings__row' }, h('span', { class: 'picsettings__hint', text: t('Save as') }), h('div', { class: 'segmented', role: 'group', 'aria-label': t('Kind of picture to save') }, ...formats)),
+    ];
+  }
+
+  // ---------- pictures ----------
+
+  function reset() {
+    run++;
+    for (const item of items) {
+      item.bitmap?.close();
+      if (item.out) URL.revokeObjectURL(item.out.url);
+    }
+    items.length = 0;
+    list.replaceChildren();
+    problems.replaceChildren();
+    refresh();
+    host.reveal();
+  }
+
+  function addFiles(files: File[], rejected: File[] = []) {
+    for (const file of rejected) problems.append(notice('warn', t('"{name}" is not a picture this tool takes, so it was not added. It takes JPG, PNG and WebP.', { name: file.name })));
+    if (template) {
+      if (!files.length) return;
+      if (files.length > 1) problems.append(notice('info', t('A size from the list works on one picture at a time, so only "{name}" was opened.', { name: files[0].name })));
+      void loadSingle(files[0]);
+      return;
+    }
+    for (const file of files) {
+      const item: Item = { file, bitmap: null, original: { width: 0, height: 0 }, out: null, error: '', kept: false, busy: true, size: sizeLine('row'), row: h('li', { class: 'picrow' }) };
+      items.push(item);
+      list.append(item.row);
+      draw(item);
+    }
+    refresh();
+    void redo();
+  }
+
+  function remove(item: Item) {
+    item.bitmap?.close();
+    if (item.out) URL.revokeObjectURL(item.out.url);
+    items.splice(items.indexOf(item), 1);
+    item.row.remove();
+    refresh();
+  }
+
+  const toBlob = (canvas: HTMLCanvasElement, mime: string, quality: number) => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, quality));
+
+  /** Makes every picture again with the settings as they are now. */
+  async function redo() {
+    const mine = ++run;
+    for (const item of items) {
+      if (item.error && !item.bitmap) continue;
+      item.busy = true;
+      item.size.waiting();
+    }
+    refresh();
+    for (const item of [...items]) {
+      if (mine !== run) return;
+      try {
+        if (!item.bitmap) {
+          item.bitmap = await createImageBitmap(item.file);
+          item.original = { width: item.bitmap.width, height: item.bitmap.height };
+        }
+        const wanted = resize ? (how === 'longest' ? fitLongest(item.original, longest) : scaleBy(item.original, percent)) : item.original;
+        const size = drawable(wanted);
+        const canvas = document.createElement('canvas');
+        canvas.width = size.width;
+        canvas.height = size.height;
+        const ctx = canvas.getContext('2d')!;
+        const mime = format === 'same' ? mimeOf(item.file) : format;
+        if (mime === 'image/jpeg') {
+          // A JPG has no see-through parts. They become white, not black.
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, size.width, size.height);
+        }
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(item.bitmap, 0, 0, size.width, size.height);
+        // A browser that cannot write the kind asked for (WebP in some) writes a PNG. The file is named for what it really is.
+        const blob = await toBlob(canvas, mime, resize ? 0.9 : qualityAt(step));
+        canvas.width = 0;
+        canvas.height = 0;
+        if (mine !== run) return;
+        if (!blob) throw new Error(t('The browser could not write this picture. It may be too large.'));
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        if (mine !== run) return;
+        if (item.out) URL.revokeObjectURL(item.out.url);
+        const realMime = EXT[blob.type] ? blob.type : mime;
+        const name = cleanFileName(`${baseName(item.file)}-${resize ? `${size.width}x${size.height}` : 'small'}.${EXT[realMime]}`, `picture.${EXT[realMime]}`);
+        // Nothing to offer when the result would be no better than the original: a picture that needed no
+        // resizing, or one that did not get smaller.
+        item.kept = resize ? size.width === item.original.width && size.height === item.original.height : bytes.length >= item.file.size;
+        item.out = { bytes, mime: realMime, size, name, url: URL.createObjectURL(blob) };
+        item.error = '';
+      } catch (error) {
+        if (mine !== run) return;
+        item.out = null;
+        item.error = item.bitmap ? (error instanceof Error ? error.message : t('This picture could not be made.')) : t('"{name}" could not be opened as a picture.', { name: item.file.name });
+      }
+      item.busy = false;
+      draw(item);
+      refresh();
+    }
+  }
+
+  function draw(item: Item) {
+    const removeButton = iconButton('x', t('Remove {name} from the list', { name: item.file.name }), () => remove(item));
+    const name = h('p', { class: 'picrow__name', text: item.file.name });
+    if (item.error) {
+      item.row.replaceChildren(h('span', { class: 'picrow__thumb' }, icon('warning', 22)), h('div', { class: 'picrow__body' }, name, h('p', { class: 'picrow__problem', role: 'alert', text: item.error })), h('div', { class: 'picrow__actions' }, removeButton));
+      return;
+    }
+    const out = item.out;
+    if (!out) {
+      item.size.waiting();
+      item.row.replaceChildren(h('span', { class: 'picrow__thumb' }, icon('image', 22)), h('div', { class: 'picrow__body' }, name, item.size.element), h('div', { class: 'picrow__actions' }, removeButton));
+      return;
+    }
+    // Dimensions only where they change: in Resize Image.
+    const dims = resize && !item.kept ? `${item.original.width} × ${item.original.height} → ${out.size.width} × ${out.size.height}` : undefined;
+    if (item.kept) item.size.set(item.file.size, { extra: resize ? `${item.original.width} × ${item.original.height}` : undefined, working: item.busy });
+    else item.size.set(out.bytes.length, { before: item.file.size, extra: dims, working: item.busy });
+    const meta = item.kept ? h('p', { class: 'picrow__meta', text: t('Keep your original: this one is no better.') }) : null;
+    item.row.replaceChildren(
+      h('img', { class: 'picrow__thumb', src: out.url, alt: '', width: '64', height: '64', decoding: 'async' }),
+      h('div', { class: 'picrow__body' }, name, item.size.element, meta),
+      h(
+        'div',
+        { class: 'picrow__actions' },
+        item.kept ? null : button(t('Download'), { kind: 'secondary', size: 'sm', icon: 'download', ariaLabel: t('Download {name}', { name: out.name }), onClick: () => host.save(out.name, out.bytes, out.mime) }),
+        !item.kept && host.canShare ? button(t('Share'), { kind: 'secondary', size: 'sm', icon: 'share', ariaLabel: t('Share {name}', { name: out.name }), onClick: () => host.share(out.name, out.bytes, out.mime) }) : null,
+        removeButton,
+      ),
+    );
+  }
+
+  function refresh() {
+    if (template) {
+      zone.hidden = !!single;
+      filled.hidden = true;
+      tplEditor.hidden = !single;
+      host.busy(!!single);
+      return;
+    }
+    tplEditor.hidden = true;
+    const ready = items.filter((i) => i.out && !i.kept);
+    const pending = items.filter((i) => i.busy).length;
+    zone.hidden = items.length > 0;
+    filled.hidden = items.length === 0;
+    allButton.hidden = ready.length < 2;
+    allButton.disabled = pending > 0;
+    host.busy(items.length > 0);
+    const one = items.length === 1 ? items[0] : null;
+    list.classList.toggle('is-one', !!one);
+    preview.hidden = !one?.out;
+    if (one?.out && preview.getAttribute('src') !== one.out.url) preview.src = one.out.url;
+    totalNote.hidden = true;
+    if (!items.length) total.clear();
+    else if (!ready.length && !pending) {
+      // Nothing to offer at these settings: no number to show, one short line on what to do.
+      total.clear();
+      totalNote.hidden = false;
+      totalNote.textContent = resize ? t('These pictures are already this size or smaller. Set a smaller size.') : t('None of these pictures got smaller at this step.');
+    } else if (!ready.length) total.waiting();
+    else {
+      const before = ready.reduce((sum, i) => sum + i.file.size, 0);
+      const after = ready.reduce((sum, i) => sum + i.out!.bytes.length, 0);
+      const dims = one && resize ? `${one.out!.size.width} × ${one.out!.size.height}` : items.length > 1 ? plural(ready.length, 'picture') : undefined;
+      total.set(after, { before, extra: dims, working: pending > 0 });
+    }
+  }
+
+  function downloadAll() {
+    const ready = items.filter((i) => i.out && !i.kept);
+    if (!ready.length) return;
+    host.save(resize ? 'resized-pictures.zip' : 'smaller-pictures.zip', zipStore(ready.map((i) => ({ name: i.out!.name, bytes: i.out!.bytes }))), 'application/zip');
+  }
+}

@@ -1,0 +1,13 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Credits. See src/views/OpenSource.astro. This is the same page in every other built language (docs/ARCHITECTURE.md#languages).
+import OpenSource from '../../../views/OpenSource.astro';
+import { otherLanguages } from '../../../languages';
+
+export function getStaticPaths() {
+  return otherLanguages.map((l) => ({ params: { lang: l.code } }));
+}
+const { lang } = Astro.params;
+---
+
+<OpenSource lang={lang!} />

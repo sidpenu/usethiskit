@@ -1,0 +1,13 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// How UseThisKit keeps files private. See src/views/Privacy.astro. This is the same page in every other built language (docs/ARCHITECTURE.md#languages).
+import Privacy from '../../../views/Privacy.astro';
+import { otherLanguages } from '../../../languages';
+
+export function getStaticPaths() {
+  return otherLanguages.map((l) => ({ params: { lang: l.code } }));
+}
+const { lang } = Astro.params;
+---
+
+<Privacy lang={lang!} />

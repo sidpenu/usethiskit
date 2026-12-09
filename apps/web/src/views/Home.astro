@@ -1,0 +1,176 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The homepage, in one language. Its centrepiece is a working file box: drop a file and UseThisKit
+// offers the tools that fit it.
+import Icon from '../components/Icon.astro';
+import PinChooser from '../components/PinChooser.astro';
+import TrustCards from '../components/TrustCards.astro';
+import ToolSearch from '../components/ToolSearch.astro';
+import ToolShelf from '../components/ToolShelf.astro';
+import Base from '../layouts/Base.astro';
+import { useLang } from '../i18n';
+import { routingFor, toolsFor } from '../lib/tools';
+import { popular, site } from '../site';
+
+interface Props {
+  lang: string;
+}
+const { lang } = Astro.props;
+const { t, href } = useLang(lang);
+const tools = toolsFor(lang);
+// The kinds of file ordinary visitors bring. Formats for specialists (JSON, CSV) are left out here on purpose.
+const formats = [...new Set(tools.flatMap((tool) => tool.manifest.accepts.map((k) => k.label)))].filter((f) => ['PDF', 'JPG', 'PNG', 'WebP'].includes(f));
+// The most used tools first, then the rest. The rest stay hidden until the person pins one of them.
+const quick = [...popular.map((id) => tools.find((tool) => tool.id === id)).filter((tool) => !!tool), ...tools.filter((tool) => !popular.includes(tool.id))];
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url + href('/'), description: t(site.tagline), inLanguage: lang },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: site.url + '/', logo: site.url + '/icon-512.png' },
+];
+// The words the file box script shows, in this page's language (src/scripts/home-drop.ts).
+const dropWords = {
+  files: t('{n} files'),
+  none: t('UseThisKit has no tool for {ext} files yet.'),
+  noneKind: t('this kind of'),
+  seeAll: t('See all tools'),
+  question: t('What would you like to do?'),
+  allTools: href('/tools/'),
+};
+---
+
+<Base
+  title={t('UseThisKit: free tools for your files, never uploaded')}
+  description={t('Free tools for everyday file jobs: merge, compress and edit PDFs, resize and clean up photos, and more. 100% secure and private: files never leave your device.')}
+  path="/"
+  lang={lang}
+  active="home"
+  jsonLd={jsonLd}
+  seals={tools.map((tool) => tool.seal)}
+>
+  <section class="a-hero wrap">
+    <div class="a-hero__panel">
+      <div class="a-hero__rings" aria-hidden="true"></div>
+
+      <div class="a-hero__intro">
+        <p class="eyebrow"><span class="eyebrow__dot"></span>{t('Free forever · Nothing is uploaded')}</p>
+        <h1 class="display">{t('Free tools for your everyday files.')}</h1>
+        <p class="lead">{t('100% secure and private. Use any of your personal files: they never leave your device. Works offline once it has loaded.')}</p>
+        <ToolSearch lang={lang} />
+        <p class="quick__title" data-pinned-title hidden>{t('Your pinned tools')}</p>
+        <nav class="quick" aria-label={t('Most used tools')} data-pinned-list data-pinned-mode="replace">
+          {
+            quick.map((tool) => (
+              <a class="quick__item" href={tool.href} data-family={tool.manifest.family} data-tool={tool.id} data-default={popular.includes(tool.id) ? '' : undefined} hidden={!popular.includes(tool.id)} lang={tool.hasPage ? undefined : 'en'}>
+                <span class:list={['tile tile-sm', { 'is-standout': tool.manifest.standout }]}>
+                  <Icon name={tool.icon} weight="duotone" size={20} />
+                </span>
+                <span>{tool.manifest.name}</span>
+              </a>
+            ))
+          }
+          <a class="quick__all" href={href('/tools/')}>
+            {t('See all tools')}
+            <Icon name="arrow-right" weight="bold" size={16} />
+          </a>
+        </nav>
+        <PinChooser lang={lang} />
+      </div>
+
+      <div class="a-hero__stage">
+        <div class="dropcard" data-dropcard data-routing={JSON.stringify(routingFor(lang))} data-words={JSON.stringify(dropWords)}>
+          <div class="drop" data-drop-zone>
+            <span class="tile tile-xl"><Icon name="upload-simple" weight="duotone" size={36} /></span>
+            <p class="drop__title"><span class="for-pointer">{t('Or drop a file here')}</span><span class="for-touch">{t('Or start with a file')}</span></p>
+            <p class="drop__hint">{t("We'll show what you can do with it.")}</p>
+            <label class="btn btn-primary">
+              {t('Choose a file')}
+              <input class="visually-hidden" type="file" multiple data-drop-input />
+            </label>
+            <p class="lockline"><Icon name="lock-simple" weight="fill" size={14} />{t('Stays on this device. Never uploaded.')}</p>
+          </div>
+          <div class="dropcard__panel" data-drop-choices hidden>
+            <div class="dropcard__file">
+              <span class="tile"><Icon name="files" weight="duotone" size={24} /></span>
+              <div class="minw0"><strong data-drop-name></strong><small data-drop-meta></small></div>
+            </div>
+            <p class="dropcard__question" data-drop-question>{t('What would you like to do?')}</p>
+            <div class="choices" data-drop-list></div>
+            <button class="btn btn-quiet btn-sm" type="button" data-drop-reset>{t('Choose a different file')}</button>
+          </div>
+          <p class="dropcard__types">
+            <span>{t('Works with')}</span>
+            {formats.map((f) => <span class="chip chip-format">{f}</span>)}
+            <span class="chip chip-outline">{t('more soon')}</span>
+          </p>
+          {/* Decoration, one at each corner of the card. */}
+          <span class="float float--1" data-family="pdf" aria-hidden="true"><Icon name="file-pdf" weight="duotone" size={30} /></span>
+          <span class="float float--2" data-family="image" aria-hidden="true"><Icon name="image" weight="duotone" size={30} /></span>
+          <span class="float float--3" data-family="data" aria-hidden="true"><Icon name="arrows-in-simple" weight="duotone" size={30} /></span>
+          <span class="float float--4" data-family="text" aria-hidden="true"><Icon name="shield-check" weight="duotone" size={30} /></span>
+        </div>
+      </div>
+
+      <div class="a-hero__more">
+        <div class="a-hero__cta">
+          <a class="btn btn-primary btn-lg" href="#tools">{t('Browse tools')}<Icon name="arrow-right" weight="bold" size={18} /></a>
+          <a class="btn btn-quiet btn-lg" href={`${href('/privacy/')}#check`}>
+            <span class="btn__disc"><Icon name="shield-check" weight="fill" size={18} /></span>{t('How can I be sure?')}
+          </a>
+        </div>
+        <ul class="checks">
+          <li><Icon name="check" weight="bold" size={16} />{t('Files never leave your device')}</li>
+          <li><Icon name="check" weight="bold" size={16} />{t('No sign-up')}</li>
+          <li><Icon name="check" weight="bold" size={16} />{t('Free forever')}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="a-section wrap" id="tools" aria-labelledby="tools-h">
+    <div class="sectionhead">
+      <div>
+        <h2 class="h2" id="tools-h">{t('Start with a task')}</h2>
+        <p>{t('Each tool opens ready to use. More are on the way.')}</p>
+      </div>
+      <a class="textlink" href={href('/tools/')}>{t('All tools')}<Icon name="arrow-right" weight="bold" size={16} /></a>
+    </div>
+    {/* The same shelf as All tools: a box per kind of file, each linking to its family page, pinned tools on top. */}
+    <ToolShelf lang={lang} pinnable familyLinks level={3} id="home-shelf" />
+  </section>
+
+  <section class="a-section wrap" id="trust" aria-labelledby="trust-h">
+    <div class="a-band">
+      <div class="sectionhead">
+        <div>
+          <h2 class="h2" id="trust-h">{t('Why you can trust it')}</h2>
+          <p>{t('You should not have to take our word for it. Here is how it works, and how to check it yourself.')}</p>
+        </div>
+        <a class="textlink" href={href('/privacy/')}>{t('Read the full explanation')}<Icon name="arrow-right" weight="bold" size={16} /></a>
+      </div>
+      <TrustCards lang={lang} />
+    </div>
+  </section>
+
+  <section class="a-section wrap" id="open" aria-labelledby="open-h">
+    <div class="a-cta">
+      <div>
+        <h2 class="h2" id="open-h">{t('Built in the open, for everyone.')}</h2>
+        <p>{t('UseThisKit is free software. Each tool is a small folder with its logic, its page text and its tests, so anyone can check how it works or add a new one.')}</p>
+        <p>{t('Everyone, everywhere, is welcome to use it free, and to pass it on to anyone who needs it.')}</p>
+        <div class="a-cta__actions">
+          <a class="btn btn-on-dark btn-lg" href={href('/open-source/')}>{t('Open source and credits')}</a>
+          {site.repoUrl && <a class="btn btn-ghost-dark btn-lg" href={site.repoUrl}><Icon name="github-logo" weight="fill" size={20} />{t('View on GitHub')}</a>}
+        </div>
+      </div>
+      <pre class="codecard" aria-label={t('The files that make up one tool')} tabindex="0"><b>tools/merge-pdf/</b>
+  manifest.ts   <i>{t('name, file types, options')}</i>
+  core.ts       <i>{t('the processing, no screen code')}</i>
+  ui.ts         <i>{t('the screen')}</i>
+  content.md    <i>{t('how-to, limits, questions')}</i>
+  core.test.ts  <i>{t('proof that it works')}</i></pre>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/home-drop.ts';
+</script>

@@ -1,0 +1,11 @@
+{
+  "strings": {
+    "Split PDF": "PDF 分割",
+    "Choose a PDF to split": "分割する PDF を選ぶ",
+    "Pick pages to pull out, or split the whole file into parts.": "取り出すページを選ぶか、ファイル全体をいくつかに分けます。",
+    "Pull out the pages you need, or split a PDF into several files.": "必要なページを取り出したり、PDF を複数のファイルに分けたりします。",
+    "Split PDF: extract pages or split into separate files": "PDF 分割：ページ抽出やファイル分割",
+    "Extract pages from a PDF, save every page as its own file, or split it every few pages. It runs on your own device and nothing is uploaded.": "PDF からページを取り出したり、1ページずつ別ファイルにしたり、数ページごとに分けたりできます。端末の中で動き、アップロードしません。",
+    "Take out the pages you need as a new PDF, or split one PDF into several. It all happens on this device.": "必要なページを新しい PDF に取り出すか、1つの PDF を複数に分けます。すべてこの端末の中で行います。"
+  }
+}

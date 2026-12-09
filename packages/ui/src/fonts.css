@@ -1,0 +1,4 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Plus Jakarta Sans (OFL-1.1), served from our own origin. Site pages only.
+   Tool frames embed the font as data, because they may not make requests. */
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';

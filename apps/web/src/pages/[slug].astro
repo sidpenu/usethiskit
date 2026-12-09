@@ -1,0 +1,24 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Root-level addresses: one page per finished tool (/merge-pdf/) and one hub
+// page per file type that has tools (/pdf-tools/). See docs/SEARCH-GUIDE.md#addresses.
+import HubPage from '../components/HubPage.astro';
+import ToolPage from '../components/ToolPage.astro';
+import { familiesWithTools, testTools, tools, type Tool } from '../lib/tools';
+import type { FamilyInfo } from '../site';
+
+export function getStaticPaths() {
+  return [
+    ...[...tools, ...testTools].map((tool) => ({ params: { slug: tool.id }, props: { tool } })),
+    ...familiesWithTools.map((family) => ({ params: { slug: family.hub }, props: { family } })),
+  ];
+}
+
+interface Props {
+  tool?: Tool;
+  family?: FamilyInfo;
+}
+const { tool, family } = Astro.props;
+---
+
+{tool ? <ToolPage tool={tool} /> : <HubPage family={family!} />}

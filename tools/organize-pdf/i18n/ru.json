@@ -1,0 +1,12 @@
+{
+  "strings": {
+    "Organize PDF": "Упорядочить PDF",
+    "Choose a PDF to organize": "Выберите PDF для упорядочивания",
+    "Every page appears as a small picture you can move, turn or remove.": "Каждая страница показана маленькой картинкой, которую можно переместить, повернуть или удалить.",
+    "Reorder, turn and remove pages, or mix pages from several PDFs.": "Меняйте порядок, поворачивайте и удаляйте страницы, смешивайте несколько PDF.",
+    "Organize PDF pages: reorder, rotate and remove": "Упорядочить страницы PDF: порядок, поворот, удаление",
+    "Rearrange the pages of a PDF on your own device. Move, turn and remove pages, add pages from other files, then save a new PDF. Nothing is uploaded.": "Переставляйте страницы PDF на своём устройстве. Двигайте, поворачивайте и удаляйте страницы, добавляйте из других файлов и сохраняйте. Ничего не загружается.",
+    "Organize PDF pages": "Упорядочить страницы PDF",
+    "See every page, then move, turn or remove them. Add pages from other PDFs if you need to. Your file stays on this device.": "Посмотрите все страницы и переместите, поверните или удалите их. При необходимости добавьте страницы из других PDF. Файл остаётся на этом устройстве."
+  }
+}

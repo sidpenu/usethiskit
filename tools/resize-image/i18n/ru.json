@@ -1,0 +1,10 @@
+{
+  "strings": {
+    "Resize Image": "Изменить размер картинки",
+    "JPG, PNG or WebP. Set the size once, and every picture is made to fit it.": "JPG, PNG или WebP. Задайте размер один раз, и каждая картинка будет к нему подогнана.",
+    "Fit pictures to a size in dots, or crop one to an Instagram or YouTube size.": "Подгоняйте картинки под размер в пикселях или обрежьте одну под Instagram или YouTube.",
+    "Resize images to a size in pixels or by percent": "Изменить размер картинок в пикселях или процентах",
+    "Resize pictures to a size in pixels or by percent, or crop one to an Instagram, Story or YouTube size with a frame. Your pictures never leave your device.": "Меняйте размер картинок в пикселях или процентах или обрежьте одну рамкой под Instagram, сторис или YouTube. Картинки не покидают ваше устройство.",
+    "Make photos and screenshots fit a size, one or many at a time, or crop one to a social media or screen size. Your pictures never leave this device.": "Подгоняйте фото и скриншоты под размер, по одной или сразу несколько, или обрежьте одну под соцсеть или экран. Картинки не покидают это устройство."
+  }
+}

@@ -1,0 +1,34 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The four reasons to trust UseThisKit, in plain words (docs/DESIGN.md).
+import { useLang } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang?: string;
+}
+const { t } = useLang(Astro.props.lang);
+---
+
+<div class="a-private">
+  <article class="card featurecard" data-family="safe">
+    <span class="tile tile-lg"><Icon name="eye-slash" weight="duotone" size={28} /></span>
+    <h3>{t('Your files never leave your device')}</h3>
+    <p>{t('UseThisKit works inside your browser, like a calculator. Your file is opened on your own phone or computer, and the result is saved straight back to it. We never receive it.')}</p>
+  </article>
+  <article class="card featurecard" data-family="image">
+    <span class="tile tile-lg"><Icon name="airplane-tilt" weight="duotone" size={28} /></span>
+    <h3>{t('Check it yourself in 10 seconds')}</h3>
+    <p>{t('Open a tool, switch on airplane mode or turn off your Wi-Fi, then use it. It still works, because nothing is being sent anywhere.')}</p>
+  </article>
+  <article class="card featurecard" data-family="file">
+    <span class="tile tile-lg"><Icon name="heart" weight="duotone" size={28} /></span>
+    <h3>{t('Free forever, with no catch')}</h3>
+    <p>{t('Your own device does the work, which is how we can keep every tool free. No account, no daily limits, no watermarks, and we never sell your data.')}</p>
+  </article>
+  <article class="card featurecard" data-family="text">
+    <span class="tile tile-lg"><Icon name="users-three" weight="duotone" size={28} /></span>
+    <h3>{t('Open for anyone to inspect')}</h3>
+    <p>{t('All of the code is public. Independent experts can check that it does exactly what we say.')}</p>
+  </article>
+</div>

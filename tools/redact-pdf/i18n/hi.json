@@ -1,0 +1,22 @@
+{
+  "strings": {
+    "Redact PDF": "PDF से टेक्स्ट मिटाएँ",
+    "Redact": "मिटाएँ",
+    "Cover names, numbers and addresses. They are removed from the file, not just hidden.": "नाम, नंबर और पते ढकें। वे फ़ाइल से हटा दिए जाते हैं, सिर्फ़ छिपाए नहीं जाते।",
+    "Drag a finger across the page to cover a part, as wide or as tall as you need. Drag a box to move it.": "किसी हिस्से को ढकने के लिए पेज पर उँगली फेरें, जितना चौड़ा या लंबा चाहिए। बॉक्स को खिसकाने के लिए उसे खींचें।",
+    "Drag across the page to cover a part, as wide or as tall as you need. Drag a box to move it, or its corner to resize it.": "किसी हिस्से को ढकने के लिए पेज पर खींचें, जितना चौड़ा या लंबा चाहिए। बॉक्स को खिसकाने के लिए उसे खींचें, या साइज़ बदलने के लिए उसका कोना।",
+    "{parts} covered on {pages}.": "{pages} पर {parts} ढके गए।",
+    "Nothing is covered yet. Drag across the page, or press Add a box.": "अभी कुछ भी ढका नहीं है। पेज पर खींचें, या बॉक्स जोड़ें दबाएँ।",
+    "Redact {n} parts": "{n} हिस्से मिटाएँ",
+    "Redact this part": "यह हिस्सा मिटाएँ",
+    "{parts} on {pages} was removed from the file itself, with {letters} under it.": "{pages} पर {parts} फ़ाइल से ही हटा दिया गया, उसके नीचे के {letters} समेत।",
+    "{parts} on {pages} were removed from the file itself, with {letters} under them.": "{pages} पर {parts} फ़ाइल से ही हटा दिए गए, उनके नीचे के {letters} समेत।",
+    "Also removed, because a box touched them: {list}.": "ये भी हटाए गए, क्योंकि कोई बॉक्स इन्हें छू रहा था: {list}।",
+    "The saved copy was opened again and checked: nothing readable is left under the boxes.": "सेव हुई कॉपी को फिर से खोलकर जाँचा गया: बॉक्स के नीचे पढ़ने लायक़ कुछ नहीं बचा।",
+    "Only what you covered was removed. The same words on another page, in a bookmark or in the title of the file are still there.": "सिर्फ़ वही हटाया गया जो आपने ढका था। वही शब्द किसी दूसरे पेज पर, बुकमार्क में या फ़ाइल के टाइटल में अब भी हैं।",
+    "Black out text in a PDF so that it is really gone, not just covered.": "PDF में टेक्स्ट काला करें, ताकि वह सच में चला जाए, सिर्फ़ ढके नहीं।",
+    "Redact a PDF: remove text for good, not just cover it": "PDF से टेक्स्ट हमेशा के लिए मिटाएँ, सिर्फ़ ढकें नहीं",
+    "Black out names and numbers in a PDF. The text under each box is removed from the file and checked, so copy and search cannot find it. Nothing is uploaded.": "PDF में नाम और नंबर काले करें। हर बॉक्स के नीचे का टेक्स्ट फ़ाइल से हटाकर जाँचा जाता है, इसलिए कॉपी या सर्च से नहीं मिलता। कुछ भी अपलोड नहीं होता।",
+    "Cover what others should not read. The text under each box is taken out of the file itself, and the saved copy is checked. Your PDF never leaves this device.": "जो दूसरों को नहीं पढ़ना चाहिए उसे ढकें। हर बॉक्स के नीचे का टेक्स्ट फ़ाइल से ही निकाल दिया जाता है, और सेव हुई कॉपी जाँची जाती है। आपकी PDF इस डिवाइस से कभी बाहर नहीं जाती।"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "//": "Type checking for the offline worker (src/offline-sw.ts). It runs in a service worker, not in a page, so it is checked against the worker types on its own. Run with: pnpm typecheck.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "WebWorker"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": false,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "files": ["src/offline-sw.ts"]
+}

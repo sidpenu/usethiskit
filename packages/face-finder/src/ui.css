@@ -1,0 +1,17 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* "Find faces", shared by Blur Image and Image Studio (ui.ts). The notice and progress bar are the shared ones of components.css. */
+
+.facefind { display: grid; gap: var(--s-2); }
+.facefind__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.facefind__note { flex: 1 1 14rem; color: var(--ink-2); font-size: var(--fs-14); }
+.facefind__working[hidden] { display: none; }
+.facefind__answer:empty { display: none; }
+/* The shared progress bar is made for a whole screen. Here it sits in a line of the editor. */
+.facefind .progress { justify-items: start; padding: var(--s-1) 0; text-align: start; }
+.facefind .progress__note { font-size: var(--fs-14); }
+/* The "getting the face finder ready" ring (ui.ts readyRing), small, beside its words. */
+.facefind__ready { display: flex; align-items: center; gap: var(--s-3); }
+.facefind__ready[hidden] { display: none; }
+.facefind__ready .readyring { width: 3rem; height: 3rem; }
+.facefind__ready .readyring__pct { font-size: var(--fs-12, 0.75rem); }
+.facefind__readywords { color: var(--ink-2); font-size: var(--fs-14); }

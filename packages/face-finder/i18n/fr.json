@@ -1,0 +1,30 @@
+{
+  "strings": {
+    "{n} MB": "{n} Mo",
+    "Find faces": "Trouver les visages",
+    "Looks for faces on this device. The first time, the face finder is downloaded from this site, about {size}.": "Cherche les visages sur cet appareil. La première fois, le détecteur de visages est téléchargé depuis ce site, environ {size}.",
+    "Starting the face finder…": "Démarrage du détecteur de visages…",
+    "Looking for faces: part {n} of {count}": "Recherche des visages : partie {n} sur {count}",
+    "Looking for faces…": "Recherche des visages…",
+    "Looks for faces on this device.": "Cherche les visages sur cet appareil.",
+    "No faces were found. That does not mean there are none. Tap each face in the picture to cover it with an oval.": "Aucun visage n’a été trouvé. Cela ne veut pas dire qu’il n’y en a pas. Touchez chaque visage de l’image pour le couvrir d’un ovale.",
+    "No faces were found. That does not mean there are none. Click each face in the picture to cover it with an oval.": "Aucun visage n’a été trouvé. Cela ne veut pas dire qu’il n’y en a pas. Cliquez sur chaque visage de l’image pour le couvrir d’un ovale.",
+    "They were already covered.": "Ils étaient déjà couverts.",
+    "{ovals} added. 1 was already covered.": "Ajouté : {ovals}. 1 était déjà couvert.",
+    "{ovals} added. {n} were already covered.": "Ajouté : {ovals}. {n} étaient déjà couverts.",
+    "Each one now has an oval.": "Chacun a maintenant un ovale.",
+    "Check the whole picture: small, turned, covered or shadowed faces can be missed. Tap any face it missed to add an oval, and remove an oval that is not on a face.": "Vérifiez toute l’image : des visages petits, tournés, cachés ou dans l’ombre peuvent être manqués. Touchez un visage manqué pour ajouter un ovale, et retirez un ovale qui n’est pas sur un visage.",
+    "Check the whole picture: small, turned, covered or shadowed faces can be missed. Click any face it missed to add an oval, and remove an oval that is not on a face.": "Vérifiez toute l’image : des visages petits, tournés, cachés ou dans l’ombre peuvent être manqués. Cliquez sur un visage manqué pour ajouter un ovale, et retirez un ovale qui n’est pas sur un visage.",
+    "Found {faces}.": "Trouvé : {faces}."
+  },
+  "plurals": {
+    "oval": {
+      "one": "{n} ovale",
+      "other": "{n} ovales"
+    },
+    "face": {
+      "one": "{n} visage",
+      "other": "{n} visages"
+    }
+  }
+}

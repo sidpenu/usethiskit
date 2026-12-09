@@ -1,0 +1,22 @@
+{
+  "strings": {
+    "Redact PDF": "PDF 墨消し",
+    "Redact": "墨消し",
+    "Cover names, numbers and addresses. They are removed from the file, not just hidden.": "名前、番号、住所を隠します。見えなくするだけでなく、ファイルから消します。",
+    "Drag a finger across the page to cover a part, as wide or as tall as you need. Drag a box to move it.": "ページを指でなぞって、必要な幅と高さで隠したい部分を囲みます。枠はドラッグで移動できます。",
+    "Drag across the page to cover a part, as wide or as tall as you need. Drag a box to move it, or its corner to resize it.": "ページの上をドラッグして、必要な幅と高さで隠したい部分を囲みます。枠はドラッグで移動、角で大きさを変えられます。",
+    "{parts} covered on {pages}.": "{pages}で{parts}を隠しています。",
+    "Nothing is covered yet. Drag across the page, or press Add a box.": "まだ何も隠していません。ページの上をドラッグするか、「枠を追加」を押してください。",
+    "Redact {n} parts": "{n} か所を墨消し",
+    "Redact this part": "この部分を墨消し",
+    "{parts} on {pages} was removed from the file itself, with {letters} under it.": "{pages}の{parts}を、その下の{letters}ごとファイルから削除しました。",
+    "{parts} on {pages} were removed from the file itself, with {letters} under them.": "{pages}の{parts}を、その下の{letters}ごとファイルから削除しました。",
+    "Also removed, because a box touched them: {list}.": "枠が重なっていたため、次も削除しました：{list}。",
+    "The saved copy was opened again and checked: nothing readable is left under the boxes.": "保存したコピーを開き直して確認しました。枠の下に読める文字は残っていません。",
+    "Only what you covered was removed. The same words on another page, in a bookmark or in the title of the file are still there.": "削除したのは隠した部分だけです。ほかのページ、しおり、ファイルのタイトルにある同じ言葉は残っています。",
+    "Black out text in a PDF so that it is really gone, not just covered.": "PDF の文字を黒塗りし、隠すだけでなく本当に消します。",
+    "Redact a PDF: remove text for good, not just cover it": "PDF 墨消し：隠すだけでなく文字を完全に削除",
+    "Black out names and numbers in a PDF. The text under each box is removed from the file and checked, so copy and search cannot find it. Nothing is uploaded.": "PDF の名前や番号を黒塗り。枠の下の文字はファイルから削除して確認するので、コピーも検索もできません。アップロードなし。",
+    "Cover what others should not read. The text under each box is taken out of the file itself, and the saved copy is checked. Your PDF never leaves this device.": "人に読ませたくない部分を隠します。枠の下の文字はファイルそのものから取り除き、保存したコピーも確認します。PDF はこの端末から出ません。"
+  }
+}

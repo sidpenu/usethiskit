@@ -1,0 +1,25 @@
+{
+  "strings": {
+    "Protect PDF": "PDF सुरक्षित करें",
+    "Lock it with a password, or remove the password from a PDF you can open.": "इसे पासवर्ड से लॉक करें, या जिस PDF को आप खोल सकते हैं उससे पासवर्ड हटाएँ।",
+    "Lock this PDF": "यह PDF लॉक करें",
+    "Type the password twice.": "पासवर्ड दो बार टाइप करें।",
+    "They match. A longer password, such as four words, is much harder to guess.": "दोनों मेल खाते हैं। लंबा पासवर्ड, जैसे चार शब्द, अंदाज़ा लगाने में कहीं ज़्यादा मुश्किल होता है।",
+    "They match.": "दोनों मेल खाते हैं।",
+    "Choose the password that will be needed to open the copy.": "वह पासवर्ड चुनें जो कॉपी खोलने के लिए चाहिए होगा।",
+    "The file and the password stay on this device.": "फ़ाइल और पासवर्ड इसी डिवाइस पर रहते हैं।",
+    "Remove the password": "पासवर्ड हटाएँ",
+    "This PDF is locked, and you opened it with its password. You can save a copy that opens without one.": "यह PDF लॉक है, और आपने इसे इसके पासवर्ड से खोला है। आप ऐसी कॉपी सेव कर सकते हैं जो बिना पासवर्ड खुले।",
+    "Anyone who gets the unlocked copy can read it. Keep it somewhere safe.": "अनलॉक कॉपी जिसे भी मिलेगी, वह उसे पढ़ सकता है। इसे सुरक्षित जगह रखें।",
+    "Your locked PDF is ready": "आपकी लॉक PDF तैयार है",
+    "Your unlocked PDF is ready": "आपकी अनलॉक PDF तैयार है",
+    "The saved copy was opened again and checked: it refuses a wrong password and opens with yours.": "सेव हुई कॉपी को फिर से खोलकर जाँचा गया: ग़लत पासवर्ड से नहीं खुलती और आपके पासवर्ड से खुलती है।",
+    "A forgotten password cannot be recovered, so keep your original PDF. Send the password separately from the file.": "भूला हुआ पासवर्ड वापस नहीं मिल सकता, इसलिए अपनी असली PDF संभालकर रखें। पासवर्ड फ़ाइल से अलग भेजें।",
+    "The saved copy was opened again and checked: it opens without a password.": "सेव हुई कॉपी को फिर से खोलकर जाँचा गया: यह बिना पासवर्ड खुलती है।",
+    "Anyone who gets it can read it.": "जिसे भी यह मिलेगी, वह इसे पढ़ सकता है।",
+    "Lock a PDF with a password, or remove the password from one.": "PDF को पासवर्ड से लॉक करें, या किसी PDF से पासवर्ड हटाएँ।",
+    "Protect a PDF with a password, or remove the password": "PDF पर पासवर्ड लगाएँ, या पासवर्ड हटाएँ",
+    "Lock a PDF so it cannot be opened without a password, or remove the password from one you can open. The file and the password never leave your device.": "PDF को ऐसे लॉक करें कि वह बिना पासवर्ड न खुले, या जिस PDF को आप खोल सकते हैं उसका पासवर्ड हटाएँ। फ़ाइल और पासवर्ड आपके डिवाइस से कभी बाहर नहीं जाते।",
+    "Lock a PDF with a password before you send it, or take the password off one you can already open. The file and the password never leave this device.": "भेजने से पहले PDF को पासवर्ड से लॉक करें, या जिस PDF को आप पहले से खोल सकते हैं उसका पासवर्ड हटाएँ। फ़ाइल और पासवर्ड इस डिवाइस से कभी बाहर नहीं जाते।"
+  }
+}

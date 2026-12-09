@@ -1,0 +1,74 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// A quick search for a tool: type a few letters, and the matching tools appear as links under the box.
+// Everything happens in this page: what is typed is never sent anywhere (src/scripts/tool-search.ts).
+// Every tool is written into the page as a link, so the box works the moment it is shown.
+import Icon from './Icon.astro';
+import { useLang } from '../i18n';
+import { DEFAULT_LANGUAGE } from '../languages';
+import { toolsFor } from '../lib/tools';
+import { families } from '../site';
+
+interface Props {
+  /** A distinct id, when one page has more than one search box. */
+  id?: string;
+  lang?: string;
+}
+const { id = 'toolsearch', lang = DEFAULT_LANGUAGE } = Astro.props;
+const { t, href } = useLang(lang);
+const english = new Map(toolsFor(DEFAULT_LANGUAGE).map((x) => [x.id, x]));
+const familyName = (f: string) => families.find((x) => x.id === f)?.name ?? '';
+// What a tool can be found by: its name, its one line, its page title and its kind of file, in this language
+// and in English, because many people type the English word for a file job whatever language they read.
+const entries = toolsFor(lang).map((tool) => {
+  const en = english.get(tool.id)!;
+  const words = [tool.manifest.name, tool.manifest.blurb, tool.manifest.title, t(familyName(tool.manifest.family)), ...tool.manifest.accepts.map((k) => k.label)];
+  if (lang !== DEFAULT_LANGUAGE) words.push(en.manifest.name, en.manifest.blurb, familyName(tool.manifest.family));
+  return { tool, words: words.join(' ') };
+});
+// What the status line says, by plural form. English counts in words; other languages say "Tools found: 3",
+// which needs no plural forms.
+const found = lang === DEFAULT_LANGUAGE ? { one: '{n} tool found', other: '{n} tools found' } : { other: t('Tools found: {n}') };
+---
+
+<div class="toolsearch" data-toolsearch data-found={JSON.stringify(found)} data-found-none={t('No tool found')}>
+  <label class="visually-hidden" for={id}>{t('Find a tool')}</label>
+  <div class="toolsearch__box">
+    <Icon name="magnifying-glass" weight="bold" size={18} />
+    <input
+      class="toolsearch__input"
+      id={id}
+      type="search"
+      placeholder={t('Find a tool: merge, compress, passport…')}
+      autocomplete="off"
+      spellcheck="false"
+      enterkeyhint="go"
+      aria-controls={`${id}-results`}
+      data-toolsearch-input
+    />
+  </div>
+  <ul class="toolsearch__results" id={`${id}-results`} aria-label={t('Tools found')} data-toolsearch-results hidden>
+    {
+      entries.map(({ tool, words }) => (
+        <li data-search={words} data-name={tool.manifest.name} data-family={tool.manifest.family} hidden>
+          <a class="toolsearch__item" href={tool.href} hreflang={tool.hasPage ? undefined : DEFAULT_LANGUAGE}>
+            <span class:list={['tile tile-sm', { 'is-standout': tool.manifest.standout }]}>
+              <Icon name={tool.icon} weight="duotone" size={18} />
+            </span>
+            <span class="toolsearch__name">{tool.manifest.name}</span>
+            <span class="toolsearch__blurb">{tool.manifest.blurb}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="toolsearch__none" data-toolsearch-none hidden>
+    {t('No tool matches that yet.')} <a href={href('/tools/')}>{t('See all tools')}</a>
+  </p>
+  <p class="visually-hidden" role="status" data-toolsearch-status></p>
+</div>
+
+<script>
+  import { startToolSearch } from '../scripts/tool-search.ts';
+  startToolSearch();
+</script>

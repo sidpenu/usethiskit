@@ -1,0 +1,17 @@
+{
+  "name": "@usethiskit/face-finder",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Finds faces in a picture for Blur Image and Image Studio, on the visitor's device. Runs YuNet (MIT) with ONNX Runtime Web (MIT), WebAssembly, one thread, in a worker inside the sealed frame. Kept apart from the PDF engine. See docs/ARCHITECTURE.md#finding-faces.",
+  "exports": {
+    "./yunet": "./src/yunet.ts",
+    "./worker": "./src/worker.ts",
+    "./ui": "./src/ui.ts",
+    "./ui.css": "./src/ui.css"
+  },
+  "dependencies": {
+    "onnxruntime-web": "1.31.1",
+    "@usethiskit/tool-sdk": "workspace:*"
+  }
+}

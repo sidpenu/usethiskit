@@ -1,0 +1,202 @@
+{
+  "strings": {
+    "Covered part": "Partie masquée",
+    "{noun} {n} of {count}. Arrow keys move it. Shift with an arrow key changes its size. Delete removes it.": "{noun} {n} sur {count}. Les flèches la déplacent. Maj avec une flèche change sa taille. Suppr l’enlève.",
+    "The part to keep. Arrow keys move it. Plus and minus make it larger or smaller.": "La partie à garder. Les flèches la déplacent. Plus et moins l’agrandissent ou la réduisent.",
+    "Frame size": "Taille du cadre",
+    "The tool stopped unexpectedly. Reload the page and try again.": "L’outil s’est arrêté de façon inattendue. Rechargez la page et réessayez.",
+    "Cancelled.": "Annulé.",
+    "B": "o",
+    "KB": "Ko",
+    "MB": "Mo",
+    "GB": "Go",
+    "Best quality. The difference cannot be seen.": "Meilleure qualité. La différence ne se voit pas.",
+    "High quality.": "Haute qualité.",
+    "Good quality. Fine for websites and email.": "Bonne qualité. Convient aux sites web et aux e-mails.",
+    "Lower quality. Fine for small pictures.": "Qualité réduite. Convient aux petites images.",
+    "Smallest file. Blocks and smudges can show.": "Fichier le plus léger. Des carrés et des taches peuvent apparaître.",
+    "Your pictures": "Vos images",
+    "Download all": "Tout télécharger",
+    "Drop pictures here": "Déposez vos images ici",
+    "Choose pictures": "Choisir des images",
+    "Add more pictures": "Ajouter d’autres images",
+    "Start again": "Recommencer",
+    "Made on your device. Nothing was uploaded.": "Fait sur votre appareil. Rien n’a été envoyé.",
+    "Your picture. The bright part inside the frame is what will be saved.": "Votre image. La partie claire dans le cadre est celle qui sera enregistrée.",
+    "Download": "Télécharger",
+    "Share": "Partager",
+    "Drag the frame to the part you want to keep. The slider makes it larger or smaller.": "Faites glisser le cadre sur la partie à garder. Le curseur l’agrandit ou le réduit.",
+    "Drag the frame to the part you want to keep. Drag its corner or use the slider to make it larger or smaller.": "Faites glisser le cadre sur la partie à garder. Tirez son coin ou utilisez le curseur pour l’agrandir ou le réduire.",
+    "Choose another picture": "Choisir une autre image",
+    "Custom size, for one picture or many": "Taille libre, pour une ou plusieurs images",
+    "Choose a size": "Choisissez une taille",
+    "\"{name}\" could not be opened as a picture. It takes JPG, PNG and WebP.": "Impossible d’ouvrir « {name} » comme image. Formats acceptés : JPG, PNG et WebP.",
+    "Working…": "En cours…",
+    "The browser could not write this picture.": "Le navigateur n’a pas pu créer cette image.",
+    "The part in the frame has {have} dots, fewer than the {want} this size asks for. It will be saved at {size}, because a picture is never made larger.": "La partie dans le cadre fait {have} pixels, moins que les {want} demandés par ce format. Elle sera enregistrée en {size}, car une image n’est jamais agrandie.",
+    "This picture could not be made.": "Impossible de créer cette image.",
+    "Longest side, in dots": "Côté le plus long, en pixels",
+    "Percent of the original size": "Pourcentage de la taille d’origine",
+    "{n} dots": "{n} pixels",
+    "{n} percent": "{n} pour cent",
+    "By size": "Par taille",
+    "By percent": "Par pourcentage",
+    "How to set the new size": "Comment choisir la nouvelle taille",
+    "{step} of 100. {words}": "{step} sur 100. {words}",
+    "Compress how much?": "Compresser de combien ?",
+    "Best quality": "Meilleure qualité",
+    "Smallest file": "Fichier le plus léger",
+    "Save as": "Enregistrer en",
+    "Kind of picture to save": "Type d’image à enregistrer",
+    "\"{name}\" is not a picture this tool takes, so it was not added. It takes JPG, PNG and WebP.": "« {name} » n’est pas une image acceptée par cet outil, elle n’a donc pas été ajoutée. Formats acceptés : JPG, PNG et WebP.",
+    "A size from the list works on one picture at a time, so only \"{name}\" was opened.": "Un format de la liste s’applique à une seule image à la fois, seule « {name} » a donc été ouverte.",
+    "The browser could not write this picture. It may be too large.": "Le navigateur n’a pas pu créer cette image. Elle est peut-être trop grande.",
+    "\"{name}\" could not be opened as a picture.": "Impossible d’ouvrir « {name} » comme image.",
+    "Remove {name} from the list": "Retirer {name} de la liste",
+    "{n}% smaller": "{n} % plus léger",
+    "Download {name}": "Télécharger {name}",
+    "Share {name}": "Partager {name}",
+    "These pictures are already this size or smaller. Set a smaller size.": "Ces images sont déjà à cette taille ou plus petites. Choisissez une taille plus petite.",
+    "None of these pictures got smaller at this step.": "Aucune de ces images n’est plus légère à ce niveau.",
+    "Social": "Réseaux sociaux",
+    "Screens": "Écrans",
+    "Instagram square": "Instagram carré",
+    "Instagram tall": "Instagram vertical",
+    "Story": "Story",
+    "YouTube thumbnail": "Miniature YouTube",
+    "HD screen": "Écran HD",
+    "Full HD screen": "Écran Full HD",
+    "Our promise": "Notre promesse",
+    "Never uploaded": "Jamais envoyés",
+    "No account": "Sans compte",
+    "Free forever": "Gratuit pour toujours",
+    "Something went wrong. Please try again.": "Un problème est survenu. Réessayez.",
+    "Something went wrong inside the tool: {detail}": "Un problème est survenu dans l’outil : {detail}",
+    "Choose a PDF": "Choisir un PDF",
+    "Rectangle": "Rectangle",
+    "Oval": "Ovale",
+    "Add a box": "Ajouter un cadre",
+    "Remove box": "Retirer le cadre",
+    "Shape of the next box": "Forme du prochain cadre",
+    "Stays on this device. Never uploaded.": "Reste sur cet appareil. Jamais envoyé.",
+    "Change the boxes": "Modifier les cadres",
+    "Drop a PDF here": "Déposez un PDF ici",
+    "Previous": "Précédente",
+    "Previous page": "Page précédente",
+    "Next": "Suivante",
+    "Next page": "Page suivante",
+    "Choose another PDF": "Choisir un autre PDF",
+    "Page {n} of {count}": "Page {n} sur {count}",
+    "Result": "Résultat",
+    "Copy": "Copier",
+    "Open file": "Ouvrir un fichier",
+    "Example": "Exemple",
+    "Clear": "Effacer",
+    "Your JSON": "Votre JSON",
+    "Paste JSON here, or open a file": "Collez le JSON ici, ou ouvrez un fichier",
+    "Paste JSON on the left, or open a file. The result appears as you type.": "Collez le JSON à gauche, ou ouvrez un fichier. Le résultat s’affiche pendant la saisie.",
+    "Copied": "Copié",
+    "Select and copy": "Sélectionnez et copiez",
+    "Remove all on this page": "Tout retirer sur cette page",
+    "Page {n} of {name}": "Page {n} de {name}",
+    "Page {n} of the PDF": "Page {n} du PDF",
+    "Your PDF is ready": "Votre PDF est prêt",
+    "Choose PDF files": "Choisir des fichiers PDF",
+    "Password": "Mot de passe",
+    "Getting this tool ready": "Préparation de cet outil",
+    "Getting the face finder ready": "Préparation du détecteur de visages",
+    "{loaded} of {total} MB": "{loaded} sur {total} Mo",
+    "This happens once. After that it works without the internet, until you clear this site’s data in your browser.": "Cela n’arrive qu’une fois. Ensuite, il marche sans internet, jusqu’à ce que vous effaciez les données de ce site dans votre navigateur.",
+    "It comes from this site. Your files are not sent anywhere.": "Il vient de ce site. Vos fichiers ne sont envoyés nulle part.",
+    "Tool ready": "Outil prêt",
+    "Face finder ready": "Détecteur de visages prêt",
+    "{what}, {size} MB. This happens once.": "{what}, {size} Mo. Cela n’arrive qu’une fois.",
+    "{what}, {size} MB.": "{what}, {size} Mo.",
+    "Keep your original: this one is no better.": "Gardez l'original : celle-ci n'est pas meilleure.",
+    "was {size}": "avant : {size}",
+    "About {size}": "Environ {size}",
+    "100% secure and private": "100 % sûr et privé"
+  },
+  "plurals": {
+    "picture": {
+      "one": "{n} image",
+      "other": "{n} images"
+    },
+    "part": {
+      "one": "{n} partie",
+      "other": "{n} parties"
+    },
+    "page": {
+      "one": "{n} page",
+      "other": "{n} pages"
+    },
+    "cell": {
+      "one": "{n} cellule",
+      "other": "{n} cellules"
+    },
+    "row": {
+      "one": "{n} ligne",
+      "other": "{n} lignes"
+    },
+    "column": {
+      "one": "{n} colonne",
+      "other": "{n} colonnes"
+    },
+    "item": {
+      "one": "{n} élément",
+      "other": "{n} éléments"
+    },
+    "text": {
+      "one": "{n} texte",
+      "other": "{n} textes"
+    },
+    "white box": {
+      "one": "{n} cadre blanc",
+      "other": "{n} cadres blancs"
+    },
+    "key": {
+      "one": "{n} clé",
+      "other": "{n} clés"
+    },
+    "object": {
+      "one": "{n} objet",
+      "other": "{n} objets"
+    },
+    "list": {
+      "one": "{n} liste",
+      "other": "{n} listes"
+    },
+    "number": {
+      "one": "{n} nombre",
+      "other": "{n} nombres"
+    },
+    "note": {
+      "one": "{n} note",
+      "other": "{n} notes"
+    },
+    "link": {
+      "one": "{n} lien",
+      "other": "{n} liens"
+    },
+    "form box": {
+      "one": "{n} champ de formulaire",
+      "other": "{n} champs de formulaire"
+    },
+    "letter or digit": {
+      "one": "{n} lettre ou chiffre",
+      "other": "{n} lettres et chiffres"
+    },
+    "attached file": {
+      "one": "{n} pièce jointe",
+      "other": "{n} pièces jointes"
+    },
+    "kind": {
+      "one": "{n} type",
+      "other": "{n} types"
+    },
+    "photo": {
+      "one": "{n} photo",
+      "other": "{n} photos"
+    }
+  }
+}

@@ -1,0 +1,807 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Layout of the site shell: top bar, hero, sections, footer, tool pages.
+   Not used inside tool frames. */
+
+/* ---------- brand ---------- */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+/* The second half of the name is set in the brand colour, as in the logo files (docs/brand). */
+.brand b { font-weight: inherit; color: var(--accent); }
+.brand .logo { margin-top: -0.3em; }
+
+/* ---------- top bar ---------- */
+.a-top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  backdrop-filter: saturate(1.6) blur(16px);
+}
+.a-top__in { display: flex; align-items: center; gap: var(--s-4); height: 4.5rem; }
+.a-top__nav { display: none; align-items: center; gap: 0.125rem; margin-left: var(--s-6); }
+.a-top__nav a {
+  padding: 0.5rem 0.875rem;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: var(--fs-15);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.a-top__nav a:hover { background: var(--bg-soft); color: var(--ink); }
+.a-top__nav a[aria-current='page'] { color: var(--ink); font-weight: 600; }
+.a-top__right { display: flex; align-items: center; gap: var(--s-2); margin-left: auto; }
+.a-top .searchpill { display: none; min-width: 15.5rem; }
+.a-top .btn-secondary { display: none; }
+@media (min-width: 56rem) {
+  .a-top__nav { display: flex; }
+  .a-top .btn-secondary { display: inline-flex; }
+}
+@media (min-width: 68rem) {
+  .a-top .searchpill { display: inline-flex; }
+  .a-top__searchicon { display: none; }
+}
+
+/* ---------- hero ---------- */
+.a-hero__panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: var(--s-8);
+  padding: clamp(1.5rem, 5.2vw, 4.5rem);
+  border-radius: var(--r-panel);
+  background:
+    radial-gradient(46rem 26rem at 88% 4%, #efe9ff 0%, rgba(239, 233, 255, 0) 62%),
+    radial-gradient(40rem 26rem at 0% 100%, #e3f0ff 0%, rgba(227, 240, 255, 0) 60%),
+    linear-gradient(135deg, #eaf3ff 0%, #f0f5ff 48%, #f7f2ff 100%);
+}
+.a-hero__rings {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-radial-gradient(circle at 77% 52%, rgba(47, 107, 255, 0.13) 0 1px, transparent 1px 5.25rem);
+  -webkit-mask-image: radial-gradient(circle at 77% 52%, #000 0%, #000 26%, transparent 58%);
+  mask-image: radial-gradient(circle at 77% 52%, #000 0%, #000 26%, transparent 58%);
+}
+.a-hero__intro,
+.a-hero__more { display: grid; gap: var(--s-6); justify-items: start; }
+.a-hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.a-hero__stage { position: relative; isolation: isolate; display: grid; place-items: center; padding: var(--s-6) var(--s-2) var(--s-4); }
+@media (min-width: 64rem) {
+  .a-hero__panel {
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
+    grid-template-areas:
+      'intro stage'
+      'more stage';
+    align-content: center;
+    min-height: 37rem;
+    gap: var(--s-8) var(--s-10);
+  }
+  .a-hero__intro { grid-area: intro; align-self: end; }
+  .a-hero__more { grid-area: more; align-self: start; }
+  .a-hero__stage { grid-area: stage; padding: var(--s-8) var(--s-5); }
+  .display { font-size: clamp(3rem, 1.2rem + 3.4vw, 4rem); }
+}
+@media (max-width: 63.99rem) {
+  .a-hero__rings {
+    background: repeating-radial-gradient(circle at 50% 78%, rgba(47, 107, 255, 0.13) 0 1px, transparent 1px 4.5rem);
+    -webkit-mask-image: radial-gradient(circle at 50% 78%, #000 0%, #000 22%, transparent 52%);
+    mask-image: radial-gradient(circle at 50% 78%, #000 0%, #000 22%, transparent 52%);
+  }
+}
+
+/* Two faint sheets behind the card, like a small stack of files. */
+.dropcard::before,
+.dropcard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: var(--shadow-1);
+}
+.dropcard::before { transform: rotate(-5deg) translate(-0.5rem, 0.375rem); }
+.dropcard::after { transform: rotate(4.5deg) translate(0.625rem, 0.5rem); background: rgba(255, 255, 255, 0.42); }
+.dropcard {
+  position: relative;
+  width: min(100%, 27rem);
+  padding: var(--s-3);
+  border-radius: 1.875rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+}
+.dropcard .drop {
+  --drop-line: #bfd0f4;
+  --drop-bg: linear-gradient(180deg, #fbfdff 0%, #f3f8ff 100%);
+  padding: var(--s-10) var(--s-5) var(--s-8);
+  border-radius: 1.375rem;
+}
+.dropcard__types { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.375rem; padding: var(--s-3) var(--s-2) var(--s-2); }
+.dropcard__types > span:first-child { font-size: var(--fs-12); font-weight: 600; color: var(--ink-3); margin-right: 0.25rem; }
+
+.float {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 1.125rem;
+  background: var(--surface);
+  color: var(--fam);
+  box-shadow: var(--shadow-2);
+  animation: a-float 7s ease-in-out infinite alternate;
+}
+/* One at each corner of the file card, half over its edge. */
+.float--1 { top: -1.5rem; left: -1.75rem; rotate: -9deg; }
+.float--2 { top: -1.5rem; right: -1.75rem; rotate: 8deg; animation-delay: -2.4s; }
+.float--3 { bottom: -1.5rem; left: -1.75rem; rotate: 7deg; animation-delay: -4.2s; }
+.float--4 { bottom: -1.5rem; right: -1.75rem; rotate: -7deg; animation-delay: -1.2s; }
+@keyframes a-float {
+  from { translate: 0 -5px; }
+  to { translate: 0 7px; }
+}
+@media (max-width: 63.99rem) {
+  .float { width: 3rem; height: 3rem; border-radius: 0.9375rem; }
+  .float--1 { top: -1.25rem; left: -1.25rem; }
+  .float--2 { top: -1.25rem; right: -1.25rem; }
+  .float--3, .float--4 { display: none; }
+}
+
+/* ---------- sections ---------- */
+.a-section { padding-top: clamp(3.75rem, 8.5vw, 6.75rem); }
+.a-grid-tools { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fill, minmax(15.75rem, 1fr)); }
+@media (max-width: 40rem) { .a-grid-tools { gap: var(--s-3); } }
+
+.a-band { padding: clamp(1.25rem, 4.4vw, 3.75rem); border-radius: var(--r-panel); background: var(--bg-soft); }
+.a-private { display: grid; gap: var(--s-4); }
+@media (min-width: 52rem) { .a-private { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.featurecard { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--s-2) var(--s-5); padding: var(--s-6); }
+.featurecard .tile { grid-row: span 2; }
+.featurecard h3 { font-size: var(--fs-18); align-self: end; padding-top: 0.25rem; }
+.featurecard p { font-size: var(--fs-15); color: var(--ink-3); line-height: 1.6; }
+
+.a-fams { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(18.5rem, 1fr)); }
+.famcard {
+  display: grid;
+  align-content: start;
+  gap: var(--s-5);
+  padding: var(--s-6);
+  border-radius: var(--r-card);
+  background: linear-gradient(180deg, var(--fam-soft) 0%, color-mix(in srgb, var(--fam-soft) 38%, #fff) 100%);
+}
+.famcard__head { display: flex; align-items: center; gap: var(--s-3); }
+.famcard__head .tile { background: var(--surface); box-shadow: var(--shadow-1); }
+.famcard__head h3 { font-size: var(--fs-20); }
+.famcard__head p { font-size: var(--fs-13); color: var(--ink-2); }
+.famcard ul { display: grid; background: color-mix(in srgb, var(--surface) 78%, transparent); border-radius: 1rem; padding: 0.25rem var(--s-4); }
+.famcard li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: var(--tap); font-size: var(--fs-15); color: var(--ink-2); }
+.famcard li + li { border-top: 1px solid rgba(15, 29, 66, 0.07); }
+.famcard li a { display: flex; flex: 1; align-items: center; justify-content: space-between; min-height: var(--tap); color: var(--ink); font-weight: 600; text-decoration: none; }
+.famcard li a:hover { color: var(--fam-ink, var(--fam)); }
+
+.a-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: var(--s-8);
+  align-items: center;
+  padding: clamp(1.75rem, 5.2vw, 4.25rem);
+  border-radius: var(--r-panel);
+  background: #0c1736;
+  color: #c6d0ec;
+}
+.a-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(38rem 22rem at 92% -6%, rgba(122, 92, 255, 0.6), transparent 62%),
+    radial-gradient(30rem 20rem at -4% 108%, rgba(47, 107, 255, 0.5), transparent 62%);
+}
+.a-cta h2 { color: #fff; }
+.a-cta p { margin-top: var(--s-4); max-width: 30rem; font-size: var(--fs-17); line-height: 1.6; }
+.a-cta__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+@media (min-width: 60rem) { .a-cta { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); } }
+.codecard {
+  padding: var(--s-5) var(--s-6);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #e6ecff;
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+  line-height: 1.9;
+  white-space: pre;
+  overflow-x: auto;
+}
+.codecard i { font-style: normal; color: #93a3cf; }
+.codecard b { font-weight: 600; color: #fff; }
+
+/* ---------- footer ---------- */
+.a-foot { margin-top: clamp(4rem, 9vw, 7rem); border-top: 1px solid var(--line); padding: var(--s-10) 0 calc(var(--s-10) + var(--tabbar-h) + var(--safe-bottom)); font-size: var(--fs-14); color: var(--ink-3); }
+.a-foot__in { display: grid; gap: var(--s-8); }
+.a-foot__cols { display: grid; gap: var(--s-6); grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.a-foot h2 { font-size: var(--fs-13); color: var(--ink); margin-bottom: var(--s-2); letter-spacing: 0; }
+.a-foot a { display: block; padding: 0.3125rem 0; color: var(--ink-2); text-decoration: none; }
+.a-foot a:hover { color: var(--ink); text-decoration: underline; }
+.a-foot__brand p { margin-top: var(--s-3); max-width: 22rem; line-height: 1.6; }
+/* The "ready offline" note sits on a line of its own, and stays out of sight until the copy is complete. */
+.a-foot__brand .a-foot__offline { display: flex; margin-top: var(--s-2); }
+.a-foot__brand .a-foot__offline[hidden] { display: none; }
+@media (min-width: 56rem) {
+  .a-foot { padding-bottom: var(--s-10); }
+  .a-foot__in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+}
+
+/* ---------- tool page ---------- */
+/* The top is short on purpose. On a phone the tool's own button must be on the first screen, above the tab bar:
+   breadcrumbs on one line, the name with its Pin beside it, two lines about the tool. The promise is under the button.
+   tests/e2e/first-screen.spec.ts measures it. */
+.a-tool { padding-top: var(--s-2); }
+.a-tool__crumbs { flex-wrap: nowrap; min-width: 0; white-space: nowrap; }
+.a-tool__crumbs a { padding: 0.25rem 0; }
+.a-tool__crumbs [aria-current] { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.a-tool__crumbs .icon { flex: none; }
+.a-tool__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'tile title'
+    'lead lead';
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  margin: var(--s-2) 0 var(--s-3);
+}
+.a-tool__head > .tile { grid-area: tile; width: 2.5rem; height: 2.5rem; border-radius: calc(var(--r-tile) - 2px); }
+/* The Pin sits right after the name, on the same line. A long name wraps beside it. */
+.a-tool__title { grid-area: title; display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+.a-tool__title > h1 { flex: 0 1 auto; min-width: 0; font-size: clamp(1.625rem, 1.25rem + 1.6vw, 2.5rem); line-height: 1.1; text-wrap: balance; overflow-wrap: break-word; }
+.a-tool__lead { grid-area: lead; max-width: 40rem; font-size: var(--fs-15); line-height: 1.5; }
+/* Phones: the description in two lines. All of it stays in the page, for people who use a screen reader and for search engines. */
+@media (max-width: 47.99rem) {
+  .a-tool__lead { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  /* Every few pixels count here: the promise under the tool's button must stay above the tab bar on a small phone. */
+  .a-tool { padding-top: var(--s-1); }
+  .a-tool__head { margin-bottom: var(--s-2); }
+}
+@media (min-width: 48rem) {
+  .a-tool__head {
+    grid-template-areas:
+      'tile title'
+      'tile lead';
+    align-items: start;
+    gap: var(--s-2) var(--s-4);
+    margin: var(--s-3) 0 var(--s-5);
+  }
+  .a-tool__head > .tile { width: 3.5rem; height: 3.5rem; border-radius: calc(var(--r-tile) + 4px); }
+  .a-tool__title { min-height: 3.5rem; }
+  /* The description runs the full width, to the right edge of the tool below it, and does not break off halfway. */
+  .a-tool__lead { max-width: none; font-size: var(--fs-17); line-height: 1.55; text-wrap: pretty; }
+}
+/* Hub pages: the promise tags sit under the description, on the left. */
+.promisechips--start { justify-content: flex-start; margin-top: 0; }
+.a-tool__stage {
+  padding: clamp(0.625rem, 2.4vw, 1.75rem);
+  border-radius: var(--r-panel);
+  background: linear-gradient(180deg, var(--fam-soft) 0%, color-mix(in srgb, var(--fam-soft) 32%, #fff) 100%);
+}
+/* The tool's box does not eat the sides (docs/DESIGN.md). Three layers used to
+   stand between the window's edge and the tool: the page's margin, this coloured box, and the white card inside the
+   frame. On a phone, a tablet and a narrow app window the box leaves the page's margin and stops 6 px from the edge,
+   the colour is a 3 px rim, and the card keeps the only real padding. The title and the text keep the page's margin.
+   Full screen has its own rules and is left alone. */
+@media (max-width: 56.24rem) {
+  html:not(.is-full) .a-tool > .a-tool__stage {
+    margin-inline: calc(0.375rem - var(--gutter));
+    padding: 0.1875rem;
+    border-radius: 1.75rem;
+  }
+}
+/* A wider window keeps a calm margin, a thin rim, and lets the tool run a little past the text column, up to 84rem. */
+@media (min-width: 56.25rem) {
+  html:not(.is-full) .a-tool > .a-tool__stage {
+    --stage: min(100vw - 2 * var(--gutter), 84rem);
+    width: var(--stage);
+    margin-inline: calc((100% - var(--stage)) / 2);
+    padding: 0.5rem;
+    border-radius: 1.75rem;
+  }
+}
+/* A workspace tool (PDF Studio) takes its own, wider layout from 64rem (below), which this must not override. */
+@media (min-width: 64rem) {
+  html:not(.is-full) .a-tool-workspace > .a-tool__stage {
+    --stage: min(100vw - 3rem, 120rem);
+  }
+}
+/* A workspace tool (PDF Studio, docs/ARCHITECTURE.md#the-two-studios): on a computer its frame takes the window's full width and its height
+   below the top bar. The shell still sizes the frame; this only fixes its height, so the tool can keep its panels in view.
+   The page's heading stays above and its text below, as on every tool page. */
+@media (min-width: 64rem) {
+  /* Centred with margins, not a transform: a transformed parent would move the sealed frame's coordinates. */
+  .a-tool-workspace .a-tool__stage {
+    --stage: min(100vw - 3rem, 120rem);
+    width: var(--stage);
+    margin-inline: calc((100% - var(--stage)) / 2);
+    padding: 0.5rem;
+    border-radius: 1.75rem;
+  }
+  .a-tool-workspace .toolframe__frame { height: calc(100vh - 6rem) !important; min-height: 36rem; }
+}
+.a-tool__grid { display: grid; gap: var(--s-4); align-items: start; }
+@media (min-width: 64rem) { .a-tool__grid { grid-template-columns: minmax(0, 1fr) 20.5rem; gap: var(--s-5); } }
+.work { border-radius: 1.625rem; box-shadow: var(--shadow-2); }
+.work .drop { --drop-line: color-mix(in srgb, var(--fam) 34%, #fff); --drop-bg: color-mix(in srgb, var(--fam-soft) 26%, #fff); }
+.a-tool__side { display: grid; gap: var(--s-4); }
+.sidecard { display: grid; gap: var(--s-4); padding: var(--s-5); }
+.sidecard h2 { font-size: var(--fs-16); letter-spacing: -0.01em; }
+.sidecard p { font-size: var(--fs-14); color: var(--ink-3); line-height: 1.55; }
+.a-tool__body { display: grid; gap: var(--s-12); margin-top: clamp(3rem, 7vw, 5rem); }
+@media (min-width: 64rem) { .a-tool__body { grid-template-columns: minmax(0, 1fr) 20.5rem; gap: var(--s-5); } }
+.a-related { display: grid; gap: var(--s-3); align-content: start; }
+.a-related h2 { font-size: var(--fs-16); margin-bottom: var(--s-1); }
+
+/* phones: tighter hero so the first action is close to the first screen */
+@media (max-width: 63.99rem) {
+  .a-hero__panel { gap: var(--s-5); }
+  .a-hero__intro { gap: var(--s-4); }
+  /* Room for the floating tiles, so they do not sit on the last line of the text above. */
+  .a-hero__stage { padding-top: var(--s-10); }
+}
+
+/* phones: hero actions stack and fill the width */
+@media (max-width: 30rem) {
+  .a-hero__cta { display: grid; width: 100%; }
+  .a-hero__cta .btn-primary { width: 100%; }
+  .a-hero__cta .btn-quiet { justify-content: flex-start; padding-inline: 0; }
+}
+
+/* ---------- where a tool's sealed frame sits ---------- */
+.toolframe { position: relative; min-height: 22rem; }
+.toolframe__frame { display: block; width: 100%; height: 22rem; border: 0; background: transparent; color-scheme: light; }
+.toolframe__wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--s-6);
+  border-radius: 1.625rem;
+  background: var(--surface);
+  border: var(--card-border);
+  box-shadow: var(--shadow-2);
+  color: var(--ink-3);
+  font-weight: 600;
+  text-align: center;
+}
+/* While the tool's own screen is on its way: the same ring the tool shows for its engine, turning, so the box never looks empty or stuck. */
+.toolframe__wait > p { display: grid; justify-items: center; gap: var(--s-3); margin: 0; }
+.toolframe__wait > p::before {
+  content: '';
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  border: 0.3125rem solid color-mix(in srgb, var(--fam, var(--accent)) 18%, transparent);
+  border-top-color: var(--fam, var(--accent));
+  animation: toolwait 0.9s linear infinite;
+}
+@keyframes toolwait { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .toolframe__wait > p::before { animation: none; } }
+.toolframe.is-failed .toolframe__wait > p::before { display: none; }
+.toolframe.is-ready .toolframe__wait { display: none; }
+.toolframe.is-failed .toolframe__wait { color: var(--bad); }
+
+/* the tool's main action, repeated at the bottom of the screen while the tool's own button is out of sight */
+.actionbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 45;
+  padding: var(--s-3) var(--gutter) calc(var(--s-3) + var(--safe-bottom));
+  background: var(--tabbar-bg, var(--surface));
+  border-top: 1px solid var(--line);
+}
+.actionbar[hidden] { display: none; }
+body.has-actionbar .tabbar { display: none; }
+/* wide screens: a floating pill, so it does not cover the page */
+@media (min-width: 56rem) {
+  .actionbar {
+    inset: auto auto var(--s-6) 50%;
+    transform: translateX(-50%);
+    width: min(24rem, calc(100vw - 2 * var(--gutter)));
+    padding: var(--s-2);
+    border: var(--card-border);
+    border-radius: 999px;
+    box-shadow: var(--shadow-3, var(--shadow-2));
+  }
+}
+.toolframe { scroll-margin-top: 5.5rem; }
+/* Keep anything the browser scrolls to (a focused button, a search hit) clear of the bars fixed to the screen edges. */
+@media (max-width: 55.99rem) { html { scroll-padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 0.75rem); } }
+html:has(body.has-actionbar) { scroll-padding-bottom: calc(5.5rem + var(--safe-bottom)); }
+body.has-actionbar { padding-bottom: calc(5rem + var(--safe-bottom)); }
+
+/* ---------- page heads, hub lists, step cards ---------- */
+.pagehead { display: grid; gap: var(--s-4); padding-top: clamp(1.5rem, 5vw, 3.5rem); }
+/* The small label above a page's name keeps its own width; a grid would stretch it across the page. */
+.pagehead > .eyebrow { justify-self: start; }
+/* A hub page: breadcrumbs above, so less room on top. The icon sits beside the name, as on a tool page. */
+.pagehead--hub { gap: var(--s-3); padding-top: var(--s-3); }
+.headrow { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+/* Phones: page tops shorter, so the list or the tool starts on the first screen. */
+@media (max-width: 47.99rem) {
+  .pagehead { gap: var(--s-3); padding-top: var(--s-5); }
+  .pagehead--hub { padding-top: var(--s-2); }
+  .pagehead .lead { font-size: var(--fs-16); line-height: 1.5; }
+  .headrow .tile-lg { width: 2.5rem; height: 2.5rem; border-radius: calc(var(--r-tile) - 2px); }
+  .headrow .tile-lg .icon { width: 1.5rem; height: 1.5rem; }
+}
+
+.stepcards { display: grid; gap: var(--s-3); margin-top: var(--s-4); counter-reset: step; }
+@media (min-width: 46rem) { .stepcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 68rem) { .stepcards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stepcard { display: grid; align-content: start; gap: var(--s-2); padding: var(--s-5); counter-increment: step; }
+.stepcard::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--fam-soft, var(--accent-soft));
+  color: var(--fam-ink, var(--accent-ink));
+  font-size: var(--fs-14);
+  font-weight: 700;
+}
+.stepcard h3 { font-size: var(--fs-16); margin-top: var(--s-1); }
+.stepcard p { font-size: var(--fs-14); color: var(--ink-3); line-height: 1.55; }
+.stepcard.is-safe { background: var(--ok-soft); border-color: transparent; box-shadow: none; }
+.stepcard.is-safe::before { content: none; }
+.stepcard.is-safe .tile { background: var(--surface); color: var(--ok); }
+.stepcard.is-safe p { color: var(--ink-2); }
+
+.a-tool__stage .toolframe { max-width: 100%; }
+.a-tool__body { align-items: start; }
+.a-tool__aside { display: grid; gap: var(--s-8); align-content: start; }
+.credits { display: grid; gap: var(--s-2); font-size: var(--fs-14); color: var(--ink-3); }
+.credits h2 { font-size: var(--fs-16); color: var(--ink); }
+.credits a { color: var(--ink-2); }
+.tested { margin-top: var(--s-6); padding: var(--s-4) var(--s-5); border-radius: 1rem; background: var(--bg-soft); color: var(--ink-2); font-size: var(--fs-15); }
+.tested strong { color: var(--ink); }
+
+/* homepage drop card: what happens after a file is chosen */
+.dropcard__panel { display: grid; gap: var(--s-3); padding: var(--s-5); }
+.dropcard__panel[hidden] { display: none; }
+.dropcard__file { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+.dropcard__file strong { display: block; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dropcard__file small { color: var(--ink-3); font-size: var(--fs-13); }
+.dropcard__question { font-family: var(--font-display); font-weight: var(--heading-weight); color: var(--ink); font-size: var(--fs-17); letter-spacing: var(--heading-tracking); }
+/* max-content rows: each choice is as tall as its words need, however many choices there are. */
+.choices { display: grid; grid-auto-rows: max-content; gap: var(--s-2); max-height: 19rem; overflow-y: auto; padding: 2px; }
+/* Phones: no list that scrolls inside the page. The page itself scrolls. */
+@media (max-width: 40rem) { .choices { max-height: none; overflow: visible; } }
+.choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 3.5rem;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  text-align: left;
+  transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+.choice:hover { border-color: var(--line-strong); background: var(--bg-soft); }
+.choice strong { display: block; color: var(--ink); font-size: var(--fs-15); }
+.choice small { display: block; color: var(--ink-3); font-size: var(--fs-13); line-height: 1.35; }
+
+/* ---------- small layout helpers ----------
+   Used in place of style="…" attributes, which the security policy forbids. */
+.pt-sm { padding-top: 0.75rem; }
+.pt-md { padding-top: 1.5rem; }
+.pt-lg { padding-top: 2.5rem; }
+.pt-xl { padding-top: 3rem; }
+.pb-xl { padding-bottom: 4rem; }
+.mt-md { margin-top: 1.5rem; }
+.mt-lg { margin-top: 3rem; }
+.mt-xl { margin-top: 3.5rem; }
+.mb-md { margin-bottom: 1.25rem; }
+.my-md { margin-block: 1.25rem; }
+.gridcell { display: grid; }
+.minw0 { min-width: 0; }
+.plain { text-decoration: none; }
+.small { font-size: var(--fs-14); }
+.rowcenter { display: flex; align-items: center; gap: 0.75rem; }
+.h-fam { font-size: 1.5rem; }
+
+/* ---------- homepage: the most used tools, as large buttons right under the headline ---------- */
+.quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); width: 100%; }
+@media (min-width: 30rem) { .quick { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.quick__item { display: flex; align-items: center; gap: var(--s-2); min-height: 3.5rem; padding: var(--s-2) var(--s-3); border-radius: 1rem; background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink); font-size: var(--fs-14); font-weight: 700; line-height: 1.2; text-decoration: none; }
+.quick__item:hover { box-shadow: var(--shadow-2, var(--shadow-1)); transform: translateY(-1px); }
+.quick__item .tile { flex: none; }
+.quick__all { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 0.375rem; min-height: var(--tap); color: var(--ink); font-size: var(--fs-15); font-weight: 700; text-decoration: none; justify-self: start; }
+.quick__all:hover { color: var(--accent-ink); }
+
+/* On a phone the first screen is for doing something. The file box shrinks to a slim card under the buttons,
+   and its decoration goes. */
+@media (max-width: 47.99rem) {
+  .a-hero__stage { padding: var(--s-5) 0 0; }
+  .dropcard::before, .dropcard::after { display: none; }
+  .dropcard .drop { min-height: 0; padding: var(--s-4) var(--s-3); gap: var(--s-1); }
+  .dropcard .drop .tile-xl { display: none; }
+  .dropcard .drop .btn { margin-top: var(--s-2); }
+  .dropcard__types { display: none; }
+  .float--1 { top: -1rem; left: -0.5rem; }
+  .float--2 { top: -1rem; right: -0.5rem; }
+  .a-hero__cta .btn-primary { display: none; }
+  /* A smaller headline, so that the buttons are on the first screen of a small phone. */
+  .a-hero .display { font-size: clamp(1.875rem, 8.2vw, 2.375rem); line-height: 1.08; }
+  .a-hero .lead { font-size: var(--fs-16); }
+}
+
+/* ---------- pinned tools ---------- */
+.quick__title { color: var(--ink); font-size: var(--fs-14); font-weight: 700; }
+.quick__title[hidden], .quick__item[hidden] { display: none; }
+/* A small pill beside the tool's name. It is drawn 36 px tall, and takes taps over 44 px. */
+.pinbtn { position: relative; flex: none; display: inline-flex; align-items: center; gap: 0.3125rem; min-height: 2.25rem; padding: 0 0.75rem 0 0.625rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink-2); font: inherit; font-size: var(--fs-14); font-weight: 700; line-height: 1; cursor: pointer; }
+.pinbtn::after { content: ''; position: absolute; top: -0.25rem; right: -0.25rem; bottom: -0.25rem; left: -0.25rem; }
+.pinbtn:hover { background: var(--bg-soft); color: var(--ink); }
+.pinbtn .icon { color: var(--ink-3); }
+.pinbtn[aria-pressed='true'] { border-color: #e0a100; background: #fff7e0; color: var(--ink); }
+.pinbtn[aria-pressed='true'] .icon { color: #b07d00; }
+.pinchooser { display: grid; gap: var(--s-2); justify-items: start; width: 100%; }
+.pinchooser__panel { display: grid; gap: var(--s-2); width: 100%; padding: var(--s-4); border-radius: 1rem; background: var(--surface); box-shadow: var(--shadow-1); }
+.pinchooser__panel[hidden] { display: none; }
+.pinchooser__lead { color: var(--ink-2); font-size: var(--fs-14); }
+.pinchooser__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0 var(--s-3); margin: 0; padding: 0; list-style: none; }
+
+.appicon { display: grid; justify-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-1); border-radius: 1rem; color: var(--ink); font-size: var(--fs-13); font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; }
+.appicon:hover { background: var(--bg-soft); }
+.appicon .tile { box-shadow: var(--shadow-1); }
+/* A long word (Russian "Форматирование") must break inside its icon, not widen the page (docs/ARCHITECTURE.md#languages). */
+.appicon { min-width: 0; }
+.appicon__name { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
+
+/* ---------- the shelf of tools (components/ToolShelf.astro): one coloured box per kind of file, Pinned on top ---------- */
+.shelf { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-4); margin: var(--s-5) 0; }
+.shelf__group { flex: 1 1 100%; min-width: 0; display: grid; gap: var(--s-2); padding: var(--s-2); border: 1px solid color-mix(in srgb, var(--fam, #e0a100) 18%, transparent); border-radius: 1.25rem; background: var(--surface); box-shadow: var(--shadow-1); }
+.shelf__group[hidden] { display: none; }
+/* Small boxes share a row on a wider screen, each as wide as its icons need. */
+.shelf__group[data-size='1'] { --n: 1; } .shelf__group[data-size='2'] { --n: 2; } .shelf__group[data-size='3'] { --n: 3; } .shelf__group[data-size='4'] { --n: 4; }
+.shelf__group[data-size='5'] { --n: 5; } .shelf__group[data-size='6'] { --n: 6; } .shelf__group[data-size='7'] { --n: 7; } .shelf__group[data-size='8'] { --n: 8; }
+@media (min-width: 48rem) { .shelf__group[data-size]:not(.shelf__group--wide) { flex: var(--n) 1 calc(var(--n) * 6.5rem + 1.25rem); } }
+.shelf__head { display: flex; align-items: center; gap: var(--s-2); min-height: 2.75rem; padding: 0.25rem 0.375rem; border-radius: 0.875rem; background: var(--fam-soft, var(--bg-soft)); color: var(--fam-ink, var(--ink)); }
+.shelf__badge { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 0.625rem; background: var(--surface); color: var(--fam, var(--ink)); }
+.shelf__title { margin: 0; color: inherit; font-family: var(--font-text); font-size: var(--fs-16); font-weight: 800; letter-spacing: 0; line-height: 1.2; }
+.shelf__more { margin-left: auto; display: inline-flex; align-items: center; gap: 0.25rem; min-height: var(--tap); padding: 0 0.5rem; border-radius: 0.625rem; color: inherit; font-size: var(--fs-14); font-weight: 700; text-decoration: none; }
+.shelf__more:hover { background: color-mix(in srgb, var(--surface) 70%, transparent); text-decoration: underline; }
+.shelf__group--pinned { flex-basis: 100%; }
+.shelf__group--pinned .shelf__head { background: #fff4d6; color: #6e4d00; }
+.shelf__group--pinned .shelf__badge { color: #d39a00; }
+.shelf__arrange { margin-left: auto; display: inline-flex; align-items: center; gap: 0.375rem; min-height: var(--tap); padding: 0 0.75rem; border: 0; border-radius: 0.75rem; background: transparent; color: inherit; font: inherit; font-size: var(--fs-14); font-weight: 700; cursor: pointer; }
+.shelf__arrange:hover { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.shelf__arrange > span { display: inline-flex; align-items: center; gap: 0.375rem; }
+/* Written with the button in front, so that these win over the rule for every span in the button above. */
+.shelf__arrange > .shelf__arrange-on, .shelf.is-arranging .shelf__arrange > .shelf__arrange-off { display: none; }
+.shelf.is-arranging .shelf__arrange > .shelf__arrange-on { display: inline-flex; }
+/* Save: filled in the Pinned box's own amber, with dark words that stay readable on it. */
+.shelf.is-arranging .shelf__arrange { background: #f2b51c; color: #3d2a00; box-shadow: var(--shadow-1); }
+.shelf.is-arranging .shelf__arrange:hover { background: #e8a90a; }
+.shelf__empty { margin: 0; padding: 0 var(--s-2) var(--s-1); color: #6e5a2a; font-size: var(--fs-14); }
+.shelf__empty[hidden] { display: none; }
+.shelf__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr)); gap: var(--s-1); margin: 0; padding: 0; list-style: none; }
+.shelf__grid:empty { display: none; }
+@media (max-width: 30rem) { .shelf__grid { grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr)); } .shelf__item { --tile: 3rem; } .shelf__item .tile-lg { width: 3rem; height: 3rem; } }
+.shelf__item { position: relative; display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+.shelf__item.is-dragged { opacity: 0.4; }
+.shelf__group.is-drop-target { outline: 2px dashed var(--fam, #d39a00); outline-offset: 3px; }
+.shelf .appicon { padding: var(--s-2) var(--s-1) var(--s-2); }
+.shelf .appicon:hover { background: color-mix(in srgb, var(--fam-soft, var(--bg-soft)) 55%, transparent); }
+.appicon.is-planned { color: var(--ink-3); }
+/* The description: real text in the page, shown beside the icon when it is pointed at or reached with the keyboard. */
+.appicon__tip { display: none; position: absolute; z-index: 20; top: calc(100% - 0.25rem); left: 50%; width: max-content; max-width: min(15rem, calc(100vw - 1rem)); padding: 0.5rem 0.625rem; border-radius: 0.625rem; background: var(--ink); color: var(--surface); font-size: var(--fs-13); font-weight: 500; line-height: 1.4; text-align: left; box-shadow: var(--shadow-2); pointer-events: none; transform: translateX(calc(-50% + var(--tip-shift, 0px))); }
+.shelf__item.is-tipped > .appicon__tip { display: block; }
+/* The "i" on a phone: drawn 22 px on the icon's top right corner, it takes taps of 44 px. Not shown while arranging. */
+.appicon__info { display: none; position: absolute; z-index: 2; top: 0.25rem; left: calc(50% + var(--tile) / 2 - 0.875rem); place-items: center; width: 1.375rem; height: 1.375rem; padding: 0; border: 2px solid var(--surface); border-radius: 999px; background: var(--surface); color: var(--fam-ink, var(--ink-2)); box-shadow: var(--shadow-1); cursor: pointer; }
+.appicon__info::after { content: ''; position: absolute; inset: -0.6875rem; }
+.appicon__info[aria-expanded='true'] { background: var(--ink); color: var(--surface); }
+@media (hover: none) { .appicon__info { display: grid; } }
+.shelf.is-arranging .appicon__info { display: none; }
+.shelf.is-arranging .appicon__tip { display: none; }
+/* Arrange, like the PDF page sorter, shown only while Arrange is on: a badge on the corner of each icon (a pin to
+   add it, a cross to take it off); a pinned icon itself is held and dragged, or moved with the arrow keys. */
+.shelf__item { --tile: 3.5rem; }
+.appicon__badge, .shelf__hint { display: none; }
+.appicon__badge { position: absolute; z-index: 2; top: 0.125rem; left: calc(50% - var(--tile) / 2 - 0.625rem); place-items: center; width: 1.625rem; height: 1.625rem; padding: 0; border: 2px solid var(--surface); border-radius: 999px; background: var(--ink-2); color: var(--surface); box-shadow: var(--shadow-1); cursor: pointer; }
+/* Drawn 26 px, it takes taps over 44 px. */
+.appicon__badge::after { content: ''; position: absolute; inset: -0.5625rem; }
+.appicon__badge[aria-pressed='false'] { background: #d39a00; }
+.appicon__badge .pin-on, .appicon__badge[aria-pressed='true'] .pin-off { display: none; }
+.appicon__badge[aria-pressed='true'] .pin-on { display: block; }
+.shelf.is-arranging .appicon__badge { display: grid; }
+/* While arranging, a pinned icon is held and dragged itself, and a tap does not open the tool. */
+.shelf.is-arranging [data-shelf-list='pinned'] .appicon { cursor: grab; touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.shelf.is-arranging [data-shelf-list='pinned'] .tile { outline: 2px dashed color-mix(in srgb, #d39a00 55%, transparent); outline-offset: 3px; }
+.shelf.is-arranging[data-pinned-count='0'] .shelf__hint, .shelf.is-arranging[data-pinned-count='1'] .shelf__hint { display: none; }
+.shelf.is-arranging .shelf__hint { display: block; margin: 0; padding: 0 var(--s-2) var(--s-1); color: #6e5a2a; font-size: var(--fs-14); }
+.shelf__item.is-moving { opacity: 0.35; }
+.shelf__item.is-target .tile { outline: 3px solid #d39a00; outline-offset: 3px; }
+.shelf__ghost { position: fixed; z-index: 50; top: 0; left: 0; pointer-events: none; opacity: 0.9; filter: drop-shadow(0 8px 16px rgba(15, 29, 66, 0.25)); }
+
+
+
+/* ---------- languages (docs/ARCHITECTURE.md#languages) ---------- */
+.a-top__nav a { white-space: nowrap; }
+/* The language choice: a small button with the code, which opens a list. Taps of at least 44 px. */
+.langpick { position: relative; }
+.langpick__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.langpick__btn::-webkit-details-marker { display: none; }
+.langpick__btn::marker { content: ''; }
+.langpick__btn:hover, .langpick[open] .langpick__btn { background: var(--bg-soft); color: var(--ink); }
+.langpick__code { letter-spacing: 0.02em; }
+.langpick__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.375rem);
+  z-index: 40;
+  min-width: 11rem;
+  margin: 0;
+  padding: 0.375rem;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-2);
+}
+.langpick__menu a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--tap);
+  padding: 0 0.75rem;
+  border-radius: var(--r-control);
+  color: var(--ink);
+  font-size: var(--fs-15);
+  text-decoration: none;
+}
+.langpick__menu a:hover { background: var(--bg-soft); }
+.langpick__menu a[aria-current='true'] { font-weight: 700; color: var(--action); }
+
+/* The hint that offers the visitor's language. It sits under the top bar and never moves anyone. */
+.langhint { background: var(--accent-soft); border-bottom: 1px solid var(--line); }
+.langhint__in { display: flex; align-items: center; gap: var(--s-3); min-height: 3rem; color: var(--ink); }
+.langhint__text { flex: 1; display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.5rem; margin: 0; font-size: var(--fs-14); line-height: 1.35; }
+.langhint__go {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 0.25rem;
+  font-weight: 700;
+  color: var(--action);
+}
+.langhint__close { flex: none; }
+
+/* On a page in a language nobody has checked yet. */
+.langnote {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: var(--s-2);
+  margin-bottom: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-12);
+}
+/* Longer words than English: the "Browse tools" button waits for a wider screen, so the top bar never overflows.
+   It repeats "All tools" in the bar. English pages are unchanged. */
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  html:not([lang='en']) .a-top .btn-secondary { display: none; }
+}
+/* Below about 1024 px the sections in another language do not fit beside the logo: the phone tab bar and the
+   "All tools" page carry them there, as they do on a phone. */
+@media (min-width: 56rem) and (max-width: 63.99rem) {
+  html:not([lang='en']) .a-top__nav { display: none; }
+}
+
+/* ---------- quick tool search (components/ToolSearch.astro) ---------- */
+.toolsearch { position: relative; width: min(100%, 36rem); }
+.toolsearch__box { display: flex; align-items: center; gap: var(--s-2); min-height: 3rem; padding: 0 var(--s-4); border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink-3); box-shadow: var(--shadow-1); }
+.toolsearch__box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.toolsearch__input { flex: 1; min-width: 0; height: 2.875rem; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-16); outline: none; }
+.toolsearch__input::placeholder { color: var(--ink-3); }
+.toolsearch__results { display: grid; gap: 0.125rem; margin: var(--s-2) 0 0; padding: var(--s-2); list-style: none; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--surface); box-shadow: var(--shadow-2); }
+.toolsearch__results[hidden], .toolsearch__results li[hidden], .toolsearch__none[hidden] { display: none; }
+.toolsearch__item { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'tile name' 'tile blurb'; align-items: center; column-gap: var(--s-3); padding: var(--s-2); border-radius: 0.875rem; color: var(--ink); text-decoration: none; }
+.toolsearch__item:hover, .toolsearch__item:focus-visible { background: var(--bg-soft); }
+.toolsearch__item .tile { grid-area: tile; }
+.toolsearch__name { grid-area: name; font-weight: 700; font-size: var(--fs-15); }
+.toolsearch__blurb { grid-area: blurb; color: var(--ink-3); font-size: var(--fs-13); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.toolsearch__none { margin-top: var(--s-2); color: var(--ink-2); font-size: var(--fs-14); }
+.a-hero__intro .toolsearch { margin: var(--s-5) 0 var(--s-1); }
+.pagehead .toolsearch { margin-top: var(--s-2); }
+
+/* ---------- full screen for tool pages (docs/ARCHITECTURE.md#full-screen) ----------
+   A layout mode of the page, set by a class on <html>: the tool takes the whole window, with one slim bar on top.
+   Everything else of the site stays in the page for search engines and screen readers; it is only not drawn. */
+.fsbtn { padding: 0 0.75rem; }
+@media (max-width: 47.99rem) {
+  /* On a phone the name keeps its line: the button is a round icon, and its name is still read out. */
+  .fsbtn { width: 2.25rem; padding: 0; justify-content: center; }
+  .fsbtn .fsbtn__text { display: none; }
+}
+.fsbar { display: none; }
+html.is-full .fsbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 3.25rem;
+  margin: 0 calc(-1 * var(--fs-gutter));
+  padding: env(safe-area-inset-top, 0) var(--fs-gutter) 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.fsbar__back, .fsbar__exit { flex: none; display: inline-flex; align-items: center; gap: 0.375rem; min-height: var(--tap); padding: 0 0.75rem; border: 0; border-radius: 0.75rem; background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-14); font-weight: 700; text-decoration: none; cursor: pointer; }
+.fsbar__back { padding-left: 0.5rem; }
+.fsbar__back:hover, .fsbar__exit:hover { background: var(--bg-soft); }
+.fsbar__exit { margin-left: auto; border: 1px solid var(--line-strong); }
+.fsbar__name { display: flex; align-items: center; gap: var(--s-2); min-width: 0; color: var(--ink-2); font-size: var(--fs-14); font-weight: 700; }
+.fsbar__label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* On a narrow phone Back shows only its arrow. Its word stays, for screen readers. */
+/* On a phone, Back and Exit show only their icons, so the tool's name keeps its line. Their names are still read out. */
+@media (max-width: 30rem) { .fsbar__back > span, .fsbar__exit > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .fsbar__back { padding: 0 0.625rem; } .fsbar__exit { justify-content: center; min-width: var(--tap); padding: 0; } }
+
+html.is-full { --fs-gutter: var(--s-2); scroll-padding-top: 3.75rem; }
+@media (min-width: 48rem) { html.is-full { --fs-gutter: var(--s-4); } }
+html.is-full .a-top,
+html.is-full .langhint,
+html.is-full .langnote,
+html.is-full .a-tool__crumbs,
+html.is-full .a-tool > section,
+html.is-full .a-tool__body,
+html.is-full .a-foot,
+html.is-full .tabbar { display: none; }
+/* The tool's heading is still there for screen readers; its buttons are not, so the keyboard does not land on them. */
+html.is-full .a-tool__head { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html.is-full .a-tool__head button { display: none; }
+html.is-full .a-tool.wrap { width: auto; max-width: none; margin-inline: 0; padding: 0 var(--fs-gutter) var(--fs-gutter); }
+html.is-full .a-tool > .a-tool__stage { margin-top: var(--fs-gutter); padding: 0; border-radius: 0; background: none; }
+/* The tool fills the window's height at least. A longer tool grows, and the page scrolls under the bar. */
+html.is-full .toolframe,
+html.is-full .toolframe__frame { min-height: calc(100vh - 3.25rem - 2 * var(--fs-gutter)); min-height: calc(100dvh - 3.25rem - env(safe-area-inset-top, 0px) - 2 * var(--fs-gutter)); }
+html.is-full .toolframe { scroll-margin-top: 3.75rem; }

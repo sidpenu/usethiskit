@@ -1,0 +1,19 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "tools/*"
+
+# Install native binaries for both Windows and Linux, so the same folder
+# runs from Windows and from WSL without a second install.
+supportedArchitectures:
+  os:
+    - win32
+    - linux
+  cpu:
+    - x64
+  libc:
+    - glibc
+
+# pnpm 10 does not run dependency install scripts unless they are listed here.
+# Keep this list empty unless a reviewed dependency genuinely needs a build step.
+onlyBuiltDependencies: []

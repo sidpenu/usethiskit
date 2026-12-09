@@ -1,0 +1,10 @@
+{
+  "strings": {
+    "PDF to JPG": "PDF в JPG",
+    "Each page you select becomes one picture.": "Каждая выбранная страница станет картинкой.",
+    "Save each page of a PDF as a JPG or PNG picture.": "Сохраните каждую страницу PDF как картинку JPG или PNG.",
+    "PDF to JPG: save PDF pages as pictures": "PDF в JPG: сохранить страницы PDF как картинки",
+    "Convert PDF pages into JPG or PNG pictures on your own device. Choose the pages and the size, then download one picture or all of them in a ZIP.": "Превращайте страницы PDF в картинки JPG или PNG на своём устройстве. Выберите страницы и размер и скачайте одну картинку или все в ZIP.",
+    "Save the pages of a PDF as JPG or PNG pictures. Choose the pages and the size. The file never leaves this device.": "Сохраните страницы PDF как картинки JPG или PNG. Выберите страницы и размер. Файл не покидает это устройство."
+  }
+}

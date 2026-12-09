@@ -1,0 +1,11 @@
+{
+  "strings": {
+    "Delete PDF Pages": "Supprimer des pages PDF",
+    "You will see every page and tap the ones to remove.": "Vous verrez toutes les pages et toucherez celles à supprimer.",
+    "Remove the pages you do not want and save the rest.": "Retirez les pages inutiles et gardez le reste.",
+    "Delete pages from a PDF, without uploading it": "Supprimer des pages d’un PDF, sans l’envoyer en ligne",
+    "Remove pages from a PDF on your own device. Tap the pages or type their numbers, then save. Removed pages are truly gone from the new file.": "Retirez des pages d’un PDF sur votre appareil. Touchez les pages ou tapez leurs numéros, puis enregistrez. Les pages retirées disparaissent vraiment du fichier.",
+    "Delete PDF pages": "Supprimer des pages d’un PDF",
+    "Tap the pages you want to remove and save a new PDF without them. The file never leaves this device.": "Touchez les pages à supprimer et enregistrez un nouveau PDF sans elles. Le fichier ne quitte jamais cet appareil."
+  }
+}

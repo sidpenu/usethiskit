@@ -1,0 +1,28 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// A tool's page and the hub pages in each other built language (docs/ARCHITECTURE.md#languages). A tool gets a page in a
+// language only when its page words exist in it; otherwise lists in that language link to its English page.
+import HubPage from '../../components/HubPage.astro';
+import ToolPage from '../../components/ToolPage.astro';
+import { otherLanguages } from '../../languages';
+import { familiesWithTools, toolsFor, type Tool } from '../../lib/tools';
+import type { FamilyInfo } from '../../site';
+
+export function getStaticPaths() {
+  return otherLanguages.flatMap((l) => [
+    ...toolsFor(l.code)
+      .filter((tool) => tool.hasPage)
+      .map((tool) => ({ params: { lang: l.code, slug: tool.id }, props: { tool } })),
+    ...familiesWithTools.map((family) => ({ params: { lang: l.code, slug: family.hub }, props: { family } })),
+  ]);
+}
+
+interface Props {
+  tool?: Tool;
+  family?: FamilyInfo;
+}
+const { tool, family } = Astro.props;
+const { lang } = Astro.params;
+---
+
+{tool ? <ToolPage tool={tool} /> : <HubPage family={family!} lang={lang!} />}

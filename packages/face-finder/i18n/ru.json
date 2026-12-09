@@ -1,0 +1,34 @@
+{
+  "strings": {
+    "{n} MB": "{n} МБ",
+    "Find faces": "Найти лица",
+    "Looks for faces on this device. The first time, the face finder is downloaded from this site, about {size}.": "Ищет лица на этом устройстве. В первый раз поиск лиц скачивается с этого сайта, около {size}.",
+    "Starting the face finder…": "Запускаем поиск лиц…",
+    "Looking for faces: part {n} of {count}": "Ищем лица: часть {n} из {count}",
+    "Looking for faces…": "Ищем лица…",
+    "Looks for faces on this device.": "Ищет лица на этом устройстве.",
+    "No faces were found. That does not mean there are none. Tap each face in the picture to cover it with an oval.": "Лица не найдены. Это не значит, что их нет. Коснитесь каждого лица на картинке, чтобы закрыть его овалом.",
+    "No faces were found. That does not mean there are none. Click each face in the picture to cover it with an oval.": "Лица не найдены. Это не значит, что их нет. Щёлкните по каждому лицу на картинке, чтобы закрыть его овалом.",
+    "They were already covered.": "Они уже были закрыты.",
+    "{ovals} added. 1 was already covered.": "Добавлено: {ovals}. 1 уже было закрыто.",
+    "{ovals} added. {n} were already covered.": "Добавлено: {ovals}. Уже были закрыты: {n}.",
+    "Each one now has an oval.": "Теперь на каждом есть овал.",
+    "Check the whole picture: small, turned, covered or shadowed faces can be missed. Tap any face it missed to add an oval, and remove an oval that is not on a face.": "Проверьте всю картинку: маленькие, повёрнутые, закрытые или затенённые лица можно пропустить. Коснитесь пропущенного лица, чтобы добавить овал, и уберите овал, который не на лице.",
+    "Check the whole picture: small, turned, covered or shadowed faces can be missed. Click any face it missed to add an oval, and remove an oval that is not on a face.": "Проверьте всю картинку: маленькие, повёрнутые, закрытые или затенённые лица можно пропустить. Щёлкните по пропущенному лицу, чтобы добавить овал, и уберите овал, который не на лице.",
+    "Found {faces}.": "Найдено: {faces}."
+  },
+  "plurals": {
+    "oval": {
+      "one": "{n} овал",
+      "few": "{n} овала",
+      "many": "{n} овалов",
+      "other": "{n} овала"
+    },
+    "face": {
+      "one": "{n} лицо",
+      "few": "{n} лица",
+      "many": "{n} лиц",
+      "other": "{n} лица"
+    }
+  }
+}

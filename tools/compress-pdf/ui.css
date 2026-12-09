@@ -1,0 +1,37 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Compress PDF's screen. The password row comes from the shared PDF styles. */
+@import '@usethiskit/pdf-engine/workspace.css';
+
+.smallwork { display: grid; gap: var(--s-3); }
+.smallwork > [hidden] { display: none; }
+.smallnotes { display: grid; gap: var(--s-2); }
+.smallnotes:empty { display: none; }
+.smallform { display: grid; gap: var(--s-4); padding: var(--s-2); }
+.smallname { overflow: hidden; color: var(--ink); font-size: var(--fs-15); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.smallname small { margin-left: var(--s-2); color: var(--ink-3); font-size: var(--fs-13); font-weight: 500; }
+
+.smallslider { display: grid; gap: var(--s-1); }
+.smallslider label { color: var(--ink); font-size: var(--fs-15); font-weight: 700; }
+.smallslider input { width: 100%; height: var(--tap); margin: 0; accent-color: var(--accent); cursor: pointer; }
+.smallslider__ends { display: flex; justify-content: space-between; color: var(--ink-2); font-size: var(--fs-13); }
+.smallslider__step { min-height: 2.6em; color: var(--ink-2); font-size: var(--fs-14); line-height: 1.3; }
+
+/* The outcome: the size line (frame.css), and one short line under it. */
+.smallresult { display: grid; gap: var(--s-1); padding: var(--s-3) var(--s-4); border-radius: 1rem; background: var(--bg-soft); }
+.smallresult__text { color: var(--ink-2); font-size: var(--fs-14); }
+.smallresult__text:empty { display: none; }
+/* The preview of the compressed copy. */
+.smallpreview { display: grid; gap: var(--s-2); }
+.smallpreview[hidden] { display: none; }
+.smallpreview__title { color: var(--ink); font-size: var(--fs-15); font-weight: 700; }
+.smallpreview__where { min-width: 6.5rem; color: var(--ink); font-size: var(--fs-14); font-weight: 600; text-align: center; }
+.smallpreview .toolbar [hidden] { display: none; }
+.smallpreview__page { display: block; justify-self: center; max-width: 100%; width: auto; height: auto; max-height: 32rem; background: #fff; box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-1); }
+/* While a new copy is being made, the picture still shows the one before. */
+.smallpreview.is-stale .smallpreview__page { opacity: 0.45; }
+.smallactions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+/* When no setting can make the file noticeably smaller: the slider is put away and this says why. */
+.smallnothing { display: grid; gap: var(--s-2); padding: var(--s-4); border-radius: 1rem; background: var(--bg-soft); color: var(--ink-2); font-size: var(--fs-15); line-height: 1.45; }
+.smallnothing[hidden] { display: none; }
+.smallnothing__title { color: var(--ink); font-size: var(--fs-17, 1.0625rem); font-weight: 700; }
+.smallresult[hidden], .smallslider[hidden] { display: none; }

@@ -1,0 +1,13 @@
+{
+  "strings": {
+    "Add Pages to PDF": "PDF にページ追加",
+    "Drop the PDF you want to add pages to": "ページを追加する PDF をここにドロップ",
+    "Choose the PDF to add pages to": "ページを追加する PDF を選ぶ",
+    "Next, you choose where the new pages go.": "次に、新しいページを入れる場所を選びます。",
+    "Insert pages from another PDF, or blank pages, exactly where you want them.": "別の PDF のページや白紙ページを、好きな位置に差し込みます。",
+    "Add pages to a PDF: insert pages where you want them": "PDF にページを追加：好きな位置に差し込み",
+    "Insert pages from another PDF, or a blank page, at any point in your document. It happens on your own device, and your files are never uploaded.": "別の PDF のページや白紙ページを、文書の好きな位置に差し込めます。端末の中で処理し、ファイルはアップロードしません。",
+    "Add pages to a PDF": "PDF にページを追加",
+    "Open a PDF, press + where the new pages belong, and choose another PDF or a blank page. Your files stay on this device.": "PDF を開き、新しいページを入れたい場所で + を押して、別の PDF か白紙ページを選びます。ファイルはこの端末から出ません。"
+  }
+}

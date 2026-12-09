@@ -1,0 +1,23 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Redact PDF's screen. The password row and the file bar come from the shared PDF styles. */
+@import '@usethiskit/pdf-engine/workspace.css';
+
+.redacteditor { display: grid; gap: var(--s-3); padding: var(--s-2); }
+.redacteditor[hidden], .redactdone[hidden], .redactwork > [hidden] { display: none; }
+.redactwork { display: grid; gap: var(--s-3); }
+.redactnotes { display: grid; gap: var(--s-2); }
+.redactnotes:empty { display: none; }
+.redactname { overflow: hidden; color: var(--ink); font-size: var(--fs-15); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.redacthint { color: var(--ink-2); font-size: var(--fs-14); }
+.redactstatus { color: var(--ink); font-size: var(--fs-15); font-weight: 600; }
+.redactpager { display: flex; align-items: center; justify-content: center; gap: var(--s-3); }
+.redactpager__where { min-width: 7rem; color: var(--ink); font-size: var(--fs-14); font-weight: 600; text-align: center; }
+.redactactions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+/* The page. The layer that takes the pointer (the "box layer" of components.css) lies over it. */
+.redactstage { position: relative; justify-self: center; width: 100%; min-height: 6rem; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-1); }
+.redactpage { display: block; width: 100%; height: auto; }
+
+.redactdone { display: grid; gap: var(--s-3); padding: var(--s-2); justify-items: center; }
+.redactdone__note { max-width: 38rem; color: var(--ink-2); font-size: var(--fs-14); text-align: center; }
+.redactdone__note strong { color: var(--ok); }

@@ -1,0 +1,6 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* CSV to JSON's screen. The two panes and the status line are the JSON Formatter's. */
+@import '../json-formatter/ui.css';
+
+.csvoptions { display: flex; flex-wrap: wrap; gap: 0 var(--s-4); }
+.csvoptions[hidden] { display: none; }

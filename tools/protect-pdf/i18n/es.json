@@ -1,0 +1,25 @@
+{
+  "strings": {
+    "Protect PDF": "Proteger PDF",
+    "Lock a PDF with a password, or remove the password from one.": "Protege un PDF con contraseña, o quítale la contraseña.",
+    "Lock it with a password, or remove the password from a PDF you can open.": "Protégelo con contraseña, o quita la contraseña de un PDF que puedes abrir.",
+    "Lock this PDF": "Proteger este PDF",
+    "Type the password twice.": "Escribe la contraseña dos veces.",
+    "They match. A longer password, such as four words, is much harder to guess.": "Coinciden. Una contraseña más larga, como cuatro palabras, es mucho más difícil de adivinar.",
+    "They match.": "Coinciden.",
+    "Choose the password that will be needed to open the copy.": "Elige la contraseña que hará falta para abrir la copia.",
+    "The file and the password stay on this device.": "El archivo y la contraseña se quedan en este dispositivo.",
+    "Remove the password": "Quitar la contraseña",
+    "This PDF is locked, and you opened it with its password. You can save a copy that opens without one.": "Este PDF está protegido y lo has abierto con su contraseña. Puedes guardar una copia que se abra sin ella.",
+    "Anyone who gets the unlocked copy can read it. Keep it somewhere safe.": "Cualquiera que tenga la copia sin proteger puede leerla. Guárdala en un lugar seguro.",
+    "Your locked PDF is ready": "Tu PDF protegido está listo",
+    "Your unlocked PDF is ready": "Tu PDF sin contraseña está listo",
+    "The saved copy was opened again and checked: it refuses a wrong password and opens with yours.": "La copia guardada se volvió a abrir y se comprobó: rechaza una contraseña incorrecta y se abre con la tuya.",
+    "A forgotten password cannot be recovered, so keep your original PDF. Send the password separately from the file.": "Una contraseña olvidada no se puede recuperar, así que guarda tu PDF original. Envía la contraseña por separado del archivo.",
+    "The saved copy was opened again and checked: it opens without a password.": "La copia guardada se volvió a abrir y se comprobó: se abre sin contraseña.",
+    "Anyone who gets it can read it.": "Cualquiera que la tenga puede leerla.",
+    "Protect a PDF with a password, or remove the password": "Proteger un PDF con contraseña, o quitarle la contraseña",
+    "Lock a PDF so it cannot be opened without a password, or remove the password from one you can open. The file and the password never leave your device.": "Protege un PDF para que no se abra sin contraseña, o quita la contraseña de uno que puedes abrir. El archivo y la contraseña nunca salen de tu dispositivo.",
+    "Lock a PDF with a password before you send it, or take the password off one you can already open. The file and the password never leave this device.": "Protege un PDF con contraseña antes de enviarlo, o quita la contraseña de uno que ya puedes abrir. El archivo y la contraseña nunca salen de este dispositivo."
+  }
+}

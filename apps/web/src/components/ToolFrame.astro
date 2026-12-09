@@ -1,0 +1,33 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The place on a page where a tool's sealed frame appears. The frame itself is
+// created by packages/tool-sdk/src/shell.ts once the page has loaded. The words the
+// shell may need to show are written here, in the page's language (docs/ARCHITECTURE.md#languages).
+import { useLang } from '../i18n';
+import type { Tool } from '../lib/tools';
+
+interface Props {
+  tool: Tool;
+}
+const { tool } = Astro.props;
+const { t } = useLang(tool.lang);
+---
+
+<div
+  class="toolframe"
+  data-tool-spec={JSON.stringify(tool.spec)}
+  data-msg-failed={t('The tool could not load. Check your connection and reload the page.')}
+  data-msg-engine={t('The tool could not load its engine. Check your connection and reload the page.')}
+  data-msg-ondemand={t('This part of the tool is downloaded the first time it is used, and the download did not work. Check your connection and try again.')}
+  data-msg-ondemand-wrong={t('This part of the tool did not arrive as it was built. Reload the page and try again.')}
+>
+  <div class="toolframe__wait"><p data-tool-status>{t('Getting {name} ready…', { name: tool.manifest.name })}</p></div>
+  <noscript>
+    <p class="notice notice-warn">{t('This tool needs JavaScript. It runs on your own device, and nothing is uploaded.')}</p>
+  </noscript>
+</div>
+
+<script>
+  import { mountAllTools } from '@usethiskit/tool-sdk/shell';
+  mountAllTools();
+</script>

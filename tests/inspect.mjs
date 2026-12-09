@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Reads a file a tool produced and reports what is really in it, as JSON.
+// Run as its own process so the browser tests never load the PDF engine themselves.
+//   node tests/inspect.mjs pdf <file> [password]
+//   node tests/inspect.mjs image <file>
+//   node tests/inspect.mjs pixels <file>
+import { readFileSync } from 'node:fs';
+import { loadEngine } from '@usethiskit/pdf-engine';
+
+const [, , kind, file, password] = process.argv;
+const m = await loadEngine();
+const bytes = readFileSync(file);
+let report;
+if (kind === 'pixels') {
+  const image = new m.Image(bytes);
+  const pix = image.toPixmap();
+  report = { width: pix.getWidth(), height: pix.getHeight(), n: pix.getPixels().length / (pix.getWidth() * pix.getHeight()), b64: Buffer.from(pix.getPixels()).toString('base64') };
+} else if (kind === 'image') {
+  const image = new m.Image(bytes);
+  report = { width: image.getWidth(), height: image.getHeight(), jpeg: bytes[0] === 0xff && bytes[1] === 0xd8, png: bytes[0] === 0x89 && bytes[1] === 0x50 };
+} else {
+  const doc = m.Document.openDocument(bytes, 'application/pdf').asPDF();
+  const needsPassword = doc.needsPassword();
+  if (needsPassword && password !== undefined) doc.authenticatePassword(password);
+  const pages = [];
+  if (!needsPassword || password !== undefined) {
+    for (let i = 0; i < doc.countPages(); i++) {
+      const page = doc.loadPage(i);
+      const [x0, y0, x1, y1] = page.getBounds();
+      const st = page.toStructuredText('preserve-whitespace');
+      const turn = doc.findPage(i).getInheritable('Rotate');
+      pages.push({
+        text: st.asText().trim().replace(/\s+/g, ' '),
+        width: Math.round(x1 - x0),
+        height: Math.round(y1 - y0),
+        turn: turn && !turn.isNull() ? turn.asNumber() : 0,
+        notes: page.getAnnotations().map((a) => a.getType()),
+        links: page.getLinks().map((l) => (l.isExternal() ? l.getURI() : `page ${doc.resolveLink(l)}`)),
+        fields: page.getWidgets().length,
+        pictures: (() => {
+          const res = doc.findPage(i).getInheritable('Resources');
+          const x = res && !res.isNull() ? res.get('XObject') : null;
+          let n = 0;
+          if (x && x.isDictionary()) x.forEach(() => n++);
+          return n;
+        })(),
+      });
+      st.destroy();
+      page.destroy();
+    }
+  }
+  const open = !needsPassword || password !== undefined;
+  const meta = (key) => (open ? doc.getMetaData(key) ?? '' : '');
+  report = {
+    needsPassword, pageCount: pages.length, pages, bookmarks: (doc.loadOutline() ?? []).map((o) => o.title), bytes: bytes.length,
+    info: { title: meta('info:Title'), author: meta('info:Author'), creator: meta('info:Creator'), producer: meta('info:Producer'), created: meta('info:CreationDate') },
+    description: open && !doc.getTrailer().get('Root').get('Metadata').isNull(),
+    attachments: open ? Object.keys(doc.getEmbeddedFiles()) : [],
+  };
+}
+process.stdout.write(JSON.stringify(report));

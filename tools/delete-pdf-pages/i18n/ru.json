@@ -1,0 +1,11 @@
+{
+  "strings": {
+    "Delete PDF Pages": "Удалить страницы PDF",
+    "You will see every page and tap the ones to remove.": "Вы увидите все страницы и нажмёте на те, что нужно удалить.",
+    "Remove the pages you do not want and save the rest.": "Удалите ненужные страницы и сохраните остальные.",
+    "Delete pages from a PDF, without uploading it": "Удалить страницы из PDF без загрузки в интернет",
+    "Remove pages from a PDF on your own device. Tap the pages or type their numbers, then save. Removed pages are truly gone from the new file.": "Удаляйте страницы из PDF на своём устройстве. Нажмите на страницы или введите их номера и сохраните. Удалённых страниц в новом файле действительно нет.",
+    "Delete PDF pages": "Удалить страницы PDF",
+    "Tap the pages you want to remove and save a new PDF without them. The file never leaves this device.": "Нажмите на страницы, которые нужно удалить, и сохраните новый PDF без них. Файл не покидает это устройство."
+  }
+}

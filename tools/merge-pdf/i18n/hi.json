@@ -1,0 +1,12 @@
+{
+  "strings": {
+    "Merge PDF": "PDF जोड़ें",
+    "Drop PDF files here": "PDF फ़ाइलें यहाँ छोड़ें",
+    "Choose the PDFs to join": "जोड़ने वाली PDF चुनें",
+    "Add two or more. You can change their order before merging.": "दो या ज़्यादा जोड़ें। जोड़ने से पहले आप उनका क्रम बदल सकते हैं।",
+    "Join several PDFs into one file, in the order you choose.": "कई PDF को एक फ़ाइल में जोड़ें, अपने चुने हुए क्रम में।",
+    "Merge PDF files into one, without uploading them": "PDF फ़ाइलों को एक में जोड़ें, बिना अपलोड किए",
+    "Combine PDF files into one document on your own device. Put them in order, name the result and download it. Notes and links are kept. Nothing is uploaded.": "अपने ही डिवाइस पर कई PDF को एक डॉक्यूमेंट में जोड़ें। क्रम लगाएँ, नाम दें और डाउनलोड करें। नोट और लिंक बने रहते हैं। कुछ भी अपलोड नहीं होता।",
+    "Join several PDF files into one. They are combined on this device, so contracts, statements and ID scans are never uploaded.": "कई PDF फ़ाइलों को एक में जोड़ें। ये इसी डिवाइस पर जुड़ती हैं, इसलिए कॉन्ट्रैक्ट, स्टेटमेंट और ID स्कैन कभी अपलोड नहीं होते।"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "strings": {
+    "JPG to PDF": "JPG в PDF",
+    "Choose photos or scans": "Выберите фото или сканы",
+    "JPG, PNG or WebP. Each picture becomes one page.": "JPG, PNG или WebP. Каждая картинка станет страницей.",
+    "Turn photos and scans into one PDF, in the order you choose.": "Соберите фото и сканы в один PDF в нужном порядке.",
+    "JPG to PDF: turn photos into one PDF on your device": "JPG в PDF: фото в один PDF на вашем устройстве",
+    "Convert JPG, PNG and WebP pictures into one PDF. Reorder and turn them, pick the page size, and download. Your photos are never uploaded.": "Соберите картинки JPG, PNG и WebP в один PDF. Расставьте, поверните, выберите размер страницы и скачайте. Фото не загружаются.",
+    "Turn photos, scans and screenshots into a single PDF. The pictures are put together on this device and never uploaded.": "Соберите фото, сканы и скриншоты в один PDF. Картинки соединяются на этом устройстве и никуда не загружаются."
+  }
+}

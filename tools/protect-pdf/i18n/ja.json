@@ -1,0 +1,25 @@
+{
+  "strings": {
+    "Protect PDF": "PDF 保護",
+    "Lock it with a password, or remove the password from a PDF you can open.": "パスワードでロックするか、開ける PDF からパスワードを外します。",
+    "Lock this PDF": "この PDF をロック",
+    "Type the password twice.": "パスワードを2回入力してください。",
+    "They match. A longer password, such as four words, is much harder to guess.": "一致しました。4つの単語を並べたような長いパスワードのほうが、ずっと推測されにくくなります。",
+    "They match.": "一致しました。",
+    "Choose the password that will be needed to open the copy.": "コピーを開くときに必要なパスワードを決めてください。",
+    "The file and the password stay on this device.": "ファイルもパスワードもこの端末から出ません。",
+    "Remove the password": "パスワードを外す",
+    "This PDF is locked, and you opened it with its password. You can save a copy that opens without one.": "この PDF はロックされていて、パスワードで開きました。パスワードなしで開けるコピーを保存できます。",
+    "Anyone who gets the unlocked copy can read it. Keep it somewhere safe.": "ロックを外したコピーは、手に入れた人なら誰でも読めます。安全な場所に保管してください。",
+    "Your locked PDF is ready": "ロックした PDF ができました",
+    "Your unlocked PDF is ready": "ロックを外した PDF ができました",
+    "The saved copy was opened again and checked: it refuses a wrong password and opens with yours.": "保存したコピーを開き直して確認しました。間違ったパスワードでは開かず、あなたのパスワードで開きます。",
+    "A forgotten password cannot be recovered, so keep your original PDF. Send the password separately from the file.": "パスワードを忘れると元に戻せないので、元の PDF は残しておいてください。パスワードはファイルとは別に伝えてください。",
+    "The saved copy was opened again and checked: it opens without a password.": "保存したコピーを開き直して確認しました。パスワードなしで開きます。",
+    "Anyone who gets it can read it.": "手に入れた人なら誰でも読めます。",
+    "Lock a PDF with a password, or remove the password from one.": "PDF をパスワードでロックしたり、パスワードを外したりします。",
+    "Protect a PDF with a password, or remove the password": "PDF にパスワードを設定・解除",
+    "Lock a PDF so it cannot be opened without a password, or remove the password from one you can open. The file and the password never leave your device.": "PDF をパスワードなしでは開けないようにロック。開ける PDF のパスワードを外すこともできます。ファイルもパスワードも端末から出ません。",
+    "Lock a PDF with a password before you send it, or take the password off one you can already open. The file and the password never leave this device.": "送る前に PDF をパスワードでロックしたり、すでに開ける PDF のパスワードを外したりします。ファイルもパスワードもこの端末から出ません。"
+  }
+}

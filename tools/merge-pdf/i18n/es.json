@@ -1,0 +1,13 @@
+{
+  "strings": {
+    "Merge PDF": "Unir PDF",
+    "Join several PDFs into one file, in the order you choose.": "Junta varios PDF en un solo archivo, en el orden que elijas.",
+    "Merge PDF files into one, without uploading them": "Unir archivos PDF en uno, sin subirlos a internet",
+    "Combine PDF files into one document on your own device. Put them in order, name the result and download it. Notes and links are kept. Nothing is uploaded.": "Junta varios PDF en un solo documento en tu propio dispositivo. Ordénalos, ponle nombre y descárgalo. Se conservan notas y enlaces. No se sube nada.",
+    "Join several PDF files into one. They are combined on this device, so contracts, statements and ID scans are never uploaded.": "Junta varios archivos PDF en uno. Se unen en este dispositivo, así que contratos, extractos bancarios y documentos de identidad escaneados nunca se suben a internet.",
+    "Drop PDF files here": "Suelta aquí tus archivos PDF",
+    "Choose the PDFs to join": "Elige los PDF que quieres unir",
+    "Add two or more. You can change their order before merging.": "Añade dos o más. Puedes cambiar el orden antes de unirlos.",
+    "Choose PDF files": "Elegir archivos PDF"
+  }
+}

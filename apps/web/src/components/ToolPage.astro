@@ -1,0 +1,203 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// A tool's page. Everything on it comes from the tool's folder: manifest.ts
+// for the facts, content.md for the words. The tool itself opens first.
+import { gate, reportGate, translatedGate } from '../lib/gate';
+import { useLang } from '../i18n';
+import { familyOf, toolByIdFor, type Tool } from '../lib/tools';
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+import Icon from './Icon.astro';
+import ToolFrame from './ToolFrame.astro';
+
+interface Props {
+  tool: Tool;
+}
+const { tool } = Astro.props;
+const lang = tool.lang;
+const { t, href } = useLang(lang);
+const m = tool.manifest;
+const c = tool.content;
+const family = familyOf(tool);
+const familyName = t('{family} tools', { family: t(family.name) });
+const verdict = gate(tool.id);
+reportGate();
+// A translated page also needs its own words to be complete (docs/ARCHITECTURE.md#languages). Base.astro adds the language's own switch.
+const indexable = m.status === 'ready' && verdict.indexable && (lang === 'en' || translatedGate(tool).indexable);
+const related = m.related.map((id) => toolByIdFor(lang, id)).filter((r): r is Tool => !!r && r.manifest.status === 'ready');
+const Body = tool.Body;
+const url = new URL(tool.href, site.url).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: m.name,
+    url,
+    description: m.description,
+    inLanguage: lang,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript.',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    ...(c?.updated ? { dateModified: String(c.updated).slice(0, 10) } : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t('Home'), item: site.url + href('/') },
+      { '@type': 'ListItem', position: 2, name: familyName, item: site.url + href(`/${family.hub}/`) },
+      { '@type': 'ListItem', position: 3, name: m.name, item: url },
+    ],
+  },
+];
+const updated = c?.updated ? new Date(String(c.updated).slice(0, 10) + 'T00:00:00Z').toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : null;
+---
+
+<Base title={`${m.title} | ${site.name}`} description={m.description} path={`/${tool.id}/`} lang={lang} pageLanguages={tool.pageLanguages} seals={[tool.seal]} indexable={indexable} active="tools" jsonLd={jsonLd} fullScreen>
+  <div class:list={["a-tool wrap", { "a-tool-workspace": m.layout === "workspace" }]} data-family={m.family}>
+    {/* Full screen (docs/ARCHITECTURE.md#full-screen): this bar is all that shows of the site. Back, the tool's name, Exit. */}
+    <div class="fsbar" data-full-bar>
+      <a class="fsbar__back" href={href('/tools/')} data-full-back>
+        <Icon name="arrow-left" weight="bold" size={18} />
+        <span>{t('Back')}</span>
+      </a>
+      <span class="fsbar__name">
+        <span class="tile tile-sm"><Icon name={tool.icon} weight="duotone" size={16} /></span>
+        <span class="fsbar__label">{m.name}</span>
+      </span>
+      <button class="fsbar__exit" type="button" data-full-exit>
+        <Icon name="corners-in" weight="bold" size={18} />
+        <span>{t('Exit full screen')}</span>
+      </button>
+    </div>
+    <p class="visually-hidden" role="status" data-full-status data-full-on={t('Full screen. Press Escape to leave it.')} data-full-off={t('Full screen is off.')}></p>
+
+    <nav class="crumbs a-tool__crumbs" aria-label={t('Breadcrumb')}>
+      <a href={href('/')}>{t('Home')}</a>
+      <Icon name="caret-right" weight="bold" size={12} />
+      <a href={href(`/${family.hub}/`)}>{familyName}</a>
+      <Icon name="caret-right" weight="bold" size={12} />
+      <span aria-current="page">{m.name}</span>
+    </nav>
+
+    {/* The top of a tool page is kept short, so that on a phone the tool's own button is on the first screen:
+        the name with its Pin, and two lines about the tool. The promise is under the tool's button, where people
+        decide ("Stays on this device. Never uploaded. Free, no account."), and in full in the "Safe for personal
+        documents" card under the tool. */}
+    <header class="a-tool__head">
+      <span class="tile"><Icon name={tool.icon} weight="duotone" size={26} /></span>
+      <div class="a-tool__title">
+        <h1 class="h1">{m.heading}</h1>
+        <button class="pinbtn" type="button" data-pin={tool.id} data-pin-on={t('Pinned')} data-pin-off={t('Pin')} aria-pressed="false" aria-label={t('Pin {name} to the top of my tools', { name: m.name })}>
+          <Icon name="push-pin" weight="fill" size={15} />
+          <span data-pin-label>{t('Pin')}</span>
+        </button>
+        <button class="pinbtn fsbtn" type="button" data-full-enter aria-label={t('Full screen')}>
+          <Icon name="corners-out" weight="bold" size={15} />
+          <span class="fsbtn__text">{t('Full screen')}</span>
+        </button>
+      </div>
+      <p class="lead a-tool__lead">{m.lead}</p>
+    </header>
+
+    <div class="a-tool__stage">
+      <ToolFrame tool={tool} />
+    </div>
+
+    {
+      c && (
+        <section aria-labelledby="how-h">
+          <h2 class="visually-hidden" id="how-h">{t('How it works')}</h2>
+          <ol class="stepcards">
+            {c.steps.map((s) => (
+              <li class="card stepcard">
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+            <li class="card stepcard is-safe">
+              <span class="tile"><Icon name="shield-check" weight="duotone" size={24} /></span>
+              <h3>{t('Safe for personal documents')}</h3>
+              <p>{t('Your files stay on your device: they are opened here and never uploaded. Free forever, with no account. Want proof? Switch on airplane mode and try it.')}</p>
+              <a class="textlink" href={`${href('/privacy/')}#check`}>{t('How can I be sure?')}<Icon name="arrow-right" weight="bold" size={16} /></a>
+            </li>
+          </ol>
+        </section>
+      )
+    }
+
+    <div class="a-tool__body">
+      <article class="prose">
+        {Body && <Body />}
+        {
+          c && c.goodToKnow.length > 0 && (
+            <>
+              <h2>{t('Good to know')}</h2>
+              <ul>
+                {c.goodToKnow.map((line) => <li>{line}</li>)}
+              </ul>
+            </>
+          )
+        }
+        {
+          c && c.questions.length > 0 && (
+            <>
+              <h2>{t('Questions')}</h2>
+              <div class="faq">
+                {c.questions.map((item) => (
+                  <details>
+                    <summary>
+                      {item.q}
+                      <Icon name="caret-down" weight="bold" size={16} />
+                    </summary>
+                    <p>{item.a}</p>
+                  </details>
+                ))}
+              </div>
+            </>
+          )
+        }
+        {c?.tested && <p class="tested"><strong>{t('What we tested.')}</strong> {c.tested}</p>}
+        {updated && <p class="muted small mt-md">{t('Last updated {date}.', { date: updated })}</p>}
+      </article>
+
+      <aside class="a-tool__aside">
+        {
+          related.length > 0 && (
+            <div class="a-related" aria-labelledby="related-h">
+              <h2 id="related-h">{t('Related tools')}</h2>
+              {related.map((r) => (
+                <a class="toolrow card" href={r.href} hreflang={r.hasPage ? undefined : 'en'} data-family={r.manifest.family}>
+                  <span class="tile">
+                    <Icon name={r.icon} weight="duotone" size={24} />
+                  </span>
+                  <span>
+                    <span class="toolrow__name">{r.manifest.name}</span>
+                    <span class="toolrow__blurb">{r.manifest.blurb}</span>
+                  </span>
+                  <Icon name="arrow-right" weight="bold" size={16} />
+                </a>
+              ))}
+            </div>
+          )
+        }
+        {
+          m.credits.length > 0 && (
+            <div class="credits">
+              <h2>{t('Built on open source')}</h2>
+              {m.credits.map((credit) => (
+                <p>
+                  <a href={credit.url} rel="noopener">{credit.name}</a>, {credit.license}
+                </p>
+              ))}
+              <p><a href={href('/open-source/')}>{t('All credits and licences')}</a></p>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </div>
+</Base>

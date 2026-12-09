@@ -1,0 +1,11 @@
+{
+  "strings": {
+    "Rotate PDF": "Повернуть PDF",
+    "Choose a PDF to rotate": "Выберите PDF для поворота",
+    "Tap any page to turn it a quarter turn.": "Нажмите на страницу, чтобы повернуть её на четверть оборота.",
+    "Turn sideways or upside-down pages the right way, and keep them that way.": "Поверните лежащие на боку или перевёрнутые страницы правильно — насовсем.",
+    "Rotate PDF pages and save them the right way up": "Повернуть страницы PDF и сохранить их правильно",
+    "Turn single pages or a whole PDF and save the result, so it opens the right way up everywhere. It runs on your own device. Nothing is uploaded.": "Поворачивайте отдельные страницы или весь PDF и сохраняйте, чтобы файл везде открывался правильно. Всё работает на вашем устройстве.",
+    "Tap a page to turn it, or turn every page at once, then save. The PDF stays on this device.": "Нажмите на страницу, чтобы повернуть её, или поверните все сразу и сохраните. PDF остаётся на этом устройстве."
+  }
+}

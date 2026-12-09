@@ -1,0 +1,105 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// How UseThisKit keeps files private, in plain words, with a test anyone can do.
+// Every claim here must be backed by experiments/sandbox/RESULTS.md, docs/SECURITY-MODEL.md or the test suite, in every language.
+// A few sentences carry <strong>: their translations keep the same markup, which scripts/i18n-check.mjs checks.
+import Icon from '../components/Icon.astro';
+import TrustCards from '../components/TrustCards.astro';
+import Base from '../layouts/Base.astro';
+import { useLang } from '../i18n';
+import { site } from '../site';
+
+interface Props {
+  lang: string;
+}
+const { lang } = Astro.props;
+const { t, href } = useLang(lang);
+---
+
+<Base
+  title={`${t('How UseThisKit keeps your files private, and how to check')} | ${site.name}`}
+  description={t('Your files are opened on your own device and are never uploaded. Here is how that works, what we tested, and a 10-second test you can do yourself.')}
+  path="/privacy/"
+  lang={lang}
+  active="privacy"
+>
+  <div class="wrap">
+    <header class="pagehead">
+      <p class="eyebrow"><span class="eyebrow__dot"></span>{t('Private by design')}</p>
+      {/* The owner's headline claim first (AGENTS.md, "Claims match the tests"), then straight away what the tests
+          show and the check anyone can do. */}
+      <h1 class="h1">{t('100% secure and private')}</h1>
+      <p class="lead">{t('Your files never leave your device: every tool opens and changes them on your own phone or computer, and nothing is uploaded. That is what we test. Want proof? Switch on airplane mode and use any tool: it still works.')}</p>
+      <p>{t('Most online tools send your file to their computers, change it there, and send it back. UseThisKit does the work on your own phone or computer. We never receive your files, so there is nothing for us to keep, lose or sell.')}</p>
+    </header>
+
+    <section class="a-section pt-lg" aria-label={t('Why you can trust it')}>
+      <TrustCards lang={lang} />
+    </section>
+
+    <div class="a-tool__body mt-xl">
+      <article class="prose">
+        <h2 id="check">{t('Check it yourself')}</h2>
+        <p>{t('You do not need to be technical, and you do not need to trust us.')}</p>
+        <ol class="steps my-md">
+          <li><span set:html={t('<strong>Open any UseThisKit tool</strong> and wait until it has loaded.')} /></li>
+          <li><span set:html={t('<strong>Switch on airplane mode</strong>, or turn off Wi-Fi and mobile data.')} /></li>
+          <li><span set:html={t('<strong>Use the tool.</strong> Choose your file and press the button.')} /></li>
+          <li><span set:html={t('<strong>It works.</strong> With no connection, nothing can have been sent anywhere.')} /></li>
+        </ol>
+        <p>{t('You can go one step further. After your first visit, UseThisKit keeps a copy of itself on your device. When the bottom of a page says "{ready}", close UseThisKit, switch on airplane mode and open it again. It opens, and the tools work.', { ready: t('Ready to use offline') })}</p>
+        <p>{t("If you are technical, open your browser's developer tools, look at the Network panel, and watch it stay empty while a tool works.")}</p>
+
+        <h2>{t('How it works')}</h2>
+        <p>{t("A UseThisKit tool is a small program that your browser downloads once and then runs on your device, the way a calculator app does. When you choose a file, your browser opens it from your own storage. The tool changes it in your device's memory and hands the result back to you to save.")}</p>
+        <p>{t('Each tool also runs inside a sealed box. Your browser is told that the tool may not connect to anything: not to the internet, and not even to UseThisKit. So a mistake in a tool, or in one of the open-source programs it is built on, cannot send your file away.')}</p>
+
+        <h2>{t('What we tested')}</h2>
+        <ul>
+          <li>{t('We wrote a deliberately hostile tool that tries 58 ways to send data out, and ran it inside the sealed box in three browser engines: Chromium (Chrome, Edge, most Android phones), WebKit (Safari, every iPhone browser) and Firefox. Nothing it sent arrived anywhere.')}</li>
+          <li>{t('That test is one of the checks we run on the whole site, together with the tests of every tool.')}</li>
+          <li>{t('Each tool is tested by having it do its job on test files and then opening the result to check it, before it gets a page.')}</li>
+          <li>{t('We visit the site once, switch its server off completely, and then open every page, merge two PDFs and save the result. It works in all three engines. The hostile tool is run against that offline copy as well, and cannot see it or change it.')}</li>
+          <li>{t('So far the phone checks were run on a computer set to an iPhone and an Android screen. Tests on real phones are still to come.')}</li>
+        </ul>
+
+        <h2>{t('What we cannot promise')}</h2>
+        <p>{t('We can promise what UseThisKit does. We cannot promise things about your device.')}</p>
+        <ul>
+          <li>{t('If your device has a virus, or a browser extension that reads every page, it can see what you do in any website, including this one.')}</li>
+          <li>{t('A file you save from UseThisKit is an ordinary file. Anyone who can use your device can open it.')}</li>
+          <li>{t('Text you copy stays on your clipboard until you copy something else.')}</li>
+        </ul>
+
+        <h2>{t('What UseThisKit keeps on your device')}</h2>
+        <ul>
+          <li set:html={t('<strong>No account, no cookies, no tracking.</strong> We do not ask who you are, and nothing on our pages watches what you do.')} />
+          <li>{t('If you drop a file on the homepage, your browser holds it for a moment so the right tool can open it. It is removed as soon as the tool has it, and it never leaves your browser.')}</li>
+          <li set:html={t("<strong>A copy of UseThisKit itself</strong>, so that it opens without a connection. It holds the site's own pages and tools, and never your files. Each file in it is checked against a fingerprint before it is kept. Clearing this site's data in your browser removes it.")} />
+          <li>{t('Your pinned tools and your choice of language, if you pick one. They stay in your browser and are never sent anywhere.')}</li>
+        </ul>
+
+        <h2>{t('What our host counts')}</h2>
+        <p>{t("The site's pages and tools are delivered to you by Cloudflare, a hosting company. As with any website, Cloudflare sees each request your browser makes to it, including your internet address (IP address) and details about your browser. It counts those visits on its side, for example how many come from each country. No script is added to our pages to do this, and your files are not part of any request.")}</p>
+
+        <h2>{t('Why it is free')}</h2>
+        <p>{t('Your own device does the work, which is how we can keep every tool free. There is no account, no daily limit and no watermark, and we never sell your data.')}</p>
+
+        <h2 id="contact">{t('Contact us')}</h2>
+        <p>
+          {t('Questions, a tool that did not work, or an idea for a new one: write to')} <a href={`mailto:${site.email}`}>{site.email}</a>.
+          {t('Please do not attach your files. We never need them, and we never ask for them.')}
+        </p>
+      </article>
+
+      <aside class="a-tool__aside">
+        <div class="card stepcard is-safe">
+          <span class="tile"><Icon name="airplane-tilt" weight="duotone" size={24} /></span>
+          <h3>{t('The 10-second test')}</h3>
+          <p>{t('Open a tool. Switch on airplane mode. Use the tool. It still works, because nothing is being sent.')}</p>
+          <a class="textlink" href={href('/tools/')}>{t('Try it with a tool')}<Icon name="arrow-right" weight="bold" size={16} /></a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>

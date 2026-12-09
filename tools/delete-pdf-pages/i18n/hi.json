@@ -1,0 +1,11 @@
+{
+  "strings": {
+    "Delete PDF Pages": "PDF के पेज हटाएँ",
+    "You will see every page and tap the ones to remove.": "आपको हर पेज दिखेगा, और हटाने वाले पेजों पर आप टैप करेंगे।",
+    "Remove the pages you do not want and save the rest.": "ग़ैर-ज़रूरी पेज हटाएँ और बाक़ी सेव करें।",
+    "Delete pages from a PDF, without uploading it": "PDF से पेज हटाएँ, बिना अपलोड किए",
+    "Remove pages from a PDF on your own device. Tap the pages or type their numbers, then save. Removed pages are truly gone from the new file.": "अपने ही डिवाइस पर PDF से पेज हटाएँ। पेजों पर टैप करें या उनके नंबर लिखें, फिर सेव करें। हटाए गए पेज नई फ़ाइल से सच में चले जाते हैं।",
+    "Delete PDF pages": "PDF के पेज हटाएँ",
+    "Tap the pages you want to remove and save a new PDF without them. The file never leaves this device.": "जिन पेजों को हटाना है उन पर टैप करें और उनके बिना नई PDF सेव करें। फ़ाइल इस डिवाइस से कभी बाहर नहीं जाती।"
+  }
+}

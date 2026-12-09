@@ -1,0 +1,11 @@
+{
+  "strings": {
+    "Rotate PDF": "PDF घुमाएँ",
+    "Choose a PDF to rotate": "घुमाने वाली PDF चुनें",
+    "Tap any page to turn it a quarter turn.": "किसी भी पेज पर टैप करें, वह चौथाई घूम जाएगा।",
+    "Turn sideways or upside-down pages the right way, and keep them that way.": "आड़े या उल्टे पेज सीधे करें, और उन्हें हमेशा सीधा रखें।",
+    "Rotate PDF pages and save them the right way up": "PDF के पेज घुमाएँ और सीधे सेव करें",
+    "Turn single pages or a whole PDF and save the result, so it opens the right way up everywhere. It runs on your own device. Nothing is uploaded.": "अलग पेज या पूरी PDF घुमाएँ और नतीजा सेव करें, ताकि वह हर जगह सीधी खुले। यह आपके अपने डिवाइस पर चलता है। कुछ भी अपलोड नहीं होता।",
+    "Tap a page to turn it, or turn every page at once, then save. The PDF stays on this device.": "पेज घुमाने के लिए उस पर टैप करें, या सारे पेज एक साथ घुमाएँ, फिर सेव करें। PDF इसी डिवाइस पर रहती है।"
+  }
+}

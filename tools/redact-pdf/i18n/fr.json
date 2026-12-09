@@ -1,0 +1,22 @@
+{
+  "strings": {
+    "Redact PDF": "Caviarder un PDF",
+    "Redact": "Caviarder",
+    "Cover names, numbers and addresses. They are removed from the file, not just hidden.": "Masquez noms, numéros et adresses. Ils sont retirés du fichier, pas seulement cachés.",
+    "Drag a finger across the page to cover a part, as wide or as tall as you need. Drag a box to move it.": "Glissez le doigt sur la page pour masquer une partie, aussi large ou haute que nécessaire. Faites glisser un cadre pour le déplacer.",
+    "Drag across the page to cover a part, as wide or as tall as you need. Drag a box to move it, or its corner to resize it.": "Faites glisser sur la page pour masquer une partie, aussi large ou haute que nécessaire. Faites glisser un cadre pour le déplacer, ou son coin pour le redimensionner.",
+    "{parts} covered on {pages}.": "Masqué : {parts} sur {pages}.",
+    "Nothing is covered yet. Drag across the page, or press Add a box.": "Rien n’est encore masqué. Faites glisser sur la page, ou appuyez sur Ajouter un cadre.",
+    "Redact {n} parts": "Caviarder {n} parties",
+    "Redact this part": "Caviarder cette partie",
+    "{parts} on {pages} was removed from the file itself, with {letters} under it.": "{parts} sur {pages} a été retirée du fichier lui-même, avec {letters} dessous.",
+    "{parts} on {pages} were removed from the file itself, with {letters} under them.": "{parts} sur {pages} ont été retirées du fichier lui-même, avec {letters} dessous.",
+    "Also removed, because a box touched them: {list}.": "Également retirés, car un cadre les touchait : {list}.",
+    "The saved copy was opened again and checked: nothing readable is left under the boxes.": "La copie enregistrée a été rouverte et vérifiée : rien de lisible ne reste sous les cadres.",
+    "Only what you covered was removed. The same words on another page, in a bookmark or in the title of the file are still there.": "Seul ce que vous avez masqué a été retiré. Les mêmes mots sur une autre page, dans un signet ou dans le titre du fichier sont toujours là.",
+    "Black out text in a PDF so that it is really gone, not just covered.": "Masquez en noir du texte dans un PDF pour qu’il disparaisse vraiment, pas seulement caché.",
+    "Redact a PDF: remove text for good, not just cover it": "Caviarder un PDF : retirer le texte pour de bon",
+    "Black out names and numbers in a PDF. The text under each box is removed from the file and checked, so copy and search cannot find it. Nothing is uploaded.": "Masquez en noir noms et numéros dans un PDF. Le texte sous chaque cadre est retiré du fichier et vérifié, introuvable par copie ou recherche. Rien n’est envoyé.",
+    "Cover what others should not read. The text under each box is taken out of the file itself, and the saved copy is checked. Your PDF never leaves this device.": "Masquez ce que d’autres ne doivent pas lire. Le texte sous chaque cadre est retiré du fichier lui-même, et la copie enregistrée est vérifiée. Votre PDF ne quitte jamais cet appareil."
+  }
+}

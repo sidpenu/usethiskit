@@ -1,0 +1,10 @@
+{
+  "strings": {
+    "PDF to JPG": "PDF を JPG に",
+    "Each page you select becomes one picture.": "選んだページが1枚ずつ画像になります。",
+    "Save each page of a PDF as a JPG or PNG picture.": "PDF の各ページを JPG や PNG の画像として保存します。",
+    "PDF to JPG: save PDF pages as pictures": "PDF を JPG に：ページを画像で保存",
+    "Convert PDF pages into JPG or PNG pictures on your own device. Choose the pages and the size, then download one picture or all of them in a ZIP.": "PDF のページを端末の中で JPG や PNG の画像に変換。ページと大きさを選び、1枚またはまとめて ZIP でダウンロード。",
+    "Save the pages of a PDF as JPG or PNG pictures. Choose the pages and the size. The file never leaves this device.": "PDF のページを JPG や PNG の画像で保存します。ページと大きさを選べます。ファイルはこの端末から出ません。"
+  }
+}

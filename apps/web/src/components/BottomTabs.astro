@@ -1,0 +1,28 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Phone navigation: three destinations within thumb reach. Hidden on wide screens.
+import { useLang } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  active?: 'home' | 'tools' | 'privacy' | 'none';
+  lang?: string;
+}
+const { active = 'none', lang } = Astro.props;
+const { t, href } = useLang(lang);
+---
+
+<nav class="tabbar" aria-label={t('Main')}>
+  <a href={href('/')} aria-current={active === 'home' ? 'page' : undefined}>
+    <span><Icon name="house" weight={active === 'home' ? 'fill' : 'regular'} size={22} /></span>
+    {t('Home')}
+  </a>
+  <a href={href('/tools/')} aria-current={active === 'tools' ? 'page' : undefined}>
+    <span><Icon name="squares-four" weight={active === 'tools' ? 'fill' : 'regular'} size={22} /></span>
+    {t('Tools')}
+  </a>
+  <a href={href('/privacy/')} aria-current={active === 'privacy' ? 'page' : undefined}>
+    <span><Icon name="shield-check" weight={active === 'privacy' ? 'fill' : 'regular'} size={22} /></span>
+    {t('Privacy')}
+  </a>
+</nav>

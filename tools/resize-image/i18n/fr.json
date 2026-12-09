@@ -1,0 +1,10 @@
+{
+  "strings": {
+    "Resize Image": "Redimensionner une image",
+    "JPG, PNG or WebP. Set the size once, and every picture is made to fit it.": "JPG, PNG ou WebP. Réglez la taille une fois, et chaque image s’y adapte.",
+    "Fit pictures to a size in dots, or crop one to an Instagram or YouTube size.": "Adaptez des images à une taille en pixels, ou recadrez-en une au format Instagram ou YouTube.",
+    "Resize images to a size in pixels or by percent": "Redimensionner des images en pixels ou en pourcentage",
+    "Resize pictures to a size in pixels or by percent, or crop one to an Instagram, Story or YouTube size with a frame. Your pictures never leave your device.": "Redimensionnez des images en pixels ou en pourcentage, ou recadrez-en une au format Instagram, Story ou YouTube. Vos images ne quittent jamais votre appareil.",
+    "Make photos and screenshots fit a size, one or many at a time, or crop one to a social media or screen size. Your pictures never leave this device.": "Adaptez photos et captures d’écran à une taille, une ou plusieurs à la fois, ou recadrez-en une au format d’un réseau social ou d’un écran. Vos images ne quittent jamais cet appareil."
+  }
+}
