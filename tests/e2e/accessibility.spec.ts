@@ -105,6 +105,14 @@ test.describe('accessibility checks', () => {
     await check(page, '/ with the offline note');
   });
 
+  test('page /, with Edit pressed beside the pinned tools', async ({ page, browserName }) => {
+    test.skip(browserName === 'firefox', 'The test tool crashes Firefox when it scans the homepage with its offline copy made (see scanFromInsideThePage).');
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Edit Your pinned tools' }).click();
+    await expect(page.getByRole('button', { name: 'Save' })).toBeFocused();
+    await check(page, '/ while arranging the pinned tools');
+  });
+
   test('tool page /es/merge-pdf/, in Spanish, with the tool empty', async ({ page }) => {
     await page.goto('/es/merge-pdf/');
     await expect(page.locator('.toolframe.is-ready')).toBeVisible();

@@ -4,25 +4,28 @@ import { expect, test } from '@playwright/test';
 import { TOOLS, engineArrived, watchNetwork, watchProblems } from './helpers';
 
 const shown = (page: import('@playwright/test').Page) => page.locator('.quick__item:visible');
+/** The Pin button beside a tool's name, on its own page. */
+const pagePin = (page: import('@playwright/test').Page) => page.locator('.a-tool__head [data-pin]');
 const pinnedIcons = (page: import('@playwright/test').Page) => page.locator('[data-shelf-list="pinned"] .appicon__name');
 
 test.describe('Pinned tools', () => {
   test('a tool pinned on its page becomes the first screen of the homepage, and stays after a reload', async ({ page }) => {
     const problems = watchProblems(page);
     await page.goto('/');
-    // Nothing pinned: the six most used tools.
-    await expect(shown(page)).toHaveCount(6);
-    await expect(page.locator('.quick__title')).toBeHidden();
+    await expect(shown(page)).toHaveText(['PDF Studio', 'Image Studio']);
 
     await page.goto('/split-pdf/');
     // The page fetches its own icons a moment after it loads. Those are not pinning.
     await page.waitForLoadState('networkidle');
     const network = watchNetwork(page);
-    const pin = page.getByRole('button', { name: 'Pin Split PDF to the top of my tools' });
+    const pin = pagePin(page);
+    await expect(pin).toHaveAccessibleName('Pin Split PDF to the top of my tools');
     await expect(pin).toHaveAttribute('aria-pressed', 'false');
     await pin.click();
     await expect(pin).toHaveAttribute('aria-pressed', 'true');
     await expect(pin).toContainText('Pinned');
+    // What is heard holds the word that is seen.
+    await expect(pin).toHaveAccessibleName('Pinned: Split PDF');
     // Pinning talks to nobody.
     expect(network.requests).toEqual([]);
 
@@ -31,34 +34,81 @@ test.describe('Pinned tools', () => {
 
     await page.goto('/');
     await expect(page.locator('.quick__title')).toHaveText('Your pinned tools');
-    await expect(shown(page)).toHaveText(['Split PDF', 'Blur Image']);
+    await expect(shown(page)).toHaveText(['PDF Studio', 'Image Studio', 'Split PDF', 'Blur Image']);
     await page.reload();
-    await expect(shown(page)).toHaveText(['Split PDF', 'Blur Image']);
+    await expect(shown(page)).toHaveText(['PDF Studio', 'Image Studio', 'Split PDF', 'Blur Image']);
 
     // Unpinned on its page, it leaves the homepage again.
     await page.goto('/split-pdf/');
-    await page.getByRole('button', { name: 'Pin Split PDF to the top of my tools' }).click();
+    await pagePin(page).click();
     // Leaving before the engine has arrived would make Firefox report the cancelled transfer (see engineArrived).
     await engineArrived(page);
     await page.goto('/');
-    await expect(shown(page)).toHaveText(['Blur Image']);
+    await expect(shown(page)).toHaveText(['PDF Studio', 'Image Studio', 'Blur Image']);
     expect(problems.list).toEqual([]);
   });
 
-  test('tools can be chosen on the homepage itself, and with none chosen the usual six come back', async ({ page }) => {
+  test('Edit beside the pinned tools opens Arrange on the same page, and Save comes back to it', async ({ page }) => {
     await page.goto('/');
-    const open = page.getByRole('button', { name: 'Choose my tools' });
-    await expect(open).toHaveAttribute('aria-expanded', 'false');
-    await open.click();
-    await expect(open).toHaveAttribute('aria-expanded', 'true');
-    await page.getByRole('checkbox', { name: 'Rotate PDF' }).check();
-    await page.getByRole('checkbox', { name: 'CSV to JSON' }).check();
-    await expect(shown(page)).toHaveText(['Rotate PDF', 'CSV to JSON']);
-    await page.getByRole('checkbox', { name: 'Rotate PDF' }).uncheck();
-    await page.getByRole('checkbox', { name: 'CSV to JSON' }).uncheck();
-    await expect(shown(page)).toHaveCount(6);
-    // PDF Studio leads the usual six (the owner's choice, 8 December 2026).
-    await expect(shown(page).first()).toHaveText('PDF Studio');
+    // The long list with a tick box for each tool is gone from the homepage.
+    await expect(page.getByRole('checkbox')).toHaveCount(0);
+    const edit = page.getByRole('button', { name: 'Edit Your pinned tools' });
+    const box = (await edit.boundingBox())!;
+    expect(Math.min(box.width, box.height), 'a finger can press Edit').toBeGreaterThanOrEqual(44);
+    await edit.click();
+    const save = page.getByRole('button', { name: 'Save' });
+    await expect(save).toBeFocused();
+    await expect(save).toBeInViewport();
+    await page.getByRole('button', { name: 'Pin Rotate PDF to the top of my tools' }).click();
+    await page.getByRole('button', { name: 'Pin Image Studio to the top of my tools' }).click();
+    await expect(pinnedIcons(page)).toHaveText(['PDF Studio', 'Rotate PDF']);
+    await save.click();
+    await expect(edit).toBeFocused();
+    await expect(edit).toBeInViewport();
+    await expect(shown(page)).toHaveText(['PDF Studio', 'Rotate PDF']);
+    for (const card of await shown(page).all()) {
+      const { height } = (await card.boundingBox())!;
+      expect(height, 'small, and still easy to tap').toBeGreaterThanOrEqual(44);
+      expect(height).toBeLessThanOrEqual(48);
+    }
+  });
+
+  test('a visitor who has chosen nothing has PDF Studio and Image Studio. One who has chosen keeps exactly that', async ({ page }) => {
+    const stored = () => page.evaluate(() => localStorage.getItem('usethiskit-pins'));
+    const visitWith = async (value: string) => {
+      await page.evaluate((v) => localStorage.setItem('usethiskit-pins', v), value);
+      await page.reload();
+    };
+    await page.goto('/');
+    await expect(shown(page)).toHaveText(['PDF Studio', 'Image Studio']);
+    await expect(pinnedIcons(page)).toHaveText(['PDF Studio', 'Image Studio']);
+    // Nothing is written to the device until something is changed.
+    expect(await stored()).toBeNull();
+
+    await visitWith('["merge-pdf","csv-to-json"]');
+    await expect(shown(page)).toHaveText(['Merge PDF', 'CSV to JSON']);
+    expect(await stored()).toBe('["merge-pdf","csv-to-json"]');
+
+    // Chosen, and then emptied: the two do not come back by themselves.
+    await visitWith('[]');
+    await expect(shown(page)).toHaveCount(0);
+    await expect(page.getByText('Nothing is pinned.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'See all tools' })).toBeVisible();
+
+    await visitWith('not a list');
+    await expect(shown(page)).toHaveText(['PDF Studio', 'Image Studio']);
+
+    // The page itself is written with the two, so nothing jumps while it loads, and a tool's own page agrees.
+    await page.evaluate(() => localStorage.clear());
+    await page.goto('/image-studio/');
+    const pin = pagePin(page);
+    await expect(pin).toHaveAttribute('aria-pressed', 'true');
+    await expect(pin).toContainText('Pinned');
+    // Image Studio has no engine to wait for. Its page only has to be quiet before it is left (see engineArrived).
+    await page.waitForLoadState('networkidle');
+    await pin.click();
+    await page.goto('/');
+    await expect(shown(page)).toHaveText(['PDF Studio']);
   });
 
   test('the page the installed site opens on shows every tool as an icon, in a box per kind of file, pinned ones on top', async ({ page, request }) => {
@@ -74,22 +124,25 @@ test.describe('Pinned tools', () => {
     for (const id of TOOLS) await expect(page.locator(`.shelf a[href="/${id}/"]`)).toBeVisible();
     // A box per kind of file, each with its name in a coloured heading.
     await expect(page.locator('.shelf__group[data-shelf-group] .shelf__title')).toHaveText(['PDF', 'Images', 'Data']);
-    await expect(pinnedIcons(page)).toHaveCount(0);
+    await expect(pinnedIcons(page)).toHaveText(['PDF Studio', 'Image Studio']);
 
     await page.getByRole('button', { name: 'Choose my tools' }).click();
     await page.getByRole('checkbox', { name: 'PDF to JPG' }).check();
     await page.getByRole('checkbox', { name: 'Compress Image' }).check();
-    await expect(pinnedIcons(page)).toHaveText(['PDF to JPG', 'Compress Image']);
+    await expect(pinnedIcons(page)).toHaveText(['PDF Studio', 'Image Studio', 'PDF to JPG', 'Compress Image']);
     // A pinned tool shows only in Pinned: nothing appears twice, and every tool is still there.
     await expect(icons).toHaveCount(TOOLS.length);
     await expect(page.locator('[data-shelf-group] a[href="/pdf-to-jpg/"]')).toHaveCount(0);
-    await pinnedIcons(page).nth(0).click();
+    await pinnedIcons(page).nth(2).click();
     await expect(page).toHaveURL(/\/pdf-to-jpg\/$/);
-    await expect(page.getByRole('button', { name: 'Pin PDF to JPG to the top of my tools' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(pagePin(page)).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('Arrange, as in the PDF page sorter: a pin adds a tool, a cross takes it off, the arrow keys move a pinned one', async ({ page }) => {
     await page.goto('/apps/');
+    // Starting from nothing pinned, so that the order below is only what this test does.
+    await page.evaluate(() => localStorage.setItem('usethiskit-pins', '[]'));
+    await page.reload();
     await page.waitForLoadState('networkidle');
     const network = watchNetwork(page);
     const arrange = page.getByRole('button', { name: 'Arrange' });

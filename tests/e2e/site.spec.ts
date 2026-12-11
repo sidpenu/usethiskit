@@ -68,7 +68,14 @@ test.describe('Site', () => {
       expect(app.offers.price, id).toBe('0');
       expect(data.some((d: { '@type': string }) => d['@type'] === 'BreadcrumbList'), id).toBe(true);
       // The how-to, the questions and what was tested are in the page itself, not loaded later.
-      await expect(page.locator('.stepcard')).toHaveCount(4);
+      // All of it is shown: no step is folded away behind a tap.
+      const steps = page.locator('.steplist > li');
+      expect(await steps.count(), id).toBeGreaterThanOrEqual(3);
+      for (const step of await steps.all()) {
+        await expect(step.locator('h3')).toBeVisible();
+        await expect(step.locator('p')).toBeVisible();
+      }
+      await expect(page.locator('.safenote a')).toHaveAttribute('href', '/privacy/#check');
       expect(await page.locator('.faq details').count(), id).toBeGreaterThanOrEqual(3);
       await expect(page.locator('.tested')).toContainText('What we tested');
     }

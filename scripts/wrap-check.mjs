@@ -21,7 +21,7 @@ for (const width of sizes) {
     await page.goto(origin + path);
     const early = await page.evaluate(() => {
       const out = [];
-      const skip = '.prose, .faq, .a-foot, nav, .toolsearch, .drop, .dropcard, .codecard, .famcard, .toolcard, .trustcard, .stepcard, .quick, .pinchooser, .appgrid, .shelf, .chip, label, button';
+      const skip = '.prose, .faq, .a-foot, nav, .toolsearch, .drop, .dropcard, .codecard, .famcard, .toolcard, .trustcard, .steplist, .safenote, .safecard, .quick, .pinchooser, .appgrid, .shelf, .chip, label, button';
       for (const el of document.querySelectorAll('h1, h2, h3, p')) {
         if (el.closest(skip) || el.querySelector('.btn')) continue;
         const box = el.getBoundingClientRect();

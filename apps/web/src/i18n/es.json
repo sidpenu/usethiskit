@@ -27,7 +27,6 @@
     "Pin {name} to the top of my tools": "Fijar {name} al principio de mis herramientas",
     "How it works": "Cómo funciona",
     "Safe for personal documents": "Seguro para documentos personales",
-    "Your files stay on your device: they are opened here and never uploaded. Free forever, with no account. Want proof? Switch on airplane mode and try it.": "Tus archivos se quedan en tu dispositivo: se abren aquí y nunca se suben. Gratis para siempre y sin cuenta. ¿Quieres comprobarlo? Activa el modo avión y pruébalo.",
     "How can I be sure?": "¿Cómo puedo estar seguro?",
     "Good to know": "Conviene saber",
     "Questions": "Preguntas",
@@ -79,7 +78,6 @@
     "Free forever · Nothing is uploaded": "Gratis para siempre · No se sube nada",
     "Free tools for your everyday files.": "Herramientas gratis para tus archivos de cada día.",
     "Your pinned tools": "Tus herramientas fijadas",
-    "Most used tools": "Herramientas más usadas",
     "Or drop a file here": "O suelta aquí un archivo",
     "Or start with a file": "O empieza con un archivo",
     "We'll show what you can do with it.": "Te mostramos qué puedes hacer con él.",
@@ -195,6 +193,9 @@
     "Free tools for everyday file jobs: merge, compress and edit PDFs, resize and clean up photos, and more. 100% secure and private: files never leave your device.": "Herramientas gratis para tus archivos: une, comprime y edita PDF, cambia el tamaño de fotos y más. 100 % seguro y privado: tus archivos no salen de tu dispositivo.",
     "Every UseThisKit tool in one place: PDF, image and data tools that are secure and private. Your files never leave your device. No account.": "Todas las herramientas de UseThisKit en un solo lugar: PDF, imágenes y datos, seguras y privadas. Tus archivos no salen de tu dispositivo. Sin cuenta.",
     "Your files never leave your device: every tool opens and changes them on your own phone or computer, and nothing is uploaded. That is what we test. Want proof? Switch on airplane mode and use any tool: it still works.": "Tus archivos nunca salen de tu dispositivo: cada herramienta los abre y los cambia en tu propio móvil u ordenador, y no se sube nada. Eso es lo que comprobamos. ¿Quieres una prueba? Activa el modo avión y usa cualquier herramienta: sigue funcionando.",
-    "Everyone, everywhere, is welcome to use it free, and to pass it on to anyone who needs it.": "Todo el mundo, en cualquier lugar, puede usarlo gratis y compartirlo con quien lo necesite."
+    "Everyone, everywhere, is welcome to use it free, and to pass it on to anyone who needs it.": "Todo el mundo, en cualquier lugar, puede usarlo gratis y compartirlo con quien lo necesite.",
+    "Edit": "Editar",
+    "Nothing is pinned.": "No hay nada fijado.",
+    "Your files are never uploaded. Want proof? Switch on airplane mode and try it.": "Tus archivos nunca se suben. ¿Quieres comprobarlo? Activa el modo avión y pruébalo."
   }
 }

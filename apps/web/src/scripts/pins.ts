@@ -5,12 +5,15 @@
 // there is no account. A browser may forget it when the person clears their data, and Safari can
 // forget it after about a week without a visit unless the site is installed.
 //
+// A visitor who has never changed a pin has the default ones (lib/default-pins.ts). They are written to the
+// device only with the first change, so a person who has chosen, even chosen none, keeps exactly that.
+//
 // What this script looks for on a page:
 //   [data-pin="<tool id>"]        a button that pins or unpins one tool
-//   [data-pinned-list]            a list whose children carry data-tool="<tool id>"
-//       data-pinned-mode="replace"   show only pinned tools, or the children marked data-default when none is pinned
-//       data-pinned-mode="first"     show every tool, pinned ones first
-//   [data-pinned-title]           words that are shown only while something is pinned
+//   [data-pinned-list]            a list whose children carry data-tool="<tool id>": only the pinned ones are shown
+//       [data-pinned-none]           words in it that are shown only while nothing is pinned
+//   [data-pins-edit="<shelf id>"] a button that goes to a shelf on the same page and switches its Arrange on.
+//                                 Save there comes back to this button
 //   [data-pin-edit]               a button that opens the chooser
 //   [data-pin-panel]              the chooser, with one <input data-pin-check="<tool id>"> for each tool
 //   [data-shelf]                  the shelf of tools (components/ToolShelf.astro): a Pinned box, and a box per
@@ -19,6 +22,8 @@
 //                                    corner. While it is on, a pinned icon itself is held and dragged to another place
 //                                    in Pinned (a finger or a pen; a mouse drags it as anywhere), or moved with the arrow keys
 
+import { defaultPins } from '../lib/default-pins';
+
 const KEY = 'usethiskit-pins';
 const LIMIT = 40;
 /** The kind of data a tool icon carries while it is dragged. Only this page understands it. */
@@ -26,10 +31,10 @@ const DRAG = 'application/x-usethiskit-tool';
 
 export function readPins(): string[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    return Array.isArray(value) ? [...new Set(value.filter((v): v is string => typeof v === 'string' && /^[a-z0-9-]{1,60}$/.test(v)))].slice(0, LIMIT) : [];
+    const value: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    return Array.isArray(value) ? [...new Set(value.filter((v): v is string => typeof v === 'string' && /^[a-z0-9-]{1,60}$/.test(v)))].slice(0, LIMIT) : [...defaultPins];
   } catch {
-    return [];
+    return [...defaultPins];
   }
 }
 
@@ -86,25 +91,27 @@ function apply(): void {
     const label = button.querySelector('[data-pin-label]');
     // The page gives the two words in its own language (docs/ARCHITECTURE.md#languages).
     if (label) label.textContent = on ? button.dataset.pinOn || 'Pinned' : button.dataset.pinOff || 'Pin';
+    const name = on ? button.dataset.pinNameOn : button.dataset.pinNameOff;
+    if (name) button.setAttribute('aria-label', name);
   }
   for (const list of document.querySelectorAll<HTMLElement>('[data-pinned-list]')) {
     const items = [...list.querySelectorAll<HTMLElement>('[data-tool]')];
     // Only tools that still exist count. A pin for a tool that was removed is ignored.
     const known = pins.filter((id) => items.some((el) => el.dataset.tool === id));
-    const replace = list.dataset.pinnedMode !== 'first';
     for (const el of items) {
       const pinned = known.includes(el.dataset.tool ?? '');
       el.classList.toggle('is-pinned', pinned);
-      if (replace) el.hidden = known.length ? !pinned : !('default' in el.dataset);
+      el.hidden = !pinned;
     }
     // Pinned tools come first, in the order they were pinned. The others keep their own order after them.
     const first = known.map((id) => items.find((el) => el.dataset.tool === id)!).filter(Boolean);
     const anchor = items[0];
     if (first.length && anchor) for (const el of first.reverse()) list.insertBefore(el, list.querySelector('[data-tool]'));
     list.dataset.pinnedCount = String(known.length);
+    const none = list.querySelector<HTMLElement>('[data-pinned-none]');
+    if (none) none.hidden = known.length > 0;
   }
   for (const shelf of document.querySelectorAll<HTMLElement>('[data-shelf]')) arrangeShelf(shelf);
-  for (const title of document.querySelectorAll<HTMLElement>('[data-pinned-title]')) title.hidden = pins.length === 0;
   for (const box of document.querySelectorAll<HTMLInputElement>('input[data-pin-check]')) box.checked = pins.includes(box.dataset.pinCheck ?? '');
 }
 
@@ -146,6 +153,15 @@ function say(shelf: HTMLElement | null, key: 'pinned' | 'unpinned' | 'moved', id
   status.textContent = (words[key] ?? '').replace('{tool}', name).replace('{n}', String(pins.indexOf(id) + 1));
 }
 
+/** Switches Arrange on a shelf. The button's name says what it does next: "Arrange", or "Save" while arranging. */
+function setArranging(shelf: HTMLElement, on: boolean): void {
+  shelf.classList.toggle('is-arranging', on);
+  arrangeShelf(shelf);
+}
+
+/** The "Edit" button that opened Arrange, if one did. */
+let cameFrom: HTMLElement | null = null;
+
 document.addEventListener('click', (event) => {
   const target = event.target as HTMLElement | null;
   const shelf = target?.closest<HTMLElement>('[data-shelf]') ?? null;
@@ -158,10 +174,27 @@ document.addEventListener('click', (event) => {
   const arrange = target?.closest<HTMLElement>('[data-shelf-arrange]');
   if (arrange && shelf) {
     const on = !shelf.classList.contains('is-arranging');
-    shelf.classList.toggle('is-arranging', on);
-    // The button's name says what it does next: "Arrange", or "Save" while arranging.
-    arrangeShelf(shelf);
+    setArranging(shelf, on);
+    if (!on && cameFrom) {
+      // Back to "Edit", where the person sees the tools they just chose.
+      const back = cameFrom;
+      cameFrom = null;
+      back.focus({ preventScroll: true });
+      scrollTo({ top: 0 });
+      return;
+    }
     arrange.focus();
+    return;
+  }
+  const go = target?.closest<HTMLElement>('[data-pins-edit]');
+  if (go) {
+    const to = document.getElementById(go.dataset.pinsEdit ?? '');
+    const save = to?.querySelector<HTMLElement>('[data-shelf-arrange]');
+    if (!to || !save) return;
+    cameFrom = go;
+    setArranging(to, true);
+    save.focus({ preventScroll: true });
+    to.scrollIntoView({ block: 'start' });
     return;
   }
   const edit = target?.closest<HTMLElement>('[data-pin-edit]');
@@ -386,6 +419,10 @@ document.addEventListener('click', (event) => {
   if (open) placeTip(info.parentElement!);
   else info.parentElement!.classList.remove('is-tipped');
 });
+// An iPhone sends no click for a tap on plain text or empty space, so a touch there closes them too.
+document.addEventListener('pointerdown', (event) => {
+  if (!(event.target as HTMLElement | null)?.closest?.('.shelf__item')) closeInfos();
+});
 document.addEventListener('focusin', (event) => {
   const target = event.target as HTMLElement | null;
   if (target?.matches?.('.shelf__item > .appicon')) placeTip(target.parentElement!);
@@ -409,4 +446,6 @@ addEventListener('storage', (event) => {
   apply();
 });
 
+// "Edit" does nothing without this script, so it appears with it.
+for (const go of document.querySelectorAll<HTMLElement>('[data-pins-edit]')) go.hidden = false;
 apply();

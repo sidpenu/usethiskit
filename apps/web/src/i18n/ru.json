@@ -27,7 +27,6 @@
     "Pin {name} to the top of my tools": "Закрепить «{name}» вверху моих инструментов",
     "How it works": "Как это работает",
     "Safe for personal documents": "Безопасно для личных документов",
-    "Your files stay on your device: they are opened here and never uploaded. Free forever, with no account. Want proof? Switch on airplane mode and try it.": "Ваши файлы остаются на вашем устройстве: они открываются здесь и никуда не загружаются. Бесплатно навсегда, без регистрации. Нужны доказательства? Включите режим полёта и попробуйте.",
     "How can I be sure?": "Как в этом убедиться?",
     "Good to know": "Полезно знать",
     "Questions": "Вопросы",
@@ -79,7 +78,6 @@
     "Free forever · Nothing is uploaded": "Бесплатно навсегда · Ничего не загружается",
     "Free tools for your everyday files.": "Бесплатные инструменты для повседневных файлов.",
     "Your pinned tools": "Закреплённые инструменты",
-    "Most used tools": "Популярные инструменты",
     "Or drop a file here": "Или перетащите файл сюда",
     "Or start with a file": "Или начните с файла",
     "We'll show what you can do with it.": "Мы покажем, что с ним можно сделать.",
@@ -195,6 +193,9 @@
     "Free tools for everyday file jobs: merge, compress and edit PDFs, resize and clean up photos, and more. 100% secure and private: files never leave your device.": "Бесплатные инструменты для файлов: объединяйте, сжимайте и редактируйте PDF, меняйте размер фото и многое другое. 100% безопасно и приватно: файлы не покидают устройство.",
     "Every UseThisKit tool in one place: PDF, image and data tools that are secure and private. Your files never leave your device. No account.": "Все инструменты UseThisKit в одном месте: PDF, изображения и данные, безопасно и приватно. Файлы не покидают ваше устройство. Без регистрации.",
     "Your files never leave your device: every tool opens and changes them on your own phone or computer, and nothing is uploaded. That is what we test. Want proof? Switch on airplane mode and use any tool: it still works.": "Ваши файлы не покидают ваше устройство: каждый инструмент открывает и меняет их на вашем телефоне или компьютере, и ничего не загружается. Именно это мы проверяем. Нужно доказательство? Включите режим полёта и воспользуйтесь любым инструментом: он продолжит работать.",
-    "Everyone, everywhere, is welcome to use it free, and to pass it on to anyone who needs it.": "Пользуйтесь бесплатно, где бы вы ни были, и делитесь с теми, кому это нужно."
+    "Everyone, everywhere, is welcome to use it free, and to pass it on to anyone who needs it.": "Пользуйтесь бесплатно, где бы вы ни были, и делитесь с теми, кому это нужно.",
+    "Edit": "Изменить",
+    "Nothing is pinned.": "Ничего не закреплено.",
+    "Your files are never uploaded. Want proof? Switch on airplane mode and try it.": "Ваши файлы никуда не загружаются. Нужны доказательства? Включите режим полёта и попробуйте."
   }
 }

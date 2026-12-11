@@ -4,6 +4,7 @@
 // for the facts, content.md for the words. The tool itself opens first.
 import { gate, reportGate, translatedGate } from '../lib/gate';
 import { useLang } from '../i18n';
+import { defaultPins } from '../lib/default-pins';
 import { familyOf, toolByIdFor, type Tool } from '../lib/tools';
 import Base from '../layouts/Base.astro';
 import { site } from '../site';
@@ -26,6 +27,11 @@ reportGate();
 const indexable = m.status === 'ready' && verdict.indexable && (lang === 'en' || translatedGate(tool).indexable);
 const related = m.related.map((id) => toolByIdFor(lang, id)).filter((r): r is Tool => !!r && r.manifest.status === 'ready');
 const Body = tool.Body;
+// Written as it is for a new visitor. src/scripts/pins.ts puts a person's own choice in its place.
+const pinned = defaultPins.includes(tool.id);
+// The button's spoken name holds the word that is shown on it, so it changes with it.
+const pinName = t('Pin {name} to the top of my tools', { name: m.name });
+const pinnedName = `${t('Pinned')}: ${m.name}`;
 const url = new URL(tool.href, site.url).href;
 
 const jsonLd = [
@@ -86,14 +92,14 @@ const updated = c?.updated ? new Date(String(c.updated).slice(0, 10) + 'T00:00:0
     {/* The top of a tool page is kept short, so that on a phone the tool's own button is on the first screen:
         the name with its Pin, and two lines about the tool. The promise is under the tool's button, where people
         decide ("Stays on this device. Never uploaded. Free, no account."), and in full in the "Safe for personal
-        documents" card under the tool. */}
+        documents" line under the tool. */}
     <header class="a-tool__head">
       <span class="tile"><Icon name={tool.icon} weight="duotone" size={26} /></span>
       <div class="a-tool__title">
         <h1 class="h1">{m.heading}</h1>
-        <button class="pinbtn" type="button" data-pin={tool.id} data-pin-on={t('Pinned')} data-pin-off={t('Pin')} aria-pressed="false" aria-label={t('Pin {name} to the top of my tools', { name: m.name })}>
+        <button class="pinbtn" type="button" data-pin={tool.id} data-pin-on={t('Pinned')} data-pin-off={t('Pin')} aria-pressed={pinned ? 'true' : 'false'} data-pin-name-on={pinnedName} data-pin-name-off={pinName} aria-label={pinned ? pinnedName : pinName}>
           <Icon name="push-pin" weight="fill" size={15} />
-          <span data-pin-label>{t('Pin')}</span>
+          <span data-pin-label>{pinned ? t('Pinned') : t('Pin')}</span>
         </button>
         <button class="pinbtn fsbtn" type="button" data-full-enter aria-label={t('Full screen')}>
           <Icon name="corners-out" weight="bold" size={15} />
@@ -111,20 +117,22 @@ const updated = c?.updated ? new Date(String(c.updated).slice(0, 10) + 'T00:00:0
       c && (
         <section aria-labelledby="how-h">
           <h2 class="visually-hidden" id="how-h">{t('How it works')}</h2>
-          <ol class="stepcards">
+          {/* The steps are the page's own words, for people and for search engines (lib/gate.ts asks for three), so all
+              of their text is shown, with nothing folded away: set tightly it is shorter than a row of cards was. */}
+          <ol class="steplist">
             {c.steps.map((s) => (
-              <li class="card stepcard">
+              <li>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
               </li>
             ))}
-            <li class="card stepcard is-safe">
-              <span class="tile"><Icon name="shield-check" weight="duotone" size={24} /></span>
-              <h3>{t('Safe for personal documents')}</h3>
-              <p>{t('Your files stay on your device: they are opened here and never uploaded. Free forever, with no account. Want proof? Switch on airplane mode and try it.')}</p>
-              <a class="textlink" href={`${href('/privacy/')}#check`}>{t('How can I be sure?')}<Icon name="arrow-right" weight="bold" size={16} /></a>
-            </li>
           </ol>
+          <div class="safenote">
+            <Icon name="shield-check" weight="duotone" size={22} />
+            <h3>{t('Safe for personal documents')}</h3>
+            <p>{t('Your files are never uploaded. Want proof? Switch on airplane mode and try it.')}</p>
+            <a class="textlink" href={`${href('/privacy/')}#check`}>{t('How can I be sure?')}<Icon name="arrow-right" weight="bold" size={16} /></a>
+          </div>
         </section>
       )
     }

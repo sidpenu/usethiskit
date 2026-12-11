@@ -56,12 +56,6 @@ export const families: FamilyInfo[] = [
   },
 ];
 
-/**
- * The handful of tools shown as large buttons at the very top of the homepage, most used first.
- * These are the jobs ordinary visitors come for. Tools for specialists (JSON, CSV) are not among them.
- */
-export const popular = ['pdf-studio', 'merge-pdf', 'compress-pdf', 'edit-pdf', 'compress-image', 'resize-image'];
-
 /** The order tools appear in on the homepage and in lists. Tools not named here follow, by name. */
 export const toolOrder = ['pdf-studio', 'edit-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'json-formatter', 'csv-to-json'];
 

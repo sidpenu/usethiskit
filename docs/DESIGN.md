@@ -29,7 +29,8 @@ The audience is not technical.
 
 - **The first screen of a tool page on a phone shows the tool's start button** ([first-screen.spec.ts](../tests/e2e/first-screen.spec.ts)).
 - Order: breadcrumbs on one line; the icon, the name, a Pin and a Full screen button on one line; the description (two lines on a phone, all of it in the page as text); the tool; then how-to, good to know, questions, what was tested.
-- Under the tool's button, four promise tags: "Files stay on your device" (green, with the lock), "Never uploaded", "No account", "Free forever".
+- Under the tool's button, four promise tags: "100% secure and private" (green, with the lock), "Never uploaded", "No account", "Free forever".
+- **The how-to is a tight numbered list, with all of its text shown.** A phone has the steps under each other, a computer side by side. Nothing is folded behind a tap: the steps are the page's own words, the index gate asks for three, and set tightly they are short enough. Under them, one slim green note: "Safe for personal documents", the airplane-mode check, and "How can I be sure?".
 - The tool's box runs nearly edge to edge under 900 px wide (a 3 px coloured rim, 6 px from the window's edge); the page text keeps the page's margin.
 
 ## Results show the size
@@ -62,6 +63,8 @@ One shelf of tools everywhere (`/apps/`, `/tools/`, the homepage, the family pag
 - Every tool as an icon, in a box per kind of file, each box headed by a band in its colour.
 - Each icon's one-line description is real text, linked by `aria-describedby`. It shows in a bubble on pointing or keyboard focus, and from a small "i" on devices that cannot hover.
 - Pinned tools sit in their own box on top; a pinned tool shows only there. Tools are pinned by dragging, or with "Arrange" (pin, cross, move with a finger or the arrow keys) for phones and keyboards.
+- **PDF Studio and Image Studio are pinned until a person changes a pin** ([default-pins.ts](../apps/web/src/lib/default-pins.ts)). From then on their own list is kept as it is, even an empty one.
+- **The homepage shows the pinned tools small** (44 px tall) under the search, with "Edit" beside their title. Edit goes to the shelf on the same page and switches Arrange on; Save comes back. There is no second list of tools to tick there. [pins.spec.ts](../tests/e2e/pins.spec.ts) checks these.
 - A tool without a page in the visitor's language shows "In English" under its name.
 - A quick search above the shelf shows at most six tools as you type. What is typed is never stored or sent ([tool-search.spec.ts](../tests/e2e/tool-search.spec.ts)).
 

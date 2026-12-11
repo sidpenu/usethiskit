@@ -9,13 +9,17 @@
 //   hear it as the link's description.
 // - A pinned tool shows only in Pinned, so nothing appears twice. Pinning, unpinning and the order
 //   inside Pinned are kept on this device only (src/scripts/pins.ts, loaded on every page).
+// - The page is written with the two default pins in Pinned (lib/default-pins.ts), so nothing moves for a new
+//   visitor. The script puts a person's own pins in their place.
 // - A tool is pinned with the Pin button on its own page, with "Choose my tools", or by dragging it here
 //   with a mouse. "Arrange" works with a finger and the keyboard too, like the PDF page sorter: only while
 //   it is on, each icon has a pin on its corner to add it, a pinned one a cross to take it off, and a
 //   pinned icon itself is held and dragged to a new place, or moved with the arrow keys.
 import Icon from './Icon.astro';
+import ShelfItem from './ShelfItem.astro';
 import { useLang } from '../i18n';
-import { toolsInFor } from '../lib/tools';
+import { defaultPins } from '../lib/default-pins';
+import { toolsInFor, type Tool } from '../lib/tools';
 import { families as allFamilies, planned, type FamilyInfo } from '../site';
 
 interface Props {
@@ -37,6 +41,8 @@ const Heading = level === 2 ? 'h2' : 'h3';
 const groups = (Astro.props.families ?? allFamilies)
   .map((f) => ({ family: f, ready: toolsInFor(lang, f.id), coming: planned.filter((p) => p.family === f.id) }))
   .filter((g) => g.ready.length + g.coming.length > 0);
+const isPinned = (tool: Tool) => pinnable && defaultPins.includes(tool.id);
+const pinnedAtFirst = defaultPins.flatMap((pin) => groups.flatMap((g) => g.ready.map((tool, order) => ({ tool, order })).filter(({ tool }) => tool.id === pin)));
 // The words the script says, in this page's language.
 const words = {
   pinned: t('{tool} is pinned.'),
@@ -45,7 +51,7 @@ const words = {
 };
 ---
 
-<div class="shelf" data-shelf={pinnable ? '' : undefined} data-words={pinnable ? JSON.stringify(words) : undefined}>
+<div class="shelf" id={id} data-shelf={pinnable ? '' : undefined} data-words={pinnable ? JSON.stringify(words) : undefined}>
   {
     pinnable && (
       <section class="shelf__group shelf__group--pinned" data-shelf-pinned aria-labelledby={`${id}-pinned`}>
@@ -62,8 +68,10 @@ const words = {
             <span class="shelf__arrange-on"><Icon name="check" weight="bold" size={16} />{t('Save')}</span>
           </button>
         </div>
-        <ul class="shelf__grid" data-shelf-list="pinned" />
-        <p class="shelf__empty" data-shelf-empty>
+        <ul class="shelf__grid" data-shelf-list="pinned">
+          {pinnedAtFirst.map(({ tool, order }) => <ShelfItem lang={lang} tool={tool} order={order} pinnable id={id} />)}
+        </ul>
+        <p class="shelf__empty" data-shelf-empty hidden={pinnedAtFirst.length > 0}>
           <span class="for-pointer">{t('Drag a tool here to keep it at the top, or choose Arrange.')}</span>
           <span class="for-touch">{t('Choose Arrange to keep the tools you use most at the top.')}</span>
         </p>
@@ -92,33 +100,7 @@ const words = {
           )}
         </div>
         <ul class="shelf__grid" data-shelf-list={g.family.id}>
-          {g.ready.map((tool, order) => (
-            <li class="shelf__item" data-tool={tool.id} data-family={tool.manifest.family} data-order={order}>
-              <a class="appicon" href={tool.href} hreflang={tool.hasPage ? undefined : 'en'} aria-describedby={`${id}-tip-${tool.id}`}>
-                <span class:list={['tile tile-lg', { 'is-standout': tool.manifest.standout }]}>
-                  <Icon name={tool.icon} weight="duotone" size={28} />
-                </span>
-                <span class="appicon__name">{tool.manifest.name}</span>
-                {!tool.hasPage && <span class="chip chip-outline">{t('In English')}</span>}
-              </a>
-              <span class="appicon__tip" id={`${id}-tip-${tool.id}`} role="tooltip">
-                {tool.manifest.blurb}
-              </span>
-              {/* On a phone, where nothing can be pointed at, a small "i" on the icon's corner opens the same description. */}
-              <button class="appicon__info" type="button" aria-expanded="false" aria-controls={`${id}-tip-${tool.id}`} aria-label={t('What {tool} does', { tool: tool.manifest.name })}>
-                <Icon name="info" weight="bold" size={14} />
-              </button>
-              {pinnable && (
-                <>
-                  {/* Arrange only: a pin on the corner of each icon adds it to Pinned; on a pinned icon it is a cross that takes it off. */}
-                  <button class="appicon__badge" type="button" data-pin={tool.id} aria-pressed="false" aria-label={t('Pin {name} to the top of my tools', { name: tool.manifest.name })}>
-                    <Icon name="push-pin" weight="fill" size={14} class="pin-off" />
-                    <Icon name="x" weight="bold" size={14} class="pin-on" />
-                  </button>
-                </>
-              )}
-            </li>
-          ))}
+          {g.ready.map((tool, order) => !isPinned(tool) && <ShelfItem lang={lang} tool={tool} order={order} pinnable={pinnable} id={id} />)}
           {g.coming.map((p) => (
             <li class="shelf__item">
               <div class="appicon is-planned">

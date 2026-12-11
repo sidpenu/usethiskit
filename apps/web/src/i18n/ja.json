@@ -27,7 +27,6 @@
     "Pin {name} to the top of my tools": "{name}をツールの先頭にピン留め",
     "How it works": "使い方",
     "Safe for personal documents": "大切な書類にも安心",
-    "Your files stay on your device: they are opened here and never uploaded. Free forever, with no account. Want proof? Switch on airplane mode and try it.": "ファイルは端末の中だけで開き、アップロードしません。ずっと無料、登録も不要です。確かめたいときは、機内モードにして試してください。",
     "How can I be sure?": "本当に安全？",
     "Good to know": "知っておきたいこと",
     "Questions": "よくある質問",
@@ -79,7 +78,6 @@
     "Free forever · Nothing is uploaded": "ずっと無料 · アップロードなし",
     "Free tools for your everyday files.": "毎日のファイル作業に、無料のツールを。",
     "Your pinned tools": "ピン留めしたツール",
-    "Most used tools": "よく使われるツール",
     "Or drop a file here": "またはファイルをここにドロップ",
     "Or start with a file": "またはファイルから始める",
     "We'll show what you can do with it.": "できることをご案内します。",
@@ -195,6 +193,9 @@
     "Free tools for everyday file jobs: merge, compress and edit PDFs, resize and clean up photos, and more. 100% secure and private: files never leave your device.": "毎日のファイル作業のための無料ツール。PDF の結合・圧縮・編集、写真のサイズ変更など。100% 安全でプライベート。ファイルは端末から出ません。",
     "Every UseThisKit tool in one place: PDF, image and data tools that are secure and private. Your files never leave your device. No account.": "UseThisKit のツールがすべてここに。PDF、画像、データのツールは安全でプライベート。ファイルは端末から出ません。アカウント不要。",
     "Your files never leave your device: every tool opens and changes them on your own phone or computer, and nothing is uploaded. That is what we test. Want proof? Switch on airplane mode and use any tool: it still works.": "ファイルは端末から出ません。どのツールも、あなたのスマホやパソコンの中でファイルを開いて変更し、何もアップロードしません。これが私たちのテストしていることです。確かめたいときは、機内モードをオンにしてツールを使ってみてください。それでも動きます。",
-    "Everyone, everywhere, is welcome to use it free, and to pass it on to anyone who needs it.": "世界中のだれでも無料で使えます。必要な人にぜひ教えてあげてください。"
+    "Everyone, everywhere, is welcome to use it free, and to pass it on to anyone who needs it.": "世界中のだれでも無料で使えます。必要な人にぜひ教えてあげてください。",
+    "Edit": "編集",
+    "Nothing is pinned.": "ピン留めしたツールはありません。",
+    "Your files are never uploaded. Want proof? Switch on airplane mode and try it.": "ファイルはアップロードしません。確かめたいときは、機内モードにして試してください。"
   }
 }

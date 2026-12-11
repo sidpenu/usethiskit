@@ -1,0 +1,46 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// One tool on the shelf (ToolShelf.astro): its icon and name, its description, and the pin of Arrange.
+import Icon from './Icon.astro';
+import { useLang } from '../i18n';
+import { defaultPins } from '../lib/default-pins';
+import type { Tool } from '../lib/tools';
+
+interface Props {
+  lang: string;
+  tool: Tool;
+  /** The tool's place in the box of its own kind of file, to which it returns when it is unpinned. */
+  order: number;
+  pinnable: boolean;
+  /** The start of this shelf's ids. */
+  id: string;
+}
+const { lang, tool, order, pinnable, id } = Astro.props;
+const { t } = useLang(lang);
+---
+
+<li class="shelf__item" data-tool={tool.id} data-family={tool.manifest.family} data-order={order}>
+  <a class="appicon" href={tool.href} hreflang={tool.hasPage ? undefined : 'en'} aria-describedby={`${id}-tip-${tool.id}`}>
+    <span class:list={['tile tile-lg', { 'is-standout': tool.manifest.standout }]}>
+      <Icon name={tool.icon} weight="duotone" size={28} />
+    </span>
+    <span class="appicon__name">{tool.manifest.name}</span>
+    {!tool.hasPage && <span class="chip chip-outline">{t('In English')}</span>}
+  </a>
+  <span class="appicon__tip" id={`${id}-tip-${tool.id}`} role="tooltip">
+    {tool.manifest.blurb}
+  </span>
+  {/* On a phone, where nothing can be pointed at, a small "i" on the icon's corner opens the same description. */}
+  <button class="appicon__info" type="button" aria-expanded="false" aria-controls={`${id}-tip-${tool.id}`} aria-label={t('What {tool} does', { tool: tool.manifest.name })}>
+    <Icon name="info" weight="bold" size={14} />
+  </button>
+  {pinnable && (
+    <>
+      {/* Arrange only: a pin on the corner of each icon adds it to Pinned; on a pinned icon it is a cross that takes it off. */}
+      <button class="appicon__badge" type="button" data-pin={tool.id} aria-pressed={defaultPins.includes(tool.id) ? 'true' : 'false'} aria-label={t('Pin {name} to the top of my tools', { name: tool.manifest.name })}>
+        <Icon name="push-pin" weight="fill" size={14} class="pin-off" />
+        <Icon name="x" weight="bold" size={14} class="pin-on" />
+      </button>
+    </>
+  )}
+</li>

@@ -235,21 +235,23 @@ test.describe('Languages', () => {
 
   test('a tool pinned in Spanish is pinned in English too, and the other way round', async ({ page }) => {
     await page.goto('/es/merge-pdf/');
-    const pin = page.getByRole('button', { name: 'Fijar Unir PDF al principio de mis herramientas' });
+    const pin = page.locator('.a-tool__head [data-pin]');
+    await expect(pin).toHaveAccessibleName('Fijar Unir PDF al principio de mis herramientas');
     await pin.click();
     await expect(pin).toHaveAttribute('aria-pressed', 'true');
     await expect(pin).toContainText('Fijada');
+    await expect(pin).toHaveAccessibleName('Fijada: Unir PDF');
     await page.goto('/');
-    await expect(page.locator('.quick__item:visible')).toHaveText(['Merge PDF']);
+    await expect(page.locator('.quick__item:visible')).toHaveText(['PDF Studio', 'Image Studio', 'Merge PDF']);
     await page.goto('/blur-image/');
     await page.getByRole('button', { name: 'Pin Blur Image to the top of my tools' }).click();
     await page.goto('/es/');
     await expect(page.locator('.quick__title')).toHaveText('Tus herramientas fijadas');
-    await expect(page.locator('.quick__item:visible')).toHaveText(['Unir PDF', 'Difuminar imagen']);
-    await expect(page.locator('.quick__item:visible').first()).toHaveAttribute('href', '/es/merge-pdf/');
+    await expect(page.locator('.quick__item:visible')).toHaveText(['Estudio PDF', 'Estudio de imagen', 'Unir PDF', 'Difuminar imagen']);
+    await expect(page.locator('.quick__item:visible').nth(2)).toHaveAttribute('href', '/es/merge-pdf/');
     await page.goto('/hi/');
     await expect(page.locator('.quick__title')).toHaveText('आपके पिन किए टूल');
-    await expect(page.locator('.quick__item:visible').first()).toHaveAttribute('href', '/hi/merge-pdf/');
+    await expect(page.locator('.quick__item:visible').nth(2)).toHaveAttribute('href', '/hi/merge-pdf/');
   });
 
   test('the tool search finds tools by their name in the page language, and by the English word', async ({ page }) => {

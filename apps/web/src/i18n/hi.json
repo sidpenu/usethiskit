@@ -27,7 +27,6 @@
     "Pin {name} to the top of my tools": "{name} को मेरे टूल में सबसे ऊपर पिन करें",
     "How it works": "यह कैसे काम करता है",
     "Safe for personal documents": "निजी डॉक्यूमेंट के लिए सुरक्षित",
-    "Your files stay on your device: they are opened here and never uploaded. Free forever, with no account. Want proof? Switch on airplane mode and try it.": "आपकी फ़ाइलें आपके डिवाइस पर ही रहती हैं: वे यहीं खुलती हैं और कभी अपलोड नहीं होतीं। हमेशा मुफ़्त, बिना अकाउंट। सबूत चाहिए? एयरप्लेन मोड चालू करके आज़माएँ।",
     "How can I be sure?": "मुझे कैसे यक़ीन हो?",
     "Good to know": "जानने लायक़",
     "Questions": "सवाल",
@@ -79,7 +78,6 @@
     "Free forever · Nothing is uploaded": "हमेशा मुफ़्त · कुछ भी अपलोड नहीं होता",
     "Free tools for your everyday files.": "आपकी रोज़ की फ़ाइलों के लिए मुफ़्त टूल।",
     "Your pinned tools": "आपके पिन किए टूल",
-    "Most used tools": "सबसे ज़्यादा इस्तेमाल होने वाले टूल",
     "Or drop a file here": "या फ़ाइल यहाँ छोड़ें",
     "Or start with a file": "या किसी फ़ाइल से शुरू करें",
     "We'll show what you can do with it.": "हम दिखाएँगे कि आप उसके साथ क्या कर सकते हैं।",
@@ -195,6 +193,9 @@
     "Free tools for everyday file jobs: merge, compress and edit PDFs, resize and clean up photos, and more. 100% secure and private: files never leave your device.": "रोज़ के फ़ाइल कामों के लिए मुफ़्त टूल: PDF जोड़ें, छोटा करें और बदलें, फ़ोटो का आकार बदलें और भी बहुत कुछ। 100% सुरक्षित और निजी: फ़ाइलें आपके डिवाइस से बाहर नहीं जातीं।",
     "Every UseThisKit tool in one place: PDF, image and data tools that are secure and private. Your files never leave your device. No account.": "UseThisKit के सभी टूल एक जगह: PDF, इमेज और डेटा टूल, सुरक्षित और निजी। आपकी फ़ाइलें आपके डिवाइस से बाहर नहीं जातीं। कोई अकाउंट नहीं।",
     "Your files never leave your device: every tool opens and changes them on your own phone or computer, and nothing is uploaded. That is what we test. Want proof? Switch on airplane mode and use any tool: it still works.": "आपकी फ़ाइलें आपके डिवाइस से कभी बाहर नहीं जातीं: हर टूल उन्हें आपके अपने फ़ोन या कंप्यूटर पर ही खोलता और बदलता है, और कुछ भी अपलोड नहीं होता। हम यही जाँचते हैं। सबूत चाहिए? एयरप्लेन मोड चालू करें और कोई भी टूल इस्तेमाल करें: वह तब भी काम करता है।",
-    "Everyone, everywhere, is welcome to use it free, and to pass it on to anyone who needs it.": "हर कोई, कहीं से भी, इसे मुफ़्त में इस्तेमाल करे और जिसे ज़रूरत हो उसके साथ साझा करे।"
+    "Everyone, everywhere, is welcome to use it free, and to pass it on to anyone who needs it.": "हर कोई, कहीं से भी, इसे मुफ़्त में इस्तेमाल करे और जिसे ज़रूरत हो उसके साथ साझा करे।",
+    "Edit": "बदलें",
+    "Nothing is pinned.": "कुछ भी पिन नहीं है।",
+    "Your files are never uploaded. Want proof? Switch on airplane mode and try it.": "आपकी फ़ाइलें कभी अपलोड नहीं होतीं। सबूत चाहिए? एयरप्लेन मोड चालू करके आज़माएँ।"
   }
 }
