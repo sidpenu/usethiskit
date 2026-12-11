@@ -146,7 +146,7 @@ Everything the site knows about a tool comes from its folder.
 - [site.ts](../apps/web/src/site.ts) holds what is not about one tool: the families (PDF, Images, Data), the display order, planned tools, reserved addresses and `repoUrl`, the address every "Source code" link uses.
 - [lib/gate.ts](../apps/web/src/lib/gate.ts) is the index gate: a page with thin or copied text is built, but search engines are told to skip it ([SEARCH-GUIDE.md](SEARCH-GUIDE.md#the-index-gate)).
 - Family pages, the icon page `/apps/` (where an installed copy opens) and the sitemap are made from the same list.
-- **Pinned tools** come first on the homepage and on `/apps/`. The pins are kept in the browser's storage on the device ([pins.ts](../apps/web/src/scripts/pins.ts)); a tool frame cannot read them. A visitor who has never changed a pin has the two in [default-pins.ts](../apps/web/src/lib/default-pins.ts).
+- **Pinned tools** come first in the tool shelf on the homepage, `/tools/` and `/apps/`. The pins are kept in the browser's storage on the device ([pins.ts](../apps/web/src/scripts/pins.ts)); a tool frame cannot read them. A visitor who has never changed a pin has the two in [default-pins.ts](../apps/web/src/lib/default-pins.ts).
 
 ## How a build is made
 

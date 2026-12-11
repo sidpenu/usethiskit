@@ -51,7 +51,7 @@ const words = {
 };
 ---
 
-<div class="shelf" id={id} data-shelf={pinnable ? '' : undefined} data-words={pinnable ? JSON.stringify(words) : undefined}>
+<div class="shelf" data-shelf={pinnable ? '' : undefined} data-words={pinnable ? JSON.stringify(words) : undefined}>
   {
     pinnable && (
       <section class="shelf__group shelf__group--pinned" data-shelf-pinned aria-labelledby={`${id}-pinned`}>

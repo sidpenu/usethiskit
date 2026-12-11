@@ -25,6 +25,10 @@ The audience is not technical.
 - "100% secure and private" is the site's headline claim; every other claim needs a test behind it (`AGENTS.md`). Each tool's `tested:` line says what was really run.
 - Never show what does not work: no greyed-out buttons, no "coming soon".
 
+## The homepage
+
+**The first screen is for doing something.** It holds, in this order on a phone: the headline, the "100% secure and private" paragraph, the tool search, the file box, and "How can I be sure?". It has no pinned tools, no list of tools and no button that repeats the menu. The tools follow right under it in the shelf, pinned ones first. The search and the start of the file box are on a phone's first screen ([pins.spec.ts](../tests/e2e/pins.spec.ts)).
+
 ## A tool page
 
 - **The first screen of a tool page on a phone shows the tool's start button** ([first-screen.spec.ts](../tests/e2e/first-screen.spec.ts)).
@@ -64,7 +68,6 @@ One shelf of tools everywhere (`/apps/`, `/tools/`, the homepage, the family pag
 - Each icon's one-line description is real text, linked by `aria-describedby`. It shows in a bubble on pointing or keyboard focus, and from a small "i" on devices that cannot hover.
 - Pinned tools sit in their own box on top; a pinned tool shows only there. Tools are pinned by dragging, or with "Arrange" (pin, cross, move with a finger or the arrow keys) for phones and keyboards.
 - **PDF Studio and Image Studio are pinned until a person changes a pin** ([default-pins.ts](../apps/web/src/lib/default-pins.ts)). From then on their own list is kept as it is, even an empty one.
-- **The homepage shows the pinned tools small** (44 px tall) under the search, with "Edit" beside their title. Edit goes to the shelf on the same page and switches Arrange on; Save comes back. There is no second list of tools to tick there. [pins.spec.ts](../tests/e2e/pins.spec.ts) checks these.
 - A tool without a page in the visitor's language shows "In English" under its name.
 - A quick search above the shelf shows at most six tools as you type. What is typed is never stored or sent ([tool-search.spec.ts](../tests/e2e/tool-search.spec.ts)).
 

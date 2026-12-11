@@ -8,7 +8,6 @@ import ToolSearch from '../components/ToolSearch.astro';
 import ToolShelf from '../components/ToolShelf.astro';
 import Base from '../layouts/Base.astro';
 import { useLang } from '../i18n';
-import { defaultPins } from '../lib/default-pins';
 import { routingFor, toolsFor } from '../lib/tools';
 import { site } from '../site';
 
@@ -20,8 +19,6 @@ const { t, href } = useLang(lang);
 const tools = toolsFor(lang);
 // The kinds of file ordinary visitors bring. Formats for specialists (JSON, CSV) are left out here on purpose.
 const formats = [...new Set(tools.flatMap((tool) => tool.manifest.accepts.map((k) => k.label)))].filter((f) => ['PDF', 'JPG', 'PNG', 'WebP'].includes(f));
-// The tools pinned for everyone at first, then the rest. The rest stay hidden until the person pins one of them.
-const quick = [...defaultPins.map((id) => tools.find((tool) => tool.id === id)).filter((tool) => !!tool), ...tools.filter((tool) => !defaultPins.includes(tool.id))];
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url + href('/'), description: t(site.tagline), inLanguage: lang },
   { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: site.url + '/', logo: site.url + '/icon-512.png' },
@@ -46,6 +43,8 @@ const dropWords = {
   jsonLd={jsonLd}
   seals={tools.map((tool) => tool.seal)}
 >
+  {/* The first screen is for doing something: what this is, the search, the file box, and the proof. The tools,
+      pinned ones first, follow right under it, so nothing here repeats them or the menu (docs/DESIGN.md). */}
   <section class="a-hero wrap">
     <div class="a-hero__panel">
       <div class="a-hero__rings" aria-hidden="true"></div>
@@ -55,33 +54,6 @@ const dropWords = {
         <h1 class="display">{t('Free tools for your everyday files.')}</h1>
         <p class="lead">{t('100% secure and private. Use any of your personal files: they never leave your device. Works offline once it has loaded.')}</p>
         <ToolSearch lang={lang} />
-        {/* The pinned tools, small. "Edit" goes to the shelf further down this page and switches its Arrange on
-            (src/scripts/pins.ts), so there is one place to choose tools, not two. */}
-        <div class="quickbox">
-          <div class="quick__head">
-            <p class="quick__title" id="quick-title">{t('Your pinned tools')}</p>
-            <button class="quick__edit" type="button" id="quick-edit" aria-labelledby="quick-edit quick-title" data-pins-edit="home-shelf" hidden>
-              <Icon name="sliders-horizontal" weight="bold" size={14} />{t('Edit')}
-            </button>
-          </div>
-          <nav class="quick" aria-labelledby="quick-title" data-pinned-list>
-            {
-              quick.map((tool) => (
-                <a class="quick__item" href={tool.href} data-family={tool.manifest.family} data-tool={tool.id} hidden={!defaultPins.includes(tool.id)} lang={tool.hasPage ? undefined : 'en'}>
-                  <span class:list={['tile tile-sm', { 'is-standout': tool.manifest.standout }]}>
-                    <Icon name={tool.icon} weight="duotone" size={16} />
-                  </span>
-                  <span>{tool.manifest.name}</span>
-                </a>
-              ))
-            }
-            <p class="quick__none" data-pinned-none hidden>{t('Nothing is pinned.')}</p>
-            <a class="quick__all" href={href('/tools/')}>
-              {t('See all tools')}
-              <Icon name="arrow-right" weight="bold" size={14} />
-            </a>
-          </nav>
-        </div>
       </div>
 
       <div class="a-hero__stage">
@@ -119,17 +91,9 @@ const dropWords = {
       </div>
 
       <div class="a-hero__more">
-        <div class="a-hero__cta">
-          <a class="btn btn-primary btn-lg" href="#tools">{t('Browse tools')}<Icon name="arrow-right" weight="bold" size={18} /></a>
-          <a class="btn btn-quiet btn-lg" href={`${href('/privacy/')}#check`}>
-            <span class="btn__disc"><Icon name="shield-check" weight="fill" size={18} /></span>{t('How can I be sure?')}
-          </a>
-        </div>
-        <ul class="checks">
-          <li><Icon name="check" weight="bold" size={16} />{t('Files never leave your device')}</li>
-          <li><Icon name="check" weight="bold" size={16} />{t('No sign-up')}</li>
-          <li><Icon name="check" weight="bold" size={16} />{t('Free forever')}</li>
-        </ul>
+        <a class="btn btn-quiet btn-lg" href={`${href('/privacy/')}#check`}>
+          <span class="btn__disc"><Icon name="shield-check" weight="fill" size={18} /></span>{t('How can I be sure?')}
+        </a>
       </div>
     </div>
   </section>

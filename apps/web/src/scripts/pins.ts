@@ -10,10 +10,6 @@
 //
 // What this script looks for on a page:
 //   [data-pin="<tool id>"]        a button that pins or unpins one tool
-//   [data-pinned-list]            a list whose children carry data-tool="<tool id>": only the pinned ones are shown
-//       [data-pinned-none]           words in it that are shown only while nothing is pinned
-//   [data-pins-edit="<shelf id>"] a button that goes to a shelf on the same page and switches its Arrange on.
-//                                 Save there comes back to this button
 //   [data-pin-edit]               a button that opens the chooser
 //   [data-pin-panel]              the chooser, with one <input data-pin-check="<tool id>"> for each tool
 //   [data-shelf]                  the shelf of tools (components/ToolShelf.astro): a Pinned box, and a box per
@@ -94,23 +90,6 @@ function apply(): void {
     const name = on ? button.dataset.pinNameOn : button.dataset.pinNameOff;
     if (name) button.setAttribute('aria-label', name);
   }
-  for (const list of document.querySelectorAll<HTMLElement>('[data-pinned-list]')) {
-    const items = [...list.querySelectorAll<HTMLElement>('[data-tool]')];
-    // Only tools that still exist count. A pin for a tool that was removed is ignored.
-    const known = pins.filter((id) => items.some((el) => el.dataset.tool === id));
-    for (const el of items) {
-      const pinned = known.includes(el.dataset.tool ?? '');
-      el.classList.toggle('is-pinned', pinned);
-      el.hidden = !pinned;
-    }
-    // Pinned tools come first, in the order they were pinned. The others keep their own order after them.
-    const first = known.map((id) => items.find((el) => el.dataset.tool === id)!).filter(Boolean);
-    const anchor = items[0];
-    if (first.length && anchor) for (const el of first.reverse()) list.insertBefore(el, list.querySelector('[data-tool]'));
-    list.dataset.pinnedCount = String(known.length);
-    const none = list.querySelector<HTMLElement>('[data-pinned-none]');
-    if (none) none.hidden = known.length > 0;
-  }
   for (const shelf of document.querySelectorAll<HTMLElement>('[data-shelf]')) arrangeShelf(shelf);
   for (const box of document.querySelectorAll<HTMLInputElement>('input[data-pin-check]')) box.checked = pins.includes(box.dataset.pinCheck ?? '');
 }
@@ -153,15 +132,6 @@ function say(shelf: HTMLElement | null, key: 'pinned' | 'unpinned' | 'moved', id
   status.textContent = (words[key] ?? '').replace('{tool}', name).replace('{n}', String(pins.indexOf(id) + 1));
 }
 
-/** Switches Arrange on a shelf. The button's name says what it does next: "Arrange", or "Save" while arranging. */
-function setArranging(shelf: HTMLElement, on: boolean): void {
-  shelf.classList.toggle('is-arranging', on);
-  arrangeShelf(shelf);
-}
-
-/** The "Edit" button that opened Arrange, if one did. */
-let cameFrom: HTMLElement | null = null;
-
 document.addEventListener('click', (event) => {
   const target = event.target as HTMLElement | null;
   const shelf = target?.closest<HTMLElement>('[data-shelf]') ?? null;
@@ -174,27 +144,10 @@ document.addEventListener('click', (event) => {
   const arrange = target?.closest<HTMLElement>('[data-shelf-arrange]');
   if (arrange && shelf) {
     const on = !shelf.classList.contains('is-arranging');
-    setArranging(shelf, on);
-    if (!on && cameFrom) {
-      // Back to "Edit", where the person sees the tools they just chose.
-      const back = cameFrom;
-      cameFrom = null;
-      back.focus({ preventScroll: true });
-      scrollTo({ top: 0 });
-      return;
-    }
+    shelf.classList.toggle('is-arranging', on);
+    // The button's name says what it does next: "Arrange", or "Save" while arranging.
+    arrangeShelf(shelf);
     arrange.focus();
-    return;
-  }
-  const go = target?.closest<HTMLElement>('[data-pins-edit]');
-  if (go) {
-    const to = document.getElementById(go.dataset.pinsEdit ?? '');
-    const save = to?.querySelector<HTMLElement>('[data-shelf-arrange]');
-    if (!to || !save) return;
-    cameFrom = go;
-    setArranging(to, true);
-    save.focus({ preventScroll: true });
-    to.scrollIntoView({ block: 'start' });
     return;
   }
   const edit = target?.closest<HTMLElement>('[data-pin-edit]');
@@ -446,6 +399,4 @@ addEventListener('storage', (event) => {
   apply();
 });
 
-// "Edit" does nothing without this script, so it appears with it.
-for (const go of document.querySelectorAll<HTMLElement>('[data-pins-edit]')) go.hidden = false;
 apply();

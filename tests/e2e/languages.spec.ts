@@ -242,16 +242,18 @@ test.describe('Languages', () => {
     await expect(pin).toContainText('Fijada');
     await expect(pin).toHaveAccessibleName('Fijada: Unir PDF');
     await page.goto('/');
-    await expect(page.locator('.quick__item:visible')).toHaveText(['PDF Studio', 'Image Studio', 'Merge PDF']);
+    const names = page.locator('[data-shelf-list="pinned"] .appicon__name');
+    const links = page.locator('[data-shelf-list="pinned"] .appicon');
+    await expect(names).toHaveText(['PDF Studio', 'Image Studio', 'Merge PDF']);
     await page.goto('/blur-image/');
     await page.getByRole('button', { name: 'Pin Blur Image to the top of my tools' }).click();
     await page.goto('/es/');
-    await expect(page.locator('.quick__title')).toHaveText('Tus herramientas fijadas');
-    await expect(page.locator('.quick__item:visible')).toHaveText(['Estudio PDF', 'Estudio de imagen', 'Unir PDF', 'Difuminar imagen']);
-    await expect(page.locator('.quick__item:visible').nth(2)).toHaveAttribute('href', '/es/merge-pdf/');
+    await expect(page.locator('#home-shelf-pinned')).toHaveText('Herramientas fijadas');
+    await expect(names).toHaveText(['Estudio PDF', 'Estudio de imagen', 'Unir PDF', 'Difuminar imagen']);
+    await expect(links.nth(2)).toHaveAttribute('href', '/es/merge-pdf/');
     await page.goto('/hi/');
-    await expect(page.locator('.quick__title')).toHaveText('आपके पिन किए टूल');
-    await expect(page.locator('.quick__item:visible').nth(2)).toHaveAttribute('href', '/hi/merge-pdf/');
+    await expect(page.locator('#home-shelf-pinned')).toHaveText('पिन किए गए टूल');
+    await expect(links.nth(2)).toHaveAttribute('href', '/hi/merge-pdf/');
   });
 
   test('the tool search finds tools by their name in the page language, and by the English word', async ({ page }) => {

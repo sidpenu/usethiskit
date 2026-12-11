@@ -74,16 +74,7 @@ const shots = [
   },
   { name: 'tools', full: true, run: async (page) => page.goto('/tools/') },
   { name: 'apps', run: async (page) => page.goto('/apps/') },
-  {
-    // The homepage of someone who pinned three tools, and the page the installed site opens on for them.
-    name: 'home-pinned',
-    run: async (page) => {
-      await page.goto('/');
-      await page.evaluate(() => localStorage.setItem('usethiskit-pins', JSON.stringify(['compress-pdf', 'edit-pdf', 'blur-image'])));
-      await page.reload();
-      await page.locator('.quick__title').waitFor();
-    },
-  },
+  // The page the installed site opens on, for someone who pinned three tools.
   {
     name: 'apps-pinned',
     run: async (page) => {

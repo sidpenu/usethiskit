@@ -477,10 +477,6 @@ a.toolrow:hover { background: var(--bg-soft); }
 .crumbs a:hover { color: var(--ink); text-decoration: underline; }
 .crumbs [aria-current] { color: var(--ink); font-weight: 600; }
 
-.checks { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); font-size: var(--fs-14); font-weight: 600; color: var(--ink); }
-.checks li { display: inline-flex; align-items: center; gap: 0.375rem; }
-.checks .icon { color: var(--ok); }
-
 .sectionhead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-8); }
 .sectionhead p { margin-top: var(--s-2); color: var(--ink-3); max-width: var(--measure-short); }
 .textlink { display: inline-flex; align-items: center; gap: 0.375rem; min-height: var(--tap); color: var(--ink); font-weight: 600; font-size: var(--fs-15); text-decoration: none; }

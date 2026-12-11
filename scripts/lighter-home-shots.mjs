@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Screenshots of the homepage's pinned tools and of the how-to under a tool (docs/DESIGN.md), at desktop, iPhone and
+// Screenshots of the homepage's first screen and its tools, and of the how-to under a tool (docs/DESIGN.md), at desktop, iPhone and
 // Android screen sizes, and their heights in pixels.
 //
 //   pnpm build && node scripts/lighter-home-shots.mjs <before|after> [a built site, when not apps/web/dist]
@@ -37,10 +37,10 @@ try {
     await shot('home');
     console.log(`${when} ${size.name}: the top part of the homepage ${await height('.a-hero')} px`);
     if (when === 'after') {
-      // "Edit" opens the shelf further down the page, with Arrange on.
-      await page.locator('[data-pins-edit]').click();
-      await page.waitForTimeout(1200);
-      await shot('home-edit');
+      // The tools follow the first screen, pinned ones first.
+      await page.locator('#tools').evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - 88, behavior: 'instant' }));
+      await page.waitForTimeout(400);
+      await shot('home-tools');
     }
     for (const lang of ['', 'ru/']) {
       await page.goto(`${origin}/${lang}compress-pdf/`);
