@@ -217,6 +217,12 @@ test.describe('accessibility checks', () => {
       await chooseFiles(frame, ['scan.pdf']);
       await expect(frame.locator('.smallresult .sizeline__saved')).toContainText('% smaller');
     }],
+    ['Compress PDF with several PDFs, one of them locked', 'compress-pdf', async (frame) => {
+      await chooseFiles(frame, ['scan.pdf', 'long.pdf', 'locked.pdf']);
+      await expect(frame.locator('.manyrow')).toHaveCount(3);
+      await expect(frame.locator('.manytotal .sizeline__saved')).toContainText('% smaller', { timeout: 60_000 });
+      await expect(frame.getByLabel('Password for locked.pdf')).toBeVisible();
+    }],
     ['CSV to JSON with a table converted', 'csv-to-json', async (frame) => {
       await frame.getByRole('button', { name: 'Example' }).click();
       await expect(frame.locator('#csv-status')).toContainText('2 rows');

@@ -130,10 +130,11 @@ export const api = {
   /** Adds text, pictures and white boxes to pages. See `addToPages` in index.ts. */
   edit: guard((args: { id: string; items: EditItem[] }, ctx: WorkContext) => addToPages(args.id, args.items, (f) => ctx.progress(f, t('Adding to the pages…')))),
   /** A smaller copy. See `compress` in index.ts. */
-  compress: guard((args: { id: string; level: CompressLevel }, ctx: WorkContext) => {
+  compress: guard((args: { id: string; level: CompressLevel; preview?: boolean }, ctx: WorkContext) => {
     const out = compress(args.id, args.level, (f) => ctx.progress(f, t('Compressing…')));
     // The copy stays open under its own name, so that its pages can be shown before it is downloaded.
-    openPdf(`${args.id}:smaller`, out.bytes);
+    // Several files at once show no preview, so they leave it out and the engine holds less (preview: false).
+    if (args.preview !== false) openPdf(`${args.id}:smaller`, out.bytes);
     return out;
   }),
   /** Only how large the copy would be at this setting, without handing the copy over. For estimates. */

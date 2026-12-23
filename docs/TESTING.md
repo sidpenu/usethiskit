@@ -37,6 +37,8 @@ The Firefox tests use a Firefox **installed on the computer**, not Playwright's 
 
 Screenshots of the languages: `pnpm build`, `node tests/make-fixtures.mjs`, then `node scripts/language-screenshots.mjs`. They go to `docs/design/screens/<size>/lang-*.png`.
 
+Time and memory of Compress PDF with ten PDFs at once, at phone screen sizes: `pnpm build:test`, then `node tests/measure-compress-many.mjs` (add `one` for a single PDF, to compare). Memory is read in Chromium on Windows only. Measured on 23 December 2026 on the maintainer's computer: ten made-up PDFs of 2.6 MB each took 27 s (Chromium, Android size) and 22 s (WebKit, iPhone size); the browser peaked at 720 MB, against 699 MB for one of them alone.
+
 **Port 4180 in use.** If another checkout already serves its own build there, the tests use that server and test the wrong site. On 8 December 2026 that produced 85 false failures (every language page a 404). Set `USETHISKIT_TEST_PORT` first, as described below.
 - [first-screen.spec.ts](../tests/e2e/first-screen.spec.ts): on the phone targets, each tool's start button is on the first screen.
 - [pins.spec.ts](../tests/e2e/pins.spec.ts): pinned tools and the icon page.

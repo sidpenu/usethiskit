@@ -1,14 +1,15 @@
 ---
-source: 6a3bdb19e842
-updated: 2026-12-08
+source: e1c0b7e946ac
+updated: 2026-12-23
 steps:
   - title: Choisissez un PDF
-    text: Ouvrez le document. Sur un ordinateur, vous pouvez le déposer sur la page.
+    text: Ouvrez le document. Sur un ordinateur, vous pouvez le déposer sur la page. Pour en traiter plusieurs à la fois, choisissez-les ou déposez-les ensemble, ou appuyez sur Ajouter des PDF.
   - title: Choisissez à quel point le réduire
     text: Faites glisser de la meilleure qualité vers le fichier le plus léger. Pendant que vous glissez, vous voyez une estimation de la nouvelle taille. Quand vous relâchez, la copie est faite et sa taille exacte et le gain sont affichés.
   - title: Enregistrez la copie plus légère
     text: Regardez l’aperçu des pages compressées, et comparez avec l’original si vous voulez. Quand cela vous convient, téléchargez ou partagez la copie. Votre PDF d’origine ne change pas.
 goodToKnow:
+  - Plusieurs PDF peuvent être allégés à la fois. Un seul curseur les règle tous, chaque fichier affiche sa nouvelle taille, et Tout télécharger les enregistre dans un ZIP. Un PDF qui ne deviendrait pas au moins 2 % plus léger n’est pas mis dans le ZIP, et sa ligne vous dit de garder l’original.
   - Avant le téléchargement, un aperçu montre chaque page telle qu’elle est dans la copie compressée. Un appui passe à l’original, pour comparer.
   - Le texte et les dessins restent exactement aussi nets à chaque réglage. Seules les images peuvent perdre en qualité.
   - Tout à gauche, le curseur garde chaque image telle quelle. Rien n’y est perdu. Le dessin des pages est quand même réécrit de façon plus compacte, ce qui peut beaucoup alléger les fichiers de certains logiciels de mise en page et d’impression.
@@ -34,7 +35,7 @@ questions:
     a: Oui. Sous la taille, l’outil montre les pages de la copie compressée. Appuyez sur Original pour voir la même page avant compression, et passez d’une page à l’autre avec Suivante et Précédente.
   - q: Puis-je annuler ?
     a: Votre fichier d’origine ne change pas, alors gardez-le. Une image réduite dans la copie ne peut pas redevenir nette à partir de la copie.
-tested: Vérifié avec des PDF de test inventés, et avec un document réel, seulement ses tailles. Sur les fichiers inventés, une grande photo dessinée en petit a été enregistrée avec les points par pouce que demande le curseur, une photo dessinée deux fois a gardé les points de sa plus grande utilisation, une image avec des parties transparentes a été réduite avec son masque et restait alignée, de minuscules images ont été réenregistrées sans perte, une police entièrement intégrée a été réduite avec chaque page dessinée exactement pareil, un fichier avec un formulaire a gardé sa police entière, les scans en noir et blanc ont été laissés tels quels, et les notes, liens, contenus de formulaires et signets ont été conservés. Le document réel, 8 pages de 2,23 Mo dessinées surtout avec des formes, est sorti 23 % plus petit tout à gauche et 34 % tout à droite, et a passé la vérification chaque fois. Pas testé avec des scans de vrais scanners ou téléphones, ni avec beaucoup d’autres fichiers réels, donc les tailles obtenues seront différentes.
+tested: Vérifié avec des PDF de test inventés, et avec un document réel, seulement ses tailles. Sur les fichiers inventés, une grande photo dessinée en petit a été enregistrée avec les points par pouce que demande le curseur, une photo dessinée deux fois a gardé les points de sa plus grande utilisation, une image avec des parties transparentes a été réduite avec son masque et restait alignée, de minuscules images ont été réenregistrées sans perte, une police entièrement intégrée a été réduite avec chaque page dessinée exactement pareil, un fichier avec un formulaire a gardé sa police entière, les scans en noir et blanc ont été laissés tels quels, et les notes, liens, contenus de formulaires et signets ont été conservés. Le document réel, 8 pages de 2,23 Mo dessinées surtout avec des formes, est sorti 23 % plus petit tout à gauche et 34 % tout à droite, et a passé la vérification chaque fois. Pas testé avec des scans de vrais scanners ou téléphones, ni avec beaucoup d’autres fichiers réels, donc les tailles obtenues seront différentes. Plusieurs à la fois a été vérifié dans le navigateur avec deux à quatre PDF inventés (une ligne pour chacun, ajout et retrait, un PDF verrouillé ouvert dans sa ligne, un endommagé et un vide refusés dans leur propre ligne, un qui ne peut pas être allégé laissé hors du ZIP, et le ZIP contenant les bons fichiers), et avec dix PDF inventés de 2,6 Mo chacun à des tailles d’écran de téléphone sur un ordinateur, traités l’un après l’autre en 22 à 27 secondes. Pas essayé sur un vrai téléphone.
 ---
 
 ## Pourquoi les PDF sont lourds

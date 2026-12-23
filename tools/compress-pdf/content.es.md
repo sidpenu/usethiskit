@@ -1,14 +1,15 @@
 ---
-source: 6a3bdb19e842
-updated: 2026-12-08
+source: e1c0b7e946ac
+updated: 2026-12-23
 steps:
   - title: Elige un PDF
-    text: Abre el documento. En un ordenador puedes soltarlo sobre la página.
+    text: Abre el documento. En un ordenador puedes soltarlo sobre la página. Para hacer varios a la vez, elígelos o suéltalos juntos, o pulsa Añadir más PDF.
   - title: Elige cuánto reducirlo
     text: Desliza desde la mejor calidad hacia el archivo más pequeño. Mientras deslizas ves una estimación del nuevo tamaño. Al soltar, se hace la copia y se muestran su tamaño exacto y el ahorro.
   - title: Guarda la copia más pequeña
     text: Mira la vista previa de las páginas comprimidas y compárala con el original si quieres. Cuando te convenza, descarga o comparte la copia. Tu PDF original no cambia.
 goodToKnow:
+  - Puedes reducir varios PDF a la vez. Un solo control los ajusta todos, cada archivo muestra su nuevo tamaño y Descargar todo los guarda en un ZIP. Un PDF que no se reduciría al menos un 2% no entra en el ZIP, y su fila te dice que te quedes con el original.
   - Antes de descargar, una vista previa muestra cada página tal como queda en la copia comprimida. Un toque cambia al original para comparar.
   - El texto y los dibujos quedan igual de nítidos en todos los ajustes. Solo las imágenes pueden perder calidad.
   - El extremo izquierdo del control deja todas las imágenes como están. Ahí no se pierde nada. Aun así reescribe el dibujo de las páginas de forma más compacta, lo que puede ahorrar mucho en archivos de algunos programas de diseño e impresión.
@@ -34,7 +35,7 @@ questions:
     a: Sí. Debajo del tamaño, la herramienta muestra las páginas de la copia comprimida. Pulsa Original para ver la misma página antes de comprimir, y pasa las páginas con Siguiente y Anterior.
   - q: ¿Se puede deshacer?
     a: Tu archivo original no cambia, así que guárdalo. Una imagen que se redujo en la copia no puede volver a ser nítida a partir de la copia.
-tested: Comprobado con PDF de prueba inventados y con un documento real, solo sus tamaños. Con los archivos inventados, una foto grande dibujada pequeña se guardó con los puntos por pulgada que pide el control, una foto dibujada dos veces conservó los puntos que necesita su uso más grande, una imagen con partes transparentes se redujo con su máscara y siguió encajando, las imágenes diminutas se volvieron a guardar sin pérdida, una fuente incrustada entera se recortó con cada página dibujada exactamente igual, un archivo con formulario conservó su fuente entera, los escaneos en blanco y negro se dejaron como estaban, y se conservaron las notas, los enlaces, el contenido de los formularios y los marcadores. El documento real, de 8 páginas y 2,23 MB dibujado casi todo con formas, quedó un 23 % más pequeño en el extremo izquierdo y un 34 % en el derecho, y pasó la comprobación cada vez. No probado con escaneos de escáneres o móviles reales ni con muchos otros archivos reales, así que los tamaños que obtengas serán distintos.
+tested: Comprobado con PDF de prueba inventados y con un documento real, solo sus tamaños. Con los archivos inventados, una foto grande dibujada pequeña se guardó con los puntos por pulgada que pide el control, una foto dibujada dos veces conservó los puntos que necesita su uso más grande, una imagen con partes transparentes se redujo con su máscara y siguió encajando, las imágenes diminutas se volvieron a guardar sin pérdida, una fuente incrustada entera se recortó con cada página dibujada exactamente igual, un archivo con formulario conservó su fuente entera, los escaneos en blanco y negro se dejaron como estaban, y se conservaron las notas, los enlaces, el contenido de los formularios y los marcadores. El documento real, de 8 páginas y 2,23 MB dibujado casi todo con formas, quedó un 23 % más pequeño en el extremo izquierdo y un 34 % en el derecho, y pasó la comprobación cada vez. No probado con escaneos de escáneres o móviles reales ni con muchos otros archivos reales, así que los tamaños que obtengas serán distintos. Varios a la vez se comprobó en el navegador con dos a cuatro PDF inventados (una fila para cada uno, añadir y quitar, uno con contraseña abierto en su fila, uno dañado y uno vacío rechazados en su propia fila, uno que no se reduce fuera del ZIP, y el ZIP con los archivos correctos), y con diez PDF inventados de 2,6 MB cada uno con tamaños de pantalla de móvil en un ordenador, hechos uno tras otro en 22 a 27 segundos. No se probó en un móvil real.
 ---
 
 ## Por qué pesan tanto los PDF

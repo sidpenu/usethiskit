@@ -35,3 +35,30 @@
 .smallnothing[hidden] { display: none; }
 .smallnothing__title { color: var(--ink); font-size: var(--fs-17, 1.0625rem); font-weight: 700; }
 .smallresult[hidden], .smallslider[hidden] { display: none; }
+
+/* Several PDFs at once (batch.ts): the total, the slider, and a row per file, as in Compress Image. */
+.manyform[hidden] { display: none; }
+/* The total, as the one-file screen shows its size. */
+.manytotal { display: grid; gap: var(--s-1); padding: var(--s-3) var(--s-4); border-radius: 1rem; background: var(--bg-soft); }
+.manytotal__note { color: var(--ink-2); font-size: var(--fs-14); }
+.manytotal__note[hidden], .manynotes:empty { display: none; }
+.manynotes { display: grid; gap: var(--s-2); }
+.manylist { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.manyrow { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2) var(--s-3); padding: var(--s-3); border: 1px solid var(--line); border-radius: calc(var(--r-card) - 8px); background: var(--surface); }
+.manyrow__icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: var(--fam-soft, var(--bg-soft)); color: var(--fam-ink, var(--ink-3)); }
+.manyrow__body { display: grid; gap: 0.125rem; min-width: 0; }
+.manyrow__name { display: flex; align-items: baseline; gap: var(--s-2); min-width: 0; color: var(--ink); font-size: var(--fs-15); font-weight: 700; }
+.manyrow__file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.manyrow__name small { flex: none; color: var(--ink-3); font-size: var(--fs-13); font-weight: 500; }
+.manyrow__meta { color: var(--ink-2); font-size: var(--fs-14); line-height: 1.35; }
+.manyrow__problem { color: var(--bad); font-size: var(--fs-14); font-weight: 600; }
+/* On a phone the buttons have a line of their own, under the name, so nothing is squeezed. */
+.manyrow__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); grid-column: 1 / -1; }
+.manyrow__actions .iconbtn { margin-left: auto; }
+.manyrow__unlock .pwrow__input { flex: 1 1 9rem; min-width: 0; }
+.manyrow.is-short { grid-template-columns: auto minmax(0, 1fr) auto; }
+.manyrow.is-short .manyrow__actions { grid-column: auto; }
+@media (min-width: 46rem) {
+  .manyrow { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .manyrow__actions { grid-column: auto; }
+}

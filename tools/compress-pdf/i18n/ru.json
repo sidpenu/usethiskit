@@ -27,6 +27,12 @@
     "Its size is mostly parts other than its pages, such as attached files.": "Его размер в основном занимают части помимо страниц, например вложенные файлы.",
     "This PDF cannot be made noticeably smaller.": "Этот PDF нельзя заметно уменьшить.",
     "Even the strongest setting saves less than 2%.": "Даже самая сильная настройка экономит меньше 2 %.",
-    "Keep your original. It is already about as small as it can be.": "Оставьте оригинал. Он уже почти настолько мал, насколько возможно."
+    "Keep your original. It is already about as small as it can be.": "Оставьте оригинал. Он уже почти настолько мал, насколько возможно.",
+    "Your PDFs": "Ваши PDF",
+    "Add more PDFs": "Добавить ещё PDF",
+    "The tool could not load its engine. Check your connection and reload the page.": "Инструмент не смог загрузить свой модуль. Проверьте подключение и обновите страницу.",
+    "Already about as small as it can be. Keep your original.": "Файл уже почти так мал, как только возможно. Оставьте оригинал.",
+    "None of these PDFs got smaller at this setting. Move the slider to the right, or keep your originals.": "Ни один из этих PDF не стал меньше при этой настройке. Сдвиньте ползунок вправо или оставьте оригиналы.",
+    "A PDF that does not get smaller is left out of the ZIP. Keep your original of it.": "PDF, который не стал меньше, не попадает в ZIP. Оставьте его оригинал."
   }
 }

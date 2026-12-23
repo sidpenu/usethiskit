@@ -27,6 +27,12 @@
     "Its size is mostly parts other than its pages, such as attached files.": "サイズの大半は、添付ファイルなどページ以外の部分です。",
     "This PDF cannot be made noticeably smaller.": "このPDFはこれ以上目立って小さくできません。",
     "Even the strongest setting saves less than 2%.": "最も強い設定でも、減るのは2%未満です。",
-    "Keep your original. It is already about as small as it can be.": "元のファイルをそのままお使いください。すでにほぼ最小のサイズです。"
+    "Keep your original. It is already about as small as it can be.": "元のファイルをそのままお使いください。すでにほぼ最小のサイズです。",
+    "Your PDFs": "あなたの PDF",
+    "Add more PDFs": "PDF を追加",
+    "The tool could not load its engine. Check your connection and reload the page.": "ツールのエンジンを読み込めませんでした。接続を確認して、ページを読み込み直してください。",
+    "Already about as small as it can be. Keep your original.": "すでにほぼ最小のサイズです。元のファイルをお使いください。",
+    "None of these PDFs got smaller at this setting. Move the slider to the right, or keep your originals.": "この設定では、どの PDF も小さくなりませんでした。スライダーを右に動かすか、元のファイルをお使いください。",
+    "A PDF that does not get smaller is left out of the ZIP. Keep your original of it.": "小さくならなかった PDF は ZIP に入れません。元のファイルをお使いください。"
   }
 }

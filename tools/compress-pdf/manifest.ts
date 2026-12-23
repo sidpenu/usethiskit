@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { defineTool, PDF } from '@usethiskit/tool-sdk/manifest';
+import { defineTool, PDF, ZIP } from '@usethiskit/tool-sdk/manifest';
 
 export default defineTool({
   id: 'compress-pdf',
@@ -12,7 +12,7 @@ export default defineTool({
   heading: 'Compress PDF',
   lead: 'Make a PDF small enough to email or upload. You choose how much its pictures are shrunk, and the text stays as sharp as it was. Your PDF never leaves this device.',
   accepts: [PDF],
-  produces: [PDF],
+  produces: [PDF, ZIP],
   needs: { wasm: true, assets: [{ name: 'mupdf', package: 'mupdf', file: 'dist/mupdf-wasm.wasm' }] },
   status: 'ready',
   related: ['pdf-studio', 'split-pdf', 'pdf-to-jpg', 'merge-pdf'],

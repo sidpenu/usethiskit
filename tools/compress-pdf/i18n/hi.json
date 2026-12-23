@@ -27,6 +27,12 @@
     "Its size is mostly parts other than its pages, such as attached files.": "इसका आकार ज़्यादातर पेजों के अलावा दूसरे हिस्सों से है, जैसे जुड़ी हुई फ़ाइलें।",
     "This PDF cannot be made noticeably smaller.": "इस PDF को खास छोटा नहीं किया जा सकता।",
     "Even the strongest setting saves less than 2%.": "सबसे तेज़ सेटिंग भी 2% से कम बचाती है।",
-    "Keep your original. It is already about as small as it can be.": "अपनी मूल फ़ाइल रखें। वह पहले से ही लगभग जितनी छोटी हो सकती है उतनी है।"
+    "Keep your original. It is already about as small as it can be.": "अपनी मूल फ़ाइल रखें। वह पहले से ही लगभग जितनी छोटी हो सकती है उतनी है।",
+    "Your PDFs": "आपकी PDF",
+    "Add more PDFs": "और PDF जोड़ें",
+    "The tool could not load its engine. Check your connection and reload the page.": "टूल अपना इंजन लोड नहीं कर सका। अपना कनेक्शन जाँचें और पेज दोबारा लोड करें।",
+    "Already about as small as it can be. Keep your original.": "यह पहले से ही लगभग जितनी छोटी हो सकती है, उतनी है। अपनी मूल फ़ाइल रखें।",
+    "None of these PDFs got smaller at this setting. Move the slider to the right, or keep your originals.": "इस सेटिंग पर इनमें से कोई भी PDF छोटी नहीं हुई। स्लाइडर को दाईं ओर ले जाएँ, या अपनी मूल फ़ाइलें रखें।",
+    "A PDF that does not get smaller is left out of the ZIP. Keep your original of it.": "जो PDF छोटी नहीं होती, वह ZIP में नहीं जाती। उसकी मूल फ़ाइल रखें।"
   }
 }

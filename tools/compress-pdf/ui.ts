@@ -5,14 +5,18 @@
 // the size shown is an estimate, read off sizes measured earlier at a few points. When it is let
 // go, the real copy is made for exactly that point, and the estimate is replaced by its real size.
 // The PDF work happens in the worker (the shared PDF engine).
+//
+// Two PDFs or more, chosen or dropped together or added with "Add more PDFs", go to a list with the
+// same slider (batch.ts). One PDF keeps this screen.
 
 import type { FrameContext } from '@usethiskit/tool-sdk/frame';
-import { acceptDrops, button, cleanFileName, dropZone, h, icon, messageOf, notice, plural, sizeLine } from '@usethiskit/tool-sdk/ui';
+import { acceptDrops, button, cleanFileName, dropZone, fileInput, h, icon, messageOf, notice, plural, sizeLine } from '@usethiskit/tool-sdk/ui';
 import { oneFile } from '@usethiskit/pdf-engine/onefile';
 import { pictureSetting } from '@usethiskit/pdf-engine/compress-steps';
 import type { CompressMakeup, CompressReport, Thumbnail } from '@usethiskit/pdf-engine';
 import { msg, t } from '@usethiskit/tool-sdk/i18n';
 import manifest from './manifest.ts';
+import { createBatch } from './batch.ts';
 
 const DOC = 'doc';
 const MIME = 'application/pdf';
@@ -83,11 +87,13 @@ export function mount(ctx: FrameContext): void {
     buttonLabel: t('Choose a PDF'),
     icon: 'pdf',
     accepts: manifest.accepts,
-    multiple: false,
+    multiple: true,
     touch: host.touch,
-    onFiles: (files, rejected) => opener.open(files[0], rejected[0]),
+    onFiles: (files, rejected) => route(files, rejected),
   });
   const view = h('section', { class: 'work smallwork', 'aria-label': t('Compress PDF') }, problems, zone, locked, form);
+  /** The file the one-file screen is showing, or asking the password of. */
+  let current: File | null = null;
   root.append(view);
 
   const name = h('p', { class: 'smallname' });
@@ -116,18 +122,21 @@ export function mount(ctx: FrameContext): void {
     h('div', { class: 'toolbar' }, h('div', { class: 'segmented', role: 'group', 'aria-label': t('Which version to show') }, ...previewButtons), h('span', { class: 'toolbar__gap' }), previewPrev, previewWhere, previewNext),
     previewImg,
   );
+  const sliderSlot = h('div', { class: 'smallslot' });
   const sliderBox = h('div', { class: 'smallslider' }, h('label', { for: 'small-step', text: t('Compress how much?') }), slider, h('div', { class: 'smallslider__ends', 'aria-hidden': 'true' }, h('span', { text: t('Best quality') }), h('span', { text: t('Smallest file') })), stepText);
   const save = () => report && host.save(outName, report.bytes, MIME);
   const downloadButton = button(t('Download'), { kind: 'primary', size: 'lg', icon: 'download', onClick: save });
   const shareButton = host.canShare ? button(t('Share'), { kind: 'secondary', size: 'lg', icon: 'share', onClick: () => report && host.share(outName, report.bytes, MIME) }) : null;
+  const moreInput = fileInput(manifest.accepts, true, (files, rejected) => route(files, rejected));
+  sliderSlot.append(sliderBox);
   // The size sits above the slider, so a thumb on the slider never covers it.
   form.append(
     name,
     result,
-    sliderBox,
+    sliderSlot,
     nothing,
     preview,
-    h('div', { class: 'smallactions' }, downloadButton, shareButton, button(t('Choose another PDF'), { kind: 'quiet', size: 'lg', onClick: reset })),
+    h('div', { class: 'smallactions' }, downloadButton, shareButton, button(t('Add more PDFs'), { kind: 'secondary', size: 'lg', icon: 'plus', onClick: () => moreInput.click() }), button(t('Choose another PDF'), { kind: 'quiet', size: 'lg', onClick: reset }), moreInput),
     h('p', { class: 'lockline' }, icon('lock', 14), t('Stays on this device. Never uploaded.')),
   );
 
@@ -135,6 +144,8 @@ export function mount(ctx: FrameContext): void {
   slider.addEventListener('input', () => {
     value = Number(slider.value);
     words();
+    // With several PDFs, the list makes the copies (batch.ts).
+    if (form.hidden) return;
     run++;
     report = null;
     ready(false);
@@ -147,14 +158,41 @@ export function mount(ctx: FrameContext): void {
   // When it is let go: the real copy for this point.
   slider.addEventListener('change', () => {
     clearTimeout(timer);
+    if (form.hidden) return;
     if (!report) void measure();
   });
 
-  function show(mode: 'empty' | 'locked' | 'form') {
+  function show(mode: 'empty' | 'locked' | 'form' | 'many') {
     zone.hidden = mode !== 'empty';
     locked.hidden = mode !== 'locked';
     form.hidden = mode !== 'form';
+    batch.element.hidden = mode !== 'many';
+    // One slider, in whichever screen is showing.
+    (mode === 'many' ? batch.sliderSlot : sliderSlot).append(sliderBox);
     host.busy(mode !== 'empty');
+  }
+
+  /** One PDF opens this screen. Two or more, or one more while a PDF is open, go to the list. */
+  function route(files: File[], rejected: File[] = []) {
+    if (!batch.element.hidden) {
+      batch.add(files, rejected);
+      return;
+    }
+    const open = current && (!form.hidden || !locked.hidden) ? [current] : [];
+    if (files.length + open.length < 2) {
+      current = files[0] ?? current;
+      opener.open(files[0], rejected[0]);
+      return;
+    }
+    forget();
+    problems.replaceChildren();
+    engine.call('reset').catch(() => {});
+    current = null;
+    // The line under the slider says what this setting does, as on the one-file screen.
+    words();
+    show('many');
+    host.reveal();
+    batch.add([...open, ...files], rejected);
   }
   /** Forgets the drawn pages. Those of the compressed copy go each time a new copy is made. */
   function dropPreviews(all: boolean) {
@@ -239,6 +277,7 @@ export function mount(ctx: FrameContext): void {
     nothing.hidden = false;
   }
   function reset() {
+    current = null;
     forget();
     engine.call('reset').catch(() => {});
     problems.replaceChildren();
@@ -291,8 +330,10 @@ export function mount(ctx: FrameContext): void {
       }
     },
   });
-  acceptDrops(view, manifest.accepts, (files, rejected) => opener.open(files[0], rejected[0]));
-  host.onFiles((files) => opener.open(files[0]));
+  const batch = createBatch({ ctx, accepts: manifest.accepts, ready: opener.ready, slider, levelOf, onEmpty: reset });
+  view.append(batch.element);
+  acceptDrops(view, manifest.accepts, (files, rejected) => route(files, rejected));
+  host.onFiles((files) => route(files));
   host.primary(null);
 
   function words() {

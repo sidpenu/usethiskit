@@ -27,6 +27,12 @@
     "Its size is mostly parts other than its pages, such as attached files.": "Su tamaño se debe sobre todo a partes que no son páginas, como archivos adjuntos.",
     "This PDF cannot be made noticeably smaller.": "Este PDF no se puede hacer notablemente más pequeño.",
     "Even the strongest setting saves less than 2%.": "Incluso el ajuste más fuerte ahorra menos de un 2 %.",
-    "Keep your original. It is already about as small as it can be.": "Quédate con el original. Ya es casi tan pequeño como puede ser."
+    "Keep your original. It is already about as small as it can be.": "Quédate con el original. Ya es casi tan pequeño como puede ser.",
+    "Your PDFs": "Tus PDF",
+    "Add more PDFs": "Añadir más PDF",
+    "The tool could not load its engine. Check your connection and reload the page.": "La herramienta no ha podido cargar su motor. Revisa tu conexión y vuelve a cargar la página.",
+    "Already about as small as it can be. Keep your original.": "Ya es casi tan pequeño como puede ser. Quédate con el original.",
+    "None of these PDFs got smaller at this setting. Move the slider to the right, or keep your originals.": "Ninguno de estos PDF se ha hecho más pequeño con este ajuste. Mueve el control a la derecha o quédate con los originales.",
+    "A PDF that does not get smaller is left out of the ZIP. Keep your original of it.": "Un PDF que no se hace más pequeño no entra en el ZIP. Quédate con su original."
   }
 }

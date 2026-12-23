@@ -1,13 +1,14 @@
 ---
-updated: 2026-12-08
+updated: 2026-12-23
 steps:
   - title: Choose a PDF
-    text: Open the document. On a computer you can drop it onto the page.
+    text: Open the document. On a computer you can drop it onto the page. To do several at once, choose or drop them together, or press Add more PDFs.
   - title: Choose how small
     text: Slide from best quality towards smallest file. While you slide you see an estimate of the new size. When you let go, the copy is made and its exact size and saving are shown.
   - title: Save the smaller copy
     text: Look at the preview of the compressed pages, and compare with the original if you like. When it suits you, download or share the copy. Your original PDF is not changed.
 goodToKnow:
+  - Several PDFs can be made smaller at once. One slider sets them all, each file shows its own new size, and Download all saves them in one ZIP. A PDF that would not get at least 2% smaller is left out of the ZIP, and its row says to keep your original.
   - Before you download, a preview shows each page as it looks in the compressed copy. One tap switches to the original, to compare.
   - Text and drawings stay exactly as sharp as they were at every setting. Only pictures can lose quality.
   - The far left of the slider keeps every picture as it is. Nothing is lost there. It still writes the pages' drawing out more tightly, which can save a lot on files from some design and printing programs.
@@ -33,7 +34,7 @@ questions:
     a: Yes. Under the size, the tool shows the pages of the compressed copy. Press Original to see the same page before compression, and step through the pages with Next and Previous.
   - q: Can I undo it?
     a: Your original file is not changed, so keep it. A picture that was shrunk in the copy cannot be made sharp again from the copy.
-tested: Checked with made-up test PDFs, and with one real document, sizes only. On made-up files a big photo drawn small was stored at the dots per inch the slider asks for, a photo drawn twice kept the dots its larger use needs, a picture with see-through parts was shrunk with its mask and still lined up, tiny pictures were stored again without loss, a fully embedded font was cut down with every page drawn exactly the same, a file with a form kept its font whole, black-and-white scans were left alone, and notes, links, form contents and bookmarks were kept. The real document, 8 pages of 2.23 MB drawn mostly as shapes, came out 23% smaller at the far left and 34% at the far right, and passed the check every time. Not tested with scans from real scanners or phones, or with many other real files, so the sizes you get will differ.
+tested: Checked with made-up test PDFs, and with one real document, sizes only. On made-up files a big photo drawn small was stored at the dots per inch the slider asks for, a photo drawn twice kept the dots its larger use needs, a picture with see-through parts was shrunk with its mask and still lined up, tiny pictures were stored again without loss, a fully embedded font was cut down with every page drawn exactly the same, a file with a form kept its font whole, black-and-white scans were left alone, and notes, links, form contents and bookmarks were kept. The real document, 8 pages of 2.23 MB drawn mostly as shapes, came out 23% smaller at the far left and 34% at the far right, and passed the check every time. Not tested with scans from real scanners or phones, or with many other real files, so the sizes you get will differ. Several at once was checked in the browser with two to four made-up PDFs (a row each, adding and removing, a locked one opened in its row, a damaged and an empty one refused in their own rows, one that cannot shrink left out of the ZIP, and the ZIP holding the right files), and with ten made-up PDFs of 2.6 MB each at phone screen sizes on a computer, done one after another in 22 to 27 seconds. Not tried on a real phone.
 ---
 
 ## Why PDFs get big
