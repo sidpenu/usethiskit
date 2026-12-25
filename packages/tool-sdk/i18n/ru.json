@@ -119,7 +119,8 @@
     "100% secure and private": "100% безопасно и приватно",
     "Quality": "Качество",
     "A PNG stores every dot exactly, so there is no quality to choose. The files are much larger.": "PNG сохраняет каждый пиксель в точности, поэтому выбирать качество не нужно. Файлы получаются намного больше.",
-    "\"{name}\" is a HEIC photo, which this tool cannot open. Change it to JPG first with the HEIC to JPG tool.": "«{name}» — фото HEIC, которое этот инструмент открыть не может. Сначала превратите его в JPG инструментом «HEIC в JPG»."
+    "\"{name}\" is a HEIC photo, which this tool cannot open. Change it to JPG first with the HEIC to JPG tool.": "«{name}» — фото HEIC, которое этот инструмент открыть не может. Сначала превратите его в JPG инструментом «HEIC в JPG».",
+    "{n}%": "{n} %"
   },
   "plurals": {
     "picture": {

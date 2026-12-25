@@ -23,8 +23,8 @@ import { TEMPLATES, type Template } from '@usethiskit/tool-sdk/templates';
 import { msg, t } from '@usethiskit/tool-sdk/i18n';
 import manifest from './manifest.ts';
 import { createCropBox } from './cropbox.ts';
-import { createStageZoom } from './zoom.ts';
-import { createMenu, createOptionBar, type Entry } from './phone.ts';
+import { createStageZoom } from '@usethiskit/tool-sdk/stagezoom';
+import { createMenu, createOptionBar, type Entry } from '@usethiskit/tool-sdk/phonebars';
 import { currentAdjust, History, MAX_STRAIGHTEN, NO_ADJUST, putLast, sizeAfter, withAdjust, type Adjust, type HideBox, type HideStyle, type Step } from './steps.ts';
 
 type Tool = 'crop' | 'adjust' | 'hide' | 'resize' | 'compress' | 'convert' | 'save';
@@ -163,7 +163,7 @@ export function mount({ root, host, engine }: FrameContext): void {
   const pager = h('div', { class: 'studio__pager' }, prevButton, countButton, nextButton);
   const overlay = h('div', { class: 'studio__overlay studio__phone' }, compareOver, h('span', { class: 'studio__gap' }), pager, addOver);
   const view = h('div', { class: 'studio__view' }, stage, pictureRing, sizeLine, overlay);
-  // Two fingers zoom and move the picture; one finger still draws (zoom.ts).
+  // Two fingers zoom and move the picture; one finger still draws (stagestagezoom.ts).
   const zoom = createStageZoom({
     view,
     stage,
@@ -172,6 +172,7 @@ export function mount({ root, host, engine }: FrameContext): void {
       for (const el of [layer.element, cropbox.element]) el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId }));
     },
     freeToMove: () => layer.element.hidden === true && cropbox.element.hidden === true,
+    label: (n) => t('Zoomed to {n}%. Show the whole picture', { n }),
   });
 
   // ---------- the bar above the picture ----------
@@ -442,7 +443,7 @@ function openPictures() {
     layer.element.hidden = tool !== 'hide' || !open || !!editor.dataset.sheet;
   }
 
-  // ---------- the phone's two bars (phone.ts, docs/DESIGN.md) ----------
+  // ---------- the phone's two bars (phonebars.ts, docs/DESIGN.md) ----------
   // Each entry works a control of the computer's panel (built in panelBody, not shown on a phone), so the two
   // layouts share one set of controls and one history of changes.
 

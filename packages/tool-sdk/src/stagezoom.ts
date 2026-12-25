@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Zooming into the picture in Image Studio (docs/DESIGN.md), mostly for Hide: two fingers pinch to zoom and move the
+// Zooming into the picture or page of a studio on a phone (Image Studio, PDF Studio; docs/DESIGN.md). In Image Studio, mostly for Hide: two fingers pinch to zoom and move the
 // picture, while one finger still draws and moves boxes and the crop frame. With no tool's panel open, one finger
 // also moves a zoomed picture. Ctrl and the wheel, or a trackpad pinch, zoom on a computer. A small button over
 // the picture shows how far it is zoomed and takes it back to the whole picture.
@@ -7,8 +7,8 @@
 // The picture and its layers are moved and scaled together with a CSS transform. The layers work out where a finger
 // is from their own on-screen rectangle, so boxes drawn on a zoomed picture land in the right place.
 
-import { h } from '@usethiskit/tool-sdk/ui';
-import { t } from '@usethiskit/tool-sdk/i18n';
+import { h } from './ui.ts';
+import { t } from './i18n.ts';
 
 export interface StageZoom {
   /** Shows how far the picture is zoomed; a tap takes it back to the whole picture. Placed by the caller. */
@@ -29,6 +29,8 @@ export function createStageZoom(options: {
   cancel: (pointerId: number) => void;
   /** True when one finger may move a zoomed picture: no layer on it wants that finger. */
   freeToMove: () => boolean;
+  /** The zoom button's spoken name, in the tool's words: how far it is zoomed and that a tap shows all of it. */
+  label: (percent: number) => string;
 }): StageZoom {
   const { view, stage } = options;
   let z = 1;
@@ -63,7 +65,7 @@ export function createStageZoom(options: {
     const percent = Math.round(z * 100);
     button.hidden = z <= 1;
     button.textContent = t('{n}%', { n: percent });
-    button.setAttribute('aria-label', t('Zoomed to {n}%. Show the whole picture', { n: percent }));
+    button.setAttribute('aria-label', options.label(percent));
   }
 
   /** Zooms to `next`, keeping the picture's point under (cx, cy) on the screen where it is. */

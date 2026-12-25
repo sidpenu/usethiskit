@@ -3,6 +3,7 @@
    middle, the open tool's panel on the right. Narrower: a dark editor that fills the screen (the end of this file,
    docs/DESIGN.md). Shared pieces (drop, btn, segmented, notice, box layer) are in components.css. */
 @import '@usethiskit/tool-sdk/imagetool.css';
+@import '@usethiskit/tool-sdk/phonebars.css';
 @import '@usethiskit/face-finder/ui.css';
 
 .studio > [hidden], .studio [hidden] { display: none !important; }
@@ -141,7 +142,7 @@
    above the row of tools, and the row at the very bottom, in reach of a thumb. Everything but Back and Save is in the
    bottom third. The page shows only this while pictures are open (shell.ts, phoneEditor). */
 .studio__phone, .studio__dot { display: none; }
-/* Zoomed in (zoom.ts): the picture and its layers are scaled together from their top left corner. */
+/* Zoomed in (stagestagezoom.ts): the picture and its layers are scaled together from their top left corner. */
 .studio__stage { transform-origin: 0 0; }
 .studio__zoomfit { width: auto !important; min-width: var(--tap); padding: 0 0.75rem !important; font: inherit; font-size: var(--fs-14); font-weight: 700; font-variant-numeric: tabular-nums; }
 /* The zoom button in the bar on top: how far the picture is zoomed; a tap shows the whole picture again. */
@@ -149,7 +150,6 @@
 .studio__bar { position: relative; z-index: 3; }
 .studio__bar .studio__zoomfit { display: inline-grid; place-items: center; height: var(--tap); border: 0; border-radius: 999px; background: var(--bg-soft); color: var(--ink); cursor: pointer; }
 .studio__bar .studio__zoomfit[hidden] { display: none; }
-.studio__slim, .studio__opts, .studio__menu { display: none; }
 @media (max-width: 63.99rem) {
   /* Dark, with light words that keep at least 4.5 : 1 against it. The shared parts follow these colours. */
   .work.studio.is-editing { padding: 0; border: 0; border-radius: 0.75rem; background: #0d0f14; box-shadow: none; }
@@ -274,29 +274,12 @@
   .studio__editor.is-open .studio__right { animation: none; }
 }
 
-/* ---------- Phone: the two bars (phone.ts) ----------
+/* ---------- Phone: the two bars (phonebars.ts) ----------
    The picture; at most one slim line; the second bar with the open tool's options; the row of tools. No panel. */
 @media (max-width: 63.99rem) {
   .studio__right, .studio__editor.is-open .studio__right { display: none !important; }
   .studio__bar > .studio__startover, .studio__bar > .btn-quiet { display: none; }
-  .studio__menu { display: block; position: relative; }
-  .studio__menubtn { color: var(--ink); }
-  .studio__menulist { position: absolute; right: 0; top: calc(100% + 0.25rem); z-index: 20; display: grid; min-width: 13rem; padding: 0.25rem; border: 1px solid var(--line-strong); border-radius: 0.875rem; background: var(--surface); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
-  .studio__menulist[hidden] { display: none; }
-  .studio__menuitem { display: flex; align-items: center; gap: 0.625rem; min-height: var(--tap); padding: 0 0.75rem; border: 0; border-radius: 0.625rem; background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-15); text-align: left; cursor: pointer; }
-  .studio__menuitem:hover, .studio__menuitem:focus-visible { background: var(--bg-soft); }
 
-  /* The slim line: one control high. */
-  .studio__slim { order: 5; flex: none; display: flex; align-items: center; gap: 0.5rem; min-height: var(--tap); padding: 0.125rem 0.75rem; background: #0d0f14; }
-  .studio__slim[hidden] { display: none; }
-  .studio__slimlabel { flex: none; max-width: 6.5rem; overflow: hidden; color: var(--ink); font-size: var(--fs-14); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-  .studio__slim .studio__slider { flex: 1 1 auto; min-width: 5rem; }
-  .studio__slimvalue { flex: none; min-width: var(--tap); min-height: var(--tap); padding: 0 0.25rem; border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: var(--fs-14); font-variant-numeric: tabular-nums; text-align: right; cursor: pointer; }
-  .studio__slimvalue:disabled { cursor: default; opacity: 1; }
-  span.studio__slimvalue { display: inline-flex; align-items: center; justify-content: flex-end; margin-left: auto; }
-  .studio__slimnumber { width: 6.5rem; height: var(--tap); background: var(--bg-soft); color: var(--ink); border-color: var(--line-strong); }
-  .studio__slimunit { color: var(--ink-2); font-size: var(--fs-14); }
-  .studio__slimtext { flex: 1 1 auto; color: var(--ink-2); font-size: var(--fs-13); line-height: 1.3; }
   /* Find faces in the slim line: the download as it goes, then the answer in a few words, which opens to the whole of it. */
   .studio__slim .facefind { flex: 1 1 auto; display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
   .studio__slim .facefind__row { display: none; }
@@ -314,23 +297,7 @@
   .facefind__brief { display: block; width: 100%; min-height: var(--tap); padding: 0.25rem 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-13); line-height: 1.3; text-align: left; cursor: pointer; }
   .facefind__brief[aria-expanded='false'] { text-decoration: underline dotted; text-underline-offset: 3px; }
 
-  /* The second bar: the open tool's options, icon over one word, scrolling sideways; the next one peeks in. */
-  .studio__opts { order: 6; flex: none; display: flex; gap: 0.125rem; overflow-x: auto; padding: 0.125rem 0.375rem; background: #0d0f14; scrollbar-width: none; scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2rem), transparent); }
-  .studio__opts[hidden] { display: none; }
-  .studio__opts::-webkit-scrollbar { display: none; }
-  .studio__opt { position: relative; flex: none; display: grid; grid-template-rows: 1.75rem auto; justify-items: center; align-content: start; gap: 0.125rem; min-width: 3.75rem; max-width: 6.5rem; min-height: 3.5rem; padding: 0.25rem 0.25rem; border: 0; border-radius: 0.75rem; background: transparent; color: var(--ink-2); font: inherit; cursor: pointer; scroll-snap-align: start; }
-  .studio__opt:hover { color: var(--ink); }
-  .studio__opt[aria-pressed='true'] { background: var(--bg-soft); color: #8fb2ff; }
-  .studio__opt:disabled { opacity: 0.4; cursor: default; }
-  .studio__opt:focus-visible { outline: 3px solid #8fb2ff; outline-offset: -2px; }
-  .studio__opticon { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; }
-  .studio__glyph { font-size: 0.75rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
   .studio__lookpic { width: 1.75rem; height: 1.75rem; border-radius: 0.375rem; object-fit: cover; }
-  /* One word, or two short lines, broken only between words: a long word makes its button a little wider. */
-  .studio__optlabel { max-width: 100%; font-size: 0.6875rem; font-weight: 600; line-height: 1.15; text-align: center; overflow-wrap: normal; word-break: normal; }
-  /* A shape of the crop frame, drawn as its own small rectangle. */
-  .studio__shape { display: block; max-width: 1.5rem; max-height: 1.375rem; width: 1.5rem; border: 2px solid currentColor; border-radius: 0.1875rem; }
-  .studio__opt.has-change .studio__dot { display: block; top: 0.25rem; right: 0.625rem; }
 
   /* The row of tools under the second bar. */
   .studio__tools { order: 9; }

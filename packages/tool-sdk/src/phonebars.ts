@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The pieces of Image Studio's phone editor that the open tool fills (docs/DESIGN.md): the second bar of options, icon over
-// one word, scrolling sideways; and the menu behind the three dots. Plain DOM.
+// The pieces of a studio's phone editor (Image Studio, PDF Studio; docs/DESIGN.md) that the open tool fills: the second
+// bar of options, icon over one word, scrolling sideways; and the menu behind the three dots. Plain DOM. Their look is
+// in phonebars.css; the editor around them sets the dark colours.
 //
 // The bars are toolbars with roving focus: Tab reaches one button, the arrow keys, Home and End move between them.
 
-import { h, icon } from '@usethiskit/tool-sdk/ui';
-import type { FrameIcon } from '@usethiskit/tool-sdk/icons';
+import { h, icon } from './ui.ts';
+import type { FrameIcon } from './frame-icons.ts';
 
 /** One button in the option bar. */
 export interface Entry {
