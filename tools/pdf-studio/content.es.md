@@ -1,5 +1,5 @@
 ---
-source: 3d19e03b8997
+source: e90d000459dc
 updated: 2026-12-08
 steps:
   - title: Abre tus PDF
@@ -9,7 +9,7 @@ steps:
   - title: Ajusta el archivo y exporta una vez
     text: Comprime con el control deslizante, quita los datos ocultos o protege el archivo con una contraseña. Mira la vista previa y pulsa Exportar PDF. Todo lo que elegiste se hace en un solo guardado.
 goodToKnow:
-  - En un ordenador, las herramientas están a la izquierda, las páginas en el centro y los ajustes de todo el archivo a la derecha. En un móvil son cuatro pestañas, Páginas, Editar, Herramientas y Más.
+  - En un ordenador, las herramientas están a la izquierda, las páginas en el centro y los ajustes de todo el archivo a la derecha. En un móvil, las páginas llenan la pantalla y las herramientas están en una fila abajo: Páginas, Editar, Reducir, Bloquear y Limpiar.
   - Deshacer y Rehacer sirven para cada cambio de páginas, como girar, mover, copiar, eliminar y añadir páginas.
   - En un ordenador, arrastra las páginas para cambiar su orden. Con el teclado, elige páginas y pulsa Alt y una flecha. En un móvil, elige páginas, pulsa Mover y luego el sitio donde deben ir.
   - Los cambios pertenecen a la página donde se hicieron. Una página copiada con Duplicar conserva sus propios cambios.

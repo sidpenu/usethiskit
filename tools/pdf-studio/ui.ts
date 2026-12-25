@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // PDF Studio's screen: one workspace for every PDF job the product really does (docs/ARCHITECTURE.md#the-two-studios), laid out after
 // the owner's mock-ups. On a computer: a top bar, a rail of tools on the left, the pages on a dark canvas with a
-// toolbar above and a bar of tools below, and a right panel with "Pages" and "Document" tabs. On a phone: four
-// tabs, Pages, Edit, Tools and More. Nothing here reads a PDF: the worker does all PDF work
-// (packages/pdf-engine/src/api.ts). This screen shows pages, collects choices and sends them over.
+// toolbar above and a bar of tools below, and a right panel with "Pages" and "Document" tabs. On a phone, once a PDF
+// is open: a dark editor that fills the screen (docs/DESIGN.md), with a bar on top (Back, Undo, Redo, a menu,
+// Export), the pages or the page being edited, at most one slim line, a second bar with the open tool's options and
+// the row of tools at the bottom, as in Image Studio (phonebars.ts). Nothing here reads a PDF: the worker does all
+// PDF work (packages/pdf-engine/src/api.ts). This screen shows pages, collects choices and sends them over.
 
 import type { FrameContext } from '@usethiskit/tool-sdk/frame';
 import type { FrameIcon } from '@usethiskit/tool-sdk/icons';
 import { JPG, PDF, PNG, WEBP } from '@usethiskit/tool-sdk/manifest';
-import { acceptDrops, button, cleanFileName, dropZone, fileInput, formatBytes, h, icon, messageOf, notice, plural, progressBar, replaceExtension } from '@usethiskit/tool-sdk/ui';
+import { acceptDrops, button, cleanFileName, dropZone, fileInput, formatBytes, h, icon, iconButton, messageOf, notice, plural, progressBar, replaceExtension } from '@usethiskit/tool-sdk/ui';
+import { createMenu, createOptionBar, rovingFocus, type Entry } from '@usethiskit/tool-sdk/phonebars';
+import { createStageZoom } from '@usethiskit/tool-sdk/stagezoom';
 import { createBoxLayer, type Box } from '@usethiskit/tool-sdk/boxlayer';
 import { msg, t } from '@usethiskit/tool-sdk/i18n';
 import type { FinishOptions, PdfInfo, StudioItem, StudioMark, StudioPick, Thumbnail, Turn } from '@usethiskit/pdf-engine';
@@ -18,8 +22,8 @@ import { canDrawAsText } from '@usethiskit/pdf-engine/edit-text';
 
 /** The tools of the rail on a computer. Each one is something the studio really does. */
 type Tool = 'organize' | 'edit' | 'sign' | 'redact' | 'compress' | 'protect' | 'clean';
-/** The four tabs on a phone. */
-type PhoneTab = 'pages' | 'edit' | 'tools' | 'more';
+/** The row of tools on a phone, and Export from the bar on top. */
+type PhoneTool = 'pages' | 'edit' | 'shrink' | 'lock' | 'clean' | 'export';
 type Kind = 'text' | 'picture' | 'white' | 'black';
 type Colour = 'black' | 'blue' | 'red';
 
@@ -101,6 +105,21 @@ const KINDS: [Kind, string, FrameIcon][] = [
   ['white', msg('White box'), 'white-box'],
   ['black', msg('Black out'), 'black-box'],
 ];
+/** The row of tools on a phone: one word each. */
+const PHONE_TOOLS: [PhoneTool, string, FrameIcon][] = [
+  ['pages', msg('Pages'), 'pages'],
+  ['edit', msg('Edit'), 'edit'],
+  ['shrink', msg('Shrink'), 'stack'],
+  ['lock', msg('Lock'), 'lock-key'],
+  ['clean', msg('Clean'), 'broom'],
+];
+/** What to add to a page, in the phone's second bar: one or two short words each. */
+const PHONE_KINDS: [Kind, string, FrameIcon][] = [
+  ['text', msg('Text'), 'text'],
+  ['picture', msg('Picture'), 'image'],
+  ['white', msg('White out'), 'white-box'],
+  ['black', msg('Black out'), 'black-box'],
+];
 const SIZES: [number, string][] = [[10, msg('Small')], [14, msg('Medium')], [20, msg('Large')]];
 const COLOURS: [Colour, string, string][] = [['black', msg('Black'), '#000'], ['blue', msg('Blue'), '#1a40bf'], ['red', msg('Red'), '#c21a1a']];
 const HINTS: Record<Kind, [string, string]> = {
@@ -128,15 +147,21 @@ export function mount(ctx: FrameContext): void {
   let problems: string[] = [];
   let locked: Locked[] = [];
   let tool: Tool = 'organize';
-  let phoneTab: PhoneTab = 'pages';
+  let phoneTool: PhoneTool = 'pages';
+  /** On a phone: the open tool's bar and slim line are showing. A second tap on the open tool hides them. */
+  let barsOpen = true;
+  /** On a phone: a bar in place of the open tool's (the question on Back). */
+  let sheet: '' | 'leave' = '';
+  /** On a phone: Sort is on, so a tap on a page picks it up and the arrows show where it can go. */
+  let sorting = false;
+  /** On a phone the password shows as it is typed, until the eye hides it: there is no second field to catch a typo. */
+  let lockShown = false;
   let panelTab: 'pages' | 'document' = 'pages';
   const selected = new Set<number>();
   /** The page last pressed: the start of a Shift-click run, and the page Edit opens on. */
   let anchor = 0;
   /** True while the selected pages are being moved with taps: the places to put them are shown. */
   let placing = false;
-  /** On a phone, the second row of the selection bar. */
-  let moreActions = false;
   let zoom = 1;
   let undoList: PageItem[][] = [];
   let redoList: PageItem[][] = [];
@@ -163,7 +188,7 @@ export function mount(ctx: FrameContext): void {
   const fileOf = (id: string) => files.find((f) => f.id === id);
   const smaller = () => finish.level > 0;
   /** True when the page editor is what the centre shows. */
-  const editing = () => (wide() ? isEditTool(tool) : phoneTab === 'edit');
+  const editing = () => (wide() ? isEditTool(tool) : phoneTool === 'edit');
 
   // ---------- the engine ----------
   let engineReady = false;
@@ -224,15 +249,7 @@ export function mount(ctx: FrameContext): void {
     h('button', { class: 'st-railitem', type: 'button', onclick: () => more.click() }, icon('add-file', 20), h('span', { text: t('Add files') })),
     h('button', { class: 'st-railitem', type: 'button', onclick: () => addBlank() }, icon('blank', 20), h('span', { text: t('Blank page') })),
   );
-  const tabButtons = new Map<PhoneTab, HTMLButtonElement>();
-  const tab = (value: PhoneTab, label: string, glyph: FrameIcon) => {
-    const b = h('button', { class: 'st-tab', type: 'button', onclick: () => setPhoneTab(value) }, icon(glyph, 22), h('span', { text: label }));
-    tabButtons.set(value, b);
-    return b;
-  };
-  const tabs = h('nav', { class: 'st-tabs only-narrow', 'aria-label': t('Parts of the studio') }, tab('pages', t('Pages'), 'pages'), tab('edit', t('Edit'), 'edit'), tab('tools', t('Tools'), 'stack'), tab('more', t('More'), 'dots'));
-
-  // Pages: the toolbar over the canvas (computer), the selection bar (phone), the grid.
+  // Pages: the toolbar over the canvas (computer), the grid.
   const countPill = h('span', { class: 'st-count', role: 'status', 'aria-live': 'polite' });
   const selectAllBox = h('input', { type: 'checkbox', id: 'st-all' });
   selectAllBox.addEventListener('change', () => toggleAll(selectAllBox.checked));
@@ -250,23 +267,6 @@ export function mount(ctx: FrameContext): void {
     h('div', { class: 'st-toolbar__actions only-wide', role: 'group', 'aria-label': t('What to do with the selected pages') }, ...toolbarActions),
     h('label', { class: 'st-selectall', for: 'st-all' }, selectAllBox, h('span', { text: t('Select All') })),
   );
-  const selbar = h(
-    'div',
-    { class: 'st-selbar only-narrow', role: 'group', 'aria-label': t('What to do with the selected pages') },
-    phoneAction(t('Rotate'), 'rotate-right', () => turnSelected(90)),
-    phoneAction(t('Move'), 'move', startPlacing),
-    phoneAction(t('Duplicate'), 'copy', duplicateSelected),
-    phoneAction(t('Delete'), 'trash', deleteSelected, true),
-    phoneAction(t('More'), 'dots', () => { moreActions = !moreActions; paintPages(); }),
-  );
-  const selbarMore = h(
-    'div',
-    { class: 'st-selbar st-selbar-more only-narrow', role: 'group', 'aria-label': t('More for the selected pages') },
-    phoneAction(t('Rotate Left'), 'rotate-left', () => turnSelected(270)),
-    phoneAction(t('Extract'), 'extract', extractSelected),
-    phoneAction(t('Split PDF'), 'scissors', splitPages),
-    phoneAction(t('Edit page'), 'edit', () => setPhoneTab('edit')),
-  );
   const placingBanner = h('div', { class: 'notice st-placing', role: 'status' }, icon('move', 18), h('span', { class: 'st-placing__text' }), button(t('Cancel'), { kind: 'secondary', size: 'sm', onClick: () => stopPlacing() }));
   const pageHint = h('p', { class: 'st-hint' });
   const grid = h('ol', { class: 'pagegrid st-grid', 'aria-label': t('Pages, in the order they will be saved') });
@@ -280,7 +280,7 @@ export function mount(ctx: FrameContext): void {
     barButton(t('Sign'), 'signature', () => pickTool('sign')),
   );
   const canvas = h('div', { class: 'st-canvas' }, placingBanner, pageHint, grid);
-  const pagesPart = h('section', { class: 'st-pages', 'aria-label': t('Pages') }, toolbar, selbar, selbarMore, canvas, floatBar);
+  const pagesPart = h('section', { class: 'st-pages', 'aria-label': t('Pages') }, toolbar, canvas, floatBar);
 
   // Edit: one page at a time.
   const editTitle = h('p', { class: 'st-edit__title' });
@@ -349,7 +349,20 @@ export function mount(ctx: FrameContext): void {
     textPanel,
     editStatus,
   );
-  const editPart = h('section', { class: 'st-edit', 'aria-label': t('Edit') }, h('div', { class: 'st-pager' }, editPrev, h('div', { class: 'st-pager__mid' }, editTitle, editWhere), editNext), editBlank, stage);
+  // The page in a view of its own: on a phone two fingers zoom and move it, and one finger still places and moves things
+  // on it (stagezoom.ts). On a computer the page is as before.
+  const editView = h('div', { class: 'st-view' }, stage);
+  const pageZoom = createStageZoom({
+    view: editView,
+    stage,
+    most: () => 4,
+    cancel: (pointerId) => layer.element.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId })),
+    freeToMove: () => false,
+    label: (n) => t('Zoomed to {n}%. Show the whole page', { n }),
+    enabled: () => !wide(),
+  });
+  const pager = h('div', { class: 'st-pager' }, editPrev, h('div', { class: 'st-pager__mid' }, editTitle, editWhere), editNext);
+  const editPart = h('section', { class: 'st-edit', 'aria-label': t('Edit') }, pager, editBlank, editView, pageZoom.button);
 
   // The settings that apply to the whole file: Compress, Remove hidden details, Password protect.
   const sizeLine = h('p', { class: 'studiosize', id: 'studio-size', role: 'status', 'aria-live': 'polite' });
@@ -442,6 +455,7 @@ export function mount(ctx: FrameContext): void {
     previewMeta,
     previewImg,
   );
+  const startAgainButton = button(t('Start again'), { kind: 'quiet', size: 'sm', onClick: startAgain });
   const documentPart = h(
     'div',
     { class: 'st-document' },
@@ -450,57 +464,43 @@ export function mount(ctx: FrameContext): void {
     h('div', { class: 'field' }, h('label', { for: 'outname', text: t('File name') }), nameInput),
     h('div', { class: 'st-doc__buttons' }, previewButton, docExport),
     previewBox,
-    button(t('Start again'), { kind: 'quiet', size: 'sm', onClick: startAgain }),
+    startAgainButton,
   );
   const sidePages = h('div', { class: 'st-sidepages' }, pageActions);
   const side = h('aside', { class: 'st-side', 'aria-label': t('Panel') }, panelTabs, sidePages, documentPart, editTools);
 
-  // Phone: the Tools tab, with tiles in groups.
-  const tile = (label: string, glyph: FrameIcon, run: () => void, tone = '') => h('button', { class: `st-tile${tone ? ` is-${tone}` : ''}`, type: 'button', onclick: run }, icon(glyph, 24), h('span', { text: label }));
-  const group = (title: string, glyph: FrameIcon, ...tiles: HTMLElement[]) => h('section', { class: 'st-group' }, h('p', { class: 'st-group__title' }, icon(glyph, 18), h('span', { text: title })), h('div', { class: 'st-tiles' }, ...tiles));
-  const toolsSettings = h('div', { class: 'st-toolsettings' });
-  const toolsTab = h(
-    'section',
-    { class: 'st-toolstab', 'aria-label': t('Tools') },
-    group(
-      t('Organize Pages'),
-      'pages',
-      tile(t('Reorder'), 'pages', () => needSelection(startPlacing)),
-      tile(t('Rotate'), 'rotate-right', () => needSelection(() => turnSelected(90)), 'violet'),
-      tile(t('Delete'), 'trash', () => needSelection(deleteSelected), 'red'),
-      tile(t('Duplicate'), 'copy', () => needSelection(duplicateSelected)),
-      tile(t('Insert'), 'insert', () => { addBlank(); }, 'green'),
-      tile(t('Extract'), 'extract', () => needSelection(extractSelected)),
-    ),
-    group(
-      t('Edit & Enhance'),
-      'edit',
-      tile(t('Edit Text'), 'text', () => editWith('text')),
-      tile(t('Add Image'), 'image', () => editWith('picture'), 'violet'),
-      tile(t('Sign'), 'signature', () => editWith('picture'), 'violet'),
-      tile(t('White-out'), 'white-box', () => editWith('white')),
-      tile(t('Redact'), 'black-box', () => editWith('black'), 'red'),
-      tile(t('Remove details'), 'broom', () => focusSetting(cleanRow), 'green'),
-    ),
-    group(
-      t('Optimize'),
-      'stack',
-      tile(t('Compress'), 'stack', () => { open.compress = true; paintCards(); focusSetting(compressCard); }, 'green'),
-      tile(t('Split'), 'scissors', splitPages, 'violet'),
-      tile(t('Merge'), 'merge', () => more.click(), 'violet'),
-      tile(t('Protect'), 'lock-key', () => { open.protect = true; paintCards(); focusSetting(protectCard); }),
-      tile(t('Unlock'), 'unlock', () => { open.protect = true; paintCards(); focusSetting(protectCard); }, 'amber'),
-      tile(t('Blank Page'), 'blank', () => addBlank()),
-    ),
-    toolsSettings,
+  // ---------- the phone: a dark editor that fills the screen (docs/DESIGN.md) ----------
+  // The bar on top: Back, Undo, Redo, a menu of what is rarely needed, and a bright Export at the right.
+  const phoneBack = iconButton('back', t('Close the editor'), () => leave(), 20);
+  const phoneUndo = iconButton('undo', t('Undo the last page change'), undo, 20);
+  const phoneRedo = iconButton('redo', t('Redo the page change'), redo, 20);
+  const phoneMenu = createMenu(t('More'), [
+    { label: t('Add files'), icon: 'add-file', run: () => more.click() },
+    { label: t('Blank page'), icon: 'blank', run: () => addBlank() },
+    { label: t('Split PDF'), icon: 'scissors', run: () => splitPages() },
+    { label: t('Start again'), icon: 'start-over', run: () => startAgain() },
+  ]);
+  const phoneExport = button(t('Export'), { kind: 'primary', size: 'sm', icon: 'export', ariaLabel: t('Export PDF'), onClick: () => openPhone('export') });
+  phoneExport.classList.add('st-pexport');
+  const phoneTop = h('div', { class: 'st-ptop' }, phoneBack, phoneUndo, phoneRedo, h('span', { class: 'st-ptop__gap' }), phoneMenu.element, phoneExport);
+  // At most one slim line, then the open tool's options, then the row of tools at the very bottom.
+  const slim = h('div', { class: 'studio__slim', hidden: true });
+  const opts = createOptionBar(t('Tools'), () => renderPhone());
+  const phoneToolButtons = new Map<PhoneTool, HTMLButtonElement>();
+  const phoneTools = h(
+    'div',
+    { class: 'st-ptools', role: 'toolbar', 'aria-label': t('Tools') },
+    ...PHONE_TOOLS.map(([value, label, glyph]) => {
+      const b = h('button', { class: 'st-ptool', type: 'button', 'aria-pressed': 'false', dataset: { tool: value }, onclick: () => openPhone(value) }, icon(glyph, 22), h('span', { text: t(label) }));
+      phoneToolButtons.set(value, b);
+      return b;
+    }),
   );
-  const moreTab = h('section', { class: 'st-moretab', 'aria-label': t('More') });
+  rovingFocus(phoneTools, '.st-ptool');
+  const phoneBars = h('div', { class: 'st-pbars' }, slim, opts.element, phoneTools);
 
-  const footExport = button(t('Export PDF'), { kind: 'primary', size: 'lg', icon: 'export', onClick: () => exportAll() });
-  const foot = h('div', { class: 'st-foot only-narrow' }, button(t('Add'), { kind: 'secondary', size: 'lg', icon: 'plus', onClick: () => more.click() }), footExport);
-
-  const centre = h('div', { class: 'st-centre' }, pagesPart, editPart, toolsTab, moreTab);
-  const workspace = h('div', { class: 'st', hidden: true }, top, rail, tabs, centre, side, foot, more);
+  const centre = h('div', { class: 'st-centre' }, pagesPart, editPart);
+  const workspace = h('div', { class: 'st', hidden: true }, top, phoneTop, rail, centre, side, phoneBars, more);
   const working = h('div', { class: 'st-working', hidden: true });
   const done = h('div', { class: 'st-done', hidden: true });
   const view = h('section', { class: 'work studio', 'aria-label': t('PDF Studio') }, notes, zone, workspace, working, done);
@@ -514,9 +514,6 @@ export function mount(ctx: FrameContext): void {
   }
   function barButton(label: string, glyph: FrameIcon, run: () => void): HTMLButtonElement {
     return h('button', { class: 'st-barbtn', type: 'button', title: label, onclick: run }, icon(glyph, 18), h('span', { text: label }));
-  }
-  function phoneAction(label: string, glyph: FrameIcon, run: () => void, danger = false): HTMLButtonElement {
-    return h('button', { class: `st-action${danger ? ' is-danger' : ''}`, type: 'button', onclick: run }, icon(glyph, 22), h('span', { text: label }));
   }
   function panelButton(label: string, glyph: FrameIcon, run: () => void, needsSelection: boolean): HTMLButtonElement {
     const b = h('button', { class: 'st-panelbtn', type: 'button', onclick: run }, icon(glyph, 18), h('span', { text: label }));
@@ -546,20 +543,6 @@ export function mount(ctx: FrameContext): void {
       el.scrollIntoView({ block: 'center', behavior: 'smooth' });
       el.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true });
     });
-  }
-  function needSelection(run: () => void) {
-    if (!selected.size) {
-      problems = [t('Select pages first: tap them on the Pages tab.')];
-      setPhoneTab('pages');
-      return;
-    }
-    problems = [];
-    setPhoneTab('pages');
-    run();
-  }
-  function editWith(next: Kind) {
-    setPhoneTab('edit');
-    setKind(next, true);
   }
 
   // ---------- thumbnails, drawn one at a time, only for pages on screen ----------
@@ -682,7 +665,11 @@ export function mount(ctx: FrameContext): void {
     lockBox.checked = false;
     pwFields.hidden = true;
     tool = 'organize';
-    phoneTab = 'pages';
+    phoneTool = 'pages';
+    barsOpen = true;
+    sheet = '';
+    sorting = false;
+    pageZoom.reset();
     engine.call('reset').catch(() => {});
     done.replaceChildren();
     render();
@@ -787,7 +774,7 @@ export function mount(ctx: FrameContext): void {
     selected.clear();
     selected.add(blank.key);
     if (isEditTool(tool)) tool = 'organize';
-    phoneTab = 'pages';
+    if (phoneTool === 'edit') phoneTool = 'pages';
     render();
     focusCard(blank.key);
   }
@@ -801,6 +788,7 @@ export function mount(ctx: FrameContext): void {
     const after = pages.slice(position).filter((p) => !selected.has(p.key));
     pages = [...before, ...moving, ...after];
     placing = false;
+    if (sorting) selected.clear();
     render();
     focusCard(moving[0].key);
   }
@@ -832,6 +820,7 @@ export function mount(ctx: FrameContext): void {
   }
   function stopPlacing() {
     placing = false;
+    if (sorting) selected.clear();
     render();
     const first = selectedPages()[0];
     if (first) focusCard(first.key);
@@ -936,10 +925,18 @@ export function mount(ctx: FrameContext): void {
       if (wide()) {
         panelTab = 'pages';
         if (isEditTool(tool)) tool = 'protect';
-      } else phoneTab = 'tools';
+      } else {
+        phoneTool = 'lock';
+        barsOpen = true;
+        sheet = '';
+      }
       render();
       finishHint.textContent = problem;
-      (finish.password ? pwSecond : pwFirst).focus();
+      if (wide()) (finish.password ? pwSecond : pwFirst).focus();
+      else {
+        renderPhone();
+        slim.querySelector<HTMLInputElement>('input')?.focus();
+      }
       return;
     }
     await produce(pages, finishOptions(true), finalName(), 'all');
@@ -1027,6 +1024,7 @@ export function mount(ctx: FrameContext): void {
         size = h('p', { class: 'studiosize is-size st-resultsize' }, h('strong', { class: 'studiosize__number', text: formatBytes(out.sizeAfter) }), h('span', { class: 'studiosize__saved', text: t('{n}% smaller', { n: percent }) }));
       else lines.push(t('It could not be compressed further at this setting, so it was left as it was.'));
     }
+    if (out.locked) lines.push(t('This copy is locked. Your original files are not changed.'));
     if (out.locked) lines.push(t('Locked with your password. A forgotten password cannot be recovered, so keep your original files.'));
     resultScreen(t('Your PDF is ready'), `${name} · ${plural(out.pages, 'page')} · ${formatBytes(out.bytes.length)}`, download, share, lines, size);
     host.primary({ label: t('Download'), enabled: true, run: save, element: download });
@@ -1075,6 +1073,7 @@ export function mount(ctx: FrameContext): void {
         h(isSize ? 'strong' : 'span', { class: isSize ? 'studiosize__number' : 'studiosize__note', text: studioSize.size }),
         studioSize.saved ? h('span', { class: `studiosize__saved${none ? ' is-none' : ''}`, text: studioSize.saved }) : '',
       );
+    if (slimKey === 'shrink') slimUpdate();
   }
   /** Works out, in the worker, how large the export would be. The pages are really built and compressed. */
   function measure(pause: number) {
@@ -1312,12 +1311,14 @@ export function mount(ctx: FrameContext): void {
       sizeButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(SIZES[i][0] === data.size)));
       colourButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(COLOURS[i][0] === data.colour)));
     }
+    if (!wide() && phoneTool === 'edit') renderPhone();
   }
 
   async function showEditPage(position: number) {
     if (!pages.length) return;
     const p = pages[Math.max(0, Math.min(pages.length - 1, position))];
     editKey = p.key;
+    pageZoom.reset();
     const mine = ++editTurn;
     const where = pages.indexOf(p);
     editWhere.textContent = t('Page {n} of {count}', { n: where + 1, count: pages.length });
@@ -1375,16 +1376,234 @@ export function mount(ctx: FrameContext): void {
     else if (next === 'protect') focusSetting(protectCard);
     else if (next === 'clean') focusSetting(cleanRow);
   }
-  function setPhoneTab(next: PhoneTab) {
-    phoneTab = next;
-    placing = false;
-    moreActions = false;
-    render();
-    if (next === 'edit') showEditPage(editKeyOrAnchor());
-  }
   function editKeyOrAnchor(): number {
     if (!pages.some((p) => p.key === editKey)) editKey = pages[Math.min(anchor, pages.length - 1)]?.key ?? 0;
     return editPosition();
+  }
+
+  // ---------- the phone's bars (phonebars.ts, docs/DESIGN.md) ----------
+  /** On a phone: opens a tool with its bar and slim line. A second tap on the open tool hides them; a third shows them. */
+  function openPhone(next: PhoneTool, fresh = false) {
+    if (next === phoneTool && barsOpen && !sheet && !fresh) {
+      barsOpen = false;
+      renderPhone();
+      return;
+    }
+    const before = phoneTool;
+    phoneTool = next;
+    barsOpen = true;
+    sheet = '';
+    placing = false;
+    if (sorting) selected.clear();
+    sorting = false;
+    render();
+    if (next === 'edit' && (before !== 'edit' || fresh)) showEditPage(editKeyOrAnchor());
+  }
+
+  /** Back, on a phone: closes the editor. When something was changed, it asks first, in the second bar. */
+  function leave() {
+    const changed = undoList.length > 0 || edits.size > 0 || smaller() || finish.clean || finish.lock || files.length > 1;
+    if (!changed) return startAgain();
+    sheet = 'leave';
+    barsOpen = true;
+    renderPhone();
+  }
+
+  let slimKey = '';
+  let slimUpdate: () => void = () => {};
+  /** The slim line: made once for each key, brought up to date every time. */
+  function slimLine(key: string, build: () => (HTMLElement | string)[], update: () => void = () => {}) {
+    if (slimKey !== key) {
+      slimKey = key;
+      slim.replaceChildren(...build());
+    }
+    slimUpdate = update;
+    update();
+  }
+  /** A few words in the slim line, and a button after them if there is one. */
+  function slimWords(key: string, text: string, after?: () => HTMLElement) {
+    slimLine(`${key}:${text}`, () => [h('p', { class: 'studio__slimtext', role: 'status', text }), ...(after ? [after()] : [])]);
+  }
+  /** A password typed on the phone: one field, which can be shown. Typing one locks the file; an empty field does not. */
+  function setPhonePassword(value: string) {
+    finish.password = finish.again = value;
+    finish.lock = value.length > 0;
+    pwFirst.value = pwSecond.value = value;
+    lockBox.checked = finish.lock;
+    pwFields.hidden = !finish.lock;
+    refreshFinish();
+    slimUpdate();
+  }
+
+  /** The second bar and the slim line for the open tool, on a phone. Called after every change. */
+  function renderPhone() {
+    const show = !wide() && !workspace.hidden;
+    for (const [value, b] of phoneToolButtons) b.setAttribute('aria-pressed', String(value === phoneTool && barsOpen && !sheet));
+    phoneUndo.disabled = !undoList.length;
+    phoneRedo.disabled = !redoList.length;
+    workspace.classList.toggle('is-sorting', sorting);
+    if (!show || !barsOpen) {
+      opts.element.hidden = true;
+      opts.clear();
+      slim.hidden = true;
+      slimKey = '';
+      return;
+    }
+    let entries: Entry[] = [];
+    let name = t(PHONE_TOOLS.find((x) => x[0] === phoneTool)?.[1] ?? 'Export');
+    let line = true;
+    if (sheet === 'leave') {
+      name = t('Close the editor?');
+      entries = [
+        { id: 'close', label: t('Close'), icon: 'x', run: () => startAgain() },
+        { id: 'keep', label: t('Keep editing'), icon: 'check-small', run: () => (sheet = '') },
+      ];
+      slimWords('leave', t('Changes you have not exported are lost. Your original files are not changed.'));
+    } else if (phoneTool === 'pages') {
+      const n = selected.size;
+      if (placing) {
+        slimWords('placing', t('Moving {pages}. Press the arrow where they should go.', { pages: plural(n, 'page') }), () => button(t('Cancel'), { kind: 'secondary', size: 'sm', onClick: () => stopPlacing() }));
+      } else if (sorting) {
+        entries = [{ id: 'sort-done', label: t('Done'), icon: 'check-small', run: () => { sorting = false; selected.clear(); render(); } }];
+        slimWords('sorting', t('Tap a page, then the arrow where it goes.'));
+      } else if (n) {
+        entries = [
+          { id: 'turn', label: t('Turn'), aria: t('Turn right'), icon: 'rotate-right', run: () => turnSelected(90) },
+          { id: 'copy', label: t('Copy'), icon: 'copy', run: duplicateSelected },
+          { id: 'delete', label: t('Delete'), icon: 'trash', run: deleteSelected },
+          { id: 'move', label: t('Move'), icon: 'move', run: startPlacing },
+          { id: 'extract', label: t('Extract'), icon: 'extract', run: () => void extractSelected() },
+          { id: 'split', label: t('Split'), aria: t('Split PDF'), icon: 'scissors', run: () => void splitPages() },
+        ];
+        slimLine(
+          'picked',
+          () => [h('p', { class: 'studio__slimtext st-picked', role: 'status' }), iconButton('x', t('Clear the selection'), () => toggleAll(false), 20)],
+          () => (slim.querySelector('.st-picked')!.textContent = t('{pages} picked', { pages: plural(selected.size, 'page') })),
+        );
+      } else {
+        entries = [
+          { id: 'add', label: t('Add'), aria: t('Add files'), icon: 'add-file', run: () => more.click() },
+          { id: 'blank', label: t('Blank'), aria: t('Blank page'), icon: 'blank', run: addBlank },
+          { id: 'select', label: t('Select'), aria: t('Select all pages'), icon: 'select-all', run: () => toggleAll(true) },
+          { id: 'sort', label: t('Sort'), icon: 'sort', run: () => { sorting = true; renderPhone(); } },
+        ];
+        line = false;
+      }
+    } else if (phoneTool === 'edit') {
+      const p = pages.find((x) => x.key === editKey);
+      const blank = !!p && p.index < 0;
+      entries = [
+        ...PHONE_KINDS.map(([value, label, glyph]): Entry => ({ id: `kind-${value}`, label: t(label), aria: value === 'picture' ? t('Picture or signature') : undefined, icon: glyph, pressed: kind === value, disabled: blank, run: () => setKind(value, true) })),
+        // Add waits for the page: added before the page is shown, it would be lost when the page arrives.
+        { id: 'middle', label: t('Add'), aria: t('Add in the middle'), icon: 'plus', disabled: blank || !currentView(), run: addInMiddle },
+        ...(layer.selected >= 0 ? [{ id: 'remove', label: t('Remove'), aria: t('Remove the chosen item'), icon: 'trash' as const, run: () => layer.removeSelected() }] : []),
+        ...(layer.boxes.length ? [{ id: 'clear', label: t('Clear'), aria: t('Remove all on this page'), icon: 'clear' as const, run: () => layer.clear() }] : []),
+      ];
+      // The size and the colour of the chosen text, while a text is chosen.
+      if (blank) slimWords('blank', t('A blank page has nothing to edit. Choose another page.'));
+      else if (chosenText()) slimLine('text', () => [textPanel]);
+      else line = false;
+    } else if (phoneTool === 'shrink') {
+      slimLine(
+        'shrink',
+        () => {
+          const input = h('input', { class: 'studio__slider', id: 'studio-m-level', type: 'range', min: '0', max: '100', step: '1', value: String(finish.level) });
+          input.addEventListener('input', () => {
+            slider.value = input.value;
+            slider.dispatchEvent(new Event('input'));
+          });
+          input.addEventListener('change', () => slider.dispatchEvent(new Event('change')));
+          return [h('label', { class: 'studio__slimlabel', for: 'studio-m-level', text: t('Shrink') }), input, h('span', { class: 'studio__slimvalue st-pvalue', role: 'status' })];
+        },
+        () => {
+          const input = slim.querySelector<HTMLInputElement>('#studio-m-level')!;
+          if (document.activeElement !== input) input.value = String(finish.level);
+          input.setAttribute('aria-valuetext', slider.getAttribute('aria-valuetext') ?? '');
+          const isSize = /^[\d.,]+ (B|KB|MB|GB)$/.test(studioSize.size);
+          slim.querySelector('.st-pvalue')!.textContent = finish.level === 0 ? t('Off') : isSize ? studioSize.size : '…';
+        },
+      );
+    } else if (phoneTool === 'lock') {
+      slimLine(
+        'lock',
+        () => {
+          if (!lockShown) {
+            lockShown = true;
+            reveal.checked = true;
+            reveal.dispatchEvent(new Event('change'));
+          }
+          const input = h('input', { class: 'pwrow__input studio__slimpw', id: 'studio-m-pw', type: 'text', autocomplete: 'new-password', spellcheck: 'false', autocapitalize: 'off', placeholder: t('Password'), 'aria-describedby': 'studio-m-pwproblem' });
+          input.addEventListener('input', () => setPhonePassword(input.value));
+          input.addEventListener('keydown', (e) => e.stopPropagation());
+          const eye = iconButton('eye', t('Show the password'), () => {
+            reveal.checked = !finish.show;
+            reveal.dispatchEvent(new Event('change'));
+            slimUpdate();
+          }, 20);
+          eye.classList.add('st-peye');
+          return [h('label', { class: 'studio__slimlabel', for: 'studio-m-pw', text: t('Password') }), input, eye, h('p', { class: 'st-pwproblem', id: 'studio-m-pwproblem', role: 'status' })];
+        },
+        () => {
+          const input = slim.querySelector<HTMLInputElement>('#studio-m-pw')!;
+          if (document.activeElement !== input) input.value = finish.password;
+          input.type = finish.show ? 'text' : 'password';
+          slim.querySelector('.st-peye')!.setAttribute('aria-pressed', String(finish.show));
+          slim.querySelector('.st-pwproblem')!.textContent = passwordProblem();
+        },
+      );
+    } else if (phoneTool === 'clean') {
+      slimLine(
+        'clean',
+        () => {
+          const box = h('input', { type: 'checkbox', id: 'studio-m-clean', class: 'st-switch', role: 'switch' });
+          box.addEventListener('change', () => {
+            cleanBox.checked = box.checked;
+            cleanBox.dispatchEvent(new Event('change'));
+          });
+          return [h('label', { class: 'studio__slimtext', for: 'studio-m-clean', text: t('Author, dates, program names and attached files.') }), box];
+        },
+        () => ((slim.querySelector('#studio-m-clean') as HTMLInputElement).checked = finish.clean),
+      );
+    } else if (phoneTool === 'export') {
+      name = t('Export');
+      entries = [
+        { id: 'export', label: t('Export PDF'), icon: 'export', run: () => void exportAll() },
+        { id: 'preview', label: t('Preview'), icon: 'eye', run: () => void openPreview() },
+      ];
+      slimLine(
+        'export',
+        () => {
+          const input = h('input', { class: 'studio__slimname', id: 'studio-m-name', autocomplete: 'off', spellcheck: 'false', enterKeyHint: 'done' });
+          input.addEventListener('input', () => {
+            outName = nameInput.value = input.value;
+            nameEdited = true;
+          });
+          input.addEventListener('keydown', (e) => e.stopPropagation());
+          return [h('label', { class: 'studio__slimlabel', for: 'studio-m-name', text: t('File name') }), input];
+        },
+        () => {
+          const input = slim.querySelector<HTMLInputElement>('#studio-m-name')!;
+          if (document.activeElement !== input) input.value = nameEdited ? outName : defaultName();
+        },
+      );
+    }
+    opts.element.hidden = !entries.length;
+    if (entries.length) opts.set(entries, name);
+    else opts.clear();
+    slim.hidden = !line;
+    if (!line) slimKey = '';
+  }
+
+  /** On a phone the editor is as tall as the frame's window, so the page never scrolls under it. */
+  function fitPhone() {
+    if (wide() || workspace.hidden) {
+      workspace.style.removeProperty('height');
+      return;
+    }
+    const app = root.getBoundingClientRect().height;
+    const own = workspace.getBoundingClientRect().height;
+    // The frame reports its content 4 px taller than it is (frame.ts): the editor leaves those 4 px.
+    workspace.style.height = `${Math.max(420, Math.floor(own + innerHeight - app - 4))}px`;
   }
 
   // ---------- drawing the screen ----------
@@ -1455,50 +1674,29 @@ export function mount(ctx: FrameContext): void {
     showPart('work');
     const isWide = wide();
     const isEditing = editing();
-    // Where the shared parts live: the settings in the right panel on a computer, in the Tools tab on a phone;
-    // the Document part in the right panel on a computer, in the More tab on a phone.
+    // On a computer the shared parts live in the right panel. On a phone the bars do their work (renderPhone), and only
+    // the preview and how the chosen text looks are shown, in the middle and in the slim line.
+    // The whole-file settings always live in the panel: on a phone it is hidden, and the slim lines set them.
+    if (settings.parentElement !== sidePages) sidePages.append(settings);
     if (isWide) {
-      if (settings.parentElement !== sidePages) sidePages.append(settings);
       if (documentPart.parentElement !== side) side.insertBefore(documentPart, editTools);
-      if (editButtons.parentElement !== editTools) editTools.insertBefore(editButtons, editStatus);
+      if (previewBox.parentElement !== documentPart) documentPart.insertBefore(previewBox, startAgainButton);
       if (textPanel.parentElement !== editTools) editTools.insertBefore(textPanel, editStatus);
-      if (editHint.parentElement !== editTools) editTools.insertBefore(editHint, editButtons);
-      if (kindsBox.parentElement !== editTools) editTools.insertBefore(kindsBox, editHint);
-    } else {
-      if (settings.parentElement !== toolsSettings) toolsSettings.append(settings);
-      if (documentPart.parentElement !== moreTab) moreTab.append(documentPart);
-      // On a phone the choice of what to add sits right above the page, and the rest under it.
-      // On a phone the choice of what to add and the one line on how sit right above the page, and the rest under it.
-      if (kindsBox.parentElement !== editPart) editPart.prepend(kindsBox);
-      if (editHint.parentElement !== editPart) kindsBox.after(editHint);
-      // The buttons for what was added and how the chosen text looks go right above the page too, so the page stays
-      // in view while the words are typed and the site's floating Export button never covers them.
-      if (editButtons.parentElement !== editPart) editPart.insertBefore(editButtons, stage);
-      if (textPanel.parentElement !== editPart) editPart.insertBefore(textPanel, stage);
-    }
-    workspace.dataset.view = isWide ? (isEditing ? 'edit' : 'pages') : phoneTab;
+    } else if (previewBox.parentElement !== centre) centre.append(previewBox);
+    workspace.dataset.view = isWide ? (isEditing ? 'edit' : 'pages') : phoneTool;
     for (const [value, b] of toolButtons) {
       const on = value === tool;
       b.classList.toggle('is-on', on);
       if (on) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
     }
-    for (const [value, b] of tabButtons) {
-      const on = value === phoneTab;
-      b.classList.toggle('is-on', on);
-      if (on) b.setAttribute('aria-current', 'page');
-      else b.removeAttribute('aria-current');
-    }
-    pagesPart.hidden = isWide ? isEditing : phoneTab !== 'pages';
+    pagesPart.hidden = isEditing;
     editPart.hidden = !isEditing;
-    toolsTab.hidden = isWide || phoneTab !== 'tools';
-    moreTab.hidden = isWide || phoneTab !== 'more';
-    side.hidden = !isWide && phoneTab !== 'edit';
+    side.hidden = !isWide;
     panelTabs.hidden = !isWide || isEditing;
     sidePages.hidden = !isWide || isEditing || panelTab !== 'pages';
     documentPart.hidden = isWide ? isEditing || panelTab !== 'document' : false;
     editTools.hidden = !isEditing;
-    foot.hidden = isWide || phoneTab === 'more';
     const pagesTab = panelTabs.querySelector<HTMLElement>('[data-tab="pages"]')!;
     pagesTab.textContent = selected.size ? t('Pages ({n})', { n: selected.size }) : t('Pages');
     for (const b of panelTabs.querySelectorAll<HTMLElement>('.st-paneltab')) b.setAttribute('aria-pressed', String(b.dataset.tab === panelTab));
@@ -1511,8 +1709,10 @@ export function mount(ctx: FrameContext): void {
     fileList.replaceChildren(...files.map((f, i) => h('li', {}, h('span', { class: 'st-files__letter', text: letter(i) }), h('span', { class: 'st-files__name', text: f.name }), h('small', { text: `${plural(f.pages, 'page')} · ${formatBytes(f.size)}` }))));
     measure(300);
     closePreview();
-    const exportButton = isWide ? topExport : phoneTab === 'more' ? docExport : footExport;
-    host.primary({ label: t('Export PDF'), enabled: true, run: () => exportAll(), element: exportButton });
+    host.primary({ label: t('Export PDF'), enabled: true, run: () => exportAll(), element: isWide ? topExport : phoneExport });
+    view.classList.toggle('is-phone', !isWide);
+    renderPhone();
+    fitPhone();
   }
 
   function paintPages() {
@@ -1523,8 +1723,6 @@ export function mount(ctx: FrameContext): void {
     selectAllBox.checked = n > 0 && n === pages.length;
     selectAllBox.indeterminate = n > 0 && n < pages.length;
     for (const b of [...toolbarActions, ...side.querySelectorAll<HTMLButtonElement>('[data-needs="selection"]')]) b.disabled = n === 0;
-    selbar.hidden = n === 0 || placing;
-    selbarMore.hidden = n === 0 || placing || !moreActions;
     placingBanner.hidden = !placing;
     placingBanner.querySelector('.st-placing__text')!.textContent = t('Moving {pages}. Press the arrow where they should go.', { pages: plural(n, 'page') });
     pageHint.textContent = n || placing ? '' : host.touch ? t('Tap pages to select them. Then rotate, move, copy or delete them.') : t('Click pages to select them, or drag them into a new order. Shift-click selects a run of pages. Double-click a page to edit it.');
@@ -1558,7 +1756,7 @@ export function mount(ctx: FrameContext): void {
         anchor = position;
         editKey = p.key;
         if (wide()) pickTool('edit');
-        else setPhoneTab('edit');
+        else openPhone('edit', true);
       });
       if (placing && !on) {
         const text = t('Move them here, before page {n}', { n: position + 1 });
@@ -1574,6 +1772,13 @@ export function mount(ctx: FrameContext): void {
 
   function pressCard(p: PageItem, position: number, e: MouseEvent) {
     if (placing) return;
+    if (sorting && !wide()) {
+      selected.clear();
+      selected.add(p.key);
+      anchor = position;
+      startPlacing();
+      return;
+    }
     if (e.shiftKey && anchor >= 0 && anchor < pages.length && anchor !== position) {
       const value = !selected.has(p.key);
       for (let i = Math.min(anchor, position); i <= Math.max(anchor, position); i++) {
@@ -1644,7 +1849,7 @@ export function mount(ctx: FrameContext): void {
     } else if (cmd && key === 'a') {
       e.preventDefault();
       toggleAll(true);
-    } else if ((e.key === 'Delete' || e.key === 'Backspace') && selected.size && target.closest('.st-grid, .st-toolbar, .st-selbar')) {
+    } else if ((e.key === 'Delete' || e.key === 'Backspace') && selected.size && target.closest('.st-grid, .st-toolbar, .studio__opts')) {
       e.preventDefault();
       deleteSelected();
     } else if (e.key === 'Escape') {
@@ -1660,6 +1865,7 @@ export function mount(ctx: FrameContext): void {
     }
   });
 
+  addEventListener('resize', () => fitPhone());
   wideQuery.addEventListener('change', () => {
     render();
     if (editing()) showEditPage(editKeyOrAnchor());

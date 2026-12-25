@@ -149,10 +149,14 @@ test.describe('The frame of an added text fits the words', () => {
   test('PDF Studio Edit: the same text frame fits the words', async ({ page }) => {
     const frame = await openTool(page, 'pdf-studio');
     await chooseFiles(frame, ['alpha.pdf']);
-    if (await frame.locator('.st-tabs').isVisible()) await frame.locator('.st-tab', { hasText: 'Edit' }).click();
+    // On a phone, Edit is in the row of tools and Text in the bar above it (docs/DESIGN.md).
+    await expect(frame.locator('.st-ptools:visible, .st-railitem:visible').first()).toBeVisible();
+    const phone = await frame.locator('.st-ptools').isVisible();
+    if (phone) await frame.locator('.st-ptool[data-tool="edit"]').click();
     else await frame.locator('.st-railitem', { hasText: 'Edit PDF' }).click();
     await expect(frame.locator('.st-edit__page[src]')).toBeVisible();
-    await frame.locator('.st-kind', { hasText: 'Text' }).click();
+    if (phone) await frame.locator('.studio__opt[data-opt="kind-text"]').click();
+    else await frame.locator('.st-kind', { hasText: 'Text' }).click();
     await slippingTap(frame, 0.2, 0.45);
     await frame.getByLabel('Your text').fill(TWO_LINES);
     await expectTypingFits(frame);

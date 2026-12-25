@@ -17,6 +17,8 @@ export default defineTool({
   status: 'ready',
   related: ['split-pdf', 'pdf-to-jpg', 'jpg-to-pdf'],
   layout: 'workspace',
+  // On a phone, once a PDF is open, only the editor shows, edge to edge (shell.ts).
+  phoneEditor: true,
   standout: true,
   license: 'AGPL-3.0-or-later',
   credits: [{ name: 'MuPDF', license: 'AGPL-3.0-or-later', url: 'https://mupdf.com' }],

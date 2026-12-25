@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
-/* PDF Studio's workspace, after the owner's mock-ups (docs/ARCHITECTURE.md#the-two-studios). Phones first: four tabs, Pages, Edit, Tools and
-   More. From 64rem wide: a top bar, a rail of tools on the left, the pages on a dark canvas in the middle with a
+/* PDF Studio's workspace, after the owner's mock-ups (docs/ARCHITECTURE.md#the-two-studios). On a phone, once a PDF is open:
+   a dark editor that fills the screen, with the bars Image Studio has (phonebars.css; docs/DESIGN.md). From 64rem wide: a top bar, a rail of tools on the left, the pages on a dark canvas in the middle with a
    toolbar above and a bar of tools below, and a right panel with Pages and Document, all as tall as the frame.
    Page cards, the preview and the password rows come from the shared PDF styles. */
 @import '@usethiskit/pdf-engine/workspace.css';
+@import '@usethiskit/tool-sdk/phonebars.css';
 
 .studio { display: grid; gap: var(--s-3); }
 .studio > [hidden], .st [hidden] { display: none !important; }
@@ -14,15 +15,13 @@
 .st {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'top' 'tabs' 'centre' 'side' 'foot';
+  grid-template-areas: 'top' 'centre' 'side';
   gap: var(--s-3);
 }
 .st-top { grid-area: top; }
 .st-rail { grid-area: rail; }
-.st-tabs { grid-area: tabs; }
 .st-centre { grid-area: centre; min-width: 0; }
 .st-side { grid-area: side; min-width: 0; }
-.st-foot { grid-area: foot; }
 
 /* ---------- the top: the file, undo and redo, zoom, export ---------- */
 .st-top { display: flex; align-items: center; gap: var(--s-2) var(--s-3); min-width: 0; }
@@ -35,41 +34,13 @@
 .st-top > .st-export { display: none; }
 .st-chip { padding: 0.375rem 0.875rem; border-radius: 999px; background: var(--bg-soft); color: var(--ink); font-size: var(--fs-14); font-weight: 700; white-space: nowrap; }
 @media (max-width: 63.99rem) {
-  /* While editing on a phone: Previous and Next are round, the panel's title goes, and how the chosen text
-     looks comes first, right under the page. */
+  /* On a phone, Previous and Next on the page's corner are round; their names stay for screen readers. */
   .st-pager .btn { width: var(--tap); min-width: var(--tap); padding: 0; justify-content: center; border-radius: 50%; }
   .st-pager .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .st-edit > .st-hint { font-size: var(--fs-13); line-height: 1.4; }
-  .st-edit__tools > .st-panel__title { display: none; }
-  .st-edit > .st-edit__buttons { gap: var(--s-1); }
-  .st-edit > .st-edit__buttons .btn-quiet { width: var(--tap); min-width: var(--tap); padding: 0; justify-content: center; border-radius: 50%; }
-  .st-edit > .st-edit__buttons .btn-quiet span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .st-edit > .st-hint[hidden] { display: none; }
   /* On a phone, Undo and Redo are round buttons; their names stay for screen readers. */
   .st-top__group .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .st-top__group .btn { width: var(--tap); padding: 0; justify-content: center; border-radius: 50%; background: var(--bg-soft); }
 }
-
-/* ---------- the four tabs on a phone ---------- */
-.st-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.25rem; padding: 0.375rem; border-radius: 1.5rem; background: var(--bg-soft); }
-.st-tab {
-  display: grid;
-  justify-items: center;
-  gap: 0.125rem;
-  min-height: 3.75rem;
-  padding: 0.5rem 0.25rem;
-  border: 0;
-  border-radius: 1.125rem;
-  background: transparent;
-  color: var(--ink-3);
-  font: inherit;
-  font-size: var(--fs-14);
-  font-weight: 600;
-  cursor: pointer;
-}
-.st-tab:hover { color: var(--ink); }
-.st-tab.is-on { background: var(--surface); color: var(--accent-ink); box-shadow: var(--shadow-1); font-weight: 800; }
-.st-tab:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 
 /* ---------- Pages ---------- */
 .st-pages { display: grid; gap: var(--s-3); }
@@ -80,33 +51,6 @@
 .st-hint { color: var(--ink-2); font-size: var(--fs-14); line-height: 1.45; }
 .st-placing { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
 .st-placing__text { flex: 1 1 12rem; }
-
-/* The selection bar on a phone: five large buttons, each a picture over a word. */
-.st-selbar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.25rem; padding: 0.375rem; border-radius: 1.5rem; background: var(--surface); box-shadow: 0 0 0 1px var(--line), var(--shadow-2); }
-.st-selbar-more { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.st-action {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 0.25rem;
-  min-height: 3.75rem;
-  padding: 0.375rem 0.125rem;
-  border: 0;
-  border-radius: 1rem;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--fs-13);
-  font-weight: 600;
-  line-height: 1.15;
-  text-align: center;
-  cursor: pointer;
-}
-.st-action:hover { background: var(--bg-soft); }
-.st-action:focus-visible { outline: 3px solid var(--accent); outline-offset: -2px; }
-.st-action.is-danger { color: var(--bad); }
-.st-action span { overflow-wrap: normal; }
-@media (max-width: 26rem) { .st-action { font-size: var(--fs-12); } }
 
 /* The pages. A tap selects; a round tick in the corner says so. */
 .st-grid { --thumb: 7.5rem; grid-template-columns: repeat(auto-fill, minmax(var(--thumb), 1fr)); gap: var(--s-4) var(--s-3); }
@@ -247,53 +191,7 @@
 .st-doc__buttons .btn { flex: 1 1 10rem; }
 .st-document > .btn-quiet { justify-self: start; }
 
-/* ---------- Tools on a phone: tiles in groups ---------- */
-.st-toolstab, .st-moretab { display: grid; gap: var(--s-5); }
-.st-group { display: grid; gap: var(--s-2); padding-bottom: var(--s-4); border-bottom: 1px solid var(--line); }
-.st-group__title { display: flex; align-items: center; gap: var(--s-2); color: var(--ink); font-size: var(--fs-16); font-weight: 800; }
-.st-group__title .icon { color: var(--accent-ink); }
-.st-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
-@media (min-width: 40rem) { .st-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.st-tile {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 0.375rem;
-  min-height: 5rem;
-  padding: var(--s-2) 0.25rem;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: #f6f8fd;
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--fs-14);
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: center;
-  cursor: pointer;
-}
-.st-tile .icon { color: var(--accent-ink); }
-.st-tile.is-violet .icon { color: var(--fam-data); }
-.st-tile.is-red { background: #fff5f4; }
-.st-tile.is-red .icon { color: var(--bad); }
-.st-tile.is-green .icon { color: var(--fam-text); }
-.st-tile.is-amber { background: #fffaf0; }
-.st-tile.is-amber .icon { color: var(--fam-file); }
-.st-tile:hover { border-color: var(--line-strong); }
-.st-tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
-
-/* ---------- the foot on a phone: Add, and the one Export ---------- */
-.st-foot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); padding-top: var(--s-2); }
-.st-foot .btn { min-height: 3.5rem; }
-.st-foot .btn-secondary { padding-inline: var(--s-5); background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); }
-.st-foot .btn-primary { background: var(--accent); }
-
 .st-working, .st-done { padding: var(--s-3); }
-
-/* ---------- a tablet: the same tabs, more room ---------- */
-@media (min-width: 40rem) and (max-width: 63.99rem) {
-  .st-selbar { grid-template-columns: repeat(5, minmax(0, 7rem)); justify-content: center; }
-}
 
 /* ---------- a computer: three parts side by side, as tall as the frame ---------- */
 @media (min-width: 64rem) {
@@ -400,5 +298,109 @@
   .st-panelbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
   .st-reorder { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-1); }
   .st-edit__tools { padding: 0; }
-  .st-foot { display: none !important; }
+  .st-ptop, .st-pbars { display: none !important; }
+}
+
+/* ---------- Phone: a dark editor that fills the screen (docs/DESIGN.md) ----------
+   The bar on top (Back, Undo, Redo, the menu, a bright Export), the pages or the page being edited, at most one slim
+   line, the open tool's options and the row of tools at the very bottom, in reach of a thumb. The page shows only this
+   while a PDF is open (shell.ts, phoneEditor). Light words keep at least 4.5 : 1 against the dark ground. */
+.st-ptop, .st-pbars { display: none; }
+@media (max-width: 63.99rem) {
+  .work.studio:has(> .st:not([hidden])) { gap: 0; padding: 0; border: 0; border-radius: 0.75rem; background: #0d0f14; box-shadow: none; }
+  .st {
+    --surface: #1a1e27;
+    --bg-soft: #232835;
+    --ink: #f4f5f7;
+    --ink-2: #c3c8d2;
+    --ink-3: #9aa1ae;
+    --line: #2e3442;
+    --line-strong: #454d5e;
+    --accent-soft: #1e2b4d;
+    --accent-ink: #8fb2ff;
+    --warn-soft: #3a2f12;
+    --bad: #ff8a8a;
+    color-scheme: dark;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    height: 34rem;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: #0d0f14;
+    color: var(--ink);
+  }
+  .st > .st-top, .st > .st-rail, .st > .st-side { display: none !important; }
+
+  /* The bar on top. */
+  .st-ptop { flex: none; display: flex; align-items: center; min-height: 3rem; padding: 0.125rem 0.25rem; }
+  .st-ptop .iconbtn { color: var(--ink); background: transparent; }
+  .st-ptop .iconbtn:hover { background: var(--bg-soft); }
+  .st-ptop .iconbtn:disabled { opacity: 0.4; }
+  .st-ptop__gap { flex: 1 1 auto; }
+  .st-pexport { min-height: var(--tap); margin-left: 0.25rem; padding-inline: 1rem; border-radius: 999px; }
+  /* White on the site's blue is 5.2 : 1. */
+  .st .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* The middle: the pages, three across, scrolling; or the page being edited, as large as the room allows. */
+  .st-centre { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem 0.5rem 1rem; }
+  .st-pages { gap: 0; }
+  .st-pages > .st-toolbar, .st-canvas > .st-hint, .st-canvas > .st-placing { display: none !important; }
+  .st-card .pagecard__main { border-color: transparent; background: var(--surface); }
+  .st-card.is-marked .pagecard__main { background: var(--surface); box-shadow: 0 0 0 2px #8fb2ff; border-color: #8fb2ff; }
+  .st-card.is-marked .st-tick { border-color: #8fb2ff; background: #8fb2ff; color: #0d0f14; }
+  .st-card .pagecard__label { color: var(--ink); }
+  .st-card .pagecard__label small { color: var(--ink-3); }
+  .pagecard__endslot { color: var(--ink); border-color: var(--line-strong); }
+
+  .st-centre:has(> .st-edit:not([hidden])) { display: flex; overflow: hidden; padding: 0; }
+  .st-edit { position: relative; flex: 1 1 auto; display: flex; flex-direction: column; gap: 0; min-height: 0; }
+  .st-edit > .st-edit__blank { display: none; }
+  .st-view { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0.5rem 0.5rem 3.5rem; container-type: size; }
+  .st-view > .st-stage { flex: none; width: min(100cqw, 100cqh * var(--ratio)); max-width: none; transform-origin: 0 0; box-shadow: none; }
+  /* Which page, on the page's corner: Previous, "Page 3 of 12", Next. */
+  .st-pager { position: absolute; right: 0.5rem; bottom: 0.5rem; z-index: 3; gap: 0; padding: 0; border-radius: 999px; background: rgba(35, 40, 53, 0.94); }
+  .st-pager .btn { background: transparent; border-color: transparent; color: var(--ink); }
+  .st-pager .btn:disabled { opacity: 0.35; }
+  .st-pager__mid { padding: 0 0.25rem; }
+  .st-pager .st-edit__title { display: none; }
+  .st-pager__where { font-size: var(--fs-14); white-space: nowrap; }
+  /* How far the page is zoomed: a tap shows the whole page again. */
+  .st-edit > .studio__zoomfit { position: absolute; left: 0.5rem; bottom: 0.5rem; z-index: 3; display: inline-grid; place-items: center; min-width: var(--tap); height: var(--tap); padding: 0 0.75rem; border: 0; border-radius: 999px; background: rgba(35, 40, 53, 0.94); color: var(--ink); font: inherit; font-size: var(--fs-14); font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .st-edit > .studio__zoomfit[hidden] { display: none; }
+
+  /* The preview, in the middle, in place of the pages. */
+  .st-centre:has(> .studiopreview:not([hidden])) > .st-pages { display: none; }
+  .st-centre > .studiopreview { margin: 0; padding: 0.5rem; background: var(--surface); }
+  .st-centre > .studiopreview .toolbar { flex-wrap: wrap; }
+
+  /* The bars at the bottom: the slim line, the open tool's options, the row of tools. */
+  .st-pbars { position: relative; z-index: 2; flex: none; display: flex; flex-direction: column; border-top: 1px solid var(--line); background: #0d0f14; }
+  /* The line has room for a field's focus ring above and below it. */
+  .st-pbars > .studio__slim { padding-block: 0.375rem; }
+  .st-pbars > .studio__slim { flex-wrap: wrap; }
+  .st-pbars .studio__slim .studio__slider { flex: 1 1 5rem; width: auto; min-width: 0; }
+  /* A label in front of a field may take a little more room than one in front of a slider ("Nombre del archivo"). */
+  .st-pbars .studio__slimlabel { max-width: 45%; }
+  .studio__slimpw, .studio__slimname { flex: 1 1 8rem; min-width: 0; height: var(--tap); border: 1px solid var(--line-strong); border-radius: 0.625rem; padding: 0 0.75rem; background: var(--bg-soft); color: var(--ink); font: inherit; font-size: 16px; }
+  .st-pbars .iconbtn { color: var(--ink); background: transparent; }
+  .st-peye[aria-pressed='true'] { color: #8fb2ff; }
+  .st-pwproblem { flex: 0 0 100%; color: var(--bad); font-size: var(--fs-13); font-weight: 600; }
+  .st-pwproblem:empty { display: none; }
+  .st-picked { color: var(--ink); font-weight: 700; }
+  .studio__slim .st-switch { margin-left: auto; }
+  .studio__slim > .edittext { flex: 1 1 auto; }
+  .studio__slim .edittext__row { flex-wrap: nowrap; justify-content: center; gap: 0.75rem; }
+  .studio__slim .segmented { background: var(--bg-soft); }
+  .st .segmented__item[aria-pressed='true'] { background: #3b4456; color: #fff; box-shadow: none; }
+  .studio__slim .btn-secondary { background: var(--bg-soft); border-color: var(--line-strong); color: var(--ink); }
+
+  .st-ptools { order: 9; display: flex; gap: 0.125rem; overflow-x: auto; padding: 0.25rem 0.375rem calc(0.25rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); scrollbar-width: none; scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2rem), transparent); }
+  .st-ptools::-webkit-scrollbar { display: none; }
+  .st-ptool { flex: 1 0 4.25rem; display: grid; grid-template-rows: 1.5rem auto; justify-items: center; align-content: center; gap: 0.125rem; min-height: 3.5rem; padding: 0.25rem 0.375rem; border: 0; border-radius: 0.75rem; background: transparent; color: var(--ink-2); font: inherit; font-size: 0.75rem; font-weight: 600; white-space: nowrap; cursor: pointer; scroll-snap-align: start; }
+  .st-ptool:hover { color: var(--ink); }
+  .st-ptool[aria-pressed='true'] { background: var(--bg-soft); color: #8fb2ff; }
+  .st-ptool:focus-visible { outline: 3px solid #8fb2ff; outline-offset: -2px; }
+  /* Sort: the page picked up is lit, the arrows show where it can go. */
+  .st.is-sorting .st-card .pagecard__main { outline: 1px dashed var(--line-strong); outline-offset: 2px; }
 }

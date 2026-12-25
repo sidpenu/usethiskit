@@ -31,8 +31,11 @@ export function createStageZoom(options: {
   freeToMove: () => boolean;
   /** The zoom button's spoken name, in the tool's words: how far it is zoomed and that a tap shows all of it. */
   label: (percent: number) => string;
+  /** False where the zoom is not offered (PDF Studio on a computer). Left out, it is always on. */
+  enabled?: () => boolean;
 }): StageZoom {
   const { view, stage } = options;
+  const on = () => options.enabled?.() !== false;
   let z = 1;
   let tx = 0;
   let ty = 0;
@@ -102,7 +105,7 @@ export function createStageZoom(options: {
   view.addEventListener(
     'pointerdown',
     (e) => {
-      if (e.pointerType === 'mouse') return;
+      if (e.pointerType === 'mouse' || !on()) return;
       fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (fingers.size === 2) {
         // A second finger: what the first one started is undone, and the two now pinch and move.
@@ -179,7 +182,7 @@ export function createStageZoom(options: {
   view.addEventListener(
     'wheel',
     (e) => {
-      if (!e.ctrlKey) return;
+      if (!e.ctrlKey || !on()) return;
       e.preventDefault();
       zoomAt(z * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
     },
@@ -188,10 +191,12 @@ export function createStageZoom(options: {
   // Safari on a Mac sends a trackpad pinch as its own gesture events.
   let gestureZ = 1;
   view.addEventListener('gesturestart', (e) => {
+    if (!on()) return;
     e.preventDefault();
     gestureZ = z;
   });
   view.addEventListener('gesturechange', (e) => {
+    if (!on()) return;
     e.preventDefault();
     const v = view.getBoundingClientRect();
     zoomAt(gestureZ * ((e as Event & { scale?: number }).scale ?? 1), v.left + v.width / 2, v.top + v.height / 2);

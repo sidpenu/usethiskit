@@ -86,6 +86,13 @@ async function studioTool(frame: FrameLocator, id: string) {
   await button.click();
 }
 
+/** Opens a tool of PDF Studio's phone editor. A second tap on the open tool would hide its bar, so it is tapped only when needed. */
+async function pdfTool(frame: FrameLocator, id: string) {
+  const button = frame.locator(`.st-ptool[data-tool="${id}"]`);
+  if ((await button.getAttribute('aria-pressed')) === 'true') return;
+  await button.click();
+}
+
 test.describe('accessibility checks', () => {
   // In Firefox the scanner now and then closes the test tab while it reads the sealed frame (seen in about
   // 1 scan in 14, never in Chromium or WebKit). That is the test tool failing, not the page, so a scan that
@@ -416,14 +423,27 @@ test.describe('accessibility checks', () => {
       await chooseFiles(frame, ['photo-upright.jpg']);
       await expect(frame.locator('.passeditor .sizeline__extra')).toHaveText(/^[0-9]+ × [0-9]+$/);
     }],
-    ['PDF Studio, pages with a selection', 'pdf-studio', async (frame) => {
+    // PDF Studio on a phone has its own editor (docs/DESIGN.md): the open tool's options are a second bar, a slim line holds
+    // the one slider or field, and Export is on the top bar. Each of those states is scanned on its own.
+    ['PDF Studio, pages with a selection', 'pdf-studio', async (frame, phone) => {
       await chooseFiles(frame, ['alpha.pdf']);
       await frame.locator('.st-card .pagecard__main').nth(1).click();
       await expect(frame.locator('.st-count')).toHaveText('1 page selected');
+      if (phone) await expect(frame.locator('.studio__slim')).toContainText('1 page picked');
     }],
-    ['PDF Studio, every setting on and two passwords that differ', 'pdf-studio', async (frame) => {
+    ['PDF Studio, every setting on and two passwords that differ', 'pdf-studio', async (frame, phone) => {
       await chooseFiles(frame, ['alpha.pdf']);
-      if (await frame.locator('.st-tabs').isVisible()) await frame.locator('.st-tab', { hasText: 'Tools' }).click();
+      if (phone) {
+        // On a phone one password field, which can be shown: a comma is the problem that can still happen.
+        await pdfTool(frame, 'shrink');
+        await frame.locator('#studio-m-level').fill('60');
+        await pdfTool(frame, 'clean');
+        await frame.locator('#studio-m-clean').check();
+        await pdfTool(frame, 'lock');
+        await frame.locator('#studio-m-pw').fill('four,words');
+        await expect(frame.locator('.st-pwproblem')).toContainText('comma');
+        return;
+      }
       await frame.getByLabel('Compress how much').fill('60');
       await frame.locator('label[for="studio-clean"]').click();
       await frame.locator('.st-card__head', { hasText: 'Password Protect' }).click();
@@ -432,23 +452,61 @@ test.describe('accessibility checks', () => {
       await frame.getByLabel('Type the password again').fill('four');
       await expect(frame.locator('.st-finishhint')).toContainText('not the same');
     }],
-    ['PDF Studio, Edit with a text on the page', 'pdf-studio', async (frame) => {
+    ['PDF Studio, Shrink with its size', 'pdf-studio', async (frame) => {
+      await chooseFiles(frame, ['scan.pdf']);
+      await pdfTool(frame, 'shrink');
+      await frame.locator('#studio-m-level').fill('60');
+      await expect(frame.locator('.st-pvalue')).toHaveText(/^[\d.]+ (KB|MB)$/);
+    }, 'phone'],
+    ['PDF Studio, Edit with a text on the page', 'pdf-studio', async (frame, phone) => {
       await chooseFiles(frame, ['alpha.pdf']);
-      if (await frame.locator('.st-tabs').isVisible()) await frame.locator('.st-tab', { hasText: 'Edit' }).click();
+      if (phone) await pdfTool(frame, 'edit');
       else await frame.locator('.st-railitem', { hasText: 'Edit PDF' }).click();
       await expect(frame.locator('.st-edit__page[src]')).toBeVisible();
       await frame.getByRole('button', { name: 'Add in the middle' }).click();
-      await frame.getByLabel('Your text').fill('Asha Rao');
+      // By id, not by label: see "Image Studio adjusting".
+      await frame.locator('.boxlayer textarea').fill('Asha Rao');
+      // On a phone the size and the colour of the chosen text are in the slim line.
+      if (phone) await expect(frame.locator('.studio__slim .edittext')).toBeVisible();
     }],
-    ['PDF Studio, the Document part', 'pdf-studio', async (frame) => {
+    ['PDF Studio, Sort with a page picked up', 'pdf-studio', async (frame) => {
       await chooseFiles(frame, ['alpha.pdf']);
-      if (await frame.locator('.st-tabs').isVisible()) await frame.locator('.st-tab', { hasText: 'More' }).click();
-      else await frame.locator('.st-paneltab', { hasText: 'Document' }).click();
+      await frame.locator('.studio__opt[data-opt="sort"]').click();
+      await frame.locator('.st-card .pagecard__main').first().click();
+      await expect(frame.getByRole('button', { name: 'Move to the end' })).toBeVisible();
+    }, 'phone'],
+    ['PDF Studio, the Document part', 'pdf-studio', async (frame, phone) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      if (phone) {
+        // The Export bar, with the file name in the slim line.
+        await frame.locator('.st-pexport').click();
+        await expect(frame.locator('#studio-m-name')).toBeVisible();
+        return;
+      }
+      await frame.locator('.st-paneltab', { hasText: 'Document' }).click();
       await expect(frame.getByLabel('File name')).toBeVisible();
     }],
-    ['PDF Studio result', 'pdf-studio', async (frame) => {
+    ['PDF Studio, the preview', 'pdf-studio', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.locator('.st-pexport').click();
+      await frame.locator('.studio__opt[data-opt="preview"]').click();
+      await expect(frame.locator('.studiopreview__where')).toHaveText('Page 1 of 3');
+    }, 'phone'],
+    ['PDF Studio, the menu behind the three dots and the question on Back', 'pdf-studio', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.locator('.st-card .pagecard__main').first().click();
+      await frame.locator('.studio__opt[data-opt="turn"]').click();
+      await frame.getByRole('button', { name: 'Close the editor' }).click();
+      await expect(frame.locator('.studio__opt[data-opt="keep"]')).toBeVisible();
+      await frame.locator('.studio__menubtn').click();
+      await expect(frame.getByRole('menuitem')).toHaveCount(4);
+    }, 'phone'],
+    ['PDF Studio result', 'pdf-studio', async (frame, phone) => {
       await chooseFiles(frame, ['details.pdf']);
-      await frame.locator('button:visible', { hasText: 'Export PDF' }).first().click();
+      if (phone) {
+        await frame.locator('.st-pexport').click();
+        await frame.locator('.studio__opt[data-opt="export"]').click();
+      } else await frame.locator('button:visible', { hasText: 'Export PDF' }).first().click();
       await expect(frame.getByText('Your PDF is ready')).toBeVisible();
     }],
     ['Edit PDF with a text, a white box and the text panel open', 'edit-pdf', async (frame) => {
@@ -643,13 +701,37 @@ test.describe('accessibility checks', () => {
     await frame.getByRole('button', { name: 'Add in the middle' }).click();
     await frame.getByLabel('Your text').fill('Asha Rao');
     await measure('Edit PDF, text panel');
+    // PDF Studio on a phone: the top bar and the row of tools, then each tool's bar and slim line, the pager, Export and the menu.
     frame = await openTool(page, 'pdf-studio');
     await chooseFiles(frame, ['alpha.pdf']);
-    if (await frame.locator('.st-tabs').isVisible()) await frame.locator('.st-tab', { hasText: 'Tools' }).click();
-    await frame.getByLabel('Compress how much').fill('60');
-    await frame.locator('.st-card__head', { hasText: 'Password Protect' }).click();
-    await frame.locator('#studio-lock').check();
-    await measure('PDF Studio, settings on');
+    await expect(frame.locator('.st-ptools')).toBeVisible();
+    const pdfState = async (what: string, ready: () => Promise<unknown>) => {
+      await ready();
+      // The bar or the line being measured is really on the screen.
+      await expect(frame.locator('.studio__opts:visible, .studio__slim:visible').first()).toBeVisible();
+      await measure(`PDF Studio, ${what}`);
+    };
+    await pdfState('pages', async () => {});
+    await pdfState('two pages picked', async () => {
+      await frame.locator('.st-card .pagecard__main').nth(0).click();
+      await frame.locator('.st-card .pagecard__main').nth(2).click();
+    });
+    await pdfState('moving pages', () => frame.locator('.studio__opt[data-opt="move"]').click());
+    await frame.getByRole('button', { name: 'Move to the end' }).click();
+    await pdfState('edit with a text', async () => {
+      await pdfTool(frame, 'edit');
+      await expect(frame.locator('.st-edit__page[src]')).toBeVisible();
+      await frame.locator('.studio__opt[data-opt="middle"]').click();
+      await frame.locator('.boxlayer textarea').fill('Asha Rao');
+    });
+    await pdfState('shrink', () => pdfTool(frame, 'shrink'));
+    await pdfState('lock', () => pdfTool(frame, 'lock'));
+    await pdfState('clean', () => pdfTool(frame, 'clean'));
+    await pdfState('export', () => frame.locator('.st-pexport').click());
+    await frame.locator('.studio__menubtn').click();
+    await expect(frame.getByRole('menuitem').first()).toBeVisible();
+    await measure('PDF Studio, the menu');
+    await page.keyboard.press('Escape');
     frame = await openTool(page, 'json-formatter');
     await measure('JSON Formatter');
     frame = await openTool(page, 'csv-to-json');
