@@ -127,19 +127,12 @@ const dropWords = {
     <div class="a-cta">
       <div>
         <h2 class="h2" id="open-h">{t('Built in the open, for everyone.')}</h2>
-        <p>{t('UseThisKit is free software. Each tool is a small folder with its logic, its page text and its tests, so anyone can check how it works or add a new one.')}</p>
         <p>{t('Everyone, everywhere, is welcome to use it free, and to pass it on to anyone who needs it.')}</p>
-        <div class="a-cta__actions">
-          <a class="btn btn-on-dark btn-lg" href={href('/open-source/')}>{t('Open source and credits')}</a>
-          {site.repoUrl && <a class="btn btn-ghost-dark btn-lg" href={site.repoUrl}><Icon name="github-logo" weight="fill" size={20} />{t('View on GitHub')}</a>}
-        </div>
       </div>
-      <pre class="codecard" aria-label={t('The files that make up one tool')} tabindex="0"><b>tools/merge-pdf/</b>
-  manifest.ts   <i>{t('name, file types, options')}</i>
-  core.ts       <i>{t('the processing, no screen code')}</i>
-  ui.ts         <i>{t('the screen')}</i>
-  content.md    <i>{t('how-to, limits, questions')}</i>
-  core.test.ts  <i>{t('proof that it works')}</i></pre>
+      <div class="a-cta__actions">
+        <a class="btn btn-on-dark" href={href('/open-source/')}>{t('Open source and credits')}</a>
+        {site.repoUrl && <a class="btn btn-ghost-dark" href={site.repoUrl}><Icon name="github-logo" weight="fill" size={20} />{t('View on GitHub')}</a>}
+      </div>
     </div>
   </section>
 </Base>

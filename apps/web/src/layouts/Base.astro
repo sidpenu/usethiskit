@@ -17,7 +17,7 @@ import Logo from '../components/Logo.astro';
 import { useLang } from '../i18n';
 import { builtLanguages, DEFAULT_LANGUAGE, languageOf, localPath } from '../languages';
 import { EARLY_FULL_HASH, EARLY_FULL_SCRIPT } from '../lib/fullscreen';
-import { familiesWithTools, toolsFor } from '../lib/tools';
+import { familiesWithTools } from '../lib/tools';
 import { site } from '../site';
 import { sourceHref } from '../lib/source';
 
@@ -52,7 +52,6 @@ const linked = pageLanguages.filter((code) => code === DEFAULT_LANGUAGE || code 
 const fullScreen = Astro.props.fullScreen ?? false;
 const policy = shellPolicy(seals, fullScreen ? [EARLY_FULL_HASH] : []);
 const ld = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
-const footTools = toolsFor(lang).slice(0, 6);
 ---
 
 <!doctype html>
@@ -117,36 +116,16 @@ const footTools = toolsFor(lang).slice(0, 6);
 
     <footer class="a-foot">
       <div class="wrap a-foot__in">
-        <div class="a-foot__brand">
-          <a class="brand" href={words.href('/')}><Logo size={30} /><span>UseThis<b>Kit</b></span></a>
-          <p>{t(site.tagline)}</p>
-          <p class="lockline"><Icon name="lock-simple" weight="fill" size={14} />{t('Free forever. No account. No tracking.')}</p>
-          {/* Shown by the offline script once this device holds a complete copy of the site (docs/SECURITY-MODEL.md#the-offline-copy). */}
-          <p class="lockline a-foot__offline" data-offline-ready hidden><Icon name="check-circle" weight="fill" size={14} />{t('Ready to use offline')}</p>
-        </div>
-        <div class="a-foot__cols">
-          <div>
-            <h2>{t('Tools')}</h2>
-            {footTools.map((tool) => <a href={tool.href}>{tool.manifest.name}</a>)}
-            <a href={words.href('/tools/')}>{t('All tools')}</a>
-          </div>
-          <div>
-            <h2>{t('By file type')}</h2>
-            {familiesWithTools.map((f) => <a href={words.href(`/${f.hub}/`)}>{t('{family} tools', { family: t(f.name) })}</a>)}
-          </div>
-          <div>
-            <h2>{t('Trust')}</h2>
-            <a href={words.href('/privacy/')}>{t('How it stays private')}</a>
-            <a href={`${words.href('/privacy/')}#check`}>{t('Check it yourself')}</a>
-            <a href={words.href('/open-source/')}>{t('Open source and credits')}</a>
-            {/* On every page: the AGPL asks for the source to be offered to everyone who uses the site (docs/LICENSING.md). */}
-            <a href={sourceHref(words.href)}>{t('Source code')}</a>
-          </div>
-          <div>
-            <h2>{t('Contact')}</h2>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-            <a href={`${words.href('/privacy/')}#contact`}>{t('Before you write')}</a>
-          </div>
+        <a class="brand" href={words.href('/')}><Logo size={24} /><span>UseThis<b>Kit</b></span></a>
+        <p class="lockline"><Icon name="lock-simple" weight="fill" size={14} />{t('Free forever. No account. No tracking.')}</p>
+        {/* Shown by the offline script once this device holds a complete copy of the site (docs/SECURITY-MODEL.md#the-offline-copy). */}
+        <p class="lockline a-foot__offline" data-offline-ready hidden><Icon name="check-circle" weight="fill" size={14} />{t('Ready to use offline')}</p>
+        <div class="a-foot__links">
+          <a href={words.href('/privacy/')}>{t('Privacy')}</a>
+          <a href={words.href('/open-source/')}>{t('Open source and credits')}</a>
+          {/* On every page: the AGPL asks for the source to be offered to everyone who uses the site (docs/LICENSING.md). */}
+          <a href={sourceHref(words.href)}>{t('Source code')}</a>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
         </div>
       </div>
     </footer>
