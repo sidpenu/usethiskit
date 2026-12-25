@@ -1,0 +1,37 @@
+{
+  "strings": {
+    "PDF to Text": "PDF в текст",
+    "Take the words out of a PDF, to copy or save as a text file.": "Достаньте слова из PDF, чтобы скопировать их или сохранить текстовым файлом.",
+    "PDF to Text: copy the words out of a PDF, on your device": "PDF в текст: скопируйте слова из PDF на своём устройстве",
+    "Take the words out of a PDF, page by page. Copy them or save them as a .txt file. It says so when a PDF is a scan with no words in it. Nothing is uploaded.": "Достаньте слова из PDF, страница за страницей. Скопируйте их или сохраните файлом .txt. Инструмент скажет, если PDF оказался сканом без слов. Ничего не загружается.",
+    "Get the words of a PDF as plain text you can copy, search and paste anywhere. One page or the whole document. The PDF never leaves this device.": "Получите слова из PDF в виде простого текста, который можно копировать, искать и вставлять куда угодно. Одна страница или весь документ. PDF не покидает это устройство.",
+    "The words of the PDF": "Слова из PDF",
+    "All pages": "Все страницы",
+    "One page at a time": "По одной странице",
+    "How much to show": "Сколько показывать",
+    "Show where each page starts": "Показывать, где начинается каждая страница",
+    "Download as a text file": "Скачать текстовым файлом",
+    "Its words appear in a box, ready to copy or to save as a text file.": "Его слова появятся в поле, готовые к копированию или сохранению текстовым файлом.",
+    "Page {n}": "Страница {n}",
+    "{words} on {pages}.": "{words}, {pages}.",
+    "This PDF is made of pictures of pages, as a scanner or a phone camera makes them. A picture holds no words, so there are none to take out.": "Этот PDF состоит из изображений страниц, какие делает сканер или камера телефона. В изображении нет слов, поэтому доставать нечего.",
+    "This page is a picture, as a scanner or a phone camera makes one. A picture holds no words, so there are none to take out.": "Эта страница является изображением, какое делает сканер или камера телефона. В изображении нет слов, поэтому доставать нечего.",
+    "This tool takes out words that are stored in a PDF as text. It does not read writing off a picture.": "Этот инструмент достаёт слова, которые хранятся в PDF как текст. Написанное на изображении он не читает.",
+    "This PDF has no words in it.": "В этом PDF нет слов.",
+    "and": "и",
+    "and {count} more": "и ещё {count}",
+    "Page {list} is a picture and holds no words. The words of the other pages are below.": "Страница {list} является изображением, слов в ней нет. Слова остальных страниц ниже.",
+    "Pages {list} are pictures and hold no words. The words of the other pages are below.": "Страницы {list} являются изображениями, слов в них нет. Слова остальных страниц ниже.",
+    "This page is a picture. It holds no words.": "Эта страница является изображением. Слов в ней нет.",
+    "This page has no words.": "На этой странице нет слов.",
+    "Copy this page": "Скопировать эту страницу"
+  },
+  "plurals": {
+    "word": {
+      "one": "{n} слово",
+      "few": "{n} слова",
+      "many": "{n} слов",
+      "other": "{n} слова"
+    }
+  }
+}

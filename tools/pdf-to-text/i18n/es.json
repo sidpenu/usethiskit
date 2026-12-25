@@ -1,0 +1,35 @@
+{
+  "strings": {
+    "PDF to Text": "PDF a texto",
+    "Take the words out of a PDF, to copy or save as a text file.": "Saca las palabras de un PDF para copiarlas o guardarlas en un archivo de texto.",
+    "PDF to Text: copy the words out of a PDF, on your device": "PDF a texto: copia las palabras de un PDF, en tu dispositivo",
+    "Take the words out of a PDF, page by page. Copy them or save them as a .txt file. It says so when a PDF is a scan with no words in it. Nothing is uploaded.": "Saca las palabras de un PDF, página a página. Cópialas o guárdalas como archivo .txt. Avisa cuando un PDF es un escaneado sin palabras. No se sube nada.",
+    "Get the words of a PDF as plain text you can copy, search and paste anywhere. One page or the whole document. The PDF never leaves this device.": "Obtén las palabras de un PDF como texto sencillo que puedes copiar, buscar y pegar donde quieras. Una página o todo el documento. El PDF nunca sale de este dispositivo.",
+    "The words of the PDF": "Las palabras del PDF",
+    "All pages": "Todas las páginas",
+    "One page at a time": "Página a página",
+    "How much to show": "Cuánto mostrar",
+    "Show where each page starts": "Mostrar dónde empieza cada página",
+    "Download as a text file": "Descargar como archivo de texto",
+    "Its words appear in a box, ready to copy or to save as a text file.": "Sus palabras aparecen en un cuadro, listas para copiar o guardar como archivo de texto.",
+    "Page {n}": "Página {n}",
+    "{words} on {pages}.": "{words} en {pages}.",
+    "This PDF is made of pictures of pages, as a scanner or a phone camera makes them. A picture holds no words, so there are none to take out.": "Este PDF está hecho de imágenes de páginas, como las que hace un escáner o la cámara de un móvil. Una imagen no contiene palabras, así que no hay ninguna que sacar.",
+    "This page is a picture, as a scanner or a phone camera makes one. A picture holds no words, so there are none to take out.": "Esta página es una imagen, como las que hace un escáner o la cámara de un móvil. Una imagen no contiene palabras, así que no hay ninguna que sacar.",
+    "This tool takes out words that are stored in a PDF as text. It does not read writing off a picture.": "Esta herramienta saca las palabras que están guardadas en un PDF como texto. No lee lo escrito en una imagen.",
+    "This PDF has no words in it.": "Este PDF no tiene palabras.",
+    "and": "y",
+    "and {count} more": "y {count} más",
+    "Page {list} is a picture and holds no words. The words of the other pages are below.": "La página {list} es una imagen y no contiene palabras. Las palabras de las demás páginas están abajo.",
+    "Pages {list} are pictures and hold no words. The words of the other pages are below.": "Las páginas {list} son imágenes y no contienen palabras. Las palabras de las demás páginas están abajo.",
+    "This page is a picture. It holds no words.": "Esta página es una imagen. No contiene palabras.",
+    "This page has no words.": "Esta página no tiene palabras.",
+    "Copy this page": "Copiar esta página"
+  },
+  "plurals": {
+    "word": {
+      "one": "{n} palabra",
+      "other": "{n} palabras"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 {
   "strings": {
+    "Reading the pages…": "Читаем страницы…",
     "The text is in a writing system that could not be drawn. Nothing was saved.": "Текст написан письменностью, которую не удалось нарисовать. Ничего не сохранено.",
     "The watermark could not be added for certain, so no file was made.": "Не удалось надёжно добавить водяной знак, поэтому файл не создан.",
     "Type the words for the watermark first.": "Сначала введите слова водяного знака.",

@@ -1,0 +1,34 @@
+{
+  "strings": {
+    "PDF to Text": "PDF をテキストに",
+    "Take the words out of a PDF, to copy or save as a text file.": "PDF の文字を取り出して、コピーしたりテキストファイルに保存したりできます。",
+    "PDF to Text: copy the words out of a PDF, on your device": "PDF をテキストに：文字を端末の中で取り出す",
+    "Take the words out of a PDF, page by page. Copy them or save them as a .txt file. It says so when a PDF is a scan with no words in it. Nothing is uploaded.": "PDF の文字をページごとに取り出し、コピーや .txt 保存ができます。文字のないスキャン PDF のときは、そうお知らせします。アップロードはありません。",
+    "Get the words of a PDF as plain text you can copy, search and paste anywhere. One page or the whole document. The PDF never leaves this device.": "PDF の文字を、どこにでもコピー、検索、貼り付けできるプレーンテキストにします。1 ページだけでも、書類全体でも。PDF がこの端末の外に出ることはありません。",
+    "The words of the PDF": "PDF の文字",
+    "All pages": "すべてのページ",
+    "One page at a time": "1 ページずつ",
+    "How much to show": "表示する範囲",
+    "Show where each page starts": "各ページの始まりを示す",
+    "Download as a text file": "テキストファイルでダウンロード",
+    "Its words appear in a box, ready to copy or to save as a text file.": "文字が枠の中に表示され、コピーやテキストファイルでの保存ができます。",
+    "Page {n}": "{n} ページ",
+    "{words} on {pages}.": "{pages}に{words}。",
+    "This PDF is made of pictures of pages, as a scanner or a phone camera makes them. A picture holds no words, so there are none to take out.": "この PDF は、スキャナーやスマートフォンのカメラで作られるような、ページの画像でできています。画像に文字は入っていないので、取り出せるものはありません。",
+    "This page is a picture, as a scanner or a phone camera makes one. A picture holds no words, so there are none to take out.": "このページは、スキャナーやスマートフォンのカメラで作られるような画像です。画像に文字は入っていないので、取り出せるものはありません。",
+    "This tool takes out words that are stored in a PDF as text. It does not read writing off a picture.": "このツールは、PDF の中にテキストとして保存されている文字を取り出します。画像に写った文字は読み取りません。",
+    "This PDF has no words in it.": "この PDF には文字がありません。",
+    "and": "と",
+    "and {count} more": "ほか {count} ページ",
+    "Page {list} is a picture and holds no words. The words of the other pages are below.": "{list} ページは画像で、文字がありません。ほかのページの文字は下にあります。",
+    "Pages {list} are pictures and hold no words. The words of the other pages are below.": "{list} ページは画像で、文字がありません。ほかのページの文字は下にあります。",
+    "This page is a picture. It holds no words.": "このページは画像です。文字はありません。",
+    "This page has no words.": "このページには文字がありません。",
+    "Copy this page": "このページをコピー"
+  },
+  "plurals": {
+    "word": {
+      "other": "{n} 語"
+    }
+  }
+}

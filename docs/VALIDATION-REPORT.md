@@ -6,6 +6,7 @@ This report says what was run, what it found, and what was **not** tested. Every
 
 ## The short version
 
+- **PDF to Text was added on 25 December 2026**, the sixth tool built on `claude/more-tools`, and has a section of its own below. Crop Image, the seventh, waits for a rebase onto main.
 - **Watermark PDF was added on 25 December 2026**, the fifth tool built on `claude/more-tools`, and has a section of its own below.
 - **Scan to PDF was added on 25 December 2026**, the fourth tool built on `claude/more-tools` (Crop Image, fourth in the list, waits for a rebase), and has a section of its own below.
 - **Convert Image was added on 25 December 2026**, the third tool on `claude/more-tools`, and has a section of its own below.
@@ -18,6 +19,43 @@ This report says what was run, what it found, and what was **not** tested. Every
 - **Nothing a tool opens can be sent anywhere.** A deliberately hostile tool tried 58 ways out on each of the five targets. Nothing arrived.
 - **The tests found real faults**, which were fixed. The worst: the first version of the PDF engine silently dropped highlights, comments, links and filled-in form contents. They are listed below.
 - **Nothing was tested on a real phone.** Every "iPhone" and "Android" result is a desktop browser set to a phone's screen size and touch input. This is the largest gap, and only the owner can close it.
+
+## PDF to Text (25 December 2026, branch `claude/more-tools`)
+
+A new tool with a screen of its own and one new function in the PDF engine (`readWords`, appended to [index.ts](../packages/pdf-engine/src/index.ts)). The visitor opens a PDF and its words are in a box at once: all pages together, with or without a line naming each page, or one page at a time. Copy uses the existing `copy` door; Download saves a UTF-8 `.txt` file. No new dependency and no new door.
+
+**Decisions.**
+
+- **No OCR, and said plainly.** A page that has no words and shows a picture is reported as a picture. For a PDF made only of such pages the screen says, as information and not as an error, that it is made of pictures of pages and that a picture holds no words; it offers nothing to copy. In a PDF that mixes typed and scanned pages, the words of the typed pages are shown with one line naming the picture pages.
+- **How a picture page is told:** the page has no letters at all, and MuPDF finds at least one picture on it. A page with any letters is treated as a page of words, so a scan that already carries hidden words from another program gives those words.
+- **The words are given as the PDF stores them.** Nothing is guessed or corrected; only spaces at line ends and runs of empty lines are tidied. The page says that tables and columns can come out mixed, because a PDF stores positions and not reading order.
+- **The text file** is UTF-8 with the line ends Windows expects, and no mark at its start.
+
+**What was run**, on the owner's PC, after the last change to the code:
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | exit 0 |
+| `pnpm test` | 341 of 341 passed. 12 are new: 7 in [words.test.ts](../packages/pdf-engine/src/words.test.ts) (the engine), 5 in [words.test.ts](../tools/pdf-to-text/words.test.ts) (the tool) |
+| `pnpm build:test` and `pnpm build` | exit 0. The page passes the index gate in English and the five other languages |
+| `node scripts/i18n-check.mjs --strict` | exit 0, nothing missing |
+| `node packages/tool-sdk/src/notices.mjs --check` | the notices match the inventory |
+| [pdf-to-text.spec.ts](../tests/e2e/pdf-to-text.spec.ts), [pdf-to-jpg.spec.ts](../tests/e2e/pdf-to-jpg.spec.ts), [watermark-pdf.spec.ts](../tests/e2e/watermark-pdf.spec.ts), [sealed-frame.spec.ts](../tests/e2e/sealed-frame.spec.ts) and [offline.spec.ts](../tests/e2e/offline.spec.ts) together, on the five targets | 215 passed, 10 skipped on purpose (keyboard tests on the two phones and tap-size tests on the three desktop targets). 50 of them are the new file: 10 tests on 5 targets |
+| The tests in [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts) and [first-screen.spec.ts](../tests/e2e/first-screen.spec.ts) whose names mention PDF to Text | 22 passed, 3 skipped on purpose (the phone-only first-screen test on the desktop targets) |
+| The phone tests "every PDF tool" in [ready-ring.spec.ts](../tests/e2e/ready-ring.spec.ts) and "at least 44 px tall" in accessibility.spec.ts, on the two phone targets | 4 of 4 passed |
+
+**What the new tests do.** The engine: the words of three pages come out page by page; a PDF of two pictures gives no words and two picture pages; a typed page, a scanned page and a typed page are told apart; an empty page has no words and is not called a picture; three lines stay three lines in reading order; tidying leaves no spaces at line ends and one empty line at most. The tool's own sums: what kind a document is, counting words, joining pages with and without page lines, listing page numbers for a sentence, and the bytes of the text file. In the browser: a three-page PDF shows all its words at once with "9 words on 3 pages"; the downloaded `alpha.txt` holds exactly what the box shows; Copy says "Copied", and in Chromium the clipboard is read back and matches; no request is made. Without page lines the text is unbroken. One page at a time, on a 12-page file: the box, Copy and the file `long-page-5.txt` hold page 5 only. A one-page PDF has nothing to choose. A scanned PDF of two pages, and one of a single page, get the calm line, no error, no box and no Copy. A PDF with a scanned page in the middle names page 2 as a picture, gives the words of pages 1 and 3, and offers nothing to copy for page 2 alone. A locked PDF asks for its password first; a picture named as a PDF is turned away by name. Everything can be done with the keyboard. The tool works with the connection off. On phones every control is at least 44 px tall.
+
+**Limits.**
+
+- **The test PDFs are simple:** one short line a page, or three lines. Real documents with columns, tables, footnotes, right-to-left writing or letters stored without a way back to their characters were not tried; the order and the letters are whatever MuPDF's text extraction gives.
+- **A scan with a few stray letters** (a stamped page number added by a program, say) counts as a page of words, and only those letters are shown, without the note about pictures.
+- The clipboard was read back in Chromium only.
+- The largest test file has 80 pages elsewhere in the suite; here the largest is 12. A very long document puts all its words in one box, which was not timed.
+
+**Not run:** the whole browser suite (only the files named above); a real phone; a real scanned document; a screen reader on the box of words.
+
+**Screenshots:** [docs/design/pdf-to-text](design/pdf-to-text), 18 pictures at desktop, iPhone and Android sizes, taken from the real build.
 
 ## Watermark PDF (25 December 2026, branch `claude/more-tools`)
 
@@ -508,6 +546,7 @@ Every result was saved through the browser's own download, then opened by a sepa
 | Sign PDF | A drawn, a typed and a photographed signature placed with a tap and found in the saved PDF at that spot, in its own shape, on one page or on all. Notes, links, form contents and bookmarks kept. Nothing requested or stored. Works with the connection off. **Not tested: a real finger on a real phone, a real photo of a signature** |
 | Scan to PDF | Drawn test pages become one PDF, a page for each in the order shown, turned as asked. In Grey and in Black and white the saved pages hold no colour and the paper is white; Colour keeps the photo as it is. Works with the connection off. **Not tested: a real photo of a real page, a phone's camera, a 12-megapixel photo** |
 | Watermark PDF | Words typed once are on every page of the saved PDF where the settings put them, as real text, see-through, on pages stored upright and turned. Notes, links, form contents and bookmarks unchanged. Works with the connection off. **Not tested: another PDF reader, pages with unusual boxes, a document of hundreds of pages** |
+| PDF to Text | The words of every page in order, all pages or one at a time, copied and downloaded as shown. A PDF of scanned pages is told to be pictures with no words, and a scanned page among typed ones is named. Works with the connection off. **Not tested: documents with columns or tables, a real scan, right-to-left writing** |
 | CSV to JSON | A table becomes JSON with a code with leading zeros and a 20-digit ID kept as text. A file with semicolons opened and saved under its name. JSON becomes a table with a long number copied as written. An unclosed quote and a single value explained |
 | JSON Formatter | A 20-digit number kept exact through format and minify. A mistake explained with line and column, and repaired. A file opened and saved under its own name |
 

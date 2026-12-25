@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chooseFiles, edit, offlineReady, openTool, startSite, writeOfflineWorker } from './helpers';
 
-const TOOLS = ['pdf-studio', 'edit-pdf', 'sign-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'scan-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'watermark-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'convert-image', 'json-formatter', 'csv-to-json', 'password-generator'];
+const TOOLS = ['pdf-studio', 'edit-pdf', 'sign-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'scan-to-pdf', 'pdf-to-jpg', 'pdf-to-text', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'watermark-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'convert-image', 'json-formatter', 'csv-to-json', 'password-generator'];
 // The Spanish homepage, a Spanish trust page and a Spanish tool page are scanned too (docs/ARCHITECTURE.md#languages).
 const PAGES = ['/', '/tools/', '/apps/', '/pdf-tools/', '/image-tools/', '/data-tools/', '/privacy/', '/open-source/', '/es/', '/es/privacy/', '/fr/tools/', '/hi/', '/ru/privacy/', '/ja/'];
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -240,6 +240,19 @@ test.describe('accessibility checks', () => {
       await frame.getByRole('button', { name: 'Add in the middle' }).click();
       await frame.getByRole('button', { name: 'Save the signed PDF' }).click();
       await expect(frame.getByText('Your signed PDF is ready')).toBeVisible();
+    }],
+    ['PDF to Text with the words of three pages', 'pdf-to-text', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await expect(frame.getByLabel('The words of the PDF')).toHaveValue(/ALPHA page 3/);
+    }],
+    ['PDF to Text, one page at a time', 'pdf-to-text', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.getByRole('button', { name: 'One page at a time' }).click();
+      await expect(frame.getByLabel('The words of the PDF')).toHaveValue('ALPHA page 1');
+    }],
+    ['PDF to Text with a scanned PDF', 'pdf-to-text', async (frame) => {
+      await chooseFiles(frame, ['scan-two.pdf']);
+      await expect(frame.getByText('This PDF is made of pictures of pages')).toBeVisible();
     }],
     ['Watermark PDF with words on the page', 'watermark-pdf', async (frame) => {
       await chooseFiles(frame, ['alpha.pdf']);
@@ -586,6 +599,12 @@ test.describe('accessibility checks', () => {
     await chooseFiles(frame, ['alpha.pdf']);
     await expect(frame.getByLabel('Type it again')).toBeVisible();
     await measure('Protect PDF, form');
+    frame = await openTool(page, 'pdf-to-text');
+    await chooseFiles(frame, ['mixed.pdf']);
+    await expect(frame.getByLabel('The words of the PDF')).toHaveValue(/TYPED page 1/);
+    await measure('PDF to Text, words and a note about a picture page');
+    await frame.getByRole('button', { name: 'One page at a time' }).click();
+    await measure('PDF to Text, one page at a time');
     frame = await openTool(page, 'watermark-pdf');
     await chooseFiles(frame, ['alpha.pdf']);
     await frame.getByLabel('Words for the watermark').fill('Copy for Alex Morgan');

@@ -1,5 +1,6 @@
 {
   "strings": {
+    "Reading the pages…": "ページを読んでいます…",
     "The text is in a writing system that could not be drawn. Nothing was saved.": "この文字は描くことのできない文字体系のものです。何も保存していません。",
     "The watermark could not be added for certain, so no file was made.": "透かしを確実に追加できなかったため、ファイルは作成していません。",
     "Type the words for the watermark first.": "先に透かしの文字を入力してください。",

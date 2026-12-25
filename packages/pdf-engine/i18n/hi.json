@@ -1,5 +1,6 @@
 {
   "strings": {
+    "Reading the pages…": "पेज पढ़े जा रहे हैं…",
     "The text is in a writing system that could not be drawn. Nothing was saved.": "टेक्स्ट ऐसी लिपि में है जिसे बनाया नहीं जा सका। कुछ भी सहेजा नहीं गया।",
     "The watermark could not be added for certain, so no file was made.": "वॉटरमार्क पक्के तौर पर नहीं लगाया जा सका, इसलिए कोई फ़ाइल नहीं बनी।",
     "Type the words for the watermark first.": "पहले वॉटरमार्क के शब्द लिखें।",

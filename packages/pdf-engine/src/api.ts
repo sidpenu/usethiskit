@@ -6,7 +6,7 @@ import { ToolError } from '@usethiskit/tool-sdk/protocol';
 import { t } from '@usethiskit/tool-sdk/i18n';
 import type { WorkContext } from '@usethiskit/tool-sdk/worker';
 import { addToPages, assemble, cleanDetails, compress, finishPdf, pageBox, closeAll, closePdf, details, imagesToPdf, loadEngine, openPdf, protect, redact, renderPage, studioBuild, thumbnail, pagePart,
-  unprotect, wasLocked, watermark, watermarkPreview, type WatermarkOptions, type CompressLevel, type EditItem, type FinishOptions, type ImagePageOptions, type PagePick, type RedactMark, type RenderOptions, type StudioPick } from './index.ts';
+  readWords, unprotect, wasLocked, watermark, watermarkPreview, type WatermarkOptions, type CompressLevel, type EditItem, type FinishOptions, type ImagePageOptions, type PagePick, type RedactMark, type RenderOptions, type StudioPick } from './index.ts';
 import { zipStore } from './zip.ts';
 
 export interface NamedBytes {
@@ -132,6 +132,8 @@ export const api = {
   pageSize: guard((args: { id: string; page: number }) => pageBox(args.id, args.page)),
   /** Adds text, pictures and white boxes to pages. See `addToPages` in index.ts. */
   edit: guard((args: { id: string; items: EditItem[] }, ctx: WorkContext) => addToPages(args.id, args.items, (f) => ctx.progress(f, t('Adding to the pages…')))),
+  /** The words of every page as the PDF stores them, and which pages are only a picture. See `readWords` in index.ts. */
+  words: guard((args: { id: string }, ctx: WorkContext) => readWords(args.id, (f) => ctx.progress(f, t('Reading the pages…')))),
   /** The words across every page, see-through, as part of each page. See `watermark` in index.ts. */
   watermark: guard((args: { id: string; options: WatermarkOptions }, ctx: WorkContext) => watermark(args.id, args.options, (f) => ctx.progress(f, t('Adding the watermark…')))),
   /** One page as it will look with the watermark. Nothing is saved and the open file is not changed. */

@@ -2249,3 +2249,57 @@ export function watermarkPreview(id: string, options: WatermarkOptions, page: nu
     copy.destroy();
   }
 }
+
+// ---------- the words of a PDF ----------
+
+export interface PageWords {
+  /** The words of the page, in reading order, a line of the page to a line. Empty when the page has none. */
+  text: string;
+  /** How many letters, digits and signs the page has, not counting spaces. */
+  letters: number;
+  /** True when the page shows a picture and has no words: a scanned page, or a photo. Its words cannot be taken out. */
+  picture: boolean;
+}
+
+/** Tidies the text MuPDF hands back: no spaces at line ends, no more than one empty line in a row, none at the ends. */
+export const tidyText = (text: string) =>
+  text
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t\u00a0]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+/**
+ * The words of every page, as they are stored in the PDF. Nothing is read off pictures: a page that is a
+ * picture of writing (a scan) has no words in it, and is reported as a picture so the screen can say so.
+ */
+export function readWords(id: string, onProgress?: (fraction: number) => void): { pages: PageWords[] } {
+  const doc = docOf(id);
+  const total = doc.countPages();
+  const pages: PageWords[] = [];
+  for (let i = 0; i < total; i++) {
+    const page = doc.loadPage(i);
+    try {
+      const st = page.toStructuredText('preserve-whitespace,preserve-images');
+      try {
+        const text = tidyText(st.asText());
+        const letters = text.replace(/\s+/g, '').length;
+        let pictures = 0;
+        if (letters === 0) {
+          try {
+            st.walk({ onImageBlock: () => void pictures++ });
+          } catch {
+            /* a page whose parts cannot be walked is treated as having no picture */
+          }
+        }
+        pages.push({ text, letters, picture: letters === 0 && pictures > 0 });
+      } finally {
+        st.destroy();
+      }
+    } finally {
+      page.destroy();
+    }
+    onProgress?.((i + 1) / total);
+  }
+  return { pages };
+}

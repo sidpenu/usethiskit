@@ -1,12 +1,12 @@
 # Tool catalogue
 
-Twenty-nine tools. Checked on 8 December 2026 at commit `d681e31`; HEIC to JPG, the Password Generator, Unlock PDF, Sign PDF, Convert Image, Scan to PDF and Watermark PDF were added on 25 December 2026. The names and families come from each `manifest.ts`. Each tool's page is at `/<id>/`, and in Spanish, French, Hindi, Russian and Japanese at `/<lang>/<id>/` ([languages](ARCHITECTURE.md#languages)). Every tool has its screen words in `tools/<id>/i18n/<lang>.json` and its page text in `tools/<id>/content.<lang>.md`. No translation has been read by a person who speaks the language.
+Thirty tools. Checked on 8 December 2026 at commit `d681e31`; HEIC to JPG, the Password Generator, Unlock PDF, Sign PDF, Convert Image, Scan to PDF, Watermark PDF and PDF to Text were added on 25 December 2026. The names and families come from each `manifest.ts`. Each tool's page is at `/<id>/`, and in Spanish, French, Hindi, Russian and Japanese at `/<lang>/<id>/` ([languages](ARCHITECTURE.md#languages)). Every tool has its screen words in `tools/<id>/i18n/<lang>.json` and its page text in `tools/<id>/content.<lang>.md`. No translation has been read by a person who speaks the language.
 
 "Work" is what does the job. "Unit" tests run in Node. "Browser" tests are in `tests/e2e`.
 
 Every tool is also covered by shared tests: [site.spec.ts](../tests/e2e/site.spec.ts) (page and security policy), [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts), [first-screen.spec.ts](../tests/e2e/first-screen.spec.ts) (the start button is on a phone's first screen) and [offline.spec.ts](../tests/e2e/offline.spec.ts) (every page opens with the server off). What each tool was made to do in a test, and what was not tried, is in the [validation report](VALIDATION-REPORT.md).
 
-## PDF (18 tools)
+## PDF (19 tools)
 
 All use MuPDF through [packages/pdf-engine](../packages/pdf-engine/src/index.ts). Function names below are in that file.
 
@@ -24,6 +24,7 @@ All use MuPDF through [packages/pdf-engine](../packages/pdf-engine/src/index.ts)
 | [`jpg-to-pdf`](../tools/jpg-to-pdf/) | Turns pictures into one PDF | `imagesToPdf` | shared (`from-images`) | [index](../packages/pdf-engine/src/index.test.ts) | [jpg-to-pdf](../tests/e2e/jpg-to-pdf.spec.ts) |
 | [`scan-to-pdf`](../tools/scan-to-pdf/) | Makes one PDF from photos of paper pages, in grey or black and white like a scan, or as photographed. JPG to PDF's screen with the choice of a look | `imagesToPdf`; the look is [scanlook.ts](../packages/pdf-engine/src/scanlook.ts), applied on the screen before the PDF is made | shared, mode `from-images` with `scanLook` | [scanlook](../packages/pdf-engine/src/scanlook.test.ts) | [scan-to-pdf](../tests/e2e/scan-to-pdf.spec.ts) |
 | [`pdf-to-jpg`](../tools/pdf-to-jpg/) | Saves pages as pictures | `renderPage` | shared (`to-images`) | [index](../packages/pdf-engine/src/index.test.ts), [render-turn](../packages/pdf-engine/src/render-turn.test.ts) | [pdf-to-jpg](../tests/e2e/pdf-to-jpg.spec.ts), [page-buttons](../tests/e2e/page-buttons.spec.ts) |
+| [`pdf-to-text`](../tools/pdf-to-text/) | Shows the words a PDF stores as text, all pages or one at a time, to copy or save as a .txt file. Says so when pages are pictures (a scan). No reading of pictures | `readWords`; how the pages are put together is [words.ts](../tools/pdf-to-text/words.ts) | [own](../tools/pdf-to-text/ui.ts) | [words](../packages/pdf-engine/src/words.test.ts), [words (tool)](../tools/pdf-to-text/words.test.ts) | [pdf-to-text](../tests/e2e/pdf-to-text.spec.ts) |
 | [`compress-pdf`](../tools/compress-pdf/) | Makes a PDF smaller, or several at once into one ZIP | `compress` | [own](../tools/compress-pdf/ui.ts), several at once in [batch.ts](../tools/compress-pdf/batch.ts) | [compress](../packages/pdf-engine/src/compress.test.ts) | [compress-pdf](../tests/e2e/compress-pdf.spec.ts), [several](../tests/e2e/compress-pdf-many.spec.ts) |
 | [`redact-pdf`](../tools/redact-pdf/) | Removes what is under the boxes you draw | `redact` | [own](../tools/redact-pdf/ui.ts) | [redact](../packages/pdf-engine/src/redact.test.ts) | [redact-pdf](../tests/e2e/redact-pdf.spec.ts) |
 | [`remove-pdf-metadata`](../tools/remove-pdf-metadata/) | Lists and removes hidden details | `details`, `cleanDetails` | [own](../tools/remove-pdf-metadata/ui.ts) | [details](../packages/pdf-engine/src/details.test.ts) | [remove-pdf-metadata](../tests/e2e/remove-pdf-metadata.spec.ts) |

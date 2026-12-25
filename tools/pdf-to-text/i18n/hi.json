@@ -1,0 +1,35 @@
+{
+  "strings": {
+    "PDF to Text": "PDF से टेक्स्ट",
+    "Take the words out of a PDF, to copy or save as a text file.": "PDF के शब्द निकालें, कॉपी करने या टेक्स्ट फ़ाइल के रूप में सहेजने के लिए।",
+    "PDF to Text: copy the words out of a PDF, on your device": "PDF से टेक्स्ट: PDF के शब्द कॉपी करें, अपने डिवाइस पर",
+    "Take the words out of a PDF, page by page. Copy them or save them as a .txt file. It says so when a PDF is a scan with no words in it. Nothing is uploaded.": "PDF के शब्द पेज दर पेज निकालें। उन्हें कॉपी करें या .txt फ़ाइल के रूप में सहेजें। जब PDF बिना शब्दों वाला स्कैन हो तो यह बता देता है। कुछ भी अपलोड नहीं होता।",
+    "Get the words of a PDF as plain text you can copy, search and paste anywhere. One page or the whole document. The PDF never leaves this device.": "PDF के शब्द सादे टेक्स्ट के रूप में पाएँ, जिसे आप कहीं भी कॉपी, खोज और पेस्ट कर सकते हैं। एक पेज या पूरा दस्तावेज़। PDF इस डिवाइस से कभी बाहर नहीं जाती।",
+    "The words of the PDF": "PDF के शब्द",
+    "All pages": "सभी पेज",
+    "One page at a time": "एक बार में एक पेज",
+    "How much to show": "कितना दिखाना है",
+    "Show where each page starts": "दिखाएँ कि हर पेज कहाँ शुरू होता है",
+    "Download as a text file": "टेक्स्ट फ़ाइल के रूप में डाउनलोड करें",
+    "Its words appear in a box, ready to copy or to save as a text file.": "उसके शब्द एक बॉक्स में दिखते हैं, कॉपी करने या टेक्स्ट फ़ाइल के रूप में सहेजने के लिए तैयार।",
+    "Page {n}": "पेज {n}",
+    "{words} on {pages}.": "{pages} में {words}।",
+    "This PDF is made of pictures of pages, as a scanner or a phone camera makes them. A picture holds no words, so there are none to take out.": "यह PDF पेजों की तस्वीरों से बनी है, जैसी स्कैनर या फ़ोन का कैमरा बनाता है। तस्वीर में शब्द नहीं होते, इसलिए निकालने को कुछ नहीं है।",
+    "This page is a picture, as a scanner or a phone camera makes one. A picture holds no words, so there are none to take out.": "यह पेज एक तस्वीर है, जैसी स्कैनर या फ़ोन का कैमरा बनाता है। तस्वीर में शब्द नहीं होते, इसलिए निकालने को कुछ नहीं है।",
+    "This tool takes out words that are stored in a PDF as text. It does not read writing off a picture.": "यह टूल वे शब्द निकालता है जो PDF में टेक्स्ट के रूप में रखे हैं। यह तस्वीर पर लिखी चीज़ नहीं पढ़ता।",
+    "This PDF has no words in it.": "इस PDF में कोई शब्द नहीं है।",
+    "and": "और",
+    "and {count} more": "और {count} अन्य",
+    "Page {list} is a picture and holds no words. The words of the other pages are below.": "पेज {list} एक तस्वीर है और उसमें शब्द नहीं हैं। बाक़ी पेजों के शब्द नीचे हैं।",
+    "Pages {list} are pictures and hold no words. The words of the other pages are below.": "पेज {list} तस्वीरें हैं और उनमें शब्द नहीं हैं। बाक़ी पेजों के शब्द नीचे हैं।",
+    "This page is a picture. It holds no words.": "यह पेज एक तस्वीर है। इसमें शब्द नहीं हैं।",
+    "This page has no words.": "इस पेज में कोई शब्द नहीं है।",
+    "Copy this page": "यह पेज कॉपी करें"
+  },
+  "plurals": {
+    "word": {
+      "one": "{n} शब्द",
+      "other": "{n} शब्द"
+    }
+  }
+}

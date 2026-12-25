@@ -15,7 +15,7 @@ interface Slow {
   stop(): Promise<void>;
 }
 
-const PDF_TOOLS = ['pdf-studio', 'edit-pdf', 'sign-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'scan-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'watermark-pdf'];
+const PDF_TOOLS = ['pdf-studio', 'edit-pdf', 'sign-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'scan-to-pdf', 'pdf-to-jpg', 'pdf-to-text', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'watermark-pdf'];
 const NO_ENGINE = ['json-formatter', 'csv-to-json', 'resize-image', 'compress-image', 'blur-image', 'passport-photo', 'remove-photo-location', 'image-studio'];
 
 async function open(page: Page, origin: string, id: string): Promise<FrameLocator> {

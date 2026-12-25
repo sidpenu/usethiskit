@@ -53,6 +53,7 @@ How each promise is built and tested: the [security model](docs/SECURITY-MODEL.m
 | JPG to PDF | Turns JPG, PNG and WebP pictures into one PDF |
 | Scan to PDF | Turns photos of paper pages into one PDF that looks scanned, in grey or black and white |
 | PDF to JPG | Saves pages as JPG or PNG pictures |
+| PDF to Text | Takes the words out of a PDF, to copy or save as a text file |
 | Compress PDF | Makes a PDF smaller, and shows the new size first |
 | Redact PDF | Removes the text under the boxes you draw, not just covers it |
 | Remove PDF Metadata | Shows who wrote a PDF and with what, and saves a copy without that |

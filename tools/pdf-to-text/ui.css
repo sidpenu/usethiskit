@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* PDF to Text's screen. The password row comes from the shared PDF styles, and the box of words is the shared "codearea". */
+@import '@usethiskit/pdf-engine/workspace.css';
+
+.wordswork { display: grid; gap: var(--s-3); }
+.wordswork [hidden] { display: none; }
+.wordsnotes { display: grid; gap: var(--s-2); }
+.wordsnotes:empty { display: none; }
+.wordsreader { display: grid; gap: var(--s-3); padding: var(--s-2); }
+.wordsname { overflow: hidden; color: var(--ink); font-size: var(--fs-15); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.wordssummary { color: var(--ink-2); font-size: var(--fs-14); }
+.wordshint { color: var(--ink-2); font-size: var(--fs-14); }
+.wordschoices { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); }
+.wordschoices:not(:has(> :not([hidden]))) { display: none; }
+.wordspager { display: flex; align-items: center; justify-content: center; gap: var(--s-3); }
+.wordspager .btn:last-child svg { order: 1; }
+.wordspager__where { min-width: 7rem; color: var(--ink); font-size: var(--fs-14); font-weight: 600; text-align: center; }
+/* The words as they will be pasted: plain letters, lines kept, long lines wrapped. */
+.wordsbox { width: 100%; min-height: 16rem; white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font-size: var(--fs-15); line-height: 1.5; }
+.wordsactions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+@media (max-width: 40rem) {
+  .wordsreader { padding: var(--s-1) 0; }
+  .wordspager { justify-content: space-between; }
+  .wordsviews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .wordsviews .segmented__item { min-width: 0; padding-inline: var(--s-1); }
+  .wordsactions .btn { flex: 1 1 100%; justify-content: center; }
+}

@@ -7,7 +7,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { detailedPdf, drawnPdf, passwordPdf, picture, richPdf, textPdf, withJpegOrientation } from '@usethiskit/pdf-engine/fixtures';
-import { compress, imagesToPdf, openPdf, closePdf, protect } from '@usethiskit/pdf-engine';
+import { assemble, compress, imagesToPdf, openPdf, closePdf, protect } from '@usethiskit/pdf-engine';
 import { withPhotoDetails } from '../tools/remove-photo-location/fixture.ts';
 import { turnedHeic, uprightHeic } from '../tools/heic-to-jpg/fixture.ts';
 import { chromium } from '@playwright/test';
@@ -225,3 +225,11 @@ function pagePhoto(lines) {
 save('page-1.png', pagePhoto(3));
 save('page-2.png', pagePhoto(6));
 save('page-3.png', pagePhoto(9));
+
+// For PDF to Text: a PDF of two scanned pages (pictures, no words), and one with a scanned page between two typed ones.
+openPdf('scan-two', imagesToPdf([pagePhoto(4), pagePhoto(7)], { paper: 'a4', margin: 0 }));
+save('scan-two.pdf', assemble([{ doc: 'scan-two', page: 0, turn: 0 }, { doc: 'scan-two', page: 1, turn: 0 }]));
+openPdf('typed', await textPdf('TYPED', 2));
+save('mixed.pdf', assemble([{ doc: 'typed', page: 0, turn: 0 }, { doc: 'scan-two', page: 0, turn: 0 }, { doc: 'typed', page: 1, turn: 0 }]));
+closePdf('scan-two');
+closePdf('typed');

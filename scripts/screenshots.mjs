@@ -371,6 +371,46 @@ const shots = [
       await page.waitForTimeout(400);
     },
   },
+  // PDF to Text: the page, the first screen, the words of a PDF, one page at a time, a PDF with a scanned page, and a scanned PDF.
+  { name: 'pdf-to-text-page', full: true, run: async (page) => ready(page, 'pdf-to-text') },
+  { name: 'pdf-to-text-start', top: true, run: async (page) => ready(page, 'pdf-to-text') },
+  {
+    name: 'pdf-to-text-words',
+    run: async (page) => {
+      await ready(page, 'pdf-to-text');
+      await add(page, ['alpha.pdf']);
+      await frameOf(page).getByLabel('The words of the PDF').waitFor();
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: 'pdf-to-text-one-page',
+    run: async (page) => {
+      await ready(page, 'pdf-to-text');
+      await add(page, ['alpha.pdf']);
+      await frameOf(page).getByRole('button', { name: 'One page at a time' }).click();
+      await frameOf(page).getByRole('button', { name: 'Next page' }).click();
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: 'pdf-to-text-mixed',
+    run: async (page) => {
+      await ready(page, 'pdf-to-text');
+      await add(page, ['mixed.pdf']);
+      await frameOf(page).getByText('is a picture and holds no words').waitFor();
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: 'pdf-to-text-scanned',
+    run: async (page) => {
+      await ready(page, 'pdf-to-text');
+      await add(page, ['scan-two.pdf']);
+      await frameOf(page).getByText('This PDF is made of pictures of pages').waitFor();
+      await page.waitForTimeout(400);
+    },
+  },
   // Watermark PDF: the page, the first screen, a slanted mark, a name and date all over the page, a red mark at the top, and the result.
   { name: 'watermark-pdf-page', full: true, run: async (page) => ready(page, 'watermark-pdf') },
   { name: 'watermark-pdf-start', top: true, run: async (page) => ready(page, 'watermark-pdf') },
