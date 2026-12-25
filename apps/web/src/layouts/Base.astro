@@ -119,13 +119,13 @@ const ld = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
         <a class="brand" href={words.href('/')}><Logo size={24} /><span>UseThis<b>Kit</b></span></a>
         <p class="lockline"><Icon name="lock-simple" weight="fill" size={14} />{t('Free forever. No account. No tracking.')}</p>
         {/* Shown by the offline script once this device holds a complete copy of the site (docs/SECURITY-MODEL.md#the-offline-copy). */}
-        <p class="lockline a-foot__offline" data-offline-ready hidden><Icon name="check-circle" weight="fill" size={14} />{t('Ready to use offline')}</p>
+        <p class="lockline a-foot__offline" data-offline-ready hidden><Icon name="check-circle" weight="fill" size={14} /><span>{t('Ready to use offline')}</span></p>
         <div class="a-foot__links">
           <a href={words.href('/privacy/')}>{t('Privacy')}</a>
           <a href={words.href('/open-source/')}>{t('Open source and credits')}</a>
           {/* On every page: the AGPL asks for the source to be offered to everyone who uses the site (docs/LICENSING.md). */}
           <a href={sourceHref(words.href)}>{t('Source code')}</a>
-          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <a href={`mailto:${site.email}`}><span class="a-foot__mail">{site.email}</span><span class="a-foot__contact">{t('Contact')}</span></a>
         </div>
       </div>
     </footer>

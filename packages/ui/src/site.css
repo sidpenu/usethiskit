@@ -171,6 +171,17 @@
 .featurecard .tile { grid-row: span 2; }
 .featurecard h3 { font-size: var(--fs-18); align-self: end; padding-top: 0.25rem; }
 .featurecard p { font-size: var(--fs-15); color: var(--ink-3); line-height: 1.6; }
+/* On a phone the homepage shows the four reasons as small tiles, two per row: the icon and the promise.
+   Their explanations are one tap away on the privacy page, which keeps the full cards. */
+@media (max-width: 51.99rem) {
+  #trust .a-private { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+  #trust .featurecard { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2); padding: var(--s-3); }
+  #trust .featurecard .tile { grid-row: auto; width: 2.25rem; height: 2.25rem; border-radius: 0.625rem; }
+  #trust .featurecard .tile svg { width: 1.25rem; height: 1.25rem; }
+  #trust .featurecard h3 { align-self: center; padding-top: 0; font-size: var(--fs-13); line-height: 1.25; }
+  #trust .featurecard p { display: none; }
+  #trust .sectionhead { gap: var(--s-2); margin-bottom: var(--s-4); }
+}
 
 .a-fams { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(18.5rem, 1fr)); }
 .famcard {
@@ -228,24 +239,29 @@
 @media (min-width: 60rem) { .a-cta { grid-template-columns: minmax(0, 1fr) auto; } }
 
 /* ---------- footer ---------- */
-/* One line on a wide screen: the name, the promise, and a few links. On a phone, where the top bar already
-   carries the name, it is two or three small lines. */
-.a-foot { margin-top: clamp(2rem, 7vw, 5rem); border-top: 1px solid var(--line); padding: var(--s-3) 0 calc(var(--s-3) + var(--tabbar-h) + var(--safe-bottom)); font-size: var(--fs-13); color: var(--ink-3); }
-.a-foot__in { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-4); }
+/* One line: on a wide screen the name, the promise and a few links; on a phone, where the page already
+   carries the name and the promise, the links alone, with a tick once the offline copy is complete. */
+.a-foot { margin-top: clamp(2rem, 7vw, 5rem); border-top: 1px solid var(--line); padding: var(--s-2) 0 calc(var(--s-2) + var(--tabbar-h) + var(--safe-bottom)); font-size: var(--fs-12); color: var(--ink-3); }
+.a-foot__in { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); }
 .a-foot .brand { display: none; font-size: var(--fs-17); }
-.a-foot .lockline { margin-top: 0; font-size: var(--fs-12); }
-/* The "ready offline" note stays out of sight until the copy is complete. */
+.a-foot .lockline { display: none; margin-top: 0; }
+.a-foot .a-foot__offline { display: inline-flex; }
+/* The "ready offline" note stays out of sight until the copy is complete. On a phone it is its tick. */
 .a-foot .a-foot__offline[hidden] { display: none; }
-.a-foot__links { display: flex; flex-wrap: wrap; gap: 0 var(--s-4); }
-.a-foot__links a { padding: 0.375rem 0; color: var(--ink-2); text-decoration: none; }
+.a-foot .a-foot__offline span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.a-foot__links { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); }
+.a-foot__links a { padding: 0.375rem 0; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
 .a-foot__links a:hover { color: var(--ink); text-decoration: underline; }
+.a-foot__mail { display: none; }
 @media (min-width: 56rem) {
   .a-foot { padding: var(--s-5) 0; font-size: var(--fs-14); }
   .a-foot__in { gap: var(--s-2) var(--s-5); }
-  .a-foot .brand { display: inline-flex; }
-  .a-foot .lockline { font-size: var(--fs-13); }
+  .a-foot .brand, .a-foot .lockline { display: inline-flex; }
+  .a-foot .a-foot__offline span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .a-foot__links { margin-left: auto; gap: 0 var(--s-5); }
   .a-foot__links a { padding: 0.5rem 0; }
+  .a-foot__mail { display: inline; }
+  .a-foot__contact { display: none; }
 }
 
 /* ---------- tool page ---------- */
@@ -791,3 +807,11 @@ html.is-full .a-tool > .a-tool__stage { margin-top: var(--fs-gutter); padding: 0
 html.is-full .toolframe,
 html.is-full .toolframe__frame { min-height: calc(100vh - 3.25rem - 2 * var(--fs-gutter)); min-height: calc(100dvh - 3.25rem - env(safe-area-inset-top, 0px) - 2 * var(--fs-gutter)); }
 html.is-full .toolframe { scroll-margin-top: 3.75rem; }
+
+/* ---------- the smallest phones ---------- */
+/* At 360 px and under, the footer line and the two buttons of the open-source band still fit on one row. */
+@media (max-width: 23.4rem) {
+  .a-foot { font-size: var(--fs-11); }
+  .a-foot__links { gap: 0 var(--s-2); }
+  .a-cta__actions .btn { padding-inline: 0.5rem; font-size: var(--fs-12); }
+}
