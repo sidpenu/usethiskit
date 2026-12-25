@@ -21,7 +21,7 @@ goodToKnow:
   - Black-and-white scans are left as they are. This tool has no way to store them more tightly.
   - Fonts the file carries are cut down to the letters it uses. In a file with a form, they are kept whole, because a field may need letters nobody has typed yet.
   - Notes, links, form contents and bookmarks are kept.
-  - The copy is opened again and checked. It must have the same pages with the same text, and every page is drawn and compared with the original: outside pictures nothing may change, and pictures may change only a little. Otherwise no file is made.
+  - 'The copy is opened again and checked. It must have the same pages with the same text, and every page is drawn and compared with the original: outside pictures nothing may change, and pictures may change only a little. Otherwise no file is made.'
   - The saved copy has no password, even if the original had one.
 questions:
   - q: Is my PDF uploaded?

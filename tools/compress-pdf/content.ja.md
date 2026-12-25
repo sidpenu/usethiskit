@@ -1,5 +1,5 @@
 ---
-source: 9ff732e0c5ca
+source: 425ae5a685cb
 updated: 2026-12-23
 steps:
   - title: PDF を選ぶ

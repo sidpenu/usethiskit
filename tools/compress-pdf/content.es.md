@@ -1,5 +1,5 @@
 ---
-source: 9ff732e0c5ca
+source: 425ae5a685cb
 updated: 2026-12-23
 steps:
   - title: Elige un PDF
@@ -22,7 +22,7 @@ goodToKnow:
   - Los escaneos en blanco y negro se dejan como están. Esta herramienta no tiene forma de guardarlos más compactos.
   - Las fuentes que lleva el archivo se recortan a las letras que usa. En un archivo con formulario se conservan enteras, porque un campo puede necesitar letras que nadie ha escrito todavía.
   - Se conservan las notas, los enlaces, el contenido de los formularios y los marcadores.
-  - La copia se vuelve a abrir y se comprueba. Debe tener las mismas páginas con el mismo texto, y cada página se dibuja y se compara con el original: fuera de las imágenes no puede cambiar nada, y las imágenes solo pueden cambiar un poco. Si no, no se crea ningún archivo.
+  - 'La copia se vuelve a abrir y se comprueba. Debe tener las mismas páginas con el mismo texto, y cada página se dibuja y se compara con el original: fuera de las imágenes no puede cambiar nada, y las imágenes solo pueden cambiar un poco. Si no, no se crea ningún archivo.'
   - La copia guardada no tiene contraseña, aunque el original la tuviera.
 questions:
   - q: ¿Se sube mi PDF?

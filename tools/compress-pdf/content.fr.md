@@ -1,5 +1,5 @@
 ---
-source: 9ff732e0c5ca
+source: 425ae5a685cb
 updated: 2026-12-23
 steps:
   - title: Choisissez un PDF
@@ -22,7 +22,7 @@ goodToKnow:
   - Les scans en noir et blanc sont laissés tels quels. Cet outil n’a aucun moyen de les enregistrer de façon plus compacte.
   - Les polices du fichier sont réduites aux lettres qu’il utilise. Dans un fichier avec un formulaire, elles restent entières, car un champ peut avoir besoin de lettres que personne n’a encore tapées.
   - Les notes, liens, contenu des formulaires et signets sont gardés.
-  - La copie est rouverte et vérifiée. Elle doit avoir les mêmes pages avec le même texte, et chaque page est dessinée et comparée à l’original : hors des images rien ne doit changer, et les images ne peuvent changer que légèrement. Sinon aucun fichier n’est créé.
+  - 'La copie est rouverte et vérifiée. Elle doit avoir les mêmes pages avec le même texte, et chaque page est dessinée et comparée à l’original : hors des images rien ne doit changer, et les images ne peuvent changer que légèrement. Sinon aucun fichier n’est créé.'
   - La copie enregistrée n’a pas de mot de passe, même si l’original en avait un.
 questions:
   - q: Mon PDF est-il envoyé en ligne ?
