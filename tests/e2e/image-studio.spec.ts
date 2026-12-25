@@ -99,9 +99,12 @@ test.describe('Image Studio', () => {
     expect(problems.list).toEqual([]);
   });
 
-  test('leaving Crop keeps the frame: what is seen is what is saved', async ({ page }) => {
+  test('leaving Crop keeps the frame: what is seen is what is saved', async ({ page, isMobile }) => {
     const frame = await openTool(page, 'image-studio');
     await chooseFiles(frame, ['scene.png']);
+    // On a phone, wait until the picture has opened in the editor: a test taps a shape and Save faster than a person,
+    // and Save before the picture is open leaves Crop with nothing to keep (1 run in about 90 under load).
+    if (isMobile) await expect(page.locator('html')).toHaveClass(/is-editing/);
     await tool(frame, 'crop');
     await frame.getByRole('button', { name: '16:9' }).click();
     // 1200 wide and 16:9 is 1200 by 675.

@@ -45,8 +45,8 @@ export function rovingFocus(bar: HTMLElement, selector: string): void {
   });
 }
 
-/** The second bar: the open tool's options. */
-export function createOptionBar(label: string) {
+/** The second bar: the open tool's options. After a tap, `after` runs, so the bar shows what the tap turned on. */
+export function createOptionBar(label: string, after: () => void = () => {}) {
   const element = h('div', { class: 'studio__opts', role: 'toolbar', 'aria-label': label, hidden: true });
   rovingFocus(element, '.studio__opt');
   let shown = '';
@@ -59,7 +59,7 @@ export function createOptionBar(label: string) {
       const focused = (document.activeElement as HTMLElement | null)?.dataset?.opt;
       if (key !== shown) {
         shown = key;
-        element.replaceChildren(...entries.map(draw));
+        element.replaceChildren(...entries.map((entry) => draw(entry, after)));
         element.scrollLeft = 0;
       }
       entries.forEach((entry, n) => update(element.children[n] as HTMLButtonElement, entry));
@@ -83,7 +83,7 @@ function shape(ratio: number): HTMLElement {
   return box;
 }
 
-function draw(entry: Entry): HTMLButtonElement {
+function draw(entry: Entry, after: () => void): HTMLButtonElement {
   const art = entry.picture ?? (entry.shape ? shape(entry.shape) : entry.glyph ? h('span', { class: 'studio__glyph', text: entry.glyph }) : icon(entry.icon ?? 'dots', 22));
   const button = h(
     'button',
@@ -92,7 +92,10 @@ function draw(entry: Entry): HTMLButtonElement {
     h('span', { class: 'studio__optlabel', text: entry.label }),
     h('span', { class: 'studio__dot', 'aria-hidden': 'true' }),
   ) as HTMLButtonElement;
-  button.addEventListener('click', () => current.get(button)?.run());
+  button.addEventListener('click', () => {
+    current.get(button)?.run();
+    after();
+  });
   return button;
 }
 
@@ -101,7 +104,8 @@ const current = new WeakMap<HTMLButtonElement, Entry>();
 
 function update(button: HTMLButtonElement, entry: Entry) {
   current.set(button, entry);
-  if (entry.aria) button.setAttribute('aria-label', entry.aria);
+  // The spoken name starts with the word on the button, so a person who says what they see (voice control) reaches it.
+  if (entry.aria) button.setAttribute('aria-label', entry.aria.toLocaleLowerCase().includes(entry.label.toLocaleLowerCase()) ? entry.aria : `${entry.label}: ${entry.aria}`);
   else button.removeAttribute('aria-label');
   if (entry.pressed === undefined) button.removeAttribute('aria-pressed');
   else button.setAttribute('aria-pressed', String(entry.pressed));

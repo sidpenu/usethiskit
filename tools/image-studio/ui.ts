@@ -233,7 +233,7 @@ export function mount({ root, host, engine }: FrameContext): void {
   const left = h('div', { class: 'studio__left' }, view, strip);
   /** On a phone: at most one line between the picture and the second bar. */
   const slim = h('div', { class: 'studio__slim', hidden: true });
-  const opts = createOptionBar(t('Tools'));
+  const opts = createOptionBar(t('Tools'), () => renderPhone());
   const main = h('div', { class: 'studio__main' }, toolRow, left, slim, opts.element, h('div', { class: 'studio__right' }, panel));
   const editor = h(
     'div',
@@ -489,7 +489,8 @@ function openPictures() {
         const v = Number(input.value);
         input.setAttribute('aria-valuetext', shown(v));
         value.textContent = right ? right() : shown(v);
-        if (reset !== null) value.setAttribute('aria-label', t('Put {name} back to {value}', { name, value: shown(reset) }));
+        // The spoken name holds the value shown, then what a tap does.
+        if (reset !== null) value.setAttribute('aria-label', `${value.textContent}: ${t('Put {name} back to {value}', { name, value: shown(reset) })}`);
       };
       slim.replaceChildren(h('label', { class: 'studio__slimlabel', for: id, text: name }), input, value);
       slimUpdate = () => {

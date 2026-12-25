@@ -79,6 +79,13 @@ async function check(page: Page, what: string) {
   expect(found, `${what}: accessibility problems found by axe`).toEqual([]);
 }
 
+/** Opens a tool of Image Studio. On a phone a second tap on the open tool would hide its bar, so it is tapped only when needed. */
+async function studioTool(frame: FrameLocator, id: string) {
+  const button = frame.locator(`.studio__tool[data-tool="${id}"]`);
+  if ((await button.getAttribute('aria-pressed')) === 'true' && (await frame.locator('.studio__opts, .studio__slim').filter({ visible: true }).count()) > 0) return;
+  await button.click();
+}
+
 test.describe('accessibility checks', () => {
   // In Firefox the scanner now and then closes the test tab while it reads the sealed frame (seen in about
   // 1 scan in 14, never in Chromium or WebKit). That is the test tool failing, not the page, so a scan that
@@ -142,7 +149,9 @@ test.describe('accessibility checks', () => {
   }
 
   // One test per screen, each on a fresh page.
-  const screens: [string, string, (frame: FrameLocator) => Promise<void>][] = [
+  // A screen gets told whether it runs on a phone, where some tools have a layout of their own. A fourth entry, 'phone',
+  // marks a screen that only phones have.
+  const screens: [string, string, (frame: FrameLocator, phone: boolean) => Promise<void>, 'phone'?][] = [
     ['Merge PDF with files and a password prompt', 'merge-pdf', async (frame) => {
       await chooseFiles(frame, ['alpha.pdf', 'bravo.pdf', 'locked.pdf']);
       await expect(frame.locator('.pwrow')).toBeVisible();
@@ -302,14 +311,20 @@ test.describe('accessibility checks', () => {
       await frame.getByRole('group', { name: 'Kind of picture to save' }).getByRole('button', { name: 'PNG', exact: true }).click();
       await expect(frame.locator('.picrow').getByRole('button', { name: /\.png$/ })).toHaveCount(3);
     }],
-    ['Image Studio cropping', 'image-studio', async (frame) => {
+    // Image Studio on a phone has its own editor (docs/DESIGN.md): the picked tool's options are a second bar, a slim line
+    // holds the one slider or number, and Save is on the top bar. Each of those states is scanned on its own.
+    ['Image Studio cropping', 'image-studio', async (frame, phone) => {
       await chooseFiles(frame, ['scene.png']);
+      if (phone) await studioTool(frame, 'crop');
       await frame.getByRole('button', { name: '4:3' }).click();
       await expect(frame.locator('.cropbox__frame')).toBeVisible();
+      if (phone) await expect(frame.locator('.studio__opt[data-opt="ratio-4:3"]')).toHaveAttribute('aria-pressed', 'true');
     }],
-    ['Image Studio adjusting', 'image-studio', async (frame) => {
+    ['Image Studio adjusting', 'image-studio', async (frame, phone) => {
       await chooseFiles(frame, ['scene.png']);
-      await frame.locator('.studio__tool[data-tool="adjust"]').click();
+      await studioTool(frame, 'adjust');
+      // On a phone the looks are behind Looks, in the same bar.
+      if (phone) await frame.locator('.studio__opt[data-opt="looks"]').click();
       await frame.getByRole('button', { name: 'Warmer' }).click();
       // By id, not by label: in Firefox, after getByLabel finds a control inside the sealed frame, the test tool's
       // link to Firefox fails ("WeakMap key null") and the browser shuts down during the scan. Found 8 December
@@ -317,23 +332,52 @@ test.describe('accessibility checks', () => {
       // the scan and by image-studio.spec.ts in the other browsers.
       await expect(frame.locator('#studio-warmth')).toHaveValue('40');
     }],
+    ['Image Studio adjusting with one slider open', 'image-studio', async (frame) => {
+      await chooseFiles(frame, ['scene.png']);
+      await studioTool(frame, 'adjust');
+      await frame.locator('.studio__opt[data-opt="warmth"]').click();
+      await frame.locator('#studio-m-warmth').fill('25');
+      await expect(frame.locator('.studio__slim .studio__slimvalue')).toHaveText('+25');
+    }, 'phone'],
     ['Image Studio hiding a part', 'image-studio', async (frame) => {
       await chooseFiles(frame, ['scene.png']);
-      await frame.locator('.studio__tool[data-tool="hide"]').click();
+      await studioTool(frame, 'hide');
       await frame.getByRole('button', { name: 'Add a box' }).click();
       await expect(frame.locator('.boxlayer__box')).toHaveCount(1);
     }],
-    ['Image Studio resizing', 'image-studio', async (frame) => {
+    ['Image Studio resizing', 'image-studio', async (frame, phone) => {
       await chooseFiles(frame, ['scene.png']);
-      await frame.locator('.studio__tool[data-tool="resize"]').click();
-      // By id, not by label: see "Image Studio adjusting".
-      await expect(frame.locator('#studio-number')).toBeVisible();
+      await studioTool(frame, 'resize');
+      // By id, not by label: see "Image Studio adjusting". On a phone the number is in the slim line.
+      await expect(frame.locator(phone ? '#studio-m-number' : '#studio-number')).toBeVisible();
+      if (phone) await expect(frame.locator('.studio__slim .studio__slimvalue')).toHaveText(/\d+ × \d+/);
     }],
-    ['Image Studio saving two pictures', 'image-studio', async (frame) => {
+    ['Image Studio compressing', 'image-studio', async (frame) => {
+      await chooseFiles(frame, ['scene.png']);
+      await studioTool(frame, 'compress');
+      await expect(frame.locator('#studio-m-quality')).toBeVisible();
+      await expect(frame.locator('.studio__slim .studio__slimvalue')).toContainText(/[KM]B/);
+    }, 'phone'],
+    ['Image Studio saving two pictures', 'image-studio', async (frame, phone) => {
       await chooseFiles(frame, ['scene.png', 'photo-tall.png']);
-      await frame.locator('.studio__tool[data-tool="save"]').click();
-      await expect(frame.locator('.studio__saveinfo')).toContainText(/[KM]B/);
+      if (phone) {
+        // Save is on the top bar; its options are the second bar, the size in the slim line.
+        await frame.locator('.studio__savetop').click();
+        await expect(frame.locator('.studio__opt[data-opt="download"]')).toBeVisible();
+        await expect(frame.locator('.studio__slim')).toContainText(/[KM]B/);
+      } else {
+        await studioTool(frame, 'save');
+        await expect(frame.locator('.studio__saveinfo')).toContainText(/[KM]B/);
+      }
     }],
+    ['Image Studio with the menu behind the three dots open', 'image-studio', async (frame) => {
+      await chooseFiles(frame, ['scene.png', 'photo-tall.png']);
+      // One change, so Start over is in the menu too.
+      await studioTool(frame, 'crop');
+      await frame.locator('.studio__opt[data-opt="left"]').click();
+      await frame.locator('.studio__menubtn').click();
+      await expect(frame.getByRole('menuitem')).toHaveCount(3);
+    }, 'phone'],
     ['Resize Image with a size from the list and its frame', 'resize-image', async (frame) => {
       await frame.getByLabel('Choose a size').selectOption('instagram-square');
       await chooseFiles(frame, ['quadrants.png']);
@@ -444,10 +488,11 @@ test.describe('accessibility checks', () => {
       await expect(frame.locator('.jsonproblem')).toBeVisible();
     }],
   ];
-  for (const [name, id, prepare] of screens) {
-    test(`in use: ${name}`, async ({ page }) => {
+  for (const [name, id, prepare, only] of screens) {
+    test(`in use: ${name}`, async ({ page, isMobile }) => {
+      test.skip(only === 'phone' && !isMobile, 'A screen only phones have.');
       const frame = await openTool(page, id);
-      await prepare(frame);
+      await prepare(frame, isMobile);
       await check(page, name);
     });
   }
@@ -477,7 +522,8 @@ test.describe('accessibility checks', () => {
       const frame = page.frameLocator('iframe.toolframe__frame');
       const found = await frame.locator('button, a[href], input:not([type=file]), textarea, select').evaluateAll((elements) =>
         elements
-          .filter((el) => (el as HTMLElement).offsetParent !== null)
+          // Anything drawn, also inside a layer fixed to the screen, where offsetParent is null.
+          .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden')
           // Words typed on a PDF page (Edit PDF, PDF Studio) are as large as they will be on the page: their box is
           // the size of the words, like the other boxes on the page, and is chosen by a tap on the page itself.
           .filter((el) => !el.classList.contains('boxlayer__typing'))
@@ -491,6 +537,7 @@ test.describe('accessibility checks', () => {
           .filter((b) => b.h < 44 || b.w < 36),
       );
       for (const b of found) small.push(`${what}: "${b.label}" is ${b.w} x ${b.h}`);
+      return frame;
     };
     let frame = await openTool(page, 'merge-pdf');
     await measure('Merge PDF, empty');
@@ -603,15 +650,38 @@ test.describe('accessibility checks', () => {
     await chooseFiles(frame, ['quadrants.png']);
     await expect(frame.locator('.pictemplate .sizeline__extra')).toHaveText('1080 × 1080');
     await measure('Resize Image, a size from the list');
+    // Image Studio on a phone: the top bar and the row of tools, then each tool's bar and slim line, Save and the menu.
     frame = await openTool(page, 'image-studio');
     await chooseFiles(frame, ['scene.png', 'photo-tall.png']);
-    await measure('Image Studio, cropping two pictures');
-    for (const tool of ['adjust', 'hide', 'resize', 'save']) {
-      await frame.locator(`.studio__tool[data-tool="${tool}"]`).click();
-      if (tool === 'hide') await frame.getByRole('button', { name: 'Add a box' }).click();
-      if (tool === 'save') await expect(frame.locator('.studio__saveinfo')).toContainText(/[KM]B/);
-      await measure(`Image Studio, ${tool}`);
-    }
+    await expect(frame.locator('.studio__savetop')).toBeVisible();
+    await measure('Image Studio, two pictures, no tool open');
+    const studioState = async (what: string, ready: () => Promise<unknown>) => {
+      await ready();
+      // The bar or the line being measured is really on the screen.
+      await expect(frame.locator('.studio__opts:visible, .studio__slim:visible').first()).toBeVisible();
+      await measure(`Image Studio, ${what}`);
+    };
+    await studioState('crop', () => studioTool(frame, 'crop'));
+    await studioState('crop, straighten', () => frame.locator('.studio__opt[data-opt="straighten"]').click());
+    await studioState('adjust', () => studioTool(frame, 'adjust'));
+    await studioState('adjust, a slider', () => frame.locator('.studio__opt[data-opt="warmth"]').click());
+    await studioState('adjust, looks', () => frame.locator('.studio__opt[data-opt="looks"]').click());
+    await studioState('hide, one box', async () => {
+      await studioTool(frame, 'hide');
+      await frame.getByRole('button', { name: 'Add a box' }).click();
+    });
+    await studioState('resize', () => studioTool(frame, 'resize'));
+    await studioState('resize, more sizes', () => frame.locator('.studio__opt[data-opt="more"]').click());
+    await studioState('compress', () => studioTool(frame, 'compress'));
+    await studioState('convert', () => studioTool(frame, 'convert'));
+    await studioState('save', async () => {
+      await frame.locator('.studio__savetop').click();
+      await expect(frame.locator('.studio__slim')).toContainText(/[KM]B/);
+    });
+    await frame.locator('.studio__menubtn').click();
+    await expect(frame.getByRole('menuitem').first()).toBeVisible();
+    await measure('Image Studio, the menu');
+    await page.keyboard.press('Escape');
     frame = await openTool(page, 'passport-photo');
     await frame.getByLabel('Country').selectOption('uk');
     await chooseFiles(frame, ['photo-upright.jpg']);
