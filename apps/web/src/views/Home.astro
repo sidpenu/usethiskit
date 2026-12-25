@@ -125,13 +125,17 @@ const dropWords = {
 
   <section class="a-section wrap" id="open" aria-labelledby="open-h">
     <div class="a-cta">
-      <div>
-        <h2 class="h2" id="open-h">{t('Built in the open, for everyone.')}</h2>
-        <p>{t('Everyone, everywhere, is welcome to use it free, and to pass it on to anyone who needs it.')}</p>
+      <span class="a-cta__mark"><Icon name="github-logo" weight="fill" size={220} /></span>
+      <div class="a-cta__lead">
+        <span class="a-cta__tile"><Icon name="code" weight="duotone" size={24} /></span>
+        <div>
+          <h2 class="h2" id="open-h">{t('Built in the open, for everyone.')}</h2>
+          <p>{t('Everyone, everywhere, is welcome to use it free, and to pass it on to anyone who needs it.')}</p>
+        </div>
       </div>
       <div class="a-cta__actions">
-        <a class="btn btn-on-dark" href={href('/open-source/')}>{t('Open source and credits')}</a>
-        {site.repoUrl && <a class="btn btn-ghost-dark" href={site.repoUrl}><Icon name="github-logo" weight="fill" size={20} />{t('View on GitHub')}</a>}
+        <a class="btn btn-on-dark" href={href('/open-source/')}><Icon name="book-open" weight="duotone" size={18} />{t('Open source and credits')}</a>
+        {site.repoUrl && <a class="btn btn-ghost-dark a-cta__gh" href={site.repoUrl}><Icon name="github-logo" weight="fill" size={20} /><span>{t('View on GitHub')}</span></a>}
       </div>
     </div>
   </section>
