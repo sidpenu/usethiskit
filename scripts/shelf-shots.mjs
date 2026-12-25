@@ -97,18 +97,6 @@ const shots = [
       await page.locator('[data-shelf-list="pinned"] li[data-tool="resize-image"]').waitFor();
     },
   },
-  {
-    name: 'apps-info',
-    only: ['iphone', 'android'],
-    run: async (page) => {
-      await page.goto('/apps/');
-      await pinned(page);
-      await page.reload();
-      // On a phone: the small "i" on Merge PDF opens what it does.
-      await page.getByRole('button', { name: 'What Merge PDF does' }).tap();
-      await page.locator('.shelf__item[data-tool="merge-pdf"] .appicon__tip').waitFor();
-    },
-  },
   { name: 'apps-empty', run: async (page) => page.goto('/apps/') },
   { name: 'tools', full: true, run: async (page) => page.goto('/tools/') },
   { name: 'pdf-tools', full: true, run: async (page) => page.goto('/pdf-tools/') },

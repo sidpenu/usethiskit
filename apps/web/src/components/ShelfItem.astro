@@ -30,10 +30,6 @@ const { t } = useLang(lang);
   <span class="appicon__tip" id={`${id}-tip-${tool.id}`} role="tooltip">
     {tool.manifest.blurb}
   </span>
-  {/* On a phone, where nothing can be pointed at, a small "i" on the icon's corner opens the same description. */}
-  <button class="appicon__info" type="button" aria-expanded="false" aria-controls={`${id}-tip-${tool.id}`} aria-label={t('What {tool} does', { tool: tool.manifest.name })}>
-    <Icon name="info" weight="bold" size={14} />
-  </button>
   {pinnable && (
     <>
       {/* Arrange only: a pin on the corner of each icon adds it to Pinned; on a pinned icon it is a cross that takes it off. */}

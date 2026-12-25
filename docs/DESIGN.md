@@ -55,7 +55,7 @@ The audience is not technical.
 
 ## Touch and keyboard
 
-- Every control takes taps of at least 44 px, even when drawn smaller (the Pin is drawn 36 px; the "i" on a shelf icon 22 px).
+- Every control takes taps of at least 44 px, even when drawn smaller (the Pin is drawn 36 px).
 - Text fields are at least 16 px.
 - Nothing depends on hover or on dragging: every drag has a tap or keyboard alternative (Arrange on the shelf, Move in the PDF tools).
 - With reduced motion, rings and ticks simply appear.
@@ -65,7 +65,7 @@ The audience is not technical.
 One shelf of tools everywhere (`/apps/`, `/tools/`, the homepage, the family pages; [ToolShelf.astro](../apps/web/src/components/ToolShelf.astro)):
 
 - Every tool as an icon, in a box per kind of file, each box headed by a band in its colour.
-- Each icon's one-line description is real text, linked by `aria-describedby`. It shows in a bubble on pointing or keyboard focus, and from a small "i" on devices that cannot hover.
+- Each icon's one-line description is real text, linked by `aria-describedby`. It shows in a bubble on pointing or keyboard focus. A phone shows the icon and its name only.
 - Pinned tools sit in their own box on top; a pinned tool shows only there. Tools are pinned by dragging, or with "Arrange" (pin, cross, move with a finger or the arrow keys) for phones and keyboards.
 - **PDF Studio and Image Studio are pinned until a person changes a pin** ([default-pins.ts](../apps/web/src/lib/default-pins.ts)). From then on their own list is kept as it is, even an empty one.
 - A tool without a page in the visitor's language shows "In English" under its name.

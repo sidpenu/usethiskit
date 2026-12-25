@@ -350,32 +350,9 @@ document.addEventListener('pointerover', (event) => {
 });
 document.addEventListener('pointerout', (event) => {
   const item = tipOf(event);
-  // Only a mouse closes it by leaving. A description opened with the "i" stays until it is closed.
   if (item && event.pointerType === 'mouse' && !item.contains(event.relatedTarget as Node | null)) item.classList.remove('is-tipped');
 });
 
-/** Closes every description opened with its "i", but `keep`. */
-function closeInfos(keep?: HTMLElement): void {
-  for (const b of document.querySelectorAll<HTMLElement>('.appicon__info[aria-expanded="true"]')) {
-    if (b === keep) continue;
-    b.setAttribute('aria-expanded', 'false');
-    b.parentElement?.classList.remove('is-tipped');
-  }
-}
-
-document.addEventListener('click', (event) => {
-  const info = (event.target as HTMLElement | null)?.closest?.<HTMLElement>('.appicon__info');
-  closeInfos(info ?? undefined);
-  if (!info) return;
-  const open = info.getAttribute('aria-expanded') !== 'true';
-  info.setAttribute('aria-expanded', String(open));
-  if (open) placeTip(info.parentElement!);
-  else info.parentElement!.classList.remove('is-tipped');
-});
-// An iPhone sends no click for a tap on plain text or empty space, so a touch there closes them too.
-document.addEventListener('pointerdown', (event) => {
-  if (!(event.target as HTMLElement | null)?.closest?.('.shelf__item')) closeInfos();
-});
 document.addEventListener('focusin', (event) => {
   const target = event.target as HTMLElement | null;
   if (target?.matches?.('.shelf__item > .appicon')) placeTip(target.parentElement!);
@@ -388,7 +365,6 @@ document.addEventListener('keydown', (event) => {
   // Escape hides a description that is in the way, as a tooltip should.
   if (event.key === 'Escape') {
     for (const el of document.querySelectorAll('.is-tipped')) el.classList.remove('is-tipped');
-    closeInfos();
   }
 });
 

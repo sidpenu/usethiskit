@@ -251,20 +251,7 @@ test.describe('Pinned tools', () => {
     expect(box.x + box.width).toBeLessThanOrEqual(width);
     await page.keyboard.press('Escape');
     await expect(page.locator('#shelf-tip-protect-pdf')).toBeHidden();
-    // A phone cannot point: a small "i" on each icon opens the description, and a tap elsewhere closes it.
-    const info = page.getByRole('button', { name: 'What Merge PDF does' });
-    if (!isMobile) {
-      await expect(info).toBeHidden();
-      return;
-    }
-    await info.tap();
-    await expect(info).toHaveAttribute('aria-expanded', 'true');
-    await expect(tip).toBeVisible();
-    const other = page.getByRole('button', { name: 'What Split PDF does' });
-    await other.tap();
-    await expect(tip).toBeHidden();
-    await expect(page.locator('#shelf-tip-split-pdf')).toBeVisible();
-    await page.locator('h1').first().tap({ force: true });
-    await expect(page.locator('#shelf-tip-split-pdf')).toBeHidden();
+    // No icon carries an "i" badge, on a phone or anywhere else: the icon and its name are enough.
+    await expect(page.locator('.shelf__item button:not(.appicon__badge)')).toHaveCount(0);
   });
 });

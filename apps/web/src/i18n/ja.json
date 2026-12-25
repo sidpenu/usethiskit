@@ -180,7 +180,6 @@
     "Drag a tool here to keep it at the top, or choose Arrange.": "ツールをここにドラッグすると上に表示されます。または「並べ替え」を選んでください。",
     "Choose Arrange to keep the tools you use most at the top.": "よく使うツールを上に置くには「並べ替え」を選んでください。",
     "To change the order, hold a pinned tool and drag it, or press the arrow keys on it. The cross takes a tool off; the pin on any other tool adds it.": "順番を変えるには、ピン留めしたツールを押したままドラッグするか、矢印キーを押してください。× でツールを外し、ほかのツールのピンで追加できます。",
-    "What {tool} does": "{tool} でできること",
     "Save": "保存",
     "Back": "戻る",
     "Full screen": "全画面",
