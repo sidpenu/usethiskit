@@ -1,6 +1,6 @@
 {
   "about": "Every piece of third-party work UseThisKit ships, builds with, or has studied. Add an entry BEFORE merging anything that came from outside. Fields: name, version or commit, license (SPDX), source, role, shippedToBrowser, changes, attribution, licenseFiles (paths in this repo or node_modules whose full text goes into THIRD-PARTY-NOTICES.txt). scripts/notices.mjs builds the notices file and the site's /licenses/ files from this list, and the credits page (/open-source/) reads it directly, so neither can go stale.",
-  "updated": "2026-12-08",
+  "updated": "2026-12-25",
   "platformLicense": {
     "license": "AGPL-3.0-or-later",
     "status": "Confirmed by the owner on 8 December 2026. LICENSE holds the full text; NOTICE holds \"Copyright (C) 2026 The UseThisKit authors\"."
@@ -204,6 +204,82 @@
       "licenseFiles": [
         "third-party/yunet/LICENSE"
       ]
+    },
+    {
+      "name": "libheif (as libheif-js)",
+      "package": "libheif-js",
+      "version": "1.23.7",
+      "license": "LGPL-3.0-or-later",
+      "source": "https://github.com/strukturag/libheif (tag v1.23.7, commit 12a259a5882dd99d45ec5fc77e296a3b620d1e2e). Shipped as the npm package \"libheif-js\" 1.23.7 (https://registry.npmjs.org/libheif-js/-/libheif-js-1.23.7.tgz, integrity sha512-jX25Uc3WYfIG3w3FJAMOIsW+H1mbnjcTA9S0E+a272o4WKQNgUBXMhWpPFijvwzHU2D0nKVuNx0zJY4qYk0dwg==; https://github.com/catdad-experiments/libheif-js), which repackages the build published at https://github.com/catdad-experiments/libheif-emscripten/releases/tag/v1.23.7.",
+      "role": "Opens HEIC and HEIF photos for HEIC to JPG. Browsers other than Safari cannot open them. Decoding only, one thread. Decided in docs/ARCHITECTURE.md#opening-heic-photos.",
+      "shippedToBrowser": true,
+      "onlyWhenUsed": "Fetched from our own site only when a visitor opens HEIC to JPG (/_ondemand/). Visitors who never open that tool never download it. The offline copy keeps it only once used (docs/SECURITY-MODEL.md#the-offline-copy).",
+      "files": [
+        {
+          "file": "libheif-wasm/libheif.wasm",
+          "bytes": 1456884,
+          "sha256": "9bf5bc3831018db9c8a44772afe4bdd4580d958564284178de141985606e3ede",
+          "compressed": "491,232 bytes with gzip -9, measured 25 December 2026",
+          "how": "Served unchanged under a hashed name. Its fingerprint is the same as that of libheif-wasm/libheif.wasm in libheif.tar.gz of the libheif-emscripten release v1.23.7, compared on 25 December 2026."
+        },
+        {
+          "file": "libheif-wasm/libheif.js",
+          "bytes": 91309,
+          "sha256": "ec22b8b60ac056c354d476168e5e27e8f7db92250a0b6f607a96e52ff11db926",
+          "how": "The loader Emscripten wrote, with libheif's own post.js at its end. Bundled with our own code into the HEIC to JPG worker script inside the tool's frame."
+        }
+      ],
+      "pullsIn": "Nothing. The package has no dependencies and no install script. It also holds a pure-JavaScript build and two bundles with the WebAssembly inside (9 MB unpacked in all); only the two files above are used.",
+      "whatItCanDo": "Read 25 December 2026 in libheif-wasm/libheif.js: no eval and no \"new Function\" (the build sets Emscripten's DYNAMIC_EXECUTION to 0), so it runs under the frame's policy, which allows WebAssembly but no script made from text. It can fetch its .wasm file (1 fetch, 8 XMLHttpRequest uses, 1 importScripts) and, in Node, read files (3 require calls). None of these runs as we use it: the WebAssembly is handed over as bytes (wasmBinary) and compiled at once in the worker. All would be refused anyway: it runs only in the tool's worker inside the sealed frame, under the frame policy (connect-src none, scripts by hash only). It starts no worker and no thread. The decoder reads files from strangers; a fault in it stays inside the WebAssembly memory of that worker. tests/e2e/heic-to-jpg.spec.ts checks that converting makes no request, and the hostile-frame test covers the frame.",
+      "changes": "None to either file. The bundler minifies the loader together with our code.",
+      "attribution": "libheif: Copyright (c) 2017-2020 Struktur AG, Copyright (c) 2017-2026 Dirk Farin. GNU Lesser General Public License, version 3 or (at your option) any later version. What it asks of us (LGPL-3.0 section 4, a \"Combined Work\"): say prominently that libheif is used and that it is under the LGPL; give the LGPL and the GPL texts with it (they are in the notices file); and give the means to use a changed libheif in its place. We do the last in the widest way: all of UseThisKit's own source is offered under the AGPL through the \"Source code\" link on every page, with the build recipe, so anyone can rebuild the tool with another libheif. The LGPL allows the combination with AGPL code (GPL-3.0 section 13). HEVC, the video standard HEIC photos use, is covered by patents held by third parties; neither licence grants rights under those. See docs/LICENSING.md, \"HEIC and patents\".",
+      "licenseFiles": [
+        "packages/heic-decoder/node_modules/libheif-js/libheif-wasm/LICENSE"
+      ],
+      "sourceCode": {
+        "note": "Where the source of the shipped WebAssembly is, and how it was built. Read 25 December 2026. Unlike MuPDF's, the whole recipe is public.",
+        "parts": [
+          "libheif: https://github.com/strukturag/libheif/tree/v1.23.7",
+          "libde265: https://github.com/strukturag/libde265/releases/download/v1.0.15/libde265-1.0.15.tar.gz",
+          "Build script: build-emscripten.sh in the libheif source, run with USE_WASM=1 and USE_UNSAFE_EVAL=0",
+          "Build recipe: https://github.com/catdad-experiments/libheif-emscripten/blob/v1.23.7/.github/workflows/emscripten.yml (Emscripten 3.1.61)",
+          "npm packaging: https://github.com/catdad-experiments/libheif-js (scripts/install.js)"
+        ],
+        "recommendation": "Keep our own copy of the libheif v1.23.7 and libde265 1.0.15 source next to each release of UseThisKit, as for MuPDF, so the offer of source does not depend on other people keeping their pages up."
+      },
+      "chosenOver": "heic2any 0.0.4 (MIT wrapper around a libheif build from 2019 with no stated source; runs in the page, not a worker); heic-to 1.6.7 (LGPL-3.0, 26 MB unpacked, made for the page rather than a worker); elheif 0.1.0 (labelled MIT although it contains LGPL code; last published June 2024); heic-decode 2.1.0 (a thin wrapper around libheif-js, not needed). Checked 25 December 2026 from their npm records."
+    },
+    {
+      "name": "libde265",
+      "version": "1.0.15",
+      "license": "LGPL-3.0-or-later",
+      "source": "https://github.com/strukturag/libde265 (tag v1.0.15, commit 17bb8d9fcea62db8cdeb0fc7ef8d15dbd19a22e4)",
+      "role": "The HEVC decoder compiled into libheif.wasm. It turns the compressed data of a HEIC photo into dots.",
+      "shippedToBrowser": true,
+      "onlyWhenUsed": "Fetched from our own site only when a visitor opens HEIC to JPG (/_ondemand/). Visitors who never open that tool never download it. The offline copy keeps it only once used (docs/SECURITY-MODEL.md#the-offline-copy).",
+      "pullsIn": "Nothing. It is part of the one WebAssembly file listed under libheif.",
+      "whatItCanDo": "As libheif above: it is inside the same file and runs in the same worker.",
+      "changes": "None. Version 1.0.15 is the one libheif 1.23.7's build script names; it was not read out of the binary.",
+      "attribution": "Copyright (c) 2013-2014 Struktur AG, Copyright (c) 2013-2023 Dirk Farin. GNU Lesser General Public License, version 3 or (at your option) any later version. It asks the same of us as libheif. COPYING is kept in third-party/libde265/, because the npm package does not carry it.",
+      "licenseFiles": [
+        "third-party/libde265/COPYING"
+      ]
+    },
+    {
+      "name": "Emscripten run-time library",
+      "version": "3.1.61",
+      "license": "MIT OR NCSA",
+      "source": "https://github.com/emscripten-core/emscripten (tag 3.1.61)",
+      "role": "The compiler that made libheif.wasm. Parts of its run-time library (memory handling, the C and C++ libraries, the loader) are inside libheif.wasm and libheif.js.",
+      "shippedToBrowser": true,
+      "onlyWhenUsed": "Fetched from our own site only when a visitor opens HEIC to JPG (/_ondemand/). Visitors who never open that tool never download it. The offline copy keeps it only once used (docs/SECURITY-MODEL.md#the-offline-copy).",
+      "pullsIn": "Nothing of its own. Its system libraries include musl (MIT) and LLVM's libc++, libc++abi and compiler-rt (Apache-2.0 with LLVM exceptions); which of their parts the linker kept was not read out of the binary.",
+      "whatItCanDo": "As libheif above.",
+      "changes": "None.",
+      "attribution": "Copyright (c) 2010-2014 Emscripten authors, see AUTHORS file. MIT or University of Illinois/NCSA: the notice and permission text must go with copies. LICENSE is kept in third-party/emscripten/.",
+      "licenseFiles": [
+        "third-party/emscripten/LICENSE"
+      ]
     }
   ],
   "buildAndTest": [
@@ -286,6 +362,16 @@
       "licenseFiles": [
         "third-party/JSONTestSuite/LICENSE"
       ]
+    },
+    {
+      "name": "HEIC test photos",
+      "license": "AGPL-3.0-or-later (our own pictures)",
+      "source": "tests/heic-fixture.py",
+      "role": "Five small HEIC photos for the HEIC to JPG tests: two as text in tools/heic-to-jpg/fixture.ts, three as files in tests/heic/. Made once, on 25 December 2026, from pictures our own scripts draw, with pillow-heif 1.9.0 (BSD-3-Clause; it carries libheif 1.23.7 and the x265 encoder, GPL-2.0-or-later). The encoder was used as a program on our own pictures; no part of it is in the files or in the repository. Used by tests only.",
+      "shippedToBrowser": false,
+      "changes": "None.",
+      "attribution": "None needed: the pictures are our own.",
+      "licenseFiles": []
     }
   ],
   "studiedOnly": {

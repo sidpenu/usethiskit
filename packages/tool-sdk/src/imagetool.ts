@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The screen shared by Resize Image and Compress Image. Pictures are opened and written by the
-// browser itself, so no outside code touches them. The sizes come from imagemath.ts.
+// The screen shared by Resize Image, Compress Image and HEIC to JPG. Pictures are opened and written by the
+// browser itself, so no outside code touches them. The one exception is HEIC to JPG, whose photos most
+// browsers cannot open: it hands in its own way to open a file (`open`), which runs in its worker.
+// The sizes come from imagemath.ts.
 // Plain DOM, like every tool screen (docs/ARCHITECTURE.md#no-framework).
 
 import type { FrameContext } from './frame.ts';
-import type { FileKind } from './manifest.ts';
+import { HEIC, HEIF, matchesKind, type FileKind } from './manifest.ts';
+import { ToolError } from './protocol.ts';
 import { acceptDrops, button, cleanFileName, dropZone, fileInput, h, icon, iconButton, notice, plural, sizeLine, type SizeLine } from './ui.ts';
 import { zipStore } from './zip.ts';
 import { drawable, fitLongest, qualityAt, qualityWords, scaleBy, type Size } from './imagemath.ts';
@@ -14,15 +17,23 @@ import { TEMPLATES, type Template } from './templates.ts';
 import { t } from './i18n.ts';
 
 export interface ImageToolConfig {
-  mode: 'resize' | 'compress';
+  /** 'convert' saves each picture as another kind at its full size: a quality slider, and JPG or PNG. */
+  mode: 'resize' | 'compress' | 'convert';
   name: string;
   accepts: FileKind[];
   dropHint: string;
+  /** Opens a file the browser cannot open by itself. Left out, the browser opens it. */
+  open?: (file: File) => Promise<ImageBitmap>;
+  /** What to say about a file that was turned away. Left out, the sentence for JPG, PNG and WebP is used. */
+  refused?: (name: string) => string;
 }
+
 
 interface Item {
   file: File;
   bitmap: ImageBitmap | null;
+  /** The file being opened. Kept, so that settings changed meanwhile do not open it a second time. */
+  opening: Promise<ImageBitmap> | null;
   original: Size;
   out: { bytes: Uint8Array; mime: string; size: Size; name: string; url: string } | null;
   error: string;
@@ -46,13 +57,15 @@ const baseName = (file: File) => {
 
 export function mountImageTool({ root, host }: FrameContext, config: ImageToolConfig): void {
   const resize = config.mode === 'resize';
+  const convert = config.mode === 'convert';
+  const openFile = config.open ?? ((file: File) => createImageBitmap(file));
   const items: Item[] = [];
   let how: 'longest' | 'percent' = 'longest';
   let longest = 1920;
   let percent = 50;
   /** Where the Compress Image slider stands, from 0 (best quality) to 100 (smallest file). */
-  let step = 50;
-  let format: 'same' | 'image/jpeg' | 'image/webp' = resize ? 'same' : 'image/jpeg';
+  let step = convert ? 10 : 50;
+  let format: 'same' | 'image/jpeg' | 'image/webp' | 'image/png' = resize ? 'same' : 'image/jpeg';
   let run = 0;
   let timer = 0;
 
@@ -293,15 +306,28 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
       describe();
       later(120);
     });
-    const formats = ([['image/jpeg', 'JPG'], ['image/webp', 'WebP']] as const).map(([value, label]) =>
-      h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === format), onclick: () => { format = value; formats.forEach((b, i) => b.setAttribute('aria-pressed', String((['image/jpeg', 'image/webp'] as const)[i] === format))); later(); } }, label),
-    );
+    // HEIC to JPG offers PNG, which stores every dot exactly, in place of WebP. The slider does nothing for a PNG, so it steps aside.
+    const kinds = convert ? ([['image/jpeg', 'JPG'], ['image/png', 'PNG']] as const) : ([['image/jpeg', 'JPG'], ['image/webp', 'WebP']] as const);
+    const ends = h('div', { class: 'picslider__ends', 'aria-hidden': 'true' }, h('span', { text: t('Best quality') }), h('span', { text: t('Smallest file') }));
+    const stepLabel = h('label', { class: 'picsettings__label', for: 'pic-step', text: convert ? t('Quality') : t('Compress how much?') });
+    const exact = h('p', { class: 'picsettings__hint', hidden: true, text: t('A PNG stores every dot exactly, so there is no quality to choose. The files are much larger.') });
+    const choose = (value: (typeof kinds)[number][0]) => {
+      format = value;
+      formats.forEach((b, i) => b.setAttribute('aria-pressed', String(kinds[i][0] === format)));
+      const png = format === 'image/png';
+      for (const part of [stepLabel, slider, ends]) part.hidden = png;
+      exact.hidden = !png;
+      hint.hidden = png || step <= 85;
+      later();
+    };
+    const formats = kinds.map(([value, word]) => h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === format), onclick: () => choose(value) }, word));
     describe();
     return [
-      h('label', { class: 'picsettings__label', for: 'pic-step', text: t('Compress how much?') }),
+      stepLabel,
       slider,
-      h('div', { class: 'picslider__ends', 'aria-hidden': 'true' }, h('span', { text: t('Best quality') }), h('span', { text: t('Smallest file') })),
+      ends,
       hint,
+      exact,
       h('div', { class: 'picsettings__row' }, h('span', { class: 'picsettings__hint', text: t('Save as') }), h('div', { class: 'segmented', role: 'group', 'aria-label': t('Kind of picture to save') }, ...formats)),
     ];
   }
@@ -321,8 +347,16 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
     host.reveal();
   }
 
+  /** What to say about a file that was turned away. An iPhone's HEIC photo is sent to the tool that opens it. */
+  function refusal(file: File): string {
+    if (config.refused) return config.refused(file.name);
+    // The photos an iPhone saves, which Resize Image and Compress Image cannot open. HEIC to JPG can.
+    if (matchesKind(file, [HEIC, HEIF])) return t('"{name}" is a HEIC photo, which this tool cannot open. Change it to JPG first with the HEIC to JPG tool.', { name: file.name });
+    return t('"{name}" is not a picture this tool takes, so it was not added. It takes JPG, PNG and WebP.', { name: file.name });
+  }
+
   function addFiles(files: File[], rejected: File[] = []) {
-    for (const file of rejected) problems.append(notice('warn', t('"{name}" is not a picture this tool takes, so it was not added. It takes JPG, PNG and WebP.', { name: file.name })));
+    for (const file of rejected) problems.append(notice('warn', refusal(file)));
     if (template) {
       if (!files.length) return;
       if (files.length > 1) problems.append(notice('info', t('A size from the list works on one picture at a time, so only "{name}" was opened.', { name: files[0].name })));
@@ -330,7 +364,7 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
       return;
     }
     for (const file of files) {
-      const item: Item = { file, bitmap: null, original: { width: 0, height: 0 }, out: null, error: '', kept: false, busy: true, size: sizeLine('row'), row: h('li', { class: 'picrow' }) };
+      const item: Item = { file, bitmap: null, opening: null, original: { width: 0, height: 0 }, out: null, error: '', kept: false, busy: true, size: sizeLine('row'), row: h('li', { class: 'picrow' }) };
       items.push(item);
       list.append(item.row);
       draw(item);
@@ -362,8 +396,22 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
       if (mine !== run) return;
       try {
         if (!item.bitmap) {
-          item.bitmap = await createImageBitmap(item.file);
+          item.opening ??= openFile(item.file);
+          let opened: ImageBitmap;
+          try {
+            opened = await item.opening;
+          } finally {
+            item.opening = null;
+          }
+          if (!items.includes(item)) {
+            // Taken off the list while it was being opened.
+            opened.close();
+            return;
+          }
+          item.bitmap ??= opened;
           item.original = { width: item.bitmap.width, height: item.bitmap.height };
+          // The settings changed meanwhile: the newer round makes the picture, from what was just opened.
+          if (mine !== run) return;
         }
         const wanted = resize ? (how === 'longest' ? fitLongest(item.original, longest) : scaleBy(item.original, percent)) : item.original;
         const size = drawable(wanted);
@@ -389,16 +437,19 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
         if (mine !== run) return;
         if (item.out) URL.revokeObjectURL(item.out.url);
         const realMime = EXT[blob.type] ? blob.type : mime;
-        const name = cleanFileName(`${baseName(item.file)}-${resize ? `${size.width}x${size.height}` : 'small'}.${EXT[realMime]}`, `picture.${EXT[realMime]}`);
+        // A converted photo keeps its name and changes only its ending.
+        const name = cleanFileName(`${baseName(item.file)}${convert ? '' : `-${resize ? `${size.width}x${size.height}` : 'small'}`}.${EXT[realMime]}`, `picture.${EXT[realMime]}`);
         // Nothing to offer when the result would be no better than the original: a picture that needed no
         // resizing, or one that did not get smaller.
-        item.kept = resize ? size.width === item.original.width && size.height === item.original.height : bytes.length >= item.file.size;
+        // A converted photo is always offered: a JPG is larger than the HEIC it came from, and that is expected.
+        item.kept = convert ? false : resize ? size.width === item.original.width && size.height === item.original.height : bytes.length >= item.file.size;
         item.out = { bytes, mime: realMime, size, name, url: URL.createObjectURL(blob) };
         item.error = '';
       } catch (error) {
         if (mine !== run) return;
         item.out = null;
-        item.error = item.bitmap ? (error instanceof Error ? error.message : t('This picture could not be made.')) : t('"{name}" could not be opened as a picture.', { name: item.file.name });
+        // A tool that opens the file itself says why it could not, in its own words.
+        item.error = item.bitmap ? (error instanceof Error ? error.message : t('This picture could not be made.')) : config.open && error instanceof ToolError ? error.message : t('"{name}" could not be opened as a picture.', { name: item.file.name });
       }
       item.busy = false;
       draw(item);
@@ -420,9 +471,12 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
       return;
     }
     // Dimensions only where they change: in Resize Image.
-    const dims = resize && !item.kept ? `${item.original.width} × ${item.original.height} → ${out.size.width} × ${out.size.height}` : undefined;
+    // A converted photo shows its size in dots, so it is plain that nothing was made smaller. Only a photo
+    // with more dots than a browser can write (docs/ARCHITECTURE.md#opening-heic-photos) shows two sizes.
+    const full = out.size.width === item.original.width && out.size.height === item.original.height;
+    const dims = (resize && !item.kept) || (convert && !full) ? `${item.original.width} × ${item.original.height} → ${out.size.width} × ${out.size.height}` : convert ? `${out.size.width} × ${out.size.height}` : undefined;
     if (item.kept) item.size.set(item.file.size, { extra: resize ? `${item.original.width} × ${item.original.height}` : undefined, working: item.busy });
-    else item.size.set(out.bytes.length, { before: item.file.size, extra: dims, working: item.busy });
+    else item.size.set(out.bytes.length, { before: convert ? undefined : item.file.size, extra: dims, working: item.busy });
     const meta = item.kept ? h('p', { class: 'picrow__meta', text: t('Keep your original: this one is no better.') }) : null;
     item.row.replaceChildren(
       h('img', { class: 'picrow__thumb', src: out.url, alt: '', width: '64', height: '64', decoding: 'async' }),
@@ -468,14 +522,14 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
     else {
       const before = ready.reduce((sum, i) => sum + i.file.size, 0);
       const after = ready.reduce((sum, i) => sum + i.out!.bytes.length, 0);
-      const dims = one && resize ? `${one.out!.size.width} × ${one.out!.size.height}` : items.length > 1 ? plural(ready.length, 'picture') : undefined;
-      total.set(after, { before, extra: dims, working: pending > 0 });
+      const dims = one && (resize || convert) ? `${one.out!.size.width} × ${one.out!.size.height}` : items.length > 1 ? plural(ready.length, 'picture') : undefined;
+      total.set(after, { before: convert ? undefined : before, extra: dims, working: pending > 0 });
     }
   }
 
   function downloadAll() {
     const ready = items.filter((i) => i.out && !i.kept);
     if (!ready.length) return;
-    host.save(resize ? 'resized-pictures.zip' : 'smaller-pictures.zip', zipStore(ready.map((i) => ({ name: i.out!.name, bytes: i.out!.bytes }))), 'application/zip');
+    host.save(resize ? 'resized-pictures.zip' : convert ? 'converted-photos.zip' : 'smaller-pictures.zip', zipStore(ready.map((i) => ({ name: i.out!.name, bytes: i.out!.bytes }))), 'application/zip');
   }
 }

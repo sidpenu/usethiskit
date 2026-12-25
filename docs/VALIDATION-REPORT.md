@@ -6,11 +6,46 @@ This report says what was run, what it found, and what was **not** tested. Every
 
 ## The short version
 
+- **HEIC to JPG was added on 25 December 2026** and has a section of its own below. The rest of this list is as written on 8 December.
 - **Twenty-one tools work** (Passport Photo is the newest): Merge PDF, Split PDF, Organize PDF, Delete PDF Pages, Add Pages to PDF, Rotate PDF, JPG to PDF, PDF to JPG, Compress PDF, Redact PDF, Remove PDF Metadata, Protect PDF, Remove Photo Location, Blur Image, Resize Image, Compress Image, the JSON Formatter, CSV to JSON, PDF Studio, which does several of the PDF jobs in one sitting, and Edit PDF, which adds text, pictures and white boxes to pages. Each was driven through a real browser, and every file it produced was opened again and read back.
 - **They work in three browser engines**: Chromium 159, Firefox 161 and WebKit 27.2 (Safari's engine), and at an iPhone and an Android screen size.
 - **Nothing a tool opens can be sent anywhere.** A deliberately hostile tool tried 58 ways out on each of the five targets. Nothing arrived.
 - **The tests found real faults**, which were fixed. The worst: the first version of the PDF engine silently dropped highlights, comments, links and filled-in form contents. They are listed below.
 - **Nothing was tested on a real phone.** Every "iPhone" and "Android" result is a desktop browser set to a phone's screen size and touch input. This is the largest gap, and only the owner can close it.
+
+## HEIC to JPG (25 December 2026, branch `claude/heic-to-jpg-78292d`)
+
+A new tool: HEIC and HEIF photos in, JPG or PNG out, one photo or several as a ZIP. The photo is opened by libheif (WebAssembly) in the tool's worker; the browser writes the result ([opening HEIC photos](ARCHITECTURE.md#opening-heic-photos)). The licence check and the patent question are in [LICENSING.md](LICENSING.md#heic-and-patents).
+
+**What was run**, on the owner's PC, after the last change to the code:
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | exit 0 |
+| `pnpm test` | 274 of 274 passed. 14 are new: 9 open the two small test photos with the real decoder in Node ([core.test.ts](../tools/heic-to-jpg/core.test.ts)), 5 read what kind of file a file is ([heif.test.ts](../packages/heic-decoder/src/heif.test.ts)) |
+| `pnpm build:test` and `pnpm build` | exit 0. The page passes the index gate in English and the five other languages |
+| `node scripts/i18n-check.mjs --strict` | exit 0, nothing missing. It reports 10 stale strings in the site's own words, which were there before this work |
+| [heic-to-jpg.spec.ts](../tests/e2e/heic-to-jpg.spec.ts), [sealed-frame.spec.ts](../tests/e2e/sealed-frame.spec.ts) and [offline.spec.ts](../tests/e2e/offline.spec.ts) together, on the five targets | 165 of 165 passed. 45 of them are the new file: 9 tests on each target |
+| [image-tools.spec.ts](../tests/e2e/image-tools.spec.ts), [size-first.spec.ts](../tests/e2e/size-first.spec.ts), [resize-templates.spec.ts](../tests/e2e/resize-templates.spec.ts) (the screen HEIC to JPG shares with Resize Image and Compress Image was changed) | 95 of 95 passed |
+| The tests in [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts), [first-screen.spec.ts](../tests/e2e/first-screen.spec.ts) and [site.spec.ts](../tests/e2e/site.spec.ts) whose names mention HEIC | 12 passed, 3 skipped on purpose (phone-only tests on the desktop targets) |
+
+**What the new browser tests do.** A HEIC photo of 64 by 48 dots becomes a JPG of 64 by 48, read back with a separate program, its four coloured quarters in place. The page made no request while converting, and the browser reported no error. The HEIC names a camera and a place; the JPG holds neither, and no block of hidden details at all. A photo stored on its side with the note to turn it, as a phone held upright stores one, comes out upright (48 by 64, and a larger one 640 by 852 with the sky at the top). PNG keeps the colours within the decoder's own exactness. The slider gives a larger file at one end and a smaller one at the other, at the same number of dots. Two photos are saved as one ZIP under their own names. A JPG is turned away at the door; a JPG that only has a HEIC name is let in, looked at, and refused in plain words, while the real photo beside it is converted. With the connection switched off after the page loaded, a photo is still converted. Compress Image and Resize Image tell a visitor with a HEIC photo to use this tool.
+
+**The decoder under the page's policy.** The frame's policy allows WebAssembly and no script made from text. The decoder started and ran under it in Chromium, Firefox and WebKit, which is the check that it needs no `eval`.
+
+**The test photos** are five small HEIC files made once by [heic-fixture.py](../tests/heic-fixture.py) from pictures our own scripts draw (four coloured quarters; three drawn landscapes). No real photo was used.
+
+**Not tested:**
+
+- **A photo taken by a real iPhone**, or by any camera. Real photos are stored as a grid of tiles, in ten-bit colour on newer phones, with a depth map, a gain map for bright screens and sometimes several pictures in one file. libheif is written for these, but none was opened here. This is the largest gap, and one real photo from the owner's phone would close most of it.
+- **Colour.** iPhone photos use a wider colour range (Display P3). The tool writes the decoder's values without converting them, so vivid colours come out a little calmer. This was reasoned from how the parts work, not measured. The page says so in one line.
+- **Large photos.** The largest test photo has 0.6 million dots. A usual iPhone photo has 12 million and takes about 50 MB of memory while open; several at once were not tried, on a computer or a phone. A photo above 16 million dots is saved at 16 million, by the same rule as the other picture tools; that path was not run with a HEIC.
+- **Speed.** How long a 12-megapixel photo takes to open in WebAssembly was not timed.
+- A real phone, picking HEIC photos from an iPhone's library (an iPhone may hand a website a JPG instead), and Share.
+- The whole browser suite. A separate session runs it. In particular the shared tests that open every tool ([screens](../tests/e2e/screens.spec.ts), [tool-edges](../tests/e2e/tool-edges.spec.ts), [languages](../tests/e2e/languages.spec.ts), the touch-size test in accessibility) were not run with the new tool, and [ready-ring.spec.ts](../tests/e2e/ready-ring.spec.ts) does not list it: it downloads its decoder when it opens, without the ring.
+- The tool in the five other languages, beyond the build making their pages. No translation was read by a person who speaks the language.
+- A slow or failed download of the decoder, and a first use with no connection (the tool then says the download did not work).
+- Damaged files beyond a photo cut short at five places and one with noise in its data, in Node.
 
 ## The offline copy: two rare faults found (8 December 2026)
 
@@ -251,6 +286,7 @@ Every result was saved through the browser's own download, then opened by a sepa
 | Protect PDF | A locked copy needs its password and opens with it. Mismatched passwords and a comma refused. A known password removed. Notes, links, a form box and bookmarks still there in a locked copy. **Not tested: opening the locked copies in other PDF readers** |
 | Resize Image | A 640 by 400 picture set to a longest side of 320 comes out 320 by 200, and a PNG stays a PNG. By percent, a phone photo comes out upright at half size without its hidden details. A picture that needs no resizing is not offered for download. Two results saved as one ZIP. In Firefox the test tool does not clear a number box inside the sealed frame, so the tests empty it first. **Not tested: large photos from real phones** |
 | Compress Image | The sizes follow the slider while it moves, and the rows never go blank. A point further right gives a smaller JPG with the same number of dots, and the saving shown equals the saving of the saved file. Two pictures saved as one ZIP, a PNG becoming a JPG. **Not tested: photos from real phones. How a picture looks at each step was judged by eye only** |
+| HEIC to JPG | Small HEIC photos made for the tests become JPG files of the same width and height, upright, without the camera name and place the HEIC carried. PNG on request. Two photos as one ZIP. A JPG, and a JPG named as HEIC, refused in plain words. Still works with the connection off once the page has loaded. **Not tested: a photo from a real iPhone, a 12-megapixel photo, colour, speed** |
 | CSV to JSON | A table becomes JSON with a code with leading zeros and a 20-digit ID kept as text. A file with semicolons opened and saved under its name. JSON becomes a table with a long number copied as written. An unclosed quote and a single value explained |
 | JSON Formatter | A 20-digit number kept exact through format and minify. A mistake explained with line and column, and repaired. A file opened and saved under its own name |
 

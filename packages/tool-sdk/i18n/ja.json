@@ -115,7 +115,10 @@
     "Keep your original: this one is no better.": "元のファイルをお使いください。こちらは改善されていません。",
     "was {size}": "元は{size}",
     "About {size}": "約 {size}",
-    "100% secure and private": "100% 安全でプライベート"
+    "100% secure and private": "100% 安全でプライベート",
+    "Quality": "画質",
+    "A PNG stores every dot exactly, so there is no quality to choose. The files are much larger.": "PNG はすべてのピクセルを正確に保存するため、画質の設定はありません。ファイルはずっと大きくなります。",
+    "\"{name}\" is a HEIC photo, which this tool cannot open. Change it to JPG first with the HEIC to JPG tool.": "「{name}」は HEIC 写真で、このツールでは開けません。先に「HEIC を JPG に」ツールで JPG に変換してください。"
   },
   "plurals": {
     "picture": {

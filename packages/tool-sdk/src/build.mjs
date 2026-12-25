@@ -108,7 +108,7 @@ const common = {
   loader: { '.svg': 'text' },
   logLevel: 'warning',
   // Engines that also run in Node keep a few Node-only imports behind checks. They never run in a browser.
-  external: ['module', 'node:fs', 'node:path', 'node:url', 'node:module'],
+  external: ['module', 'node:fs', 'node:path', 'node:url', 'node:module', 'fs', 'path'],
 };
 
 /** The words of English, written into a script that has no other language (an on-demand engine's worker). */
@@ -146,7 +146,7 @@ async function workerSource(label, resolveDir, apiModule, words = ENGLISH) {
 }
 
 /** Where an engine package's files are looked up: the engine packages in packages/. */
-const ENGINE_PACKAGES = ['packages/pdf-engine', 'packages/face-finder'];
+const ENGINE_PACKAGES = ['packages/pdf-engine', 'packages/face-finder', 'packages/heic-decoder'];
 function packageDir(name) {
   for (const from of ENGINE_PACKAGES) {
     let entry;

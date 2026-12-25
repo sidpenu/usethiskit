@@ -5,7 +5,7 @@ Written 8 December 2026 for the public release. It gives the usual reading of th
 ## The short version
 
 - **UseThisKit's own code is offered under the GNU Affero General Public License, version 3 or any later version (AGPL-3.0-or-later).** The full text is in [`LICENSE`](../LICENSE). Confirmed by the owner on 8 December 2026.
-- **Why AGPL:** the PDF engine, MuPDF, is AGPL-3.0-or-later and is sent to every visitor's browser inside our own scripts. While UseThisKit uses MuPDF, its own code cannot be offered under anything more permissive ([PDF engine](ARCHITECTURE.md#the-pdf-engine)). Every other part we ship (MIT, OFL-1.1, Apache-2.0 and similar) can be combined with the AGPL.
+- **Why AGPL:** the PDF engine, MuPDF, is AGPL-3.0-or-later and is sent to every visitor's browser inside our own scripts. While UseThisKit uses MuPDF, its own code cannot be offered under anything more permissive ([PDF engine](ARCHITECTURE.md#the-pdf-engine)). Every other part we ship (MIT, OFL-1.1, Apache-2.0, LGPL-3.0 and similar) can be combined with the AGPL.
 - **The copyright line** in [`NOTICE`](../NOTICE) is `Copyright (C) 2026 The UseThisKit authors`, the owner's choice of 8 December 2026 (see "Who holds the copyright").
 - **Every third-party part, its licence and the notice it asks for** are in [`third-party/inventory.json`](../third-party/inventory.json). [`THIRD-PARTY-NOTICES.txt`](../THIRD-PARTY-NOTICES.txt) is made from it, and the site serves the same text at `/licenses/third-party-notices.txt`. The credits page (`/open-source/`) reads the inventory when the site is built. A unit test (`packages/tool-sdk/src/notices.test.ts`) fails if a shipped package is missing from the inventory, if a version moved, or if the notices file is out of date.
 - **The name and the logo are not covered by the AGPL.** See [`TRADEMARKS.md`](../TRADEMARKS.md).
@@ -67,6 +67,24 @@ We ship MuPDF unchanged: `mupdf-wasm.wasm` from npm package `mupdf` 1.28.6, whic
 1. **Keep our own copy** of the MuPDF 1.28.6 source with its submodules, published next to each release of UseThisKit (for example as a release download). Section 6(d) lets the source sit on Artifex's server only while we make sure it stays available. Our copy removes that dependence.
 2. **Ask Artifex** where the build script of mupdf.js 1.28.6 is published, and link it once known.
 
+### libheif's source
+
+We ship libheif unchanged: `libheif.wasm` and its loader from npm package `libheif-js` 1.23.7. Unlike MuPDF's, its whole build recipe is public, and the inventory lists every piece: libheif at tag `v1.23.7` (<https://github.com/strukturag/libheif/tree/v1.23.7>), libde265 1.0.15, libheif's own `build-emscripten.sh`, and the workflow that ran it with Emscripten 3.1.61 (<https://github.com/catdad-experiments/libheif-emscripten>). On 25 December 2026 the fingerprint of the `.wasm` file in the npm package was compared with the one in that project's release `v1.23.7`: they are the same file. We did not build it ourselves. As for MuPDF, keeping our own copy of the two source trees next to each release is recommended, so the offer does not depend on other people's pages.
+
+The LGPL is the GPL with extra permissions, and GPL-3.0 section 13 allows combining GPL-3.0 code with AGPL-3.0 code. So libheif can be shipped inside an AGPL site. The reverse matters too: libheif stays under the LGPL, and our licence does not change that.
+
+## HEIC and patents
+
+**This is a risk the owner should know about, not a licence problem.** A HEIC photo is compressed with HEVC (H.265), a video standard covered by patents held by many companies and licensed through patent pools (Access Advance and Via Licensing Alliance among them). libheif's and libde265's licences are copyright licences. The LGPL-3.0 gives a patent licence only from the people who contributed to the code (through GPL-3.0 section 11), not from those pools. Neither project's read-me says anything about patents.
+
+What that means in practice, as far as we could establish on 25 December 2026, and without legal advice:
+
+- The pools publish their terms for makers of devices and for services that sell video. A free website that decodes single photos on the visitor's own device is not a case their public terms plainly cover, in either direction. We could not confirm that no licence is needed.
+- Many free and open-source programs ship the same decoder (libde265 is packaged by the common Linux distributions). That shows what others do. It is not permission.
+- Nothing is encoded: the tool only reads HEIC and writes JPG or PNG.
+
+**The owner decides** whether to publish the tool on that footing, to ask a lawyer first, or to hold it back. If it were ever to be withdrawn, removing the tool's folder and `packages/heic-decoder` takes libheif out of the site completely; no other tool uses it.
+
 ## What each third-party part asks of us
 
 The full list, with versions and sources, is in the inventory. In short:
@@ -80,6 +98,8 @@ The full list, with versions and sources, is in the inventory. In short:
 | URW base 35 fonts and Charis SIL, inside MuPDF | OFL-1.1 | Keep the copyright notice and the OFL with the fonts | Notices file (the OFL text is in it) |
 | ONNX Runtime Web 1.31.1 (Find faces, only when used) | MIT, plus its `ThirdPartyNotices.txt` for what is compiled into its WebAssembly (including MPL-2.0 Eigen) | Keep the notice and permission text | Its LICENSE and ThirdPartyNotices are in our notices file. The build now keeps the `/*! ... MIT */` header in the face finder's script (`legalComments: 'eof'` in `packages/tool-sdk/src/build.mjs`); before this audit the build dropped it |
 | YuNet face model (2023mar) | MIT | Keep the notice | In our notices file |
+| libheif 1.23.7 with libde265 1.0.15 (HEIC to JPG, only when that tool is opened) | LGPL-3.0-or-later, both | Section 4, for a work that uses the library: say prominently that the library is used and is under the LGPL; give the LGPL and GPL texts; and make it possible to use a changed version of the library in its place | The tool's page and the credits page name both; both licence texts are in our notices file; all of our own source and the build recipe are offered through the "Source code" link, so anyone can rebuild the tool with another libheif. See "libheif's source" and "HEIC and patents" below |
+| Emscripten 3.1.61 run-time library, inside libheif's files | MIT or NCSA | Keep the notice and permission text | In our notices file (`third-party/emscripten/`) |
 | Plus Jakarta Sans 5.3.1 | OFL-1.1 | Each copy carries the copyright notice and the OFL, as a file or in the font's metadata; the font may not be sold by itself | In our notices file. The logo's letters are outlines made from this font, which the OFL allows ("documents created using the fonts") |
 | Phosphor Icons 2.1.1 | MIT | Keep the notice and permission text | The SVGs are inlined without a comment, so the notice is in our notices file |
 | JSONTestSuite (tests only, not shipped) | MIT | Keep the notice with the copy in the repository | `third-party/JSONTestSuite/LICENSE` |
@@ -129,5 +149,7 @@ These could not be checked first-hand and are open:
 - **The exact build of `mupdf-wasm.wasm`:** which MuPDF libraries and fonts are compiled in was read from the text inside the file, not from a build script. MuJS, extract, Tesseract, Leptonica, curl, zxing-cpp and zint showed no trace; the names Noto, Droid and Source Han appear only as font names. Not confirmed absent.
 - **The licence texts of the libraries inside MuPDF** were read on each project's current public page, not in the copies MuPDF 1.28.6 pins. cmark-gfm's licence was not read at all. Their full texts are not yet in our notices file; the file names each one and points to MuPDF's source. Copying the full texts in from the MuPDF 1.28.6 source (`thirdparty/*/` and `resources/fonts/*/`) is a follow-up once that source is downloaded.
 - **`LICENSE` is the AGPL text as shipped by MuPDF** (`node_modules/mupdf/LICENSE`, 661 lines, MD5 `73f1eb20517c55bf9493b7dd6e480788`). It writes the FSF's addresses with `http://`; the copy now on gnu.org writes `https://`. Both are the FSF's official text. It was not compared with gnu.org's file byte for byte.
+- **What is compiled into `libheif.wasm`:** read from the build script named in the inventory, not out of the binary. That script builds libheif with libde265 1.0.15 and no other codec. Which parts of Emscripten's system libraries (musl, libc++, compiler-rt) the linker kept was not read, and their licence texts are not in our notices file; Emscripten's own is.
+- **Patents on HEVC**, which HEIC photos use: see "HEIC and patents". No lawyer has been asked.
 - **WIDER FACE**, the data YuNet was trained on: its terms could not be read ([finding faces](ARCHITECTURE.md#finding-faces)). The model's own licence is MIT.
 - The licences of the reference repositories in `inventory.json`, "studiedOnly", were read from their repository pages; no code from them is in UseThisKit.

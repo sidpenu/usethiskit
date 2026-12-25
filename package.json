@@ -26,6 +26,7 @@
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.2",
     "@usethiskit/face-finder": "workspace:*",
+    "@usethiskit/heic-decoder": "workspace:*",
     "@usethiskit/pdf-engine": "workspace:*",
     "@usethiskit/tool-sdk": "workspace:*",
     "@usethiskit/ui": "workspace:*",

@@ -66,6 +66,7 @@ How each promise is built and tested: the [security model](docs/SECURITY-MODEL.m
 | Resize Image | Makes pictures fit a size in pixels or a percent, or crops one to a social media or screen size |
 | Passport Photo | Cuts a photo to the passport size a country asks for, and lays out copies to print |
 | Compress Image | Makes picture files smaller, and shows the saving |
+| HEIC to JPG | Turns the HEIC photos an iPhone saves into JPG or PNG pictures, at full size and upright |
 
 ### Data
 

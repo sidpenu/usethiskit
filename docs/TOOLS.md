@@ -1,6 +1,6 @@
 # Tool catalogue
 
-Twenty-one tools, checked on 8 December 2026 at commit `d681e31`. The names and families come from each `manifest.ts`. Each tool's page is at `/<id>/`, and in Spanish, French, Hindi, Russian and Japanese at `/<lang>/<id>/` ([languages](ARCHITECTURE.md#languages)). Every tool has its screen words in `tools/<id>/i18n/<lang>.json` and its page text in `tools/<id>/content.<lang>.md`. No translation has been read by a person who speaks the language.
+Twenty-three tools. Checked on 8 December 2026 at commit `d681e31`; HEIC to JPG was added on 25 December 2026. The names and families come from each `manifest.ts`. Each tool's page is at `/<id>/`, and in Spanish, French, Hindi, Russian and Japanese at `/<lang>/<id>/` ([languages](ARCHITECTURE.md#languages)). Every tool has its screen words in `tools/<id>/i18n/<lang>.json` and its page text in `tools/<id>/content.<lang>.md`. No translation has been read by a person who speaks the language.
 
 "Work" is what does the job. "Unit" tests run in Node. "Browser" tests are in `tests/e2e`.
 
@@ -29,9 +29,9 @@ All use MuPDF through [packages/pdf-engine](../packages/pdf-engine/src/index.ts)
 
 The shared screen is [workspace.ts](../packages/pdf-engine/src/workspace.ts). The functions a screen may call are listed in [api.ts](../packages/pdf-engine/src/api.ts).
 
-## Images (6 tools)
+## Images (7 tools)
 
-No outside engine, except Blur Image's "Find faces", which runs YuNet with ONNX Runtime Web from [packages/face-finder](../packages/face-finder/src/yunet.ts), fetched only when used ([finding faces](ARCHITECTURE.md#finding-faces)). The rest of the code is our own, and the browser opens and writes pictures.
+No outside engine, except Blur Image's "Find faces", which runs YuNet with ONNX Runtime Web from [packages/face-finder](../packages/face-finder/src/yunet.ts), fetched only when used ([finding faces](ARCHITECTURE.md#finding-faces)), and HEIC to JPG, which opens photos with libheif from [packages/heic-decoder](../packages/heic-decoder/src/index.ts), fetched when that tool opens ([opening HEIC photos](ARCHITECTURE.md#opening-heic-photos)). The rest of the code is our own, and the browser opens and writes pictures.
 
 | Id | What it does | Work | Unit tests | Browser tests |
 |---|---|---|---|---|
@@ -42,7 +42,9 @@ No outside engine, except Blur Image's "Find faces", which runs YuNet with ONNX 
 | [`passport-photo`](../tools/passport-photo/) | Cuts a photo to the passport size a country asks for, with a head guide and a print sheet | [countries.ts](../tools/passport-photo/countries.ts) (sizes and sources), [layout.ts](../tools/passport-photo/layout.ts) | [layout](../tools/passport-photo/layout.test.ts) | [passport-photo](../tests/e2e/passport-photo.spec.ts) |
 | [`compress-image`](../tools/compress-image/) | Makes picture files smaller | [imagetool.ts](../packages/tool-sdk/src/imagetool.ts), sizes from [imagemath.ts](../packages/tool-sdk/src/imagemath.ts) | [imagemath](../packages/tool-sdk/src/imagemath.test.ts) | [image-tools](../tests/e2e/image-tools.spec.ts) |
 
-Resize Image, Compress Image and Passport Photo do their work on the frame's page, using the browser's own picture functions. Their `core.ts` is empty.
+| [`heic-to-jpg`](../tools/heic-to-jpg/) | Turns HEIC and HEIF photos into JPG or PNG, at full size and upright, one or many | [core.ts](../tools/heic-to-jpg/core.ts): `openPhoto`, with [heic-decoder](../packages/heic-decoder/src/index.ts) (libheif) and [heif.ts](../packages/heic-decoder/src/heif.ts); the screen is [imagetool.ts](../packages/tool-sdk/src/imagetool.ts) in its `convert` mode | [core](../tools/heic-to-jpg/core.test.ts), [heif](../packages/heic-decoder/src/heif.test.ts) | [heic-to-jpg](../tests/e2e/heic-to-jpg.spec.ts) |
+
+Resize Image, Compress Image and Passport Photo do their work on the frame's page, using the browser's own picture functions. Their `core.ts` is empty. HEIC to JPG opens each photo in its worker, and the frame's page then writes the JPG the same way.
 
 ## Data (2 tools)
 

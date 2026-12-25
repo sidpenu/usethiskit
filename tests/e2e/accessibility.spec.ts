@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chooseFiles, edit, offlineReady, openTool, startSite, writeOfflineWorker } from './helpers';
 
-const TOOLS = ['pdf-studio', 'edit-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'json-formatter', 'csv-to-json'];
+const TOOLS = ['pdf-studio', 'edit-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'json-formatter', 'csv-to-json'];
 // The Spanish homepage, a Spanish trust page and a Spanish tool page are scanned too (docs/ARCHITECTURE.md#languages).
 const PAGES = ['/', '/tools/', '/apps/', '/pdf-tools/', '/image-tools/', '/data-tools/', '/privacy/', '/open-source/', '/es/', '/es/privacy/', '/fr/tools/', '/hi/', '/ru/privacy/', '/ja/'];
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -234,6 +234,10 @@ test.describe('accessibility checks', () => {
     }],
     ['Compress Image with two pictures', 'compress-image', async (frame) => {
       await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
+      await expect(frame.locator('.picrow img')).toHaveCount(2);
+    }],
+    ['HEIC to JPG with two photos', 'heic-to-jpg', async (frame) => {
+      await chooseFiles(frame, ['IMG_4021.heic', 'IMG_4023.heic']);
       await expect(frame.locator('.picrow img')).toHaveCount(2);
     }],
     ['Image Studio cropping', 'image-studio', async (frame) => {
@@ -494,6 +498,10 @@ test.describe('accessibility checks', () => {
     await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
     await expect(frame.locator('.picrow img')).toHaveCount(2);
     await measure('Compress Image');
+    frame = await openTool(page, 'heic-to-jpg');
+    await chooseFiles(frame, ['IMG_4021.heic', 'IMG_4023.heic']);
+    await expect(frame.locator('.picrow img')).toHaveCount(2);
+    await measure('HEIC to JPG');
     frame = await openTool(page, 'resize-image');
     await frame.getByLabel('Choose a size').selectOption('instagram-square');
     await chooseFiles(frame, ['quadrants.png']);

@@ -104,6 +104,9 @@ export const JSON_FILE: FileKind = { label: 'JSON', mime: 'application/json', ex
 export const JPG: FileKind = { label: 'JPG', mime: 'image/jpeg', ext: ['jpg', 'jpeg'] };
 export const PNG: FileKind = { label: 'PNG', mime: 'image/png', ext: ['png'] };
 export const WEBP: FileKind = { label: 'WebP', mime: 'image/webp', ext: ['webp'] };
+/** The photos an iPhone saves. Some devices give them no type at all, so the ending decides as well. */
+export const HEIC: FileKind = { label: 'HEIC', mime: 'image/heic', ext: ['heic'] };
+export const HEIF: FileKind = { label: 'HEIF', mime: 'image/heif', ext: ['heif', 'hif'] };
 export const ZIP: FileKind = { label: 'ZIP', mime: 'application/zip', ext: ['zip'] };
 export const TEXT: FileKind = { label: 'TXT', mime: 'text/plain', ext: ['txt'] };
 

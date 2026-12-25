@@ -62,6 +62,8 @@ export async function renderNotices(inventory) {
       const s = entry.correspondingSource;
       out.push('', 'Source code of this component:', `  MuPDF: ${s.mupdf}`, `  MuPDF.js: ${s.wrapper}`);
     }
+    // A part whose whole build recipe is public names each piece of it (libheif).
+    if (entry.sourceCode) out.push('', 'Source code of this component, and how it was built:', ...entry.sourceCode.parts.map((part) => `  ${part}`));
     if (entry.bundled) {
       out.push('', 'Compiled into this component, each under its own licence:');
       for (const part of [...entry.bundled.libraries, ...entry.bundled.fonts]) {

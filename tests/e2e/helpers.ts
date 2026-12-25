@@ -142,7 +142,7 @@ export function readZip(path: string): { name: string; bytes: Buffer }[] {
 }
 
 /** The finished tools, and every page a visitor can open. */
-export const TOOLS = ['pdf-studio', 'edit-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'json-formatter', 'csv-to-json'];
+export const TOOLS = ['pdf-studio', 'edit-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'json-formatter', 'csv-to-json'];
 export const PAGES = ['/', '/tools/', '/pdf-tools/', '/image-tools/', '/data-tools/', '/privacy/', '/open-source/', ...TOOLS.map((id) => `/${id}/`)];
 
 /**
@@ -157,7 +157,7 @@ export async function openTool(page: Page, id: string, origin = ''): Promise<Fra
   return frame;
 }
 
-const TYPES: Record<string, string> = { pdf: 'application/pdf', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', json: 'application/json', txt: 'text/plain', csv: 'text/csv' };
+const TYPES: Record<string, string> = { pdf: 'application/pdf', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', json: 'application/json', txt: 'text/plain', csv: 'text/csv' };
 
 /**
  * Gives files to the tool the way "Choose files" does.

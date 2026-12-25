@@ -45,7 +45,7 @@ test('every package the site sends to browsers is in the inventory, at the insta
   const shipped: Entry[] = inventory.shipped;
   const known: Entry[] = [...shipped, ...inventory.buildAndTest];
   // The packages whose dependencies end up in the built site. Development tools are listed apart.
-  for (const pkg of ['packages/ui', 'packages/tool-sdk', 'packages/pdf-engine', 'packages/face-finder', 'apps/web']) {
+  for (const pkg of ['packages/ui', 'packages/tool-sdk', 'packages/pdf-engine', 'packages/face-finder', 'packages/heic-decoder', 'apps/web']) {
     const deps: Record<string, string> = json(`${pkg}/package.json`).dependencies ?? {};
     for (const [name, wanted] of Object.entries(deps)) {
       if (wanted.startsWith('workspace:')) continue;

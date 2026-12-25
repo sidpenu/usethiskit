@@ -115,7 +115,10 @@
     "Keep your original: this one is no better.": "Quédate con el original: esta no es mejor.",
     "was {size}": "antes {size}",
     "About {size}": "Unos {size}",
-    "100% secure and private": "100 % seguro y privado"
+    "100% secure and private": "100 % seguro y privado",
+    "Quality": "Calidad",
+    "A PNG stores every dot exactly, so there is no quality to choose. The files are much larger.": "Un PNG guarda cada píxel exactamente, así que no hay calidad que elegir. Los archivos ocupan mucho más.",
+    "\"{name}\" is a HEIC photo, which this tool cannot open. Change it to JPG first with the HEIC to JPG tool.": "«{name}» es una foto HEIC, que esta herramienta no puede abrir. Conviértela primero a JPG con la herramienta HEIC a JPG."
   },
   "plurals": {
     "picture": {

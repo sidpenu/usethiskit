@@ -34,7 +34,7 @@ flowchart TB
 | Sealed frame | The box. One document with its script, styles and font inside it | made by [build.mjs](../packages/tool-sdk/src/build.mjs) | [Security model](SECURITY-MODEL.md) |
 | Screen | What the visitor sees and presses. Plain TypeScript, no framework | `tools/<id>/ui.ts`, [frame.ts](../packages/tool-sdk/src/frame.ts) | [No framework](#no-framework) |
 | Worker | Where the processing runs, away from the screen | [worker.ts](../packages/tool-sdk/src/worker.ts), `tools/<id>/core.ts` | [The tool contract](#the-tool-contract) |
-| Engine | Third-party code that does heavy work: MuPDF for PDF tools; ONNX Runtime Web with the YuNet model for "Find faces", fetched only when used and run in a second worker | [packages/pdf-engine](../packages/pdf-engine/src/index.ts), [packages/face-finder](../packages/face-finder/src/worker.ts) | [The PDF engine](#the-pdf-engine), [Finding faces](#finding-faces) |
+| Engine | Third-party code that does heavy work: MuPDF for PDF tools; ONNX Runtime Web with the YuNet model for "Find faces", fetched only when used and run in a second worker; libheif for HEIC to JPG, fetched when that tool opens | [packages/pdf-engine](../packages/pdf-engine/src/index.ts), [packages/face-finder](../packages/face-finder/src/worker.ts), [packages/heic-decoder](../packages/heic-decoder/src/index.ts) | [The PDF engine](#the-pdf-engine), [Finding faces](#finding-faces), [Opening HEIC photos](#opening-heic-photos) |
 
 ## What happens when someone uses a tool
 
@@ -65,7 +65,7 @@ core.test.ts   unit tests, when the tool has logic of its own
 - **A tool never uses the browser's file features itself.** It asks the host (`packages/tool-sdk/src/frame.ts`): `save`, `share`, `copy`, `asset` (an engine file), `onFiles`, `primary`, `busy`, `reveal`. Today the host is the web page; an app could supply its own.
 - **The manifest declares what the tool needs** (WebAssembly, engine files). The page's policy is made from it, not written by hand.
 - **Pages, lists, the sitemap and search are made from the manifests.** A tool gets a page only when its manifest says `ready`; planned tools get none.
-- **Shared screens.** Nine PDF tools use one screen ([workspace.ts](../packages/pdf-engine/src/workspace.ts)) in different modes. Resize Image and Compress Image share a picture screen ([imagetool.ts](../packages/tool-sdk/src/imagetool.ts)); picture tools work with the browser's own picture functions in the frame.
+- **Shared screens.** Nine PDF tools use one screen ([workspace.ts](../packages/pdf-engine/src/workspace.ts)) in different modes. Resize Image, Compress Image and HEIC to JPG share a picture screen ([imagetool.ts](../packages/tool-sdk/src/imagetool.ts)); picture tools work with the browser's own picture functions in the frame.
 - **Test files are made by script** ([make-fixtures.mjs](../tests/make-fixtures.mjs), [fixtures.ts](../packages/pdf-engine/src/fixtures.ts)). No real document is in the repository.
 
 The steps to add one are in [ADDING-A-TOOL.md](ADDING-A-TOOL.md).
@@ -115,6 +115,18 @@ The JSON Formatter works on the text, token by token, and never converts a value
 ## Finding faces
 
 "Find faces" in Blur Image runs the YuNet model (MIT) with ONNX Runtime Web (MIT), WebAssembly, one thread, in a second worker inside the sealed frame. Its files (about 15 MB) are fetched from this site only when the button is first pressed, checked against their fingerprints, and kept offline after that. It suggests and the person decides: found faces appear as ovals they can remove, and taps can add more. A page may never say it finds every face. It has not yet been checked on photos of real people of every skin tone, age and lighting; until it is, it is not described as finished. The research behind the choice of model is in [LOCAL-AI-RESEARCH.md](LOCAL-AI-RESEARCH.md). Background removal is not built.
+
+## Opening HEIC photos
+
+An iPhone saves photos as HEIC, and only Safari can open them. HEIC to JPG therefore brings a decoder: libheif 1.23.7 with its HEVC decoder libde265 1.0.15 (both LGPL-3.0-or-later), compiled to WebAssembly and taken from the npm package `libheif-js`. It is wrapped by [packages/heic-decoder](../packages/heic-decoder/src/index.ts), and only the tool's `core.ts` imports it, so it runs in the tool's worker and nowhere else.
+
+- **One file, 1.46 MB (0.49 MB compressed), one thread.** It is marked on demand: the page fetches it from this site when HEIC to JPG opens, checks it against its fingerprint and hands the bytes to the frame. No other page fetches it, and the offline copy keeps it only once the tool has been opened. A visitor who has never opened HEIC to JPG cannot use it offline; one who has, can.
+- **No script made from text.** The build of libheif we ship was made with Emscripten's `DYNAMIC_EXECUTION` off, so it runs under the frame's policy, which allows WebAssembly and nothing like `eval`.
+- **The decoder only opens.** It hands back the dots of the main picture, already turned upright (libheif applies the turn and the mirror the file records). The frame's page then writes the JPG or PNG with the browser's own picture functions, like the other picture tools. So nothing of the photo's hidden details (place, time, camera) can reach the result: only dots cross over.
+- **What kind of file it is** is read from its first bytes by our own code ([heif.ts](../packages/heic-decoder/src/heif.ts)), so a JPG with a HEIC name is turned away in plain words before the decoder sees it.
+- **Every browser uses the same decoder**, Safari included, so the result does not depend on the browser.
+
+Known limits, recorded in the [validation report](VALIDATION-REPORT.md): a photo of more than 16 million dots is saved at 16 million, the most a phone's browser will draw ([imagemath.ts](../packages/tool-sdk/src/imagemath.ts)), and the tool shows both sizes; a photo in the wide colour range iPhones use (Display P3) is written without colour conversion, so very vivid colours come out a little calmer; of a Live Photo or a burst, only the main picture is saved; AVIF pictures are not opened (browsers open those themselves). The licence, and what it asks of us, is in [LICENSING.md](LICENSING.md).
 
 ## The two studios
 
@@ -174,4 +186,4 @@ No app is built. Three rules keep one cheap to make: tools reach files only thro
 ## Limits worth knowing
 
 - No real phone has been used. See the [validation report](VALIDATION-REPORT.md).
-- An engine file comes from a package in `packages/pdf-engine` or `packages/face-finder`, from a file kept in the repository, or from a worker the build makes ([build.mjs](../packages/tool-sdk/src/build.mjs)). Files marked on demand go to `/_ondemand/`, are fetched only when the tool asks, and are kept offline only once used.
+- An engine file comes from a package in `packages/pdf-engine`, `packages/face-finder` or `packages/heic-decoder`, from a file kept in the repository, or from a worker the build makes ([build.mjs](../packages/tool-sdk/src/build.mjs)). Files marked on demand go to `/_ondemand/`, are fetched only when the tool asks, and are kept offline only once used.

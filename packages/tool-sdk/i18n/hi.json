@@ -115,7 +115,10 @@
     "Keep your original: this one is no better.": "अपनी मूल फ़ाइल रखें: यह उससे बेहतर नहीं है।",
     "was {size}": "पहले {size}",
     "About {size}": "लगभग {size}",
-    "100% secure and private": "100% सुरक्षित और निजी"
+    "100% secure and private": "100% सुरक्षित और निजी",
+    "Quality": "क्वालिटी",
+    "A PNG stores every dot exactly, so there is no quality to choose. The files are much larger.": "PNG हर पिक्सेल को बिल्कुल सही रखता है, इसलिए चुनने के लिए कोई क्वालिटी नहीं है। फ़ाइलें बहुत बड़ी होती हैं।",
+    "\"{name}\" is a HEIC photo, which this tool cannot open. Change it to JPG first with the HEIC to JPG tool.": "\"{name}\" HEIC फ़ोटो है, जिसे यह टूल नहीं खोल सकता। पहले HEIC से JPG टूल से इसे JPG में बदलें।"
   },
   "plurals": {
     "picture": {

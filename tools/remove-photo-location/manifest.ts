@@ -15,7 +15,7 @@ export default defineTool({
   produces: [JPG, ZIP],
   needs: { wasm: false, assets: [] },
   status: 'ready',
-  related: ['jpg-to-pdf', 'pdf-to-jpg'],
+  related: ['heic-to-jpg', 'jpg-to-pdf', 'pdf-to-jpg'],
   license: 'AGPL-3.0-or-later',
   credits: [],
 });

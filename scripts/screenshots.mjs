@@ -482,6 +482,27 @@ const shots = [
       await page.waitForTimeout(600);
     },
   },
+  // HEIC to JPG: the page, one photo converted, and several. The photos are the drawn landscapes in tests/heic/.
+  { name: 'heic-to-jpg-page', full: true, run: async (page) => ready(page, 'heic-to-jpg') },
+  { name: 'heic-to-jpg-start', top: true, run: async (page) => ready(page, 'heic-to-jpg') },
+  {
+    name: 'heic-to-jpg-one',
+    run: async (page) => {
+      await ready(page, 'heic-to-jpg');
+      await add(page, ['IMG_4021.heic']);
+      await frameOf(page).locator('.picpreview').waitFor();
+      await page.waitForTimeout(600);
+    },
+  },
+  {
+    name: 'heic-to-jpg-several',
+    run: async (page) => {
+      await ready(page, 'heic-to-jpg');
+      await add(page, ['IMG_4021.heic', 'IMG_4022.heic', 'IMG_4023.heic']);
+      await frameOf(page).locator('.picrow img').nth(2).waitFor();
+      await page.waitForTimeout(600);
+    },
+  },
   // Image Studio (docs/ARCHITECTURE.md#the-two-studios): empty, cropping, adjusting, hiding, saving, and several pictures open.
   { name: 'image-studio-empty', top: true, run: async (page) => ready(page, 'image-studio') },
   { name: 'image-studio-page', full: true, run: async (page) => ready(page, 'image-studio') },

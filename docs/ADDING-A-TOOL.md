@@ -28,7 +28,7 @@ Two real tools are the worked examples:
 | Own logic and own screen | [csv-to-json](../tools/csv-to-json/), [json-formatter](../tools/json-formatter/), [blur-image](../tools/blur-image/) | `core.ts`, `ui.ts`, tests |
 | PDF engine, own screen | [compress-pdf](../tools/compress-pdf/), [redact-pdf](../tools/redact-pdf/), [protect-pdf](../tools/protect-pdf/) | a function in the engine, `ui.ts`, tests |
 | PDF engine, shared screen | [merge-pdf](../tools/merge-pdf/), [rotate-pdf](../tools/rotate-pdf/) | a few lines in `ui.ts` |
-| Shared picture screen | [resize-image](../tools/resize-image/), [compress-image](../tools/compress-image/) | a few lines in `ui.ts` |
+| Shared picture screen | [resize-image](../tools/resize-image/), [compress-image](../tools/compress-image/), [heic-to-jpg](../tools/heic-to-jpg/) (with a decoder in its worker) | a few lines in `ui.ts` |
 
 Copy that tool's folder to `tools/<your-id>/`. The id becomes the page address and never changes once public ([addresses](SEARCH-GUIDE.md#addresses)). It must not be one of the `reservedSlugs` in [site.ts](../apps/web/src/site.ts).
 

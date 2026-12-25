@@ -1,0 +1,15 @@
+{
+  "name": "@usethiskit/heic-decoder",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Opens HEIC and HEIF photos for HEIC to JPG, on the visitor's device. Wraps libheif with libde265 (both LGPL-3.0-or-later), WebAssembly, one thread, in the tool's worker inside the sealed frame. Kept apart from the PDF engine and the face finder. See docs/ARCHITECTURE.md#opening-heic-photos.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./heif": "./src/heif.ts"
+  },
+  "dependencies": {
+    "libheif-js": "1.23.7",
+    "@usethiskit/tool-sdk": "workspace:*"
+  }
+}

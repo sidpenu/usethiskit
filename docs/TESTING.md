@@ -21,7 +21,7 @@ The Firefox tests use a Firefox **installed on the computer**, not Playwright's 
 | `pnpm test` | Unit tests in Node: every `*.test.ts` under `packages/` and `tools/` | Anything that needs a real browser. A sealed frame behaves differently from Node |
 | `pnpm e2e` | Browser tests on the built site | Real phones, a real host |
 
-**Unit tests** cover the PDF engine (including what must survive and what must be removed), the JSON formatter, CSV, blurring, photo details, picture sizes, crop frames, the passport print layout, the exact wording of the security policies and the list of files in the offline copy.
+**Unit tests** cover the PDF engine (including what must survive and what must be removed), the JSON formatter, CSV, blurring, photo details, opening HEIC photos with the real decoder, picture sizes, crop frames, the passport print layout, the exact wording of the security policies and the list of files in the offline copy.
 
 **Browser tests** use each tool, save the result through the browser's own download, and open it again with a separate program ([inspect.mjs](../tests/inspect.mjs)). They also cover:
 

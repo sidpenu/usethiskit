@@ -2,13 +2,14 @@
 // Makes the files the browser tests feed into the tools. Every file is
 // synthetic: no real document is used anywhere in the tests.
 //   node tests/make-fixtures.mjs        writes tests/fixtures/out/
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { detailedPdf, drawnPdf, passwordPdf, picture, richPdf, textPdf, withJpegOrientation } from '@usethiskit/pdf-engine/fixtures';
 import { compress, imagesToPdf, openPdf, closePdf } from '@usethiskit/pdf-engine';
 import { withPhotoDetails } from '../tools/remove-photo-location/fixture.ts';
+import { turnedHeic, uprightHeic } from '../tools/heic-to-jpg/fixture.ts';
 import { chromium } from '@playwright/test';
 import { makeFacePictures } from './faces-fixture.mjs';
 
@@ -130,6 +131,13 @@ save('photo-phone-2.jpg', withPhotoDetails(await picture(640, 480, 'jpeg', 6), {
 save('people.csv', new TextEncoder().encode('name;postcode;order id;price\r\n"Rao; Asha";01234;12345678901234567890;4,50\r\nBen Okoro;90210;17;12\r\n'));
 save('secret-shot.png', await picture(400, 300, 'png', 9));
 save('photo-sideways.jpg', withJpegOrientation(await picture(600, 400, 'jpeg', 4), 6));
+// Two small HEIC photos for HEIC to JPG (tools/heic-to-jpg/fixture.ts says how they were made), and a JPG that only claims to be one.
+save('phone-upright.heic', uprightHeic());
+save('phone-turned.heic', turnedHeic());
+save('not-really.heic', wide);
+// Three drawn landscapes as HEIC, named the way an iPhone names its photos. The third is stored on its side.
+// Kept in tests/heic/, because nothing in Node can write HEIC (tests/heic-fixture.py made them from the scenes above).
+for (const [name, source] of [['IMG_4021.heic', 'scene.heic'], ['IMG_4022.heic', 'dusk.heic'], ['IMG_4023.heic', 'sea-turned.heic']]) save(name, readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'heic', source)));
 save('notes.txt', new TextEncoder().encode('This is not a PDF and not a picture.\n'));
 save('order.json', new TextEncoder().encode('{"id":12345678901234567890,"paid":true,"items":[{"sku":"TEA-200","qty":2}]}'));
 // Made-up faces for "Find faces" in Blur Image, drawn in a browser canvas (tests/faces-fixture.mjs).
