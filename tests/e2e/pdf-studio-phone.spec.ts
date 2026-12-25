@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // PDF Studio on a phone (docs/DESIGN.md): once a PDF is open, the editor fills the screen, dark, with a bar on top (Back,
 // Undo, Redo, a menu, Export), the pages or the page being edited, at most one slim line, the open tool's options in a
-// second bar, and the row of tools at the bottom: Pages, Edit, Shrink, Lock, Clean. pdf-studio.spec.ts runs the shared
+// second bar, and the row of tools at the bottom: Pages, Edit, Sign, Shrink, Lock, Clean. pdf-studio.spec.ts runs the shared
 // jobs on both layouts; this file tests what only the phone has.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
-import { chooseFiles, inspectPdf, openTool, saved, watchNetwork, watchProblems } from './helpers';
+import { chooseFiles, colourOnPage, inspectPdf, openTool, saved, watchNetwork, watchProblems } from './helpers';
 
 const PASSWORD = 'four words in a row';
 const tool = (frame: FrameLocator, id: string) => frame.locator(`.st-ptool[data-tool="${id}"]`);
@@ -51,6 +51,18 @@ async function fingers(frame: FrameLocator, paths: [number, number][][]) {
   }, paths);
 }
 
+/** Draws on the signature pad with one finger: up, across and down. Points are fractions of the pad. */
+async function draw(frame: FrameLocator) {
+  await frame.locator('.signpad__canvas').evaluate((pad) => {
+    const rect = pad.getBoundingClientRect();
+    const fire = (type: string, [x, y]: number[]) => pad.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'touch', isPrimary: true, button: 0, clientX: rect.left + rect.width * x, clientY: rect.top + rect.height * y }));
+    const list = [[0.1, 0.7], [0.1, 0.5], [0.1, 0.3], [0.5, 0.3], [0.9, 0.3], [0.9, 0.5], [0.9, 0.7]];
+    fire('pointerdown', list[0]);
+    for (const point of list.slice(1)) fire('pointermove', point);
+    fire('pointerup', list[list.length - 1]);
+  });
+}
+
 test.describe('PDF Studio on a phone', () => {
   test.beforeEach(({ isMobile }) => {
     test.skip(!isMobile, 'The phone layout.');
@@ -76,7 +88,7 @@ test.describe('PDF Studio on a phone', () => {
     await expect(tool(frame, 'pages')).toHaveAttribute('aria-pressed', 'true');
     await expect(opts(frame).locator('.studio__optlabel')).toHaveText(['Add', 'Blank', 'Select', 'Sort']);
     await expect(slim(frame)).toBeHidden();
-    await expect(frame.locator('.st-ptools .st-ptool span')).toHaveText(['Pages', 'Edit', 'Shrink', 'Lock', 'Clean']);
+    await expect(frame.locator('.st-ptools .st-ptool span')).toHaveText(['Pages', 'Edit', 'Sign', 'Shrink', 'Lock', 'Clean']);
     for (const old of ['.st-top', '.st-rail', '.st-side', '.st-toolbar', '.st-hint']) await expect(frame.locator(old).first()).toBeHidden();
     // Three pages across, and the page under the editor does not scroll.
     const [a, b, c] = await Promise.all([1, 2, 3].map(async (n) => (await card(frame, n).boundingBox())!));
@@ -310,6 +322,60 @@ test.describe('PDF Studio on a phone', () => {
     await expect(tool(frame, 'clean')).toBeFocused();
   });
 
+  test('Sign: drawn in blue, Use puts it in the middle of the page, Every page puts it on all of them', async ({ page }) => {
+    const frame = await openEditor(page);
+    await tool(frame, 'sign').click();
+    await expect(frame.locator('.st-edit__page[src]')).toBeVisible();
+    await expect(opts(frame).locator('.studio__optlabel')).toHaveText(['Draw', 'Type', 'Photo', 'Every page']);
+    await expect(opt(frame, 'sign-every')).toBeDisabled();
+    await opt(frame, 'sign-draw').click();
+    // The pad is over the page; Use waits for a line.
+    await expect(frame.locator('.signpad__canvas')).toBeVisible();
+    await expect(frame.locator('.st-view')).toBeHidden();
+    await expect(opt(frame, 'sign-use')).toBeDisabled();
+    await opt(frame, 'ink-blue').click();
+    await draw(frame);
+    await opt(frame, 'sign-use').click();
+    await expect(frame.locator('.st-view')).toBeVisible();
+    await expect(frame.locator('.boxlayer__box.is-picture')).toHaveCount(1);
+    await opt(frame, 'sign-every').click();
+    await expect(slim(frame)).toContainText('Your signature is on 3 pages.');
+    // The other pages show that they were changed.
+    await tool(frame, 'pages').click();
+    await expect(card(frame, 3)).toHaveAttribute('aria-label', /edited/);
+    const file = await exportFile(page, frame);
+    const report = inspectPdf(file.path);
+    expect(report.pages.map((p) => p.pictures)).toEqual([1, 1, 1]);
+    expect(report.pages.map((p) => p.text)).toEqual(['ALPHA page 1', 'ALPHA page 2', 'ALPHA page 3']);
+    // Blue ink, in the middle of the last page too.
+    const ink = colourOnPage(file.path, 2);
+    expect(ink.count).toBeGreaterThan(100);
+    expect(Math.abs(ink.x + ink.w / 2 - 0.5)).toBeLessThan(0.05);
+  });
+
+  test('Sign: a typed name in the chosen letters is placed on the page; the name is a slim line', async ({ page }) => {
+    const frame = await openEditor(page);
+    await tool(frame, 'sign').click();
+    await expect(frame.locator('.st-edit__page[src]')).toBeVisible();
+    await opt(frame, 'sign-type').click();
+    await expect(opts(frame).locator('.studio__optlabel')).toHaveText(['Back', 'Handwriting', 'Slanted', 'Black', 'Blue', 'Use']);
+    const name = slim(frame).getByLabel('Your name');
+    await expect(name).toBeFocused();
+    await name.fill('Asha Rao');
+    await opt(frame, 'hand-italic').click();
+    await expect(opt(frame, 'hand-italic')).toHaveAttribute('aria-pressed', 'true');
+    await expect(frame.locator('.signpreview')).toBeVisible();
+    await opt(frame, 'sign-use').click();
+    await expect(frame.locator('.boxlayer__box.is-picture')).toHaveCount(1);
+    await expect(slim(frame)).toBeHidden();
+    // Back from the pad changes nothing.
+    await opt(frame, 'sign-draw').click();
+    await opt(frame, 'sign-back').click();
+    await expect(frame.locator('.boxlayer__box.is-picture')).toHaveCount(1);
+    const file = await exportFile(page, frame);
+    expect(inspectPdf(file.path).pages.map((p) => p.pictures)).toEqual([1, 0, 0]);
+  });
+
   test('every control takes a finger, no word is cut, and the editor passes the accessibility scan', async ({ page }) => {
     const frame = await openEditor(page);
     await card(frame, 2).click();
@@ -336,6 +402,13 @@ test.describe('PDF Studio on a phone', () => {
     await opt(frame, 'middle').click();
     await frame.getByLabel('Your text').fill('Asha');
     await check('edit with a text');
+    await tool(frame, 'sign').click();
+    await check('sign');
+    await opt(frame, 'sign-draw').click();
+    await check('sign, drawing');
+    await opt(frame, 'sign-back').click();
+    await opt(frame, 'sign-type').click();
+    await check('sign, typing');
     for (const id of ['shrink', 'lock', 'clean']) {
       await tool(frame, id).click();
       await check(id);
@@ -355,6 +428,8 @@ test.describe('PDF Studio on a phone', () => {
           await tool(frame, 'edit').click();
           await opt(frame, 'middle').click();
         },
+        () => tool(frame, 'sign').click(),
+        () => opt(frame, 'sign-type').click(),
         () => frame.locator('.st-pexport').click(),
       ];
       for (const [n, state] of states.entries()) {

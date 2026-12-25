@@ -120,7 +120,11 @@
     "Quality": "画質",
     "A PNG stores every dot exactly, so there is no quality to choose. The files are much larger.": "PNG はすべてのピクセルを正確に保存するため、画質の設定はありません。ファイルはずっと大きくなります。",
     "\"{name}\" is a HEIC photo, which this tool cannot open. Change it to JPG first with the HEIC to JPG tool.": "「{name}」は HEIC 写真で、このツールでは開けません。先に「HEIC を JPG に」ツールで JPG に変換してください。",
-    "{n}%": "{n}%"
+    "{n}%": "{n}%",
+    "Black": "黒",
+    "Blue": "青",
+    "Handwriting": "手書き風",
+    "Slanted": "斜体"
   },
   "plurals": {
     "picture": {

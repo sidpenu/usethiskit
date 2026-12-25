@@ -51,18 +51,3 @@ export function onPage(spot: Spot, page: { width: number; height: number }, rati
   const h = w * shape;
   return { x: clamp(spot.x, 0, 1 - w), y: clamp(spot.y, 0, 1 - h), w, h };
 }
-
-/** The smallest box around the drawn lines, with room for the pen's width. Null when nothing was drawn. */
-export function inkBounds(strokes: { x: number; y: number }[][], pad: number): Dots | null {
-  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const stroke of strokes) {
-    for (const p of stroke) {
-      x0 = Math.min(x0, p.x);
-      y0 = Math.min(y0, p.y);
-      x1 = Math.max(x1, p.x);
-      y1 = Math.max(y1, p.y);
-    }
-  }
-  if (!Number.isFinite(x0)) return null;
-  return { x: x0 - pad, y: y0 - pad, w: x1 - x0 + pad * 2, h: y1 - y0 + pad * 2 };
-}

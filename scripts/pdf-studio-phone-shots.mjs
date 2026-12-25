@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Screenshots of PDF Studio's phone editor (tools/pdf-studio, docs/DESIGN.md) at iPhone and Android screen sizes, for the
-// approved screens: the pages with none picked and with two picked, Edit with a text, Shrink, Lock, Clean, Export, the menu,
+// approved screens: the pages with none picked and with two picked, Edit with a text, Sign (drawn, then placed), Shrink, Lock, Clean, Export, the menu,
 // the result,
 // and two in Russian for the longest words. The PDF is a made-up report of eight pages, printed here by the browser, with
 // headings, paragraphs and a table, so the pages read as real documents.
@@ -87,6 +87,21 @@ try {
     await option('middle').click();
     await page.keyboard.type('Checked by Asha');
     await shot('03-edit-text');
+    // Sign: a signature drawn on the pad, then placed in the middle of the page.
+    await tool('sign').click();
+    await option('sign-draw').click();
+    await option('ink-blue').click();
+    await frame.locator('.signpad__canvas').evaluate((pad) => {
+      const r = pad.getBoundingClientRect();
+      const fire = (type, x, y) => pad.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: r.left + r.width * x, clientY: r.top + r.height * y }));
+      const path = [[0.12, 0.62], [0.18, 0.3], [0.24, 0.66], [0.32, 0.34], [0.4, 0.62], [0.5, 0.42], [0.62, 0.6], [0.74, 0.38], [0.86, 0.56]];
+      fire('pointerdown', ...path[0]);
+      for (const p of path.slice(1)) fire('pointermove', ...p);
+      fire('pointerup', ...path[path.length - 1]);
+    });
+    await shot('12-sign-draw');
+    await option('sign-use').click();
+    await shot('13-sign-placed');
     await tool('shrink').click();
     await frame.locator('#studio-m-level').fill('60');
     await frame.locator('.st-pvalue').filter({ hasText: /B$/ }).waitFor({ timeout: 30_000 });

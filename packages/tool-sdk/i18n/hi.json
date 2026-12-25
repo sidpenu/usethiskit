@@ -120,7 +120,11 @@
     "Quality": "क्वालिटी",
     "A PNG stores every dot exactly, so there is no quality to choose. The files are much larger.": "PNG हर पिक्सेल को बिल्कुल सही रखता है, इसलिए चुनने के लिए कोई क्वालिटी नहीं है। फ़ाइलें बहुत बड़ी होती हैं।",
     "\"{name}\" is a HEIC photo, which this tool cannot open. Change it to JPG first with the HEIC to JPG tool.": "\"{name}\" HEIC फ़ोटो है, जिसे यह टूल नहीं खोल सकता। पहले HEIC से JPG टूल से इसे JPG में बदलें।",
-    "{n}%": "{n}%"
+    "{n}%": "{n}%",
+    "Black": "काला",
+    "Blue": "नीला",
+    "Handwriting": "हस्तलिपि",
+    "Slanted": "तिरछा"
   },
   "plurals": {
     "picture": {

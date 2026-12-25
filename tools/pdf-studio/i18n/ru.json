@@ -136,7 +136,25 @@
     "{pages} picked": "Выбрано: {pages}",
     "Select all pages": "Выбрать все страницы",
     "Sort": "Порядок",
-    "This copy is locked. Your original files are not changed.": "Эта копия защищена паролем. Ваши исходные файлы не меняются."
+    "This copy is locked. Your original files are not changed.": "Эта копия защищена паролем. Ваши исходные файлы не меняются.",
+    "Drawing area. Draw your signature here with a finger or a mouse.": "Поле для рисования. Нарисуйте здесь подпись пальцем или мышью.",
+    "Sign here": "Подпишите здесь",
+    "How your typed signature will look": "Как будет выглядеть напечатанная подпись",
+    "Your signature": "Ваша подпись",
+    "Back": "Назад",
+    "Use this signature": "Использовать эту подпись",
+    "Clear the drawing": "Стереть рисунок",
+    "Your name": "Ваше имя",
+    "Draw": "Нарисовать",
+    "Type": "Напечатать",
+    "Photo": "Фото",
+    "Put on every page": "Поставить на все страницы",
+    "The signature could not be made into a picture. Try again.": "Не удалось превратить подпись в изображение. Попробуйте ещё раз.",
+    "Your signature is on {pages}.": "Подпись поставлена ({pages}).",
+    "Use": "Готово",
+    "A photo of your signature": "Фото вашей подписи",
+    "Every page": "На все",
+    "Tap the page where it goes.": "Коснитесь страницы там, где она нужна."
   },
   "plurals": {
     "other file": {

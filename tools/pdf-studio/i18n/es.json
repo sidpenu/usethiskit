@@ -136,7 +136,25 @@
     "{pages} picked": "Elegidas: {pages}",
     "Select all pages": "Seleccionar todas las páginas",
     "Sort": "Ordenar",
-    "This copy is locked. Your original files are not changed.": "Esta copia está bloqueada. Tus archivos originales no cambian."
+    "This copy is locked. Your original files are not changed.": "Esta copia está bloqueada. Tus archivos originales no cambian.",
+    "Drawing area. Draw your signature here with a finger or a mouse.": "Zona de dibujo. Dibuja aquí tu firma con el dedo o el ratón.",
+    "Sign here": "Firma aquí",
+    "How your typed signature will look": "Cómo se verá tu firma escrita",
+    "Your signature": "Tu firma",
+    "Back": "Atrás",
+    "Use this signature": "Usar esta firma",
+    "Clear the drawing": "Borrar el dibujo",
+    "Your name": "Tu nombre",
+    "Draw": "Dibujar",
+    "Type": "Escribir",
+    "Photo": "Foto",
+    "Put on every page": "Poner en todas las páginas",
+    "The signature could not be made into a picture. Try again.": "No se pudo convertir la firma en una imagen. Inténtalo de nuevo.",
+    "Your signature is on {pages}.": "Tu firma está en {pages}.",
+    "Use": "Usar",
+    "A photo of your signature": "Una foto de tu firma",
+    "Every page": "Todas",
+    "Tap the page where it goes.": "Toca la página donde va."
   },
   "plurals": {
     "other file": {

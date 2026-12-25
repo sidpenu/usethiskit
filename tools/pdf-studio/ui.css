@@ -5,6 +5,7 @@
    Page cards, the preview and the password rows come from the shared PDF styles. */
 @import '@usethiskit/pdf-engine/workspace.css';
 @import '@usethiskit/tool-sdk/phonebars.css';
+@import '@usethiskit/tool-sdk/signature.css';
 
 .studio { display: grid; gap: var(--s-3); }
 .studio > [hidden], .st [hidden] { display: none !important; }
@@ -368,6 +369,12 @@
   /* How far the page is zoomed: a tap shows the whole page again. */
   .st-edit > .studio__zoomfit { position: absolute; left: 0.5rem; bottom: 0.5rem; z-index: 3; display: inline-grid; place-items: center; min-width: var(--tap); height: var(--tap); padding: 0 0.75rem; border: 0; border-radius: 999px; background: rgba(35, 40, 53, 0.94); color: var(--ink); font: inherit; font-size: var(--fs-14); font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
   .st-edit > .studio__zoomfit[hidden] { display: none; }
+
+  /* Sign: while a signature is drawn or typed, the pad or the typed name is over the page. */
+  .st-edit.is-making > .st-view, .st-edit.is-making > .st-pager { visibility: hidden; }
+  .st-signmaker { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 1rem 0.5rem; }
+  .st-signmaker > .signpad { width: 100%; }
+  .st-signsample { flex: none; max-width: 6rem; max-height: 2.5rem; border-radius: 0.25rem; background: #fff; }
 
   /* The preview, in the middle, in place of the pages. */
   .st-centre:has(> .studiopreview:not([hidden])) > .st-pages { display: none; }

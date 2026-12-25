@@ -10,22 +10,14 @@ import { createBoxLayer } from '@usethiskit/tool-sdk/boxlayer';
 import { oneFile } from '@usethiskit/pdf-engine/onefile';
 import type { EditItem, EditReport, Thumbnail } from '@usethiskit/pdf-engine';
 import { msg, t } from '@usethiskit/tool-sdk/i18n';
-import { fitToShape, inkBounds, onPage, tapBox, toDots, toSpot, type Spot } from './place.ts';
+import { createSignaturePad, HANDS, INKS, paintTyped, signatureFromPhoto, signatureFromStrokes, signatureFromTyped, type Hand, type Ink, type Signature } from '@usethiskit/tool-sdk/signature';
+import { fitToShape, onPage, tapBox, toDots, toSpot, type Spot } from './place.ts';
 import manifest from './manifest.ts';
 
 const DOC = 'doc';
 const MIME = 'application/pdf';
 const PAGE_WIDTH = 1100;
-const PAD = { width: 900, height: 300, pen: 5 };
 type Way = 'draw' | 'type' | 'photo';
-type Ink = 'black' | 'blue';
-type Hand = 'script' | 'italic';
-interface Signature {
-  bytes: Uint8Array;
-  url: string;
-  /** Height divided by width. */
-  ratio: number;
-}
 interface PageView {
   url: string;
   width: number;
@@ -33,12 +25,6 @@ interface PageView {
 }
 
 const WAYS: [Way, string][] = [['draw', msg('Draw')], ['type', msg('Type')], ['photo', msg('Photo')]];
-const INKS: [Ink, string, string][] = [['black', msg('Black'), '#111'], ['blue', msg('Blue'), '#1a40bf']];
-// Only fonts the device already has: a sealed frame loads nothing from anywhere.
-const HANDS: [Hand, string, string][] = [
-  ['script', msg('Handwriting'), 'italic 96px "Snell Roundhand", "Segoe Script", "Apple Chancery", "Brush Script MT", "Lucida Handwriting", cursive'],
-  ['italic', msg('Slanted'), 'italic 96px Georgia, "Times New Roman", serif'],
-];
 
 export function mount(ctx: FrameContext): void {
   const { root, host, engine } = ctx;
@@ -60,25 +46,19 @@ export function mount(ctx: FrameContext): void {
   const working = h('div', { class: 'editworking', hidden: true });
   const done = h('div', { class: 'editdone', hidden: true });
 
-  // ---------- making the signature ----------
+  // ---------- making the signature (signature.ts) ----------
 
-  const strokes: { x: number; y: number }[][] = [];
-  const pad = h('canvas', { class: 'signpad__canvas', width: String(PAD.width), height: String(PAD.height), role: 'img', 'aria-label': t('Drawing area. Draw your signature here with a finger or a mouse.') });
-  const padHint = h('span', { class: 'signpad__hint', 'aria-hidden': 'true', text: t('Sign here') });
+  const pad = createSignaturePad({ label: t('Drawing area. Draw your signature here with a finger or a mouse.'), hint: t('Sign here'), ink: () => ink, onStroke: () => refreshMaker() });
   const typed = h('input', { class: 'signname', id: 'sign-name', type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: '60' });
   const typedPreview = h('canvas', { class: 'signpreview', role: 'img', 'aria-label': t('How your typed signature will look') });
   const photoInput = fileInput([JPG, PNG, WEBP], false, (files, rejected) => usePhoto(files[0], rejected[0]));
   const useButton = button(t('Use this signature'), { kind: 'primary', size: 'lg', icon: 'check-small', onClick: useMade });
-  const clearPad = button(t('Clear'), { kind: 'quiet', size: 'sm', icon: 'clear', ariaLabel: t('Clear the drawing'), onClick: () => {
-    strokes.length = 0;
-    paintPad();
-    refreshMaker();
-  } });
+  const clearPad = button(t('Clear'), { kind: 'quiet', size: 'sm', icon: 'clear', ariaLabel: t('Clear the drawing'), onClick: () => pad.clear() });
   const wayButtons = WAYS.map(([value, label]) => h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === way), onclick: () => setWay(value) }, t(label)));
   const inkButtons = INKS.map(([value, label]) => h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === ink), onclick: () => setInk(value) }, t(label)));
   const handButtons = HANDS.map(([value, label]) => h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === hand), onclick: () => setHand(value) }, t(label)));
 
-  const drawPanel = h('div', { class: 'signway' }, h('div', { class: 'signpad' }, pad, padHint), h('div', { class: 'toolbar' }, clearPad));
+  const drawPanel = h('div', { class: 'signway' }, pad.element, h('div', { class: 'toolbar' }, clearPad));
   const typePanel = h(
     'div',
     { class: 'signway', hidden: true },
@@ -108,84 +88,8 @@ export function mount(ctx: FrameContext): void {
     h('p', { class: 'lockline' }, icon('lock', 14), t('Your PDF and your signature stay on this device.')),
   );
 
-  function paintPad() {
-    const pen = pad.getContext('2d')!;
-    pen.clearRect(0, 0, pad.width, pad.height);
-    drawStrokes(pen, strokes, 0, 0);
-    padHint.hidden = strokes.length > 0;
-  }
-  function drawStrokes(pen: CanvasRenderingContext2D, list: { x: number; y: number }[][], dx: number, dy: number) {
-    const colour = INKS.find((i) => i[0] === ink)![2];
-    pen.strokeStyle = colour;
-    pen.fillStyle = colour;
-    pen.lineWidth = PAD.pen;
-    pen.lineCap = 'round';
-    pen.lineJoin = 'round';
-    for (const stroke of list) {
-      if (stroke.length === 1) {
-        pen.beginPath();
-        pen.arc(stroke[0].x - dx, stroke[0].y - dy, PAD.pen / 2, 0, Math.PI * 2);
-        pen.fill();
-        continue;
-      }
-      pen.beginPath();
-      pen.moveTo(stroke[0].x - dx, stroke[0].y - dy);
-      // Through the middle of each pair of points, so the line is round where the hand turned.
-      for (let i = 1; i < stroke.length - 1; i++) pen.quadraticCurveTo(stroke[i].x - dx, stroke[i].y - dy, (stroke[i].x + stroke[i + 1].x) / 2 - dx, (stroke[i].y + stroke[i + 1].y) / 2 - dy);
-      const last = stroke[stroke.length - 1];
-      pen.lineTo(last.x - dx, last.y - dy);
-      pen.stroke();
-    }
-  }
-  const padPoint = (e: PointerEvent) => {
-    const rect = pad.getBoundingClientRect();
-    return { x: ((e.clientX - rect.left) / rect.width) * pad.width, y: ((e.clientY - rect.top) / rect.height) * pad.height };
-  };
-  let drawing = false;
-  pad.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    drawing = true;
-    strokes.push([padPoint(e)]);
-    try {
-      pad.setPointerCapture(e.pointerId);
-    } catch {
-      // Without capture the line still follows the pointer while it stays over the pad.
-    }
-    paintPad();
-    e.preventDefault();
-  });
-  pad.addEventListener('pointermove', (e) => {
-    if (!drawing) return;
-    strokes[strokes.length - 1].push(padPoint(e));
-    paintPad();
-  });
-  const endStroke = () => {
-    if (!drawing) return;
-    drawing = false;
-    refreshMaker();
-  };
-  pad.addEventListener('pointerup', endStroke);
-  pad.addEventListener('pointercancel', endStroke);
-
-  /** The typed name as it will be placed: in the chosen letters and colour, with nothing around it. */
-  function paintTyped(target: HTMLCanvasElement): boolean {
-    const text = typed.value.trim();
-    const font = HANDS.find((f) => f[0] === hand)![2];
-    const pen = target.getContext('2d')!;
-    pen.font = font;
-    const m = pen.measureText(text || ' ');
-    const up = Math.ceil(m.actualBoundingBoxAscent || 96) + 12;
-    const down = Math.ceil(m.actualBoundingBoxDescent || 24) + 12;
-    const left = Math.ceil(Math.max(0, m.actualBoundingBoxLeft || 0)) + 16;
-    target.width = Math.max(40, Math.ceil(Math.max(m.width, m.actualBoundingBoxRight || 0)) + left + 24);
-    target.height = up + down;
-    // Setting the size clears the pen's settings, so they are set again.
-    pen.font = font;
-    pen.fillStyle = INKS.find((i) => i[0] === ink)![2];
-    pen.textBaseline = 'alphabetic';
-    pen.fillText(text, left, up);
-    return text.length > 0;
-  }
+  /** The typed name as it will be placed. */
+  const paintTypedPreview = () => paintTyped(typedPreview, typed.value, hand, ink);
   typed.addEventListener('input', refreshMaker);
   typed.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !useButton.disabled) void useMade();
@@ -200,7 +104,7 @@ export function mount(ctx: FrameContext): void {
   function setInk(next: Ink) {
     ink = next;
     inkButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(INKS[i][0] === ink)));
-    paintPad();
+    pad.paint();
     refreshMaker();
   }
   function setHand(next: Hand) {
@@ -215,34 +119,22 @@ export function mount(ctx: FrameContext): void {
     // A photo has its own colours, and is used the moment it is chosen.
     (maker.querySelector('.signinks') as HTMLElement).hidden = way === 'photo';
     useButton.hidden = way === 'photo';
-    const ready = way === 'draw' ? strokes.length > 0 : way === 'type' ? paintTyped(typedPreview) : false;
+    const ready = way === 'draw' ? pad.strokes.length > 0 : way === 'type' ? paintTypedPreview() : false;
     useButton.disabled = !ready;
     backToPage.hidden = !signature;
     host.primary(way === 'photo' ? null : { label: t('Use this signature'), enabled: ready, run: () => void useMade(), element: useButton });
   }
 
-  const toBytes = async (canvas: HTMLCanvasElement, type: string): Promise<Blob> => {
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.92));
-    if (!blob) throw new Error('unreadable');
-    return blob;
-  };
-  async function keepSignature(blob: Blob, width: number, height: number) {
+  async function keepSignature(made: Signature) {
     if (signature) URL.revokeObjectURL(signature.url);
-    signature = { bytes: new Uint8Array(await blob.arrayBuffer()), url: URL.createObjectURL(blob), ratio: height / width };
+    signature = made;
     await showPlacing();
   }
   async function useMade() {
     problems.replaceChildren();
     try {
-      const canvas = document.createElement('canvas');
-      if (way === 'draw') {
-        const box = inkBounds(strokes, PAD.pen + 4);
-        if (!box) return;
-        canvas.width = Math.ceil(box.w);
-        canvas.height = Math.ceil(box.h);
-        drawStrokes(canvas.getContext('2d')!, strokes, box.x, box.y);
-      } else if (!paintTyped(canvas)) return;
-      await keepSignature(await toBytes(canvas, 'image/png'), canvas.width, canvas.height);
+      const made = way === 'draw' ? await signatureFromStrokes(pad.strokes, ink) : await signatureFromTyped(typed.value, hand, ink);
+      if (made) await keepSignature(made);
     } catch {
       problems.replaceChildren(notice('error', t('The signature could not be made into a picture. Try again.')));
     }
@@ -254,16 +146,7 @@ export function mount(ctx: FrameContext): void {
     }
     problems.replaceChildren();
     try {
-      const bitmap = await createImageBitmap(file);
-      // A photo straight from a phone is far larger than a signature on a page needs.
-      const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-      canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      bitmap.close();
-      const isJpeg = file.type === 'image/jpeg' || /\.jpe?g$/i.test(file.name);
-      await keepSignature(await toBytes(canvas, isJpeg ? 'image/jpeg' : 'image/png'), canvas.width, canvas.height);
+      await keepSignature(await signatureFromPhoto(file));
     } catch {
       problems.replaceChildren(notice('error', t('"{name}" could not be opened as a picture.', { name: file.name })));
     }
@@ -389,7 +272,7 @@ export function mount(ctx: FrameContext): void {
   function showMaker() {
     problems.replaceChildren();
     show('make');
-    paintPad();
+    pad.paint();
     refreshMaker();
     host.reveal();
   }

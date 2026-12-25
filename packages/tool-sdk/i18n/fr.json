@@ -120,7 +120,11 @@
     "Quality": "Qualité",
     "A PNG stores every dot exactly, so there is no quality to choose. The files are much larger.": "Un PNG conserve chaque pixel à l’identique, il n’y a donc pas de qualité à choisir. Les fichiers sont bien plus lourds.",
     "\"{name}\" is a HEIC photo, which this tool cannot open. Change it to JPG first with the HEIC to JPG tool.": "« {name} » est une photo HEIC, que cet outil ne sait pas ouvrir. Transformez-la d’abord en JPG avec l’outil HEIC en JPG.",
-    "{n}%": "{n} %"
+    "{n}%": "{n} %",
+    "Black": "Noir",
+    "Blue": "Bleu",
+    "Handwriting": "Manuscrite",
+    "Slanted": "Penchée"
   },
   "plurals": {
     "picture": {

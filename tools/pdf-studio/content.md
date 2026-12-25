@@ -8,7 +8,7 @@ steps:
   - title: Set the file, then export once
     text: Compress with the slider, remove hidden details, or lock the file with a password. Look at the preview, then press Export PDF. Everything you chose is done in one save.
 goodToKnow:
-  - On a computer the tools are on the left, the pages in the middle and the settings for the whole file on the right. On a phone the pages fill the screen, with the tools in a row at the bottom: Pages, Edit, Shrink, Lock and Clean.
+  - On a computer the tools are on the left, the pages in the middle and the settings for the whole file on the right. On a phone the pages fill the screen, with the tools in a row at the bottom: Pages, Edit, Sign, Shrink, Lock and Clean.
   - Undo and Redo work for every change to the pages, such as turning, moving, copying, deleting and adding pages.
   - On a computer, drag pages to put them in a new order. With the keyboard, select pages and press Alt and an arrow key. On a phone, select pages and press Move, then the place they should go.
   - Edits belong to the page they were made on. A page copied with Duplicate keeps its own edits.

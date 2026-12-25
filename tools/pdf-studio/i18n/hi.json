@@ -136,7 +136,25 @@
     "{pages} picked": "चुने गए: {pages}",
     "Select all pages": "सभी पेज चुनें",
     "Sort": "क्रम बदलें",
-    "This copy is locked. Your original files are not changed.": "यह कॉपी लॉक है। आपकी असली फ़ाइलें नहीं बदलतीं।"
+    "This copy is locked. Your original files are not changed.": "यह कॉपी लॉक है। आपकी असली फ़ाइलें नहीं बदलतीं।",
+    "Drawing area. Draw your signature here with a finger or a mouse.": "बनाने की जगह। यहाँ उँगली या माउस से अपना हस्ताक्षर बनाएँ।",
+    "Sign here": "यहाँ हस्ताक्षर करें",
+    "How your typed signature will look": "आपका टाइप किया हस्ताक्षर ऐसा दिखेगा",
+    "Your signature": "आपका हस्ताक्षर",
+    "Back": "वापस",
+    "Use this signature": "यह हस्ताक्षर इस्तेमाल करें",
+    "Clear the drawing": "बनाया हुआ मिटाएँ",
+    "Your name": "आपका नाम",
+    "Draw": "बनाएँ",
+    "Type": "टाइप करें",
+    "Photo": "फ़ोटो",
+    "Put on every page": "हर पेज पर लगाएँ",
+    "The signature could not be made into a picture. Try again.": "हस्ताक्षर को तस्वीर में नहीं बदला जा सका। फिर कोशिश करें।",
+    "Your signature is on {pages}.": "आपका हस्ताक्षर {pages} पर है।",
+    "Use": "इस्तेमाल करें",
+    "A photo of your signature": "आपके हस्ताक्षर की फ़ोटो",
+    "Every page": "हर पेज",
+    "Tap the page where it goes.": "पेज पर वहाँ टैप करें जहाँ यह जाना है।"
   },
   "plurals": {
     "other file": {

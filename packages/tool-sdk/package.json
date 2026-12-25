@@ -24,6 +24,8 @@
     "./phonebars": "./src/phonebars.ts",
     "./phonebars.css": "./src/phonebars.css",
     "./stagezoom": "./src/stagezoom.ts",
+    "./signature": "./src/signature.ts",
+    "./signature.css": "./src/signature.css",
     "./icons": "./src/frame-icons.ts",
     "./harden": "./src/harden.ts",
     "./offline": "./src/offline.ts",

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fitToShape, inkBounds, onPage, tapBox, toDots, toSpot } from './place.ts';
+import { fitToShape, onPage, tapBox, toDots, toSpot } from './place.ts';
 
 const A4 = { width: 1100, height: 1556 };
 const near = (a: number, b: number, what: string) => assert.ok(Math.abs(a - b) < 1e-9, `${what}: ${a} is not ${b}`);
@@ -48,11 +48,4 @@ test('the same spot on a page of another shape keeps the signature\'s shape and 
   }
   // On the page it was placed on, and with room around it, nothing moves.
   assert.deepEqual(onPage({ x: 0.1, y: 0.1, w: 0.3 }, { width: 595, height: 842 }, 0.5), { x: 0.1, y: 0.1, w: 0.3, h: (0.3 * 0.5 * 595) / 842 });
-});
-
-test('the box around the drawn lines holds every point, and nothing drawn gives no box', () => {
-  assert.equal(inkBounds([], 4), null);
-  assert.equal(inkBounds([[]], 4), null);
-  assert.deepEqual(inkBounds([[{ x: 10, y: 20 }, { x: 50, y: 5 }], [{ x: 30, y: 60 }]], 4), { x: 6, y: 1, w: 48, h: 63 });
-  assert.deepEqual(inkBounds([[{ x: 7, y: 7 }]], 3), { x: 4, y: 4, w: 6, h: 6 });
 });

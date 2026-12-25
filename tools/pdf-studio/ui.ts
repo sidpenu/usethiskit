@@ -13,6 +13,7 @@ import { JPG, PDF, PNG, WEBP } from '@usethiskit/tool-sdk/manifest';
 import { acceptDrops, button, cleanFileName, dropZone, fileInput, formatBytes, h, icon, iconButton, messageOf, notice, plural, progressBar, replaceExtension } from '@usethiskit/tool-sdk/ui';
 import { createMenu, createOptionBar, rovingFocus, type Entry } from '@usethiskit/tool-sdk/phonebars';
 import { createStageZoom } from '@usethiskit/tool-sdk/stagezoom';
+import { createSignaturePad, HANDS, INKS, paintTyped, signatureFromStrokes, signatureFromTyped, type Hand, type Ink } from '@usethiskit/tool-sdk/signature';
 import { createBoxLayer, type Box } from '@usethiskit/tool-sdk/boxlayer';
 import { msg, t } from '@usethiskit/tool-sdk/i18n';
 import type { FinishOptions, PdfInfo, StudioItem, StudioMark, StudioPick, Thumbnail, Turn } from '@usethiskit/pdf-engine';
@@ -23,7 +24,7 @@ import { canDrawAsText } from '@usethiskit/pdf-engine/edit-text';
 /** The tools of the rail on a computer. Each one is something the studio really does. */
 type Tool = 'organize' | 'edit' | 'sign' | 'redact' | 'compress' | 'protect' | 'clean';
 /** The row of tools on a phone, and Export from the bar on top. */
-type PhoneTool = 'pages' | 'edit' | 'shrink' | 'lock' | 'clean' | 'export';
+type PhoneTool = 'pages' | 'edit' | 'sign' | 'shrink' | 'lock' | 'clean' | 'export';
 type Kind = 'text' | 'picture' | 'white' | 'black';
 type Colour = 'black' | 'blue' | 'red';
 
@@ -109,6 +110,7 @@ const KINDS: [Kind, string, FrameIcon][] = [
 const PHONE_TOOLS: [PhoneTool, string, FrameIcon][] = [
   ['pages', msg('Pages'), 'pages'],
   ['edit', msg('Edit'), 'edit'],
+  ['sign', msg('Sign'), 'signature'],
   ['shrink', msg('Shrink'), 'stack'],
   ['lock', msg('Lock'), 'lock-key'],
   ['clean', msg('Clean'), 'broom'],
@@ -156,6 +158,11 @@ export function mount(ctx: FrameContext): void {
   let sorting = false;
   /** On a phone the password shows as it is typed, until the eye hides it: there is no second field to catch a typo. */
   let lockShown = false;
+  /** On a phone, in Sign: the signature being drawn or typed, its ink and letters, and a note after Every page. */
+  let signMaking: '' | 'draw' | 'type' = '';
+  let signInk: Ink = 'black';
+  let signHand: Hand = 'script';
+  let signNote = '';
   let panelTab: 'pages' | 'document' = 'pages';
   const selected = new Set<number>();
   /** The page last pressed: the start of a Shift-click run, and the page Edit opens on. */
@@ -188,7 +195,7 @@ export function mount(ctx: FrameContext): void {
   const fileOf = (id: string) => files.find((f) => f.id === id);
   const smaller = () => finish.level > 0;
   /** True when the page editor is what the centre shows. */
-  const editing = () => (wide() ? isEditTool(tool) : phoneTool === 'edit');
+  const editing = () => (wide() ? isEditTool(tool) : phoneTool === 'edit' || phoneTool === 'sign');
 
   // ---------- the engine ----------
   let engineReady = false;
@@ -361,8 +368,19 @@ export function mount(ctx: FrameContext): void {
     label: (n) => t('Zoomed to {n}%. Show the whole page', { n }),
     enabled: () => !wide(),
   });
+  const signPad = createSignaturePad({ label: t('Drawing area. Draw your signature here with a finger or a mouse.'), hint: t('Sign here'), ink: () => signInk, onStroke: () => renderPhone() });
+  const signTyped = h('input', { class: 'studio__slimname', id: 'studio-m-signname', type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: '60' });
+  const signPreview = h('canvas', { class: 'signpreview', role: 'img', 'aria-label': t('How your typed signature will look') }) as HTMLCanvasElement;
+  const signPreviewBox = h('div', { class: 'signpad is-preview' }, signPreview);
+  const signMaker = h('div', { class: 'st-signmaker', hidden: true }, signPad.element, signPreviewBox);
+  signTyped.addEventListener('input', () => {
+    paintTyped(signPreview, signTyped.value, signHand, signInk);
+    renderPhone();
+  });
+  signTyped.addEventListener('keydown', (e) => e.stopPropagation());
+  const signSample = h('img', { class: 'st-signsample', alt: t('Your signature') });
   const pager = h('div', { class: 'st-pager' }, editPrev, h('div', { class: 'st-pager__mid' }, editTitle, editWhere), editNext);
-  const editPart = h('section', { class: 'st-edit', 'aria-label': t('Edit') }, pager, editBlank, editView, pageZoom.button);
+  const editPart = h('section', { class: 'st-edit', 'aria-label': t('Edit') }, pager, editBlank, editView, signMaker, pageZoom.button);
 
   // The settings that apply to the whole file: Compress, Remove hidden details, Password protect.
   const sizeLine = h('p', { class: 'studiosize', id: 'studio-size', role: 'status', 'aria-live': 'polite' });
@@ -1209,6 +1227,7 @@ export function mount(ctx: FrameContext): void {
       if (picture) URL.revokeObjectURL(picture.url);
       picture = { bytes: new Uint8Array(await blob.arrayBuffer()), url: URL.createObjectURL(blob), ratio: canvasEl.height / canvasEl.width };
       setKind('picture', false);
+      if (!wide() && phoneTool === 'sign' && currentView()) layer.add();
     } catch {
       problems = [t('"{name}" could not be opened as a picture.', { name: file.name })];
       paintNotes();
@@ -1262,6 +1281,7 @@ export function mount(ctx: FrameContext): void {
 
   /** Gives new boxes their kind, and remembers the boxes of the page being edited. */
   function keepEdits() {
+    signNote = '';
     const v = currentView();
     if (v && editKey) {
       let fresh = false;
@@ -1311,7 +1331,7 @@ export function mount(ctx: FrameContext): void {
       sizeButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(SIZES[i][0] === data.size)));
       colourButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(COLOURS[i][0] === data.colour)));
     }
-    if (!wide() && phoneTool === 'edit') renderPhone();
+    if (!wide() && (phoneTool === 'edit' || phoneTool === 'sign')) renderPhone();
   }
 
   async function showEditPage(position: number) {
@@ -1396,8 +1416,12 @@ export function mount(ctx: FrameContext): void {
     placing = false;
     if (sorting) selected.clear();
     sorting = false;
+    signMaking = '';
+    signNote = '';
+    if (next === 'sign') setKind('picture', false);
     render();
-    if (next === 'edit' && (before !== 'edit' || fresh)) showEditPage(editKeyOrAnchor());
+    const onPage = (x: PhoneTool) => x === 'edit' || x === 'sign';
+    if (onPage(next) && (!onPage(before) || fresh)) showEditPage(editKeyOrAnchor());
   }
 
   /** Back, on a phone: closes the editor. When something was changed, it asks first, in the second bar. */
@@ -1503,6 +1527,33 @@ export function mount(ctx: FrameContext): void {
       if (blank) slimWords('blank', t('A blank page has nothing to edit. Choose another page.'));
       else if (chosenText()) slimLine('text', () => [textPanel]);
       else line = false;
+    } else if (phoneTool === 'sign') {
+      const p = pages.find((x) => x.key === editKey);
+      const blank = !!p && p.index < 0;
+      const inks = INKS.map(([value, label]): Entry => ({ id: `ink-${value}`, label: t(label), icon: 'colour', pressed: signInk === value, run: () => { signInk = value; signPad.paint(); paintTyped(signPreview, signTyped.value, signHand, signInk); } }));
+      const back: Entry = { id: 'sign-back', label: t('Back'), icon: 'back', run: () => (signMaking = '') };
+      const use: Entry = { id: 'sign-use', label: t('Use'), aria: t('Use this signature'), icon: 'check-small', disabled: signMaking === 'draw' ? !signPad.strokes.length : !signTyped.value.trim(), run: () => void useSignature() };
+      if (signMaking === 'draw') {
+        entries = [back, ...inks, { id: 'sign-clear', label: t('Clear'), aria: t('Clear the drawing'), icon: 'clear', disabled: !signPad.strokes.length, run: () => signPad.clear() }, use];
+        line = false;
+      } else if (signMaking === 'type') {
+        entries = [back, ...HANDS.map(([value, label]): Entry => ({ id: `hand-${value}`, label: t(label), icon: 'text', pressed: signHand === value, run: () => { signHand = value; paintTyped(signPreview, signTyped.value, signHand, signInk); } })), ...inks, use];
+        slimLine('signname', () => [h('label', { class: 'studio__slimlabel', for: 'studio-m-signname', text: t('Your name') }), signTyped]);
+      } else {
+        const signed = layer.boxes.some((b) => b.kind === 'picture');
+        entries = [
+          { id: 'sign-draw', label: t('Draw'), icon: 'signature', disabled: blank, run: () => startSigning('draw') },
+          { id: 'sign-type', label: t('Type'), icon: 'text', disabled: blank, run: () => startSigning('type') },
+          { id: 'sign-photo', label: t('Photo'), aria: t('A photo of your signature'), icon: 'image', disabled: blank, run: () => pictureInput.click() },
+          { id: 'sign-every', label: t('Every page'), aria: t('Put on every page'), icon: 'copy', disabled: !signed || pages.length < 2, run: () => void signEveryPage() },
+          ...(layer.selected >= 0 ? [{ id: 'remove', label: t('Remove'), aria: t('Remove the chosen item'), icon: 'trash' as const, run: () => layer.removeSelected() }] : []),
+        ];
+        if (blank) slimWords('blank', t('A blank page has nothing to edit. Choose another page.'));
+        else if (signNote) slimWords('signnote', signNote);
+        else if (picture && !signed) {
+          slimLine('signready', () => [signSample, h('p', { class: 'studio__slimtext', role: 'status', text: t('Tap the page where it goes.') })], () => (signSample.src = picture?.url ?? ''));
+        } else line = false;
+      }
     } else if (phoneTool === 'shrink') {
       slimLine(
         'shrink',
@@ -1587,11 +1638,75 @@ export function mount(ctx: FrameContext): void {
         },
       );
     }
+    // While a signature is made, the pad or the typed name is over the page.
+    signMaker.hidden = !(phoneTool === 'sign' && signMaking);
+    signPad.element.hidden = signMaking !== 'draw';
+    signPreviewBox.hidden = signMaking !== 'type';
+    editPart.classList.toggle('is-making', phoneTool === 'sign' && !!signMaking);
     opts.element.hidden = !entries.length;
     if (entries.length) opts.set(entries, name);
     else opts.clear();
     slim.hidden = !line;
     if (!line) slimKey = '';
+  }
+
+  /** Sign on a phone: shows the pad or the typed name over the page. */
+  function startSigning(how: 'draw' | 'type') {
+    signMaking = how;
+    signNote = '';
+    renderPhone();
+    if (how === 'draw') signPad.paint();
+    else {
+      paintTyped(signPreview, signTyped.value, signHand, signInk);
+      signTyped.focus();
+    }
+  }
+  /** The drawn or typed signature becomes the picture a tap places, and one is put in the middle of the page at once. */
+  async function useSignature() {
+    try {
+      const made = signMaking === 'draw' ? await signatureFromStrokes(signPad.strokes, signInk) : await signatureFromTyped(signTyped.value, signHand, signInk);
+      if (!made) return;
+      // The pictures already on the pages keep their own address: it is not taken back.
+      picture = made;
+      signMaking = '';
+      setKind('picture', false);
+      if (currentView()) layer.add();
+      renderPhone();
+    } catch {
+      problems = [t('The signature could not be made into a picture. Try again.')];
+      paintNotes();
+    }
+  }
+  /** Puts the signatures of this page on every other page too, in the same place and at the same width. */
+  async function signEveryPage() {
+    const v = currentView();
+    const mine = layer.boxes.filter((b) => b.kind === 'picture');
+    if (!v || !mine.length) return;
+    let count = 1;
+    for (const other of pages) {
+      if (other.key === editKey || other.index < 0) continue;
+      let size = views.get(thumbKey(other));
+      let target: { width: number; height: number; points: PageEdits['points'] };
+      if (size) target = { width: size.width, height: size.height, points: size.points };
+      else {
+        // A page not looked at yet is measured, so the signature keeps its shape on it.
+        const points = await engine.call<{ width: number; height: number }>('pageSize', { id: other.file, page: other.index });
+        target = { width: PAGE_WIDTH, height: Math.round((PAGE_WIDTH * points.height) / points.width), points };
+      }
+      const own = edits.get(other.key) ?? { ...target, boxes: [] };
+      for (const b of mine) {
+        const w = (b.w / v.width) * own.width;
+        const hh = w * (b.h / b.w);
+        own.boxes.push({ ...b, x: (b.x / v.width) * own.width, y: Math.min((b.y / v.height) * own.height, own.height - hh), w, h: hh });
+      }
+      edits.set(other.key, own);
+      count++;
+    }
+    signNote = t('Your signature is on {pages}.', { pages: plural(count, 'page') });
+    closePreview();
+    measure(600);
+    paintPages();
+    refreshEdit();
   }
 
   /** On a phone the editor is as tall as the frame's window, so the page never scrolls under it. */

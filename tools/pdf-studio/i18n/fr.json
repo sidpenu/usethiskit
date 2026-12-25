@@ -136,7 +136,25 @@
     "{pages} picked": "Choisies : {pages}",
     "Select all pages": "Sélectionner toutes les pages",
     "Sort": "Trier",
-    "This copy is locked. Your original files are not changed.": "Cette copie est verrouillée. Vos fichiers d’origine ne changent pas."
+    "This copy is locked. Your original files are not changed.": "Cette copie est verrouillée. Vos fichiers d’origine ne changent pas.",
+    "Drawing area. Draw your signature here with a finger or a mouse.": "Zone de dessin. Dessinez ici votre signature au doigt ou à la souris.",
+    "Sign here": "Signez ici",
+    "How your typed signature will look": "L'aspect de votre signature saisie",
+    "Your signature": "Votre signature",
+    "Back": "Retour",
+    "Use this signature": "Utiliser cette signature",
+    "Clear the drawing": "Effacer le dessin",
+    "Your name": "Votre nom",
+    "Draw": "Dessiner",
+    "Type": "Saisir",
+    "Photo": "Photo",
+    "Put on every page": "Mettre sur toutes les pages",
+    "The signature could not be made into a picture. Try again.": "La signature n'a pas pu être transformée en image. Réessayez.",
+    "Your signature is on {pages}.": "Votre signature est sur {pages}.",
+    "Use": "Utiliser",
+    "A photo of your signature": "Une photo de votre signature",
+    "Every page": "Partout",
+    "Tap the page where it goes.": "Touchez la page à l’endroit voulu."
   },
   "plurals": {
     "other file": {

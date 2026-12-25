@@ -1,0 +1,11 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The pad a signature is drawn on, and the preview of a typed one (signature.ts): white, as paper, with a dashed line to
+   sign on. Shared by Sign PDF and PDF Studio. */
+.signpad { position: relative; max-width: 40rem; border: 1px solid var(--line-strong); border-radius: 0.875rem; background: #fff; overflow: hidden; }
+.signpad::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: 22%; border-bottom: 1px dashed #b9c0cf; pointer-events: none; }
+.signpad__canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; cursor: crosshair; touch-action: none; }
+.signpad__hint { position: absolute; left: 6%; bottom: 24%; color: #8a93a6; font-size: var(--fs-14); pointer-events: none; }
+.signpad__hint[hidden] { display: none; }
+.signpad.is-preview { display: grid; place-items: center; min-height: 7rem; padding: var(--s-3); }
+.signpad.is-preview::after { display: none; }
+.signpreview { max-width: 100%; max-height: 6rem; }

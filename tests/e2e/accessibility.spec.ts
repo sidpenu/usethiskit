@@ -469,6 +469,28 @@ test.describe('accessibility checks', () => {
       // On a phone the size and the colour of the chosen text are in the slim line.
       if (phone) await expect(frame.locator('.studio__slim .edittext')).toBeVisible();
     }],
+    ['PDF Studio, Sign with a drawn signature placed', 'pdf-studio', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await pdfTool(frame, 'sign');
+      await expect(frame.locator('.st-edit__page[src]')).toBeVisible();
+      await frame.locator('.studio__opt[data-opt="sign-draw"]').click();
+      await frame.locator('.signpad__canvas').evaluate((pad) => {
+        const r = pad.getBoundingClientRect();
+        const fire = (type: string, x: number, y: number) => pad.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: r.left + r.width * x, clientY: r.top + r.height * y }));
+        fire('pointerdown', 0.2, 0.6);
+        fire('pointermove', 0.5, 0.3);
+        fire('pointerup', 0.8, 0.6);
+      });
+      await frame.locator('.studio__opt[data-opt="sign-use"]').click();
+      await expect(frame.locator('.boxlayer__box.is-picture')).toHaveCount(1);
+    }, 'phone'],
+    ['PDF Studio, Sign while typing a name', 'pdf-studio', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await pdfTool(frame, 'sign');
+      await frame.locator('.studio__opt[data-opt="sign-type"]').click();
+      await frame.locator('#studio-m-signname').fill('Asha Rao');
+      await expect(frame.locator('.signpreview')).toBeVisible();
+    }, 'phone'],
     ['PDF Studio, Sort with a page picked up', 'pdf-studio', async (frame) => {
       await chooseFiles(frame, ['alpha.pdf']);
       await frame.locator('.studio__opt[data-opt="sort"]').click();
@@ -724,6 +746,10 @@ test.describe('accessibility checks', () => {
       await frame.locator('.studio__opt[data-opt="middle"]').click();
       await frame.locator('.boxlayer textarea').fill('Asha Rao');
     });
+    await pdfState('sign', () => pdfTool(frame, 'sign'));
+    await pdfState('sign, drawing', () => frame.locator('.studio__opt[data-opt="sign-draw"]').click());
+    await frame.locator('.studio__opt[data-opt="sign-back"]').click();
+    await pdfState('sign, typing', () => frame.locator('.studio__opt[data-opt="sign-type"]').click());
     await pdfState('shrink', () => pdfTool(frame, 'shrink'));
     await pdfState('lock', () => pdfTool(frame, 'lock'));
     await pdfState('clean', () => pdfTool(frame, 'clean'));

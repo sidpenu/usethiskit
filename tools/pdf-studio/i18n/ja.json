@@ -136,7 +136,25 @@
     "{pages} picked": "{pages}を選択中",
     "Select all pages": "すべてのページを選択",
     "Sort": "並べ替え",
-    "This copy is locked. Your original files are not changed.": "このコピーはロックされています。元のファイルは変わりません。"
+    "This copy is locked. Your original files are not changed.": "このコピーはロックされています。元のファイルは変わりません。",
+    "Drawing area. Draw your signature here with a finger or a mouse.": "署名を書く場所です。指やマウスでここに署名を書いてください。",
+    "Sign here": "ここに署名",
+    "How your typed signature will look": "入力した署名の見え方",
+    "Your signature": "あなたの署名",
+    "Back": "戻る",
+    "Use this signature": "この署名を使う",
+    "Clear the drawing": "書いたものを消す",
+    "Your name": "お名前",
+    "Draw": "手書き",
+    "Type": "入力",
+    "Photo": "写真",
+    "Put on every page": "すべてのページに入れる",
+    "The signature could not be made into a picture. Try again.": "署名を画像にできませんでした。もう一度お試しください。",
+    "Your signature is on {pages}.": "署名は{pages}に入っています。",
+    "Use": "使う",
+    "A photo of your signature": "署名の写真",
+    "Every page": "全ページ",
+    "Tap the page where it goes.": "置く場所をタップします。"
   },
   "plurals": {
     "other file": {
