@@ -371,6 +371,59 @@ const shots = [
       await page.waitForTimeout(400);
     },
   },
+  // Watermark PDF: the page, the first screen, a slanted mark, a name and date all over the page, a red mark at the top, and the result.
+  { name: 'watermark-pdf-page', full: true, run: async (page) => ready(page, 'watermark-pdf') },
+  { name: 'watermark-pdf-start', top: true, run: async (page) => ready(page, 'watermark-pdf') },
+  {
+    name: 'watermark-pdf-slanted',
+    run: async (page) => {
+      await ready(page, 'watermark-pdf');
+      await add(page, ['alpha.pdf']);
+      await frameOf(page).getByLabel('Words for the watermark').fill("CONFIDENTIAL");
+      await frameOf(page).locator('.editpage[alt*="with the watermark"]').waitFor();
+      await frameOf(page).locator('.markstage:not(.is-waiting)').waitFor();
+      await page.waitForTimeout(500);
+    },
+  },
+  {
+    name: 'watermark-pdf-all-over',
+    run: async (page) => {
+      await ready(page, 'watermark-pdf');
+      await add(page, ['alpha.pdf']);
+      await frameOf(page).getByLabel('Words for the watermark').fill("Copy for Alex Morgan, 25 December 2026");
+      await frameOf(page).getByRole('group', { name: 'Place' }).getByRole('button', { name: 'All over', exact: true }).click();
+      await frameOf(page).getByRole('group', { name: 'Size' }).getByRole('button', { name: 'Small', exact: true }).click();
+      await frameOf(page).locator('.editpage[alt*="with the watermark"]').waitFor();
+      await frameOf(page).locator('.markstage:not(.is-waiting)').waitFor();
+      await page.waitForTimeout(500);
+    },
+  },
+  {
+    name: 'watermark-pdf-red-top',
+    run: async (page) => {
+      await ready(page, 'watermark-pdf');
+      await add(page, ['alpha.pdf']);
+      await frameOf(page).getByLabel('Words for the watermark').fill("DRAFT");
+      await frameOf(page).getByRole('group', { name: 'Place' }).getByRole('button', { name: 'Top', exact: true }).click();
+      await frameOf(page).getByRole('group', { name: 'Slant' }).getByRole('button', { name: 'Flat', exact: true }).click();
+      await frameOf(page).getByRole('group', { name: 'Colour' }).getByRole('button', { name: 'Red', exact: true }).click();
+      await frameOf(page).getByRole('group', { name: 'Strength' }).getByRole('button', { name: 'Strong', exact: true }).click();
+      await frameOf(page).locator('.editpage[alt*="with the watermark"]').waitFor();
+      await frameOf(page).locator('.markstage:not(.is-waiting)').waitFor();
+      await page.waitForTimeout(500);
+    },
+  },
+  {
+    name: 'watermark-pdf-result',
+    run: async (page) => {
+      await ready(page, 'watermark-pdf');
+      await add(page, ['alpha.pdf']);
+      await frameOf(page).getByLabel('Words for the watermark').fill('CONFIDENTIAL');
+      await frameOf(page).getByRole('button', { name: 'Add the watermark' }).click();
+      await frameOf(page).getByText('Your watermarked PDF is ready').waitFor();
+      await page.waitForTimeout(400);
+    },
+  },
   // Unlock PDF: the page, the first screen, the password question, the result, and a PDF with no password.
   { name: 'unlock-pdf-page', full: true, run: async (page) => ready(page, 'unlock-pdf') },
   { name: 'unlock-pdf-start', top: true, run: async (page) => ready(page, 'unlock-pdf') },

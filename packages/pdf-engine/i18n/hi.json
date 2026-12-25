@@ -1,5 +1,10 @@
 {
   "strings": {
+    "The text is in a writing system that could not be drawn. Nothing was saved.": "टेक्स्ट ऐसी लिपि में है जिसे बनाया नहीं जा सका। कुछ भी सहेजा नहीं गया।",
+    "The watermark could not be added for certain, so no file was made.": "वॉटरमार्क पक्के तौर पर नहीं लगाया जा सका, इसलिए कोई फ़ाइल नहीं बनी।",
+    "Type the words for the watermark first.": "पहले वॉटरमार्क के शब्द लिखें।",
+    "That page does not exist.": "वह पेज मौजूद नहीं है।",
+    "Adding the watermark…": "वॉटरमार्क लगाया जा रहा है…",
     "Look": "रूप",
     "Look of the pages": "पन्नों का रूप",
     "Grey": "धूसर",

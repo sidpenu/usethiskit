@@ -8,6 +8,7 @@ import { ToolError } from '@usethiskit/tool-sdk/protocol';
 import { t } from '@usethiskit/tool-sdk/i18n';
 import { pictureSetting } from './compress-steps.ts';
 import { canDrawAsText } from './edit-text.ts';
+import { COLOUR, STRENGTH, planWatermark, turnAbout, type WatermarkColour, type WatermarkLook, type WatermarkStrength } from './watermark-place.ts';
 
 type Mu = typeof import('mupdf');
 type MuPdf = import('mupdf').PDFDocument;
@@ -2015,5 +2016,236 @@ export function studioBuild(picks: StudioPick[], onProgress?: (fraction: number)
     return { bytes, pages: plain.length, ...report };
   } finally {
     for (const id of temporary) closePdf(id);
+  }
+}
+
+// ---------- watermark ----------
+
+export interface WatermarkOptions extends WatermarkLook {
+  /** The words, on one line. */
+  text: string;
+  strength: WatermarkStrength;
+  colour: WatermarkColour;
+  /**
+   * For words in a writing system the engine has no letters for: a picture of them (PNG), drawn by the
+   * browser in the colour chosen. The words then go on the page as that picture.
+   */
+  picture?: Uint8Array;
+}
+
+export interface WatermarkReport {
+  bytes: Uint8Array;
+  pages: number;
+  /** How many copies of the words each page got at most. */
+  copies: number;
+  /** True when the words went on as a picture, and so cannot be selected or searched. */
+  asPicture: boolean;
+}
+
+/** The words a watermark is made of: one line, with the spaces at its ends and any line breaks taken out. */
+export const watermarkWords = (text: string) => String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, 120);
+
+/**
+ * Draws the watermark on one page of `doc`, as part of the page's own contents. Nothing that was on the
+ * page is changed: the words are drawn over it, see-through. Returns how many copies were drawn.
+ *
+ * The words are first made by MuPDF as a text note (or a picture stamp), which gives them the right
+ * letters and, on a page stored turned, the right way up. That drawing is then placed in the page's
+ * contents once for each copy, turned about its middle, under a setting that makes it see-through.
+ */
+function watermarkPage(m: Mu, doc: MuPdf, index: number, words: string, options: WatermarkOptions, helvetica: import('mupdf').Font): number {
+  const page = doc.loadPage(index) as import('mupdf').PDFPage;
+  try {
+    const [x0, y0, x1, y1] = page.getBounds();
+    const asPicture = !canDrawAsText(words);
+    let image: import('mupdf').Image | null = null;
+    let wordsWidth = 0;
+    if (asPicture) {
+      if (!options.picture || options.picture.length < 8) throw new ToolError('no-letters', t('The text is in a writing system that could not be drawn. Nothing was saved.'));
+      try {
+        image = new m.Image(options.picture);
+      } catch {
+        throw new ToolError('no-letters', t('The text is in a writing system that could not be drawn. Nothing was saved.'));
+      }
+      // The picture's height stands for the box around the letters, which is a little taller than the letters.
+      wordsWidth = (image.getWidth() / Math.max(1, image.getHeight())) * 1.15 - 0.2;
+    } else {
+      for (const ch of words) wordsWidth += helvetica.advanceGlyph(helvetica.encodeCharacter(ch.codePointAt(0)!), 0);
+    }
+    const plan = planWatermark({ width: x1 - x0, height: y1 - y0 }, wordsWidth, options);
+    const [u, v] = plan.centres[0];
+    // A page may be stored turned (a scan fed in sideways, say). MuPDF writes a text note so that it reads
+    // upright on such a page, but puts a picture stamp on as the page is stored. So for a picture the note's
+    // box is laid out as the page is stored, and the picture is turned upright below.
+    const stored = ((Math.round(doc.findPage(index).getInheritable('Rotate').asNumber() / 90) * 90) % 360 + 360) % 360;
+    const pictureTurn = image ? stored : 0;
+    const [halfW, halfH] = pictureTurn % 180 ? [plan.boxHeight / 2, plan.boxWidth / 2] : [plan.boxWidth / 2, plan.boxHeight / 2];
+    const rect: Rect4 = [x0 + u - halfW, y0 + v - halfH, x0 + u + halfW, y0 + v + halfH];
+    const note = page.createAnnotation(image ? 'Stamp' : 'FreeText');
+    note.setRect(rect);
+    if (image) note.setStampImage(image);
+    else {
+      note.setContents(words);
+      note.setDefaultAppearance('Helv', plan.size, COLOUR[options.colour]);
+      note.setBorderWidth(0);
+    }
+    note.update();
+    const look = note.getObject().get('AP').get('N');
+    const failed = new ToolError('not-added', t('The watermark could not be added for certain, so no file was made.'));
+    if (!look.isStream()) throw failed;
+    const R = numbersOf(note.getObject().get('Rect'), []);
+    const B = numbersOf(look.get('BBox'), []);
+    const M = numbersOf(look.get('Matrix'), [1, 0, 0, 1, 0, 0]);
+    if (R.length !== 4 || B.length !== 4 || M.length !== 6) throw failed;
+    // Where the drawing's own box lands after its own matrix, and the scaling and shift that fit that onto the
+    // note's place, the way the PDF standard says a reader shows a note (as in makePartOfPage).
+    const corners = [[B[0], B[1]], [B[2], B[1]], [B[2], B[3]], [B[0], B[3]]].map(([x, y]) => [M[0] * x + M[2] * y + M[4], M[1] * x + M[3] * y + M[5]]);
+    const tx0 = Math.min(...corners.map((p) => p[0]));
+    const ty0 = Math.min(...corners.map((p) => p[1]));
+    const tw = Math.max(...corners.map((p) => p[0])) - tx0;
+    const th = Math.max(...corners.map((p) => p[1])) - ty0;
+    const sx = tw > 0 ? Math.abs(R[2] - R[0]) / tw : 1;
+    const sy = th > 0 ? Math.abs(R[3] - R[1]) / th : 1;
+    const fit = [sx, 0, 0, sy, Math.min(R[0], R[2]) - tx0 * sx, Math.min(R[1], R[3]) - ty0 * sy];
+    // From the page as a reader sees it (across and down from the top left) to the page's own measure.
+    const [a, b, c, d, e, f] = m.Matrix.invert(page.getTransform());
+    const own = (x: number, y: number): [number, number] => [a * x + c * y + e, b * x + d * y + f];
+    // The point the copy is turned about. For a picture it is the middle of its box. Letters do not fill their
+    // box evenly: capitals sit above its middle and start at its left edge. Their middle is used, so that
+    // "CONFIDENTIAL" in the middle of the page is in the middle of the page.
+    const up = image ? 0 : 0.135 * plan.size;
+    const left = image ? 0 : 0.1 * plan.size;
+    const middle: [number, number] = [(R[0] + R[2]) / 2 - c * up - a * left, (R[1] + R[3]) / 2 - d * up - b * left];
+    const n = (value: number) => Number(value.toFixed(4));
+
+    const pageObj = doc.findPage(index);
+    // The page gets resources of its own. The ones it had may be shared with other pages, and those must not change.
+    const resources = doc.newDictionary();
+    const had = pageObj.getInheritable('Resources');
+    if (had.isDictionary()) had.forEach((value: MuObject, key: string | number) => resources.put(String(key), value));
+    const copyOf = (key: string) => {
+      const out = doc.newDictionary();
+      const before = resources.get(key);
+      if (before.isDictionary()) before.forEach((value: MuObject, name: string | number) => out.put(String(name), value));
+      return out;
+    };
+    const free = (dict: MuObject) => {
+      for (let i = 1; i < 100000; i++) if (dict.get(`UseThisKit${i}`).isNull()) return `UseThisKit${i}`;
+      throw failed;
+    };
+    const drawings = copyOf('XObject');
+    const drawing = free(drawings);
+    drawings.put(drawing, look);
+    resources.put('XObject', drawings);
+    const states = copyOf('ExtGState');
+    const state = free(states);
+    const seeThrough = doc.newDictionary();
+    seeThrough.put('Type', doc.newName('ExtGState'));
+    seeThrough.put('ca', doc.newReal(STRENGTH[options.strength]));
+    seeThrough.put('CA', doc.newReal(STRENGTH[options.strength]));
+    states.put(state, doc.addObject(seeThrough));
+    resources.put('ExtGState', states);
+    pageObj.put('Resources', resources);
+
+    const NL = String.fromCharCode(10);
+    let drawn = `${NL}Q${NL}`;
+    for (const [cu, cv] of plan.centres) {
+      const turn = turnAbout(middle, own(x0 + cu, y0 + cv), plan.degrees + pictureTurn);
+      // First onto the note's place, then turned about its middle and moved to where this copy goes.
+      const at = [turn[0] * fit[0], turn[1] * fit[0], turn[2] * fit[3], turn[3] * fit[3], turn[0] * fit[4] + turn[2] * fit[5] + turn[4], turn[1] * fit[4] + turn[3] * fit[5] + turn[5]];
+      drawn += `q /${state} gs ${at.map(n).join(' ')} cm /${drawing} Do Q${NL}`;
+    }
+    // What was on the page is wrapped, so that whatever it left set (a colour, a scale) cannot reach the watermark.
+    const contents = doc.newArray();
+    const old = pageObj.get('Contents');
+    contents.push(doc.addStream(`q${NL}`, {}));
+    if (old.isArray()) for (let i = 0; i < old.length; i++) contents.push(old.get(i));
+    else if (!old.isNull()) contents.push(old);
+    contents.push(doc.addStream(drawn, {}));
+    pageObj.put('Contents', contents);
+    page.deleteAnnotation(note);
+    return plan.centres.length;
+  } finally {
+    page.destroy();
+  }
+}
+
+function checkedWatermark(options: WatermarkOptions): string {
+  const words = watermarkWords(options.text);
+  if (!words) throw new ToolError('no-words', t('Type the words for the watermark first.'));
+  return words;
+}
+
+/**
+ * Saves a copy with the words drawn across every page, see-through, as part of each page. The words are
+ * real text that can be selected and searched (or a picture of them, for a writing system the engine has
+ * no letters for). Notes, links, form contents and bookmarks stay as they are.
+ * The saved file is opened again: it must have the same pages, and the words must be readable on every
+ * page, or this throws.
+ */
+export function watermark(id: string, options: WatermarkOptions, onProgress?: (fraction: number) => void): WatermarkReport {
+  const m = engine();
+  const words = checkedWatermark(options);
+  const copy = freshCopy(id);
+  try {
+    const total = copy.countPages();
+    const helvetica = new m.Font('Helvetica');
+    let copies = 0;
+    for (let i = 0; i < total; i++) {
+      copies = Math.max(copies, watermarkPage(m, copy, i, words, options, helvetica));
+      onProgress?.(((i + 1) / total) * 0.8);
+    }
+    const bytes = saveNew(copy);
+    const failed = new ToolError('not-added', t('The watermark could not be added for certain, so no file was made.'));
+    const again = m.Document.openDocument(bytes, 'application/pdf').asPDF();
+    if (!again) throw failed;
+    const asPicture = !canDrawAsText(words);
+    try {
+      if (again.countPages() !== total) throw failed;
+      const squeeze = (s: string) => s.replace(/\s+/g, '');
+      for (let i = 0; i < total && !asPicture; i++) {
+        const page = again.loadPage(i);
+        try {
+          const st = page.toStructuredText('preserve-whitespace');
+          const all = squeeze(st.asText());
+          st.destroy();
+          if (!all.includes(squeeze(words))) throw failed;
+        } finally {
+          page.destroy();
+        }
+      }
+    } finally {
+      again.destroy();
+    }
+    onProgress?.(1);
+    return { bytes, pages: total, copies, asPicture };
+  } finally {
+    copy.destroy();
+  }
+}
+
+/** One page with the watermark on it, as a JPEG `width` dots wide, to show before anything is saved. The open file is not changed. */
+export function watermarkPreview(id: string, options: WatermarkOptions, page: number, width: number): Thumbnail & { copies: number } {
+  const m = engine();
+  const words = checkedWatermark(options);
+  const copy = freshCopy(id);
+  try {
+    if (!Number.isInteger(page) || page < 0 || page >= copy.countPages()) throw new ToolError('bad-page', t('That page does not exist.'));
+    const copies = watermarkPage(m, copy, page, words, options, new m.Font('Helvetica'));
+    const p = copy.loadPage(page);
+    try {
+      const [x0, y0, x1, y1] = p.getBounds();
+      const scale = Math.max(0.05, Math.min(width / Math.max(1, x1 - x0), (width * 1.8) / Math.max(1, y1 - y0)));
+      const pix = p.toPixmap(m.Matrix.scale(scale, scale), m.ColorSpace.DeviceRGB, false, true);
+      try {
+        return { bytes: pix.asJPEG(82, false).slice(), width: pix.getWidth(), height: pix.getHeight(), copies };
+      } finally {
+        pix.destroy();
+      }
+    } finally {
+      p.destroy();
+    }
+  } finally {
+    copy.destroy();
   }
 }

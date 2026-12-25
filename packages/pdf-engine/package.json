@@ -14,6 +14,7 @@
     "./onefile": "./src/onefile.ts",
     "./compress-steps": "./src/compress-steps.ts",
     "./edit-text": "./src/edit-text.ts",
+    "./watermark-place": "./src/watermark-place.ts",
     "./text-box": "./src/text-box.ts",
     "./workspace.css": "./src/workspace.css"
   },

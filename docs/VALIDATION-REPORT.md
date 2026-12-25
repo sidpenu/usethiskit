@@ -6,6 +6,7 @@ This report says what was run, what it found, and what was **not** tested. Every
 
 ## The short version
 
+- **Watermark PDF was added on 25 December 2026**, the fifth tool built on `claude/more-tools`, and has a section of its own below.
 - **Scan to PDF was added on 25 December 2026**, the fourth tool built on `claude/more-tools` (Crop Image, fourth in the list, waits for a rebase), and has a section of its own below.
 - **Convert Image was added on 25 December 2026**, the third tool on `claude/more-tools`, and has a section of its own below.
 - **Sign PDF was added on 25 December 2026**, the second tool on `claude/more-tools`, and has a section of its own below.
@@ -18,11 +19,45 @@ This report says what was run, what it found, and what was **not** tested. Every
 - **The tests found real faults**, which were fixed. The worst: the first version of the PDF engine silently dropped highlights, comments, links and filled-in form contents. They are listed below.
 - **Nothing was tested on a real phone.** Every "iPhone" and "Android" result is a desktop browser set to a phone's screen size and touch input. This is the largest gap, and only the owner can close it.
 
+## Watermark PDF (25 December 2026, branch `claude/more-tools`)
+
+A new tool with a screen of its own and a new function in the PDF engine. The visitor opens a PDF, types the words, chooses place (middle, top, bottom, all over), slant (up, flat, down), size, strength and colour, sees a page with the words on it, and saves. No new dependency and no new door.
+
+**How the words get on the page** ([index.ts](../packages/pdf-engine/src/index.ts), `watermark`). MuPDF first makes the words as a text note, which gives them the right letters and, on a page stored turned, the right way up. That drawing is then put into the page's own contents once for each copy, turned about the middle of its letters, under a setting that makes it see-through, and the note is deleted. So the words are **real text that is part of the page**: they can be selected and searched, and are not a note a reader can drag away. What was on the page is wrapped and left as it was; nothing is removed. Where the copies go and how large they are is worked out by plain sums in [watermark-place.ts](../packages/pdf-engine/src/watermark-place.ts). The saved file is opened again: it must have the same pages and the words must be readable on every page, or no file is made.
+
+- **Words the engine has no letters for** (anything but Latin writing) go on as a sharp picture of the words drawn by the browser, placed and turned the same way. The result screen says so.
+- **The page on screen is the engine's own drawing** of the page with the watermark (`watermarkPreview`, on a copy that is thrown away), not an imitation in the browser. What is shown is what is saved.
+- **Every page gets the watermark.** There is no choice of pages; the page text tells how to mark part of a document with Split PDF and Merge PDF.
+- **It marks, it does not lock.** The page says in a question that someone with PDF editing software can remove a watermark, and points to Protect PDF for a password. A locked PDF opened here with its password is saved without the lock, as Edit PDF does.
+
+**A fault the tests caught before it was ever saved.** On a page stored turned, MuPDF writes a text note upright but puts a picture stamp on as the page is stored. The first version would have put a picture of words on sideways on such pages. A unit test with a picture whose left half is dark and right half light showed it; the engine now lays the picture out as the page is stored and turns it upright.
+
+**What was run**, on the owner's PC, after the last change to the code:
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | exit 0 |
+| `pnpm test` | 329 of 329 passed. 18 are new: 11 in [watermark.test.ts](../packages/pdf-engine/src/watermark.test.ts), 6 in [watermark-place.test.ts](../packages/pdf-engine/src/watermark-place.test.ts), 1 in [keep.test.ts](../packages/pdf-engine/src/keep.test.ts) |
+| `pnpm build:test` and `pnpm build` | exit 0. The page passes the index gate in English and the five other languages |
+| `node scripts/i18n-check.mjs --strict` | exit 0, nothing missing |
+| `node packages/tool-sdk/src/notices.mjs --check` | the notices match the inventory |
+| [watermark-pdf.spec.ts](../tests/e2e/watermark-pdf.spec.ts), [edit-pdf.spec.ts](../tests/e2e/edit-pdf.spec.ts), [sign-pdf.spec.ts](../tests/e2e/sign-pdf.spec.ts), [protect-pdf.spec.ts](../tests/e2e/protect-pdf.spec.ts), [sealed-frame.spec.ts](../tests/e2e/sealed-frame.spec.ts) and [offline.spec.ts](../tests/e2e/offline.spec.ts) together, on the five targets | 260 passed, 10 skipped on purpose (keyboard tests on the two phones and tap-size tests on the three desktop targets, in the new file and in Sign PDF's). 45 of them are the new file: 9 tests on 5 targets |
+| The tests in [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts) and [first-screen.spec.ts](../tests/e2e/first-screen.spec.ts) whose names mention Watermark PDF | 17 passed, 3 skipped on purpose (the phone-only first-screen test on the desktop targets) |
+| The phone tests "every PDF tool" in [ready-ring.spec.ts](../tests/e2e/ready-ring.spec.ts) and "at least 44 px tall" in accessibility.spec.ts, on the two phone targets | 4 of 4 passed |
+
+**What the engine tests do.** Each result is drawn again and searched for the watermark's colour. On pages stored upright, on their side either way, and upside down: flat words in the middle are in the middle (within 2%) and lie flat, the page is the same size and still says what it said, and the words are text on it; "up" rises to the right and "down" falls, at 45 degrees. Top and bottom are near their edge and the same distance from it. "All over" covers the page with as many copies as the report says. Faint is fainter than medium and medium than strong. Every page of four gets a long line of words, fitted to the page, and the file that is open is not changed. The preview is a JPEG of the asked width and changes nothing. No words, and unknown letters without a picture, are refused in plain words. A picture of words lies the right way round on all four kinds of page. The keep test: with a watermark in the middle and all over, notes are still notes, links still links, the form box still holds its text, the bookmarks are the same, every word the pages said is still there, and no note is left behind by the watermark. The sums: every copy lies on the page for five page shapes, four lengths of words, three sizes, three slants and three places; long words are made smaller, never larger; "all over" is even and never more than 60 copies.
+
+**What the browser tests do.** Words typed once are on all three pages of the saved PDF as text beside what the page said, red dots in the middle of each page at 45 degrees, no note left; the page on screen shows them before saving; no request is made. Flat at the top, flat at the bottom and all over are where they should be in the saved file. A suggested word fills the box; the page on screen follows the pager; clearing the words clears it. A long line fits on a page lying on its side. Notes, links, a form box and bookmarks survive. Japanese words go on as a picture, the result says so, and the page's own text is unchanged. Everything can be done with the keyboard. The tool works with the connection off. On phones every control is at least 44 px tall.
+
+**Not run:** the whole browser suite (only the files named above); a real phone; a PDF made by another program with pages that have unusual boxes (a crop box smaller than the page) or a page scaled by a "user unit"; very large documents (the largest test file has 4 pages; the preview makes a fresh copy of the open file each time it is drawn, which was not timed on a file of hundreds of pages); printing the result; other PDF readers than MuPDF (the see-through setting is standard, but only MuPDF drew the results here).
+
+**Screenshots:** [docs/design/watermark-pdf](design/watermark-pdf), 18 pictures at desktop, iPhone and Android sizes, taken from the real build.
+
 ## Scan to PDF (25 December 2026, branch `claude/more-tools`)
 
 A new tool on JPG to PDF's screen (the shared PDF screen in its `from-images` mode): photos of paper pages become one PDF, in order, with turn and reorder. What it adds is the choice of a look: **Grey** (chosen at the start), **Black and white**, or **Colour**, which leaves each photo as it is. No new dependency and no new door.
 
-**How the look is made, and what it does not do.** It came cheaply from plain sums on the dots of a picture ([scanlook.ts](../packages/pdf-engine/src/scanlook.ts), 60 lines, our own): the photo's colour is dropped, and its light is spread from its own ink (the level of the darkest 2 in 100 dots) to its own paper (the level 7 in 10 dots stay under), so the paper turns white and the writing dark. Black and white adds a steep step in the middle. The levels are worked out once for the whole photo. So the tool **does not straighten a page photographed at an angle and cannot remove a shadow or even out uneven light**: a darker corner stays darker. The page says both in one plain line and has a question about a dark corner. Straightening was out of scope by the brief.
+**How the look is made, and what it does not do.** It came cheaply from plain sums on the dots of a picture ([scanlook.ts](../packages/pdf-engine/src/scanlook.ts), 58 lines, our own): the photo's colour is dropped, and its light is spread from its own ink (the level of the darkest 2 in 100 dots) to its own paper (the level 7 in 10 dots stay under), so the paper turns white and the writing dark. Black and white adds a steep step in the middle. The levels are worked out once for the whole photo. So the tool **does not straighten a page photographed at an angle and cannot remove a shadow or even out uneven light**: a darker corner stays darker. The page says both in one plain line and has a question about a dark corner. Straightening was out of scope by the brief.
 
 - The small pages on screen are made with the same sums, so they show the look that will be saved.
 - A picture with a look is drawn again by the browser, upright, and stored as a JPG (grey) or a PNG (black and white). In Colour a JPG or PNG goes into the PDF untouched, as in JPG to PDF.
@@ -472,6 +507,7 @@ Every result was saved through the browser's own download, then opened by a sepa
 | Unlock PDF | A locked PDF, its password typed once, becomes a copy that opens without one, with the same pages, notes, links, form contents and bookmarks. Wrong passwords refused. A PDF without a password left alone. Works with the connection off. **Not tested: a PDF locked by another program, older kinds of lock** |
 | Sign PDF | A drawn, a typed and a photographed signature placed with a tap and found in the saved PDF at that spot, in its own shape, on one page or on all. Notes, links, form contents and bookmarks kept. Nothing requested or stored. Works with the connection off. **Not tested: a real finger on a real phone, a real photo of a signature** |
 | Scan to PDF | Drawn test pages become one PDF, a page for each in the order shown, turned as asked. In Grey and in Black and white the saved pages hold no colour and the paper is white; Colour keeps the photo as it is. Works with the connection off. **Not tested: a real photo of a real page, a phone's camera, a 12-megapixel photo** |
+| Watermark PDF | Words typed once are on every page of the saved PDF where the settings put them, as real text, see-through, on pages stored upright and turned. Notes, links, form contents and bookmarks unchanged. Works with the connection off. **Not tested: another PDF reader, pages with unusual boxes, a document of hundreds of pages** |
 | CSV to JSON | A table becomes JSON with a code with leading zeros and a 20-digit ID kept as text. A file with semicolons opened and saved under its name. JSON becomes a table with a long number copied as written. An unclosed quote and a single value explained |
 | JSON Formatter | A 20-digit number kept exact through format and minify. A mistake explained with line and column, and repaired. A file opened and saved under its own name |
 

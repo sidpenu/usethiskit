@@ -1,5 +1,10 @@
 {
   "strings": {
+    "The text is in a writing system that could not be drawn. Nothing was saved.": "Le texte est dans un système d'écriture qui n'a pas pu être dessiné. Rien n'a été enregistré.",
+    "The watermark could not be added for certain, so no file was made.": "Le filigrane n'a pas pu être ajouté avec certitude, donc aucun fichier n'a été créé.",
+    "Type the words for the watermark first.": "Saisissez d'abord les mots du filigrane.",
+    "That page does not exist.": "Cette page n'existe pas.",
+    "Adding the watermark…": "Ajout du filigrane…",
     "Look": "Aspect",
     "Look of the pages": "Aspect des pages",
     "Grey": "Gris",

@@ -147,7 +147,7 @@ export function readZip(path: string): { name: string; bytes: Buffer }[] {
 }
 
 /** The finished tools, and every page a visitor can open. */
-export const TOOLS = ['pdf-studio', 'edit-pdf', 'sign-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'scan-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'convert-image', 'json-formatter', 'csv-to-json', 'password-generator'];
+export const TOOLS = ['pdf-studio', 'edit-pdf', 'sign-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'scan-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'watermark-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'convert-image', 'json-formatter', 'csv-to-json', 'password-generator'];
 export const PAGES = ['/', '/tools/', '/pdf-tools/', '/image-tools/', '/data-tools/', '/privacy/', '/open-source/', ...TOOLS.map((id) => `/${id}/`)];
 
 /**

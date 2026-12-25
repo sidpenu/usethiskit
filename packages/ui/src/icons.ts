@@ -84,6 +84,7 @@ import lockKeyOpen_regular from '@phosphor-icons/core/regular/lock-key-open.svg?
 import signature_regular from '@phosphor-icons/core/regular/signature.svg?raw';
 import arrowsLeftRight_regular from '@phosphor-icons/core/regular/arrows-left-right.svg?raw';
 import scan_regular from '@phosphor-icons/core/regular/scan.svg?raw';
+import stamp_regular from '@phosphor-icons/core/regular/stamp.svg?raw';
 import arrowRight_duotone from '@phosphor-icons/core/duotone/arrow-right-duotone.svg?raw';
 import arrowUpRight_duotone from '@phosphor-icons/core/duotone/arrow-up-right-duotone.svg?raw';
 import arrowsInSimple_duotone from '@phosphor-icons/core/duotone/arrows-in-simple-duotone.svg?raw';
@@ -167,6 +168,7 @@ import lockKeyOpen_duotone from '@phosphor-icons/core/duotone/lock-key-open-duot
 import signature_duotone from '@phosphor-icons/core/duotone/signature-duotone.svg?raw';
 import arrowsLeftRight_duotone from '@phosphor-icons/core/duotone/arrows-left-right-duotone.svg?raw';
 import scan_duotone from '@phosphor-icons/core/duotone/scan-duotone.svg?raw';
+import stamp_duotone from '@phosphor-icons/core/duotone/stamp-duotone.svg?raw';
 import arrowLeft_bold from '@phosphor-icons/core/bold/arrow-left-bold.svg?raw';
 import arrowRight_bold from '@phosphor-icons/core/bold/arrow-right-bold.svg?raw';
 import arrowUpRight_bold from '@phosphor-icons/core/bold/arrow-up-right-bold.svg?raw';
@@ -275,6 +277,7 @@ export const icons = {
     'signature': signature_regular,
     'arrows-left-right': arrowsLeftRight_regular,
     'scan': scan_regular,
+    'stamp': stamp_regular,
   },
   duotone: {
     'arrow-right': arrowRight_duotone,
@@ -360,6 +363,7 @@ export const icons = {
     'signature': signature_duotone,
     'arrows-left-right': arrowsLeftRight_duotone,
     'scan': scan_duotone,
+    'stamp': stamp_duotone,
   },
   bold: {
     'arrow-left': arrowLeft_bold,

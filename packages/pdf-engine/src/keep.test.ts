@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { inflateSync } from 'node:zlib';
-import { assemble, closeAll, loadEngine, openPdf, pageText, protect, unprotect } from './index.ts';
+import { assemble, closeAll, loadEngine, openPdf, pageText, protect, unprotect, watermark } from './index.ts';
 import { rawPdf, richPdf, textPdf } from './fixtures.ts';
 
 const m = await loadEngine();
@@ -237,4 +237,31 @@ test('removing a password keeps notes, links, form contents and bookmarks, and l
   assert.equal(after.encrypted, false, 'the copy carries no lock at all');
   assert.ok(before.pages.some((p) => p.notes.length) && before.pages.some((p) => p.links.length) && before.pages.some((p) => p.fields.length) && before.bookmarks.length, 'the test file has all four');
   assert.deepEqual(after, before);
+});
+
+test('a watermark keeps notes, links, form contents and bookmarks, and adds its words to every page as text', () => {
+  const original = richPdf('RICH');
+  const before = inspect(original);
+  assert.ok(before.pages.some((p) => p.notes.length) && before.pages.some((p) => p.links.length) && before.pages.some((p) => p.fields.length) && before.bookmarks.length, 'the test file has all four');
+  for (const position of ['middle', 'all'] as const) {
+    closeAll();
+    openPdf('a', original);
+    const out = watermark('a', { text: 'Copy for Alex', size: 'medium', angle: 'up', position, strength: 'medium', colour: 'grey' });
+    const after = inspect(out.bytes);
+    assert.equal(after.pages.length, before.pages.length);
+    after.pages.forEach((page, i) => {
+      // Notes are still notes, links still links, the form box still holds what was typed into it.
+      assert.deepEqual(page.notes, before.pages[i].notes, `${position}: notes of page ${i + 1}`);
+      assert.deepEqual(page.links, before.pages[i].links, `${position}: links of page ${i + 1}`);
+      assert.deepEqual(page.fields, before.pages[i].fields, `${position}: form boxes of page ${i + 1}`);
+      // What the page said is all still there, and the watermark's words are on it as text.
+      const squeezed = page.text.replace(/\s+/g, '');
+      for (const word of before.pages[i].text.split(' ')) assert.ok(squeezed.includes(word), `${position}: page ${i + 1} still says "${word}"`);
+      assert.ok(squeezed.includes('CopyforAlex'), `${position}: page ${i + 1} carries the words: ${page.text}`);
+    });
+    assert.equal(after.formFields, before.formFields);
+    assert.deepEqual(after.bookmarks, before.bookmarks);
+    // No note was left behind by the watermark itself.
+    assert.equal(after.pages.reduce((sum, p) => sum + p.notes.length, 0), before.pages.reduce((sum, p) => sum + p.notes.length, 0));
+  }
 });

@@ -58,6 +58,7 @@ How each promise is built and tested: the [security model](docs/SECURITY-MODEL.m
 | Remove PDF Metadata | Shows who wrote a PDF and with what, and saves a copy without that |
 | Protect PDF | Adds a password to a PDF, or removes one you know |
 | Unlock PDF | Removes the password from a PDF you know the password for |
+| Watermark PDF | Puts words such as "Copy" or a name and date across every page of a PDF |
 
 ### Images
 

@@ -1,0 +1,35 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Watermark PDF's screen. The page, its pager and the result look as they do in Edit PDF, whose styles are used as they are. */
+@import '../edit-pdf/ui.css';
+
+.markwork [hidden] { display: none; }
+.markfield { display: grid; gap: var(--s-1); max-width: 32rem; }
+.markfield label { color: var(--ink); font-size: var(--fs-14); font-weight: 600; }
+.markwords { min-height: var(--tap); padding: 0 var(--s-3); border: 1px solid var(--line-strong); border-radius: 0.75rem; background: var(--surface); color: var(--ink); font: inherit; }
+.markwords:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.markideas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); color: var(--ink-2); font-size: var(--fs-14); }
+
+/* The choices on the left and the page on the right, so the page is in view while a choice is made. */
+.marklayout { display: grid; grid-template-columns: minmax(19rem, 25rem) minmax(0, 1fr); align-items: start; gap: var(--s-4); }
+.markpage { display: grid; gap: var(--s-2); justify-items: center; }
+.markpage .editstatus { justify-self: stretch; text-align: center; }
+/* The choices: a name, and its buttons under it. */
+.markchoices { display: grid; gap: var(--s-3); padding: var(--s-3); border-radius: 0.875rem; background: var(--bg-soft); }
+.markchoice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); }
+.markchoice__name { min-width: 100%; color: var(--ink); font-size: var(--fs-14); font-weight: 600; }
+
+/* The page being shown with the watermark on it. A soft veil while the next picture of it is made. */
+.markstage { transition: opacity 0.15s; }
+.markstage.is-waiting { opacity: 0.6; }
+
+/* Narrower than two columns need: the page first, kept small so the words and the first choices share the screen with it. */
+@media (max-width: 52rem) {
+  .marklayout { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+  .markpage { order: -1; }
+  .markpage .markstage { max-width: min(100%, 17rem) !important; }
+}
+@media (max-width: 40rem) {
+  .markchoices { padding: var(--s-2); gap: var(--s-2); }
+  .markchoice .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+  .markchoice .segmented__item { min-width: 0; padding-inline: var(--s-1); }
+}
