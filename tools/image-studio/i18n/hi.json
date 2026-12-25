@@ -78,7 +78,16 @@
     "Crop, rotate, straighten, brighten, blur a part and resize one photo or several in one place, then save as JPG, PNG or WebP. Nothing is uploaded.": "एक या कई फ़ोटो को एक ही जगह काटें, घुमाएँ, सीधा करें, रोशन करें, कोई हिस्सा धुँधला करें और साइज़ बदलें, फिर JPG, PNG या WebP में सहेजें। कुछ भी अपलोड नहीं होता।",
     "Open one picture or several, crop, turn, brighten, hide a part and resize, then save. Your pictures never leave this device.": "एक या कई तस्वीरें खोलें, काटें, घुमाएँ, रोशनी बढ़ाएँ, कोई हिस्सा छिपाएँ और साइज़ बदलें, फिर सहेजें। आपकी तस्वीरें इस डिवाइस से बाहर नहीं जातीं।",
     "Crop": "काटें",
-    "Hide": "छिपाएँ"
+    "Hide": "छिपाएँ",
+    "The picture before": "पिछली तस्वीर",
+    "The picture after": "अगली तस्वीर",
+    "Close the editor": "एडिटर बंद करें",
+    "Close the panel": "पैनल बंद करें",
+    "{n} of {count}": "{count} में से {n}",
+    "Picture {n} of {count}. Show all pictures": "{count} में से तस्वीर {n}। सारी तस्वीरें देखें",
+    "Close the editor?": "एडिटर बंद करें?",
+    "Changes you have not saved are lost. Your original pictures are not changed.": "जो बदलाव सेव नहीं किए, वे खो जाएँगे। आपकी असली तस्वीरें नहीं बदलतीं।",
+    "Keep editing": "एडिट करते रहें"
   },
   "plurals": {}
 }

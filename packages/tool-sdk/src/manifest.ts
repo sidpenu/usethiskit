@@ -88,6 +88,12 @@ export interface ToolManifest {
    */
   layout?: 'workspace';
   /**
+   * True for an editor that should fill a phone's screen while it holds the visitor's work (Image Studio). On a
+   * window under 64rem wide, while the tool says it is busy, the page shows only the tool, edge to edge, and the
+   * browser's Back returns to the normal page (packages/tool-sdk/src/shell.ts). Other tools leave it out.
+   */
+  phoneEditor?: true;
+  /**
    * True for the main tool of its kind of file (PDF Studio). Wherever tools are listed, its icon is drawn filled in
    * the family's colour, so that it stands out from the single-purpose tools. Other tools leave it out.
    */

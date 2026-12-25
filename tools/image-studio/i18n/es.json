@@ -78,7 +78,16 @@
     "Crop, rotate, straighten, brighten, blur a part and resize one photo or several in one place, then save as JPG, PNG or WebP. Nothing is uploaded.": "Recorta, gira, endereza, da luz, difumina una parte y cambia el tamaño de una foto o varias en un solo sitio, y guarda como JPG, PNG o WebP. No se sube nada.",
     "Open one picture or several, crop, turn, brighten, hide a part and resize, then save. Your pictures never leave this device.": "Abre una imagen o varias, recorta, gira, da luz, tapa una parte y cambia el tamaño, y guarda. Tus imágenes nunca salen de este dispositivo.",
     "Crop": "Recortar",
-    "Hide": "Tapar"
+    "Hide": "Tapar",
+    "The picture before": "La imagen anterior",
+    "The picture after": "La imagen siguiente",
+    "Close the editor": "Cerrar el editor",
+    "Close the panel": "Cerrar el panel",
+    "{n} of {count}": "{n} de {count}",
+    "Picture {n} of {count}. Show all pictures": "Imagen {n} de {count}. Ver todas las imágenes",
+    "Close the editor?": "¿Cerrar el editor?",
+    "Changes you have not saved are lost. Your original pictures are not changed.": "Los cambios que no has guardado se pierden. Tus imágenes originales no cambian.",
+    "Keep editing": "Seguir editando"
   },
   "plurals": {}
 }

@@ -78,7 +78,16 @@
     "Crop, rotate, straighten, brighten, blur a part and resize one photo or several in one place, then save as JPG, PNG or WebP. Nothing is uploaded.": "Обрежьте, поверните, выровняйте, осветлите, размойте часть и измените размер фото, затем сохраните в JPG, PNG или WebP. Ничего не загружается.",
     "Open one picture or several, crop, turn, brighten, hide a part and resize, then save. Your pictures never leave this device.": "Откройте одну или несколько картинок, обрежьте, поверните, осветлите, скройте часть и измените размер, затем сохраните. Ваши картинки не покидают это устройство.",
     "Crop": "Обрезка",
-    "Hide": "Скрыть"
+    "Hide": "Скрыть",
+    "The picture before": "Предыдущая картинка",
+    "The picture after": "Следующая картинка",
+    "Close the editor": "Закрыть редактор",
+    "Close the panel": "Закрыть панель",
+    "{n} of {count}": "{n} из {count}",
+    "Picture {n} of {count}. Show all pictures": "Картинка {n} из {count}. Показать все картинки",
+    "Close the editor?": "Закрыть редактор?",
+    "Changes you have not saved are lost. Your original pictures are not changed.": "Несохранённые изменения пропадут. Ваши исходные картинки не меняются.",
+    "Keep editing": "Продолжить"
   },
   "plurals": {}
 }

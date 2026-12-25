@@ -60,6 +60,18 @@ The audience is not technical.
 - Nothing depends on hover or on dragging: every drag has a tap or keyboard alternative (Arrange on the shelf, Move in the PDF tools).
 - With reduced motion, rings and ticks simply appear.
 
+## Image Studio on a phone
+
+Under 64rem wide, Image Studio is a dark editor that fills the screen once a picture is open (manifest `phoneEditor`). It follows the common pattern of phone photo editors, in UseThisKit's own look:
+
+- **A slim bar on top:** Back (closes the editor; it asks first when something was changed), Undo, Redo, Start over, and a bright Save.
+- **The picture as large as it can be**, on the dark ground. Its size is in a band above it and never over it. Over its bottom corners: Original (hold to compare) on the left; on the right, with several pictures, "2 of 3" with the one before and after (the counter opens all of them, to add or take away), and Add.
+- **One row of tools at the very bottom** (Crop, Adjust, Hide, Resize, Compress, Convert): icon over name, scrolling sideways with a fade so the next one shows. The open tool is lit; a tool with a change in the picture has a dot. It is a real toolbar, each tool says whether its panel is open.
+- **A tap on a tool opens its panel just above the row**, never over the picture's middle; a second tap or the grabber closes it, and the picture is full size again. Hide's panel is shorter, so the picture stays free to draw on. Sliders are one line each: name, slider, value.
+- Everything but Back and Save is in the bottom third, for one hand. Every control takes taps of 44 px. Words keep at least 4.5 : 1 against the dark ground. The panel slides up only when motion is welcome.
+
+A computer keeps the layout it had: the rail of tools on the left, the picture in the middle, the panel on the right. [image-studio-phone.spec.ts](../tests/e2e/image-studio-phone.spec.ts) checks the phone layout.
+
 ## The tool shelf
 
 One shelf of tools everywhere (`/apps/`, `/tools/`, the homepage, the family pages; [ToolShelf.astro](../apps/web/src/components/ToolShelf.astro)):

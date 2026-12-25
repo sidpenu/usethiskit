@@ -78,7 +78,16 @@
     "Crop, rotate, straighten, brighten, blur a part and resize one photo or several in one place, then save as JPG, PNG or WebP. Nothing is uploaded.": "写真の切り抜き、回転、傾き補正、明るさ調整、一部のぼかし、サイズ変更を1か所で。JPG・PNG・WebP で保存。アップロードなし。",
     "Open one picture or several, crop, turn, brighten, hide a part and resize, then save. Your pictures never leave this device.": "画像を1枚か何枚か開いて、切り抜き、回転、明るさの調整、一部を隠す、サイズ変更をして保存します。画像がこの端末から出ることはありません。",
     "Crop": "切り抜き",
-    "Hide": "隠す"
+    "Hide": "隠す",
+    "The picture before": "前の画像",
+    "The picture after": "次の画像",
+    "Close the editor": "エディターを閉じる",
+    "Close the panel": "パネルを閉じる",
+    "{n} of {count}": "{n} / {count}",
+    "Picture {n} of {count}. Show all pictures": "{count} 枚中 {n} 枚目。すべての画像を表示",
+    "Close the editor?": "エディターを閉じますか？",
+    "Changes you have not saved are lost. Your original pictures are not changed.": "保存していない変更は失われます。元の画像は変わりません。",
+    "Keep editing": "編集を続ける"
   },
   "plurals": {}
 }

@@ -97,6 +97,7 @@ function view(b: BuiltTool, lang: string): Tool {
       frame: frame.frame,
       assets: b.assets.map((a) => (a.onDemand ? { name: a.name, url: a.url, onDemand: true, sha256: a.sha256, bytes: a.bytes } : { name: a.name, url: a.url, bytes: a.bytes })),
       saves: b.manifest.produces.flatMap((k) => k.ext),
+      ...(b.manifest.phoneEditor ? { phoneEditor: true } : {}),
     },
     lang,
     hasPage,

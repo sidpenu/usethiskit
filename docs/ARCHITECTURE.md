@@ -148,6 +148,8 @@ Both show only what they really do: no greyed-out buttons, no "coming soon". The
 
 Every tool page has a Full screen button. It is a layout of the page (`html.is-full`), not the browser's Fullscreen API, which iPhones lack and which ends when a page is left. It hides the site's header, the page text and the footer, and leaves one slim bar with Back, the tool's name and Exit. The choice is kept in this browser's storage on the device and applied before the first paint by one small inline script allowed by its hash ([fullscreen.ts](../apps/web/src/lib/fullscreen.ts)). Search engines and first-time visitors always get the normal page.
 
+An editor can also fill a phone's screen by itself. A tool marked `phoneEditor: true` in its manifest (Image Studio) does that on a window under 64rem wide while it holds pictures: the page follows the tool's existing `busy` message, adds `html.is-editing` (the site's bars and text hidden, the tool pinned to the window, clear of the notch and the home bar) and pushes one history entry, so the phone's own Back returns to the normal page with the work still open ([shell.ts](../packages/tool-sdk/src/shell.ts)). No new message passes between the frame and the page, and nothing is stored.
+
 ## Languages
 
 The site is in English, Spanish, French, Hindi, Russian and Japanese ([languages.ts](../apps/web/src/languages.ts)).

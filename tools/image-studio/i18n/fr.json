@@ -78,7 +78,16 @@
     "Crop, rotate, straighten, brighten, blur a part and resize one photo or several in one place, then save as JPG, PNG or WebP. Nothing is uploaded.": "Recadrez, pivotez, redressez, éclaircissez, floutez une partie et redimensionnez vos photos, puis enregistrez en JPG, PNG ou WebP. Rien n’est envoyé.",
     "Open one picture or several, crop, turn, brighten, hide a part and resize, then save. Your pictures never leave this device.": "Ouvrez une ou plusieurs images, recadrez, tournez, éclaircissez, masquez une partie et redimensionnez, puis enregistrez. Vos images ne quittent jamais cet appareil.",
     "Crop": "Recadrer",
-    "Hide": "Masquer"
+    "Hide": "Masquer",
+    "The picture before": "L’image précédente",
+    "The picture after": "L’image suivante",
+    "Close the editor": "Fermer l’éditeur",
+    "Close the panel": "Fermer le panneau",
+    "{n} of {count}": "{n} sur {count}",
+    "Picture {n} of {count}. Show all pictures": "Image {n} sur {count}. Voir toutes les images",
+    "Close the editor?": "Fermer l’éditeur ?",
+    "Changes you have not saved are lost. Your original pictures are not changed.": "Les modifications non enregistrées sont perdues. Vos images d’origine ne changent pas.",
+    "Keep editing": "Continuer"
   },
   "plurals": {}
 }

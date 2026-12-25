@@ -21,6 +21,8 @@ export interface ToolSpec {
   assets: { name: string; url: string; onDemand?: boolean; sha256?: string; bytes?: number }[];
   /** Extensions the tool is allowed to save, lower case, without the dot. */
   saves: string[];
+  /** An editor that fills a phone's screen while it holds the visitor's work (manifest.ts, phoneEditor). */
+  phoneEditor?: boolean;
 }
 
 const HANDOFF_DB = 'usethiskit-handoff';
@@ -368,6 +370,38 @@ export async function mountTool(container: HTMLElement, spec: ToolSpec, options:
     if (busy) event.preventDefault();
   });
 
+  // An editor on a phone (Image Studio): while it holds the visitor's work, the page shows only the tool, edge to
+  // edge (html.is-editing, site.css). The browser's Back returns to the normal page, with the work still open, and
+  // the tool stays there until it is done with. No new message: it follows "busy", which the tool already sends.
+  const root = document.documentElement;
+  const narrow = matchMedia('(max-width: 63.99rem)');
+  /** True while the page has a history entry of its own for the editor. */
+  let editingEntry = false;
+  /** Back was pressed in this sitting: the page stays normal until the tool is done. */
+  let editingDismissed = false;
+  const editing = (on: boolean) => {
+    if (!spec.phoneEditor) return;
+    if (!on) {
+      editingDismissed = false;
+      root.classList.remove('is-editing');
+      if (editingEntry) {
+        editingEntry = false;
+        if ((history.state as { usethiskitEditing?: number } | null)?.usethiskitEditing) history.back();
+      }
+      return;
+    }
+    if (editingDismissed || !narrow.matches || root.classList.contains('is-editing')) return;
+    root.classList.add('is-editing');
+    history.pushState({ usethiskitEditing: 1 }, '');
+    editingEntry = true;
+  };
+  addEventListener('popstate', () => {
+    if (!editingEntry) return;
+    editingEntry = false;
+    editingDismissed = true;
+    root.classList.remove('is-editing');
+  });
+
   addEventListener('message', async (event) => {
     if (event.source !== frame.contentWindow || !isFrameMessage(event.data)) return;
     const m = event.data;
@@ -422,6 +456,7 @@ export async function mountTool(container: HTMLElement, spec: ToolSpec, options:
       }
       case 'busy':
         busy = m.value === true;
+        editing(busy);
         break;
       case 'asset-request': {
         const asset = spec.assets.find((a) => a.onDemand && a.name === m.name);

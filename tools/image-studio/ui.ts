@@ -4,6 +4,11 @@
 // steps.ts; undo and redo walk the history of steps. The preview and the saved picture are made from the
 // steps in the worker (core.ts). The browser opens and writes the picture files, so a saved file carries no
 // hidden details. Plain DOM, no framework (docs/ARCHITECTURE.md#no-framework).
+//
+// On a phone (under 64rem) it is a dark editor that fills the screen while pictures are open (the page does that;
+// manifest.ts, phoneEditor): a slim bar on top with Back, Undo, Redo, Start over and Save, the picture as large as it
+// can be, and one row of tools at the bottom. A tap on a tool opens its panel just above the row; a tap on the same
+// tool, or on the grabber, closes it. Original and the pictures' counter sit over the picture's bottom corners.
 
 import type { FrameContext } from '@usethiskit/tool-sdk/frame';
 import { acceptDrops, button, cleanFileName, dropZone, fileInput, formatBytes, h, icon, iconButton, messageOf, notice, plural } from '@usethiskit/tool-sdk/ui';
@@ -143,7 +148,16 @@ export function mount({ root, host, engine }: FrameContext): void {
   const stage = h('div', { class: 'studio__stage', dataset: { original: t('Original') } }, canvas, cropbox.element, layer.element);
   const sizeLine = h('p', { class: 'studio__size', role: 'status', 'aria-live': 'polite' });
   const pictureRing = h('span', { class: 'studio__ring studio__ring--picture', hidden: true, 'aria-hidden': 'true' });
-  const view = h('div', { class: 'studio__view' }, stage, pictureRing, sizeLine);
+  // Over the picture's bottom corners, on a phone: Original on the left; on the right the pictures' counter, with the
+  // one before and the one after, and Add.
+  const compareOver = h('button', { class: 'studio__over studio__compare', type: 'button', 'aria-label': t('See the original. Hold to compare.') }, icon('eye', 20));
+  const prevButton = iconButton('back', t('The picture before'), () => pickBy(-1), 20);
+  const nextButton = iconButton('forward', t('The picture after'), () => pickBy(1), 20);
+  const countButton = h('button', { class: 'studio__count', type: 'button', onclick: () => openPictures() });
+  const addOver = iconButton('plus', t('Add pictures'), () => addInput.click(), 20);
+  const pager = h('div', { class: 'studio__pager' }, prevButton, countButton, nextButton);
+  const overlay = h('div', { class: 'studio__overlay studio__phone' }, compareOver, h('span', { class: 'studio__gap' }), pager, addOver);
+  const view = h('div', { class: 'studio__view' }, stage, pictureRing, sizeLine, overlay);
 
   // ---------- the bar above the picture ----------
 
@@ -154,7 +168,13 @@ export function mount({ root, host, engine }: FrameContext): void {
   const addInput = fileInput(manifest.accepts, true, (files, rejected) => addFiles(files, rejected));
   const addButton = iconButton('plus', t('Add pictures'), () => addInput.click());
   addButton.classList.add('studio__addbtn');
-  const bar = h('div', { class: 'studio__bar' }, undoButton, redoButton, compareButton, h('span', { class: 'studio__gap' }), addButton, startOverButton, addInput);
+  // On a phone: Back on the left, Save on the right (the row of tools then has no Save).
+  const backButton = iconButton('back', t('Close the editor'), () => leave());
+  backButton.classList.add('studio__phone', 'studio__back');
+  // Save opens the Save panel; pressed again while it is open, it leaves it open.
+  const saveTop = button(t('Save'), { kind: 'primary', size: 'sm', icon: 'download', onClick: () => (tool === 'save' && panelOpen && !editor.dataset.sheet ? undefined : choose('save')) });
+  saveTop.classList.add('studio__phone', 'studio__savetop');
+  const bar = h('div', { class: 'studio__bar' }, backButton, undoButton, redoButton, compareButton, h('span', { class: 'studio__gap' }), addButton, startOverButton, saveTop, addInput);
 
   // The strip of open pictures starts with a tile to add more, as in the owner's mock-up.
   const addTile = h('li', { class: 'studio__chip studio__chip--add' }, h('button', { class: 'studio__pick studio__add', type: 'button', onclick: () => addInput.click() }, icon('plus', 20), h('span', { text: t('Add') })));
@@ -163,15 +183,16 @@ export function mount({ root, host, engine }: FrameContext): void {
   // ---------- the tools ----------
 
   const toolButtons = TOOLS.map(([id, label, glyph]) =>
-    h('button', { class: 'studio__tool', type: 'button', 'aria-pressed': 'false', dataset: { tool: id }, onclick: () => choose(id) }, icon(glyph, 22), h('span', { class: 'studio__long', text: t(label) }), h('span', { class: 'studio__short', text: t(SHORT[id]) })),
+    h('button', { class: 'studio__tool', type: 'button', 'aria-pressed': 'false', dataset: { tool: id }, onclick: () => choose(id) }, icon(glyph, 22), h('span', { class: 'studio__long', text: t(label) }), h('span', { class: 'studio__short', text: t(SHORT[id]) }), h('span', { class: 'studio__dot', 'aria-hidden': 'true' })),
   );
   const toolList = h('div', { class: 'studio__toollist' }, ...toolButtons.slice(0, -1));
-  const toolRow = h('nav', { class: 'studio__tools', 'aria-label': t('Tools') }, toolList, toolButtons[toolButtons.length - 1]);
+  const toolRow = h('div', { class: 'studio__tools', role: 'toolbar', 'aria-label': t('Tools') }, toolList, toolButtons[toolButtons.length - 1]);
   const panelTitle = h('h2', { class: 'studio__title' });
   /** A button that belongs to the open tool as a whole, beside its name (Reset, in Adjust). */
   const panelAction = h('div', { class: 'studio__action' });
   const panelBody = h('div', { class: 'studio__body' });
-  const panel = h('section', { class: 'studio__panel', 'aria-labelledby': 'studio-title' }, h('div', { class: 'studio__head' }, panelTitle, panelAction), panelBody);
+  const grabber = h('button', { class: 'studio__grabber studio__phone', type: 'button', 'aria-label': t('Close the panel'), onclick: () => closePanel() }, h('span', { 'aria-hidden': 'true' }));
+  const panel = h('section', { class: 'studio__panel', id: 'studio-panel', 'aria-labelledby': 'studio-title' }, grabber, h('div', { class: 'studio__head' }, panelTitle, panelAction), panelBody);
   panelTitle.id = 'studio-title';
 
   const problems = h('div', { class: 'studio__notes' });
@@ -198,6 +219,9 @@ export function mount({ root, host, engine }: FrameContext): void {
     h('p', { class: 'lockline' }, icon('lock', 14), t('Stays on this device. Never uploaded.')),
   );
   const work = h('section', { class: 'work studio', 'aria-label': t('Image Studio') }, problems, zone, editor);
+  /** On a phone: whether the open tool's panel shows. Closed, the picture has all the room. */
+  let panelOpen = false;
+  const phone = () => !isWide();
   root.append(work);
   acceptDrops(editor, manifest.accepts, (files, rejected) => addFiles(files, rejected));
   host.onFiles((files) => addFiles(files, []));
@@ -226,6 +250,7 @@ export function mount({ root, host, engine }: FrameContext): void {
     if (comparing === on || !original) return;
     comparing = on;
     compareButton.setAttribute('aria-pressed', String(on));
+    compareOver.setAttribute('aria-pressed', String(on));
     stage.classList.toggle('is-comparing', on);
     if (on) {
       canvas.width = original.width;
@@ -234,19 +259,21 @@ export function mount({ root, host, engine }: FrameContext): void {
       fitStage();
     } else void draw();
   };
-  compareButton.setAttribute('aria-pressed', 'false');
-  compareButton.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    showOriginal(true);
-  });
-  for (const type of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) compareButton.addEventListener(type, () => showOriginal(false));
-  compareButton.addEventListener('keydown', (e) => {
-    if (e.key === ' ' || e.key === 'Enter') {
+  for (const b of [compareButton, compareOver]) {
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       showOriginal(true);
-    }
-  });
-  compareButton.addEventListener('keyup', () => showOriginal(false));
+    });
+    for (const type of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) b.addEventListener(type, () => showOriginal(false));
+    b.addEventListener('keydown', (e) => {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        showOriginal(true);
+      }
+    });
+    b.addEventListener('keyup', () => showOriginal(false));
+  }
 
   // The picture follows the width of the space it has. Only a new width counts, and the change waits for the
   // next frame: sizing the picture changes the height of that space, which must not start the observer again.
@@ -264,6 +291,18 @@ export function mount({ root, host, engine }: FrameContext): void {
       requestAnimationFrame(() => fitStage());
     }
   }).observe(view);
+  // Held at the screen's height, the editor is the whole frame, so the frame never scrolls: focusing a box drawn near
+  // an edge would otherwise move the bar on top out of sight.
+  addEventListener('scroll', () => {
+    if (editor.classList.contains('is-held') && scrollY) scrollTo(0, 0);
+  });
+  // The page may hold the frame at the screen's height (the editor on a phone, full screen): the editor then takes
+  // what it is given. When the frame only follows what it holds, a few dots either way, nothing is measured again.
+  addEventListener('resize', () => {
+    if (editor.hidden || isWide()) return;
+    const held = innerHeight - Math.ceil(document.documentElement.getBoundingClientRect().height);
+    if (Math.abs(held) > 12) requestAnimationFrame(() => measureRoom());
+  });
 
   // ---------- pictures ----------
 
@@ -284,6 +323,7 @@ export function mount({ root, host, engine }: FrameContext): void {
     strip.append(...fresh.map((i) => i.chip));
     zone.hidden = true;
     editor.hidden = false;
+    work.classList.add('is-editing');
     host.busy(true);
     showStrip();
     void select(fresh[0]);
@@ -313,6 +353,85 @@ export function mount({ root, host, engine }: FrameContext): void {
     left.classList.toggle('has-several', items.length > 1);
     for (const item of items) item.chip.classList.toggle('is-current', item === current);
     for (const item of items) item.chip.querySelector('.studio__pick')!.setAttribute('aria-current', String(item === current));
+    // The counter over the picture, on a phone.
+    const at = current ? items.indexOf(current) : -1;
+    pager.hidden = items.length < 2;
+    countButton.textContent = t('{n} of {count}', { n: at + 1, count: items.length });
+    countButton.setAttribute('aria-label', t('Picture {n} of {count}. Show all pictures', { n: at + 1, count: items.length }));
+    prevButton.disabled = at <= 0;
+    nextButton.disabled = at >= items.length - 1;
+  }
+
+  function pickBy(by: number) {
+    const at = current ? items.indexOf(current) : -1;
+    const next = items[at + by];
+    if (next) void select(next);
+  }
+
+  /** On a phone: the pictures, in the panel, to choose one, add more or take one away. */
+  function openPictures() {
+    keepCrop();
+    panelOpen = true;
+    panelTitle.textContent = t('Your pictures');
+    panelAction.replaceChildren();
+    panelBody.replaceChildren(strip);
+    editor.dataset.sheet = 'pictures';
+    showPanel();
+  }
+
+  /** Back, on a phone: closes the pictures. When something was changed, it asks first, in the panel. */
+  function leave() {
+    if (!items.some((i) => i.history.steps.length)) return startAgain();
+    keepCrop();
+    panelOpen = true;
+    panelTitle.textContent = t('Close the editor?');
+    panelAction.replaceChildren();
+    panelBody.replaceChildren(
+      h('p', { class: 'studio__hint', text: t('Changes you have not saved are lost. Your original pictures are not changed.') }),
+      h('div', { class: 'studio__buttons' }, button(t('Close'), { kind: 'primary', onClick: () => startAgain() }), button(t('Keep editing'), { kind: 'secondary', onClick: () => closePanel() })),
+    );
+    editor.dataset.sheet = 'leave';
+    showPanel();
+  }
+
+  /** On a phone: closes the open panel, so the picture has all the room. What the panel did is kept. */
+  function closePanel() {
+    keepCrop();
+    panelOpen = false;
+    if (strip.parentElement !== left) left.append(strip);
+    choose(tool, true);
+  }
+
+  /** Shows or hides the panel on a phone, and says which tool is open. */
+  function showPanel() {
+    const open = !phone() || panelOpen;
+    editor.classList.toggle('is-open', phone() && panelOpen);
+    toolButtons.forEach((b) => {
+      const on = b.dataset.tool === tool && open && !editor.dataset.sheet;
+      b.setAttribute('aria-pressed', String(on));
+      // On a phone each tool opens and closes the panel above the row.
+      if (phone()) {
+        b.setAttribute('aria-expanded', String(on));
+        b.setAttribute('aria-controls', 'studio-panel');
+      } else {
+        b.removeAttribute('aria-expanded');
+        b.removeAttribute('aria-controls');
+      }
+    });
+    cropbox.element.hidden = tool !== 'crop' || !open || !!editor.dataset.sheet;
+    layer.element.hidden = tool !== 'hide' || !open || !!editor.dataset.sheet;
+  }
+
+  /** A dot on each tool that has a change in the picture. */
+  function showDots() {
+    const kinds = new Set(steps().map((x) => x.kind));
+    const has: Partial<Record<Tool, boolean>> = {
+      crop: ['crop', 'turn', 'flip', 'straighten'].some((k) => kinds.has(k as Step['kind'])),
+      adjust: kinds.has('adjust') && JSON.stringify(currentAdjust(steps())) !== JSON.stringify(NO_ADJUST),
+      hide: kinds.has('hide'),
+      resize: kinds.has('resize'),
+    };
+    toolButtons.forEach((b) => b.classList.toggle('has-change', !!has[b.dataset.tool as Tool]));
   }
 
   function removeItem(item: Item) {
@@ -337,6 +456,9 @@ export function mount({ root, host, engine }: FrameContext): void {
     items.length = 0;
     strip.replaceChildren(addTile);
     editor.hidden = true;
+    work.classList.remove('is-editing');
+    panelOpen = false;
+    editor.classList.remove('is-open');
     zone.hidden = false;
     notes.replaceChildren();
     host.busy(false);
@@ -345,7 +467,12 @@ export function mount({ root, host, engine }: FrameContext): void {
   }
 
   async function select(item: Item) {
-    if (item === current) return;
+    // Chosen from "Your pictures" on a phone: the panel closes, so the picture shows whole.
+    if (editor.dataset.sheet === 'pictures') {
+      panelOpen = false;
+      delete editor.dataset.sheet;
+    }
+    if (item === current) return showPanel();
     keepCrop();
     let opened: ImageBitmap;
     try {
@@ -426,6 +553,7 @@ export function mount({ root, host, engine }: FrameContext): void {
     startOverButton.disabled = steps().length === 0;
     rendered = null;
     encoded = null;
+    showDots();
     syncPanel();
     void draw();
   }
@@ -493,6 +621,11 @@ export function mount({ root, host, engine }: FrameContext): void {
   /** On a phone: the whole editor on the screen, so the picture and the controls are seen together. */
   function showEditor() {
     if (isWide() || editor.hidden) return;
+    // Held at the screen's height (the editor on a phone), the editor is the whole frame: nothing to bring into view.
+    if (editor.classList.contains('is-held')) {
+      document.scrollingElement?.scrollTo(0, 0);
+      return;
+    }
     editor.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   function setRoom(px: number) {
@@ -550,11 +683,21 @@ export function mount({ root, host, engine }: FrameContext): void {
 
   /** Gives the picture the largest size that fits the space, keeping its shape. Overlays follow it. */
   function fitStage() {
-    const across = view.clientWidth || 320;
     if (!tallest) tallest = usualTallest();
-    // On a phone the picture fills the part of the screen the controls leave it.
-    const high = isWide() ? tallest : Math.max(120, view.clientHeight - sizeLine.offsetHeight - 12);
-    const k = Math.min((across - (isWide() ? 0 : 12)) / canvas.width, high / canvas.height, 1.5);
+    if (!isWide()) {
+      // On a phone the picture fills the room inside the view's padding, which keeps the size line above it and the
+      // buttons over its corners below it, so neither covers the picture.
+      const pad = getComputedStyle(view);
+      const across = view.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
+      const high = Math.max(80, view.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom));
+      const k = Math.min(Math.max(1, across) / canvas.width, high / canvas.height, 3);
+      stage.style.width = `${Math.max(1, Math.round(canvas.width * k))}px`;
+      stage.style.height = `${Math.max(1, Math.round(canvas.height * k))}px`;
+      return;
+    }
+    const across = view.clientWidth || 320;
+    const high = tallest;
+    const k = Math.min(across / canvas.width, high / canvas.height, 1.5);
     stage.style.width = `${Math.max(1, Math.round(canvas.width * k))}px`;
     stage.style.height = `${Math.max(1, Math.round(canvas.height * k))}px`;
   }
@@ -562,14 +705,19 @@ export function mount({ root, host, engine }: FrameContext): void {
   // ---------- the panel of each tool ----------
 
   function choose(next: Tool, quiet = false) {
+    if (phone() && !quiet && next === tool && panelOpen && !editor.dataset.sheet) return closePanel();
     if (next !== tool) keepCrop();
     tool = next;
-    toolButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
+    delete editor.dataset.sheet;
+    if (strip.parentElement !== left) left.append(strip);
+    if (!quiet) panelOpen = true;
     panelTitle.textContent = t(TOOLS.find((x) => x[0] === tool)![1]);
     panelAction.replaceChildren();
     if (tool !== 'crop') template = null;
     panelBody.replaceChildren(...(tool === 'crop' ? cropPanel() : tool === 'adjust' ? adjustPanel() : tool === 'hide' ? hidePanel() : tool === 'resize' ? resizePanel() : savePanel(tool)));
     stage.dataset.tool = tool;
+    editor.dataset.tool = tool;
+    showPanel();
     syncPanel();
     if (SAVING.includes(tool)) void encode();
     else host.primary({ label: t('Save'), enabled: true, run: () => choose('save'), element: toolButtons[TOOLS.length - 1] });
@@ -583,8 +731,7 @@ export function mount({ root, host, engine }: FrameContext): void {
   /** Brings the open panel's controls and the overlays in line with the steps. */
   let sync: () => void = () => {};
   function syncPanel() {
-    cropbox.element.hidden = tool !== 'crop';
-    layer.element.hidden = tool !== 'hide';
+    showPanel();
     sync();
   }
 
@@ -647,7 +794,7 @@ export function mount({ root, host, engine }: FrameContext): void {
 
   /** Crops to the frame when it is not the whole picture. On leaving Crop too, so what is seen is what is saved. */
   function keepCrop(always = false) {
-    if (!current?.full || tool !== 'crop' || (cropbox.whole() && !template)) {
+    if (!current?.full || tool !== 'crop' || cropbox.element.hidden || (cropbox.whole() && !template)) {
       if (always) resetCrop();
       return;
     }
@@ -752,6 +899,7 @@ export function mount({ root, host, engine }: FrameContext): void {
       startOverButton.disabled = steps().length === 0;
       rendered = null;
       encoded = null;
+      showDots();
       // The layer already shows the boxes. Only the buttons and the picture need to follow.
       const panelButtons = panelBody.querySelectorAll<HTMLButtonElement>('.studio__buttons .btn');
       if (panelButtons[1]) panelButtons[1].disabled = layer.selected < 0;

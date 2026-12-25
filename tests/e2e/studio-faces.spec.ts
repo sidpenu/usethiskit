@@ -10,7 +10,19 @@ import { chooseFiles, fixture, offlineCopy, offlineReady, openTool, readPixels, 
 const isOnDemand = (path: string) => path.startsWith('/_ondemand/');
 /** Finding takes a moment, longer the first time: the finder is downloaded and started. */
 const FINDING = { timeout: 90_000 };
-const tool = (frame: FrameLocator, id: string) => frame.locator(`.studio__tool[data-tool="${id}"]`).click();
+/**
+ * Opens a tool's panel. On a phone the panel starts closed and a second tap on a tool closes it, so a tool that is
+ * already open is left as it is; Save is the button at the top right there (docs/DESIGN.md).
+ */
+async function tool(frame: FrameLocator, id: string) {
+  const button = frame.locator(`.studio__tool[data-tool="${id}"]`);
+  if (id === 'save' && !(await button.isVisible())) {
+    if ((await frame.locator('.studio__panel #studio-title').textContent()) !== 'Save' || !(await frame.locator('.studio__panel').isVisible())) await frame.locator('.studio__savetop').click();
+    return;
+  }
+  if ((await button.getAttribute('aria-pressed')) === 'true') return;
+  await button.click();
+}
 
 /** Where each oval is, in dots of the picture, read from the box layer. */
 async function ovals(frame: FrameLocator, width: number, height: number) {
@@ -108,6 +120,7 @@ test.describe('Image Studio: Find faces', () => {
     // A mirror keeps the faces upright. (A face lying on its side is not looked for: the finder looks for upright faces.)
     const frame = await openTool(page, 'image-studio');
     await chooseFiles(frame, ['faces.png']);
+    await tool(frame, 'crop');
     await frame.getByRole('button', { name: 'Mirror' }).click();
     await tool(frame, 'hide');
     expect(await findFaces(frame)).toContain('Found 4 faces.');
@@ -146,8 +159,9 @@ test.describe('Image Studio: Find faces and the offline copy', () => {
     const site = await startSite();
     try {
       const frame = await openTool(page, 'image-studio', site.origin);
-      await chooseFiles(frame, ['faces.png']);
+      // The note is in the page's footer, which the editor covers on a phone once a picture is open.
       await offlineReady(page);
+      await chooseFiles(frame, ['faces.png']);
       expect(site.asked.filter(isOnDemand), 'the offline copy did not fetch the finder in advance').toEqual([]);
       expect((await offlineCopy(page)).filter((line) => line.includes('/_ondemand/')), 'nor keep it').toEqual([]);
 

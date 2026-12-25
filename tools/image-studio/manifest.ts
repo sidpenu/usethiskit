@@ -25,6 +25,8 @@ export default defineTool({
   status: 'ready',
   // The main picture tool: its tile is filled in the picture family's colour wherever tools are listed, as PDF Studio's is.
   standout: true,
+  // On a phone, the editor fills the screen while pictures are open (docs/DESIGN.md).
+  phoneEditor: true,
   related: ['resize-image', 'compress-image', 'blur-image'],
   license: 'AGPL-3.0-or-later',
   credits: [

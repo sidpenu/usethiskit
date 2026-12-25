@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
-/* Image Studio's screen (docs/ARCHITECTURE.md#the-two-studios). Phone first: picture, strip of pictures, the open tool's panel, the row
-   of tools. From 35rem wide, the picture has a column of its own and the controls a narrow one beside it; from 64rem, the tools are a rail on the left. Shared pieces (drop, btn,
-   segmented, notice, box layer) are in components.css. */
+/* Image Studio's screen (docs/ARCHITECTURE.md#the-two-studios). From 64rem wide: the rail of tools on the left, the picture in the
+   middle, the open tool's panel on the right. Narrower: a dark editor that fills the screen (the end of this file,
+   docs/DESIGN.md). Shared pieces (drop, btn, segmented, notice, box layer) are in components.css. */
 @import '@usethiskit/tool-sdk/imagetool.css';
 @import '@usethiskit/face-finder/ui.css';
 
@@ -136,104 +136,131 @@
   .studio__editor.is-short .studio__panel { max-height: var(--panel-max); overflow-y: auto; overscroll-behavior: contain; }
 }
 
-/* ---------- Phone: the picture stays in view while any control is used ---------- */
+/* ---------- Phone: a dark editor that fills the screen (docs/DESIGN.md) ----------
+   The bar on top (Back, Undo, Redo, Start over, Save), the picture as large as it can be, the open tool's panel just
+   above the row of tools, and the row at the very bottom, in reach of a thumb. Everything but Back and Save is in the
+   bottom third. The page shows only this while pictures are open (shell.ts, phoneEditor). */
+.studio__phone, .studio__dot { display: none; }
 @media (max-width: 63.99rem) {
-  /* The editor is as tall as the screen shows: the bar, the picture, the open tool's panel, the row of tools.
-     The picture takes what is left, so no control can push it off the screen. */
-  .studio__editor { display: flex; flex-direction: column; gap: var(--s-2); height: var(--room, 34rem); padding: var(--s-1); }
+  /* Dark, with light words that keep at least 4.5 : 1 against it. The shared parts follow these colours. */
+  .work.studio.is-editing { padding: 0; border: 0; border-radius: 0.75rem; background: #0d0f14; box-shadow: none; }
+  .studio__editor {
+    --surface: #1a1e27;
+    --bg-soft: #232835;
+    --ink: #f4f5f7;
+    --ink-2: #c3c8d2;
+    --ink-3: #9aa1ae;
+    --line: #2e3442;
+    --line-strong: #454d5e;
+    --accent-soft: #1e2b4d;
+    --warn-soft: #3a2f12;
+    --warn: #f5c451;
+    --bad-soft: #3d1a1d;
+    --bad: #ff8a8a;
+    color-scheme: dark;
+    display: flex; flex-direction: column; gap: 0; height: var(--room, 34rem); padding: 0;
+    background: #0d0f14; color: var(--ink);
+  }
   .studio__editor > .lockline { display: none; }
-  .studio__bar { flex: none; flex-wrap: nowrap; gap: 0; }
-  .studio__compare > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .studio__compare { width: var(--tap); justify-content: center; padding: 0; }
-  .studio__addbtn { display: inline-flex; width: var(--tap); height: var(--tap); }
-  .studio__notes { flex: none; }
-  .studio__main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--s-2); }
-  .studio__left { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--s-1); }
-  .studio__view { flex: 1 1 auto; min-height: 7rem; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: var(--s-1); }
-  .studio__size { font-size: 0.75rem; line-height: 1.2; }
-  /* The strip only with two pictures or more; one picture is added with the + in the bar. */
-  .studio__strip { display: none; flex: none; padding: 0.5rem 0.5rem 0.125rem; }
-  .studio__left.has-several .studio__strip { display: flex; }
-  .studio__strip .studio__chip--add { display: none; }
-  /* The open tool's controls: at most a little under half the space, scrolling on their own. */
-  .studio__right { flex: 0 1 auto; max-height: 46%; min-height: 0; display: flex; }
-  .studio__panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-1) var(--s-3) var(--s-2); }
-  .studio__head { flex: none; }
+  .studio__phone { display: inline-flex; }
+
+  /* The bar on top: Back, Undo, Redo, Start over, and a bright Save at the right. */
+  .studio__bar { flex: none; flex-wrap: nowrap; gap: 0; min-height: 3rem; padding: 0.125rem 0.25rem; }
+  .studio__bar .iconbtn { color: var(--ink); }
+  .studio__bar .iconbtn:hover { background: var(--bg-soft); }
+  .studio__bar > .studio__compare, .studio__bar > .studio__addbtn { display: none; }
+  .studio__bar .btn-quiet { color: var(--ink-2); padding-inline: 0.625rem; }
+  .studio__savetop { min-height: var(--tap); padding-inline: 1rem; border-radius: 999px; }
+  /* The main buttons are bright on the dark ground: Save, Apply crop, Download. White on the site's blue is 5.2 : 1. */
+  .studio__editor .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .studio__editor .btn-primary:hover { background: #2552cc; }
+  .studio__notes { flex: none; padding: 0 0.5rem; }
+
+  .studio__main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0; }
+  .studio__left { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0; }
+  /* The picture: as large as the room allows, in the middle of the dark ground. */
+  .studio__view { position: relative; flex: 1 1 auto; min-height: 7rem; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 1.75rem 0.375rem 3.5rem; border-radius: 0; background: #0d0f14; }
+  .studio__stage { box-shadow: none; border-radius: 0.25rem; }
+  /* The size, in its own band above the picture, never over it. */
+  .studio__size { position: absolute; top: 0.25rem; left: 50%; transform: translateX(-50%); color: var(--ink-2); font-size: 0.75rem; line-height: 1.3; white-space: nowrap; }
+  /* Over the picture's bottom corners: Original on the left, the counter and Add on the right. */
+  .studio__overlay { position: absolute; left: 0.375rem; right: 0.375rem; bottom: 0.375rem; align-items: center; gap: 0.25rem; }
+  .studio__overlay .iconbtn, .studio__over { display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 999px; background: rgba(35, 40, 53, 0.92); color: var(--ink); cursor: pointer; }
+  .studio__over[aria-pressed='true'] { background: var(--accent); color: #fff; }
+  .studio__pager { display: flex; align-items: center; gap: 0.125rem; padding: 0; border-radius: 999px; background: rgba(35, 40, 53, 0.92); }
+  .studio__pager .iconbtn { background: transparent; }
+  .studio__pager .iconbtn:disabled { opacity: 0.35; }
+  .studio__count { min-width: var(--tap); min-height: var(--tap); padding: 0 0.25rem; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-14); font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .studio__ring--picture { box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.35); }
+
+  /* The strip of pictures lives in the panel ("Your pictures"), opened from the counter. */
+  .studio__left > .studio__strip { display: none; }
+  .studio__body > .studio__strip { display: flex; flex-wrap: wrap; overflow: visible; padding: 0.5rem 0.25rem 0.25rem; }
+  .studio__pick { border-color: var(--line-strong); background: var(--bg-soft); }
+  .studio__add { color: var(--ink-2); }
+
+  /* The open tool's panel: just above the row of tools, over the bottom of the screen, never over the picture's middle.
+     Closed, it takes no room. It slides up, unless less motion is asked for. */
+  .studio__right { flex: none; display: none; max-height: 44%; min-height: 0; }
+  .studio__editor.is-open .studio__right { display: flex; animation: studio-rise 0.18s ease-out; }
+  @keyframes studio-rise { from { transform: translateY(1.5rem); opacity: 0; } }
+  .studio__panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0.25rem; padding: 0 0.75rem 0.5rem; border: 0; border-top: 1px solid var(--line); border-radius: 1rem 1rem 0 0; background: var(--surface); }
+  .studio__grabber { flex: none; align-self: center; display: grid; place-items: center; width: 4rem; height: 1.75rem; min-height: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+  .studio__grabber > span { width: 2.5rem; height: 0.3125rem; border-radius: 999px; background: var(--line-strong); }
+  /* The grabber is drawn small; a finger can catch more than that. */
+  .studio__grabber { position: relative; }
+  .studio__grabber::after { content: ''; position: absolute; inset: -0.5rem -1rem; }
+  .studio__head { flex: none; min-height: 2rem; }
   .studio__title { font-size: var(--fs-15); }
-  .studio__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; gap: var(--s-2); padding-bottom: var(--s-1); }
+  .studio__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; gap: 0.5rem; padding-bottom: 0.25rem; }
+  /* Hide and Blur: a short panel, so the picture stays free to draw on. */
+  .studio__editor.is-open[data-tool='hide'] .studio__right { max-height: 34%; }
   .studio__group { gap: 0; }
   .studio__label { font-size: var(--fs-14); }
-  .studio__desk { display: none; }
-  /* Looks: one row that scrolls sideways. */
+  .studio__group > p.studio__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .studio__desk, .picslider__ends { display: none; }
+  .studio__body > .btn-lg { justify-self: stretch; }
+  .studio__turns { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.25rem; }
+  .studio__turns .btn { flex-direction: column; gap: 0.125rem; min-height: 3.25rem; padding: 0.25rem; font-size: 0.75rem; line-height: 1.1; }
+  /* Looks: a sideways strip. */
   .studio__looks { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.125rem; scrollbar-width: none; }
   .studio__looks .btn { flex: none; }
-  .studio__body > .btn-lg { justify-self: stretch; }
-  .studio__turns { gap: var(--s-1); }
-  /* The tools: one row at the bottom, in reach of a thumb. It scrolls sideways; Save stays at its end. */
-  .studio__tools { order: 9; flex: none; display: flex; align-items: stretch; gap: var(--s-1); padding: 0.25rem; }
-  .studio__toollist { flex: 1 1 auto; min-width: 0; display: flex; gap: 0.125rem; overflow-x: auto; scrollbar-width: none; }
-  .studio__toollist::-webkit-scrollbar, .studio__looks::-webkit-scrollbar { display: none; }
-  .studio__tool { flex: none; grid-template-rows: 1.375rem auto; min-width: 3.75rem; min-height: 3.25rem; padding: 0.25rem 0.375rem; font-size: 0.75rem; }
-  .studio__long { display: none; }
-  .studio__short { display: block; white-space: nowrap; }
-  .studio__tool[data-tool='save'] { min-width: 4rem; background: var(--accent); color: #fff; }
-  .studio__tool[data-tool='save'][aria-pressed='true'] { background: var(--accent); color: #fff; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
-  .studio__bytes { font-size: 1.375rem; }
-}
-@media (max-width: 63.99rem) {
-  /* A slider on one line: its name, the slider, its value. Four fit where one took the room before. */
-  .studio__sliderrow { display: grid; grid-template-columns: minmax(4.5rem, auto) minmax(0, 1fr) 2.5rem; align-items: center; column-gap: var(--s-2); }
+  /* A slider on one line: its name, the slider, its value at the right. */
+  .studio__sliderrow { display: grid; grid-template-columns: minmax(5rem, auto) minmax(0, 1fr) 2.75rem; align-items: center; column-gap: 0.5rem; }
   .studio__sliderrow > .studio__labelrow { display: contents; }
   .studio__sliderrow .studio__label { grid-column: 1; grid-row: 1; }
   .studio__sliderrow .studio__value { grid-column: 3; grid-row: 1; text-align: right; }
   .studio__sliderrow .studio__slider { grid-column: 2; grid-row: 1; }
-}
-@media (max-width: 63.99rem) {
-  /* When the editor is brought into view, the site's bar on top and its tab bar below do not cover it.
-     In full screen the page holds the frame at the window's height, and nothing needs to move. */
-  .studio__editor { scroll-margin: 5rem 0 4.5rem; }
-  .studio__editor.is-held { scroll-margin: 0; }
-}
-@media (max-width: 63.99rem) {
-  /* Tighter, so the picture has as much of the screen as the controls can spare. */
-  .studio__editor { gap: 0.375rem; padding: 0.25rem; }
-  .studio__main { gap: 0.375rem; }
-  .studio__right { max-height: 42%; }
-  .studio__tools { padding: 0.125rem; }
-  .studio__tool { min-height: var(--tap); padding-block: 0.125rem; }
-  .studio__view { padding: 0.25rem; border-radius: 0.75rem; }
-}
-@media (max-width: 63.99rem) {
-  /* A row of choices says what it is with its own words; its heading is left to screen readers (each row has a name). */
-  .studio__group > p.studio__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .picslider__ends { display: none; }
   /* Saving: the size of the file and Download first, the choices under them. */
   .studio__body > .studio__saveinfo { order: -2; }
   .studio__body > .studio__buttons:has(.btn-primary) { order: -1; }
-  .studio__body > .studio__buttons .btn-lg { flex: 1 1 8rem; justify-content: center; }
-}
-@media (max-width: 63.99rem) {
   .studio__body > .studio__all { order: -1; }
+  .studio__body > .studio__buttons .btn-lg { flex: 1 1 8rem; justify-content: center; }
+  .studio__bytes { font-size: 1.375rem; }
+  .studio .segmented { background: var(--bg-soft); }
+  /* The chosen one stands out on the dark ground. */
+  .studio__editor .segmented__item[aria-pressed='true'] { background: #3b4456; color: #fff; box-shadow: none; }
+  .studio__editor .studio__looks .btn[aria-pressed='true'] { border-color: #8fb2ff; color: #8fb2ff; }
+  .studio .notice { background: var(--bg-soft); }
+
+  /* The row of tools: icon over name, one row at the very bottom, scrolling sideways. Its end fades, so the next
+     tool peeking in shows that it scrolls. The open tool is lit; a tool with a change in the picture has a dot. */
+  .studio__tools { order: 9; flex: none; display: block; padding: 0.25rem 0 calc(0.25rem + env(safe-area-inset-bottom, 0px)); border-radius: 0; background: #0d0f14; border-top: 1px solid var(--line); }
+  .studio__toollist { display: flex; gap: 0.125rem; overflow-x: auto; padding: 0 0.375rem; scrollbar-width: none; scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2rem), transparent); }
+  .studio__toollist::-webkit-scrollbar, .studio__looks::-webkit-scrollbar { display: none; }
+  .studio__tools > .studio__tool[data-tool='save'] { display: none; }
+  .studio__tool { position: relative; flex: none; display: grid; grid-template-rows: 1.5rem auto; justify-items: center; align-content: center; gap: 0.125rem; min-width: 4.25rem; min-height: 3.5rem; padding: 0.25rem 0.375rem; border-radius: 0.75rem; color: var(--ink-2); font-size: 0.75rem; scroll-snap-align: start; }
+  .studio__tool:hover { color: var(--ink); }
+  .studio__tool[aria-pressed='true'] { background: var(--bg-soft); color: #8fb2ff; box-shadow: none; }
+  .studio__long { display: none; }
+  .studio__short { display: block; white-space: nowrap; }
+  .studio__dot { position: absolute; top: 0.3125rem; right: 0.875rem; display: none; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: #8fb2ff; }
+  .studio__tool.has-change .studio__dot { display: block; }
+
+  /* When the editor is brought into view in the normal page, the site's bars do not cover it. */
+  .studio__editor { scroll-margin: 5rem 0 4.5rem; }
+  .studio__editor.is-held { scroll-margin: 0; }
 }
-@media (max-width: 63.99rem) {
-  /* Between a phone and a computer (a phone on its side, a tablet, a narrow window): the picture takes the whole
-     left side and the full height; the bar, the tools and the open tool's panel share a narrow column beside it.
-     The panel is as tall as its contents and scrolls on its own when the column is shorter. */
-  .studio__editor.is-side { display: grid; grid-template-columns: minmax(0, 1fr) clamp(16rem, 32%, 18.5rem); grid-template-rows: auto auto auto minmax(0, 1fr); column-gap: 0.375rem; row-gap: 0.375rem; align-items: start; }
-  .studio__editor.is-side .studio__main { display: contents; }
-  .studio__editor.is-side .studio__left { grid-column: 1; grid-row: 1 / -1; align-self: stretch; height: 100%; }
-  .studio__editor.is-side .studio__notes { grid-column: 2; grid-row: 1; }
-  .studio__editor.is-side .studio__notes:empty { display: none; }
-  /* The bar on one line in the narrow column: its icons a little narrower (still 44 px tall), Start over tight. */
-  .studio__editor.is-side .studio__bar { grid-column: 2; grid-row: 2; flex-wrap: wrap; }
-  .studio__editor.is-side .studio__bar .iconbtn { width: 2.375rem; min-width: 2.375rem; }
-  .studio__editor.is-side .studio__bar .btn { padding-inline: 0.5rem; }
-  /* Turn and flip: a 2 x 2 of ordinary buttons whose words fit the column. */
-  .studio__editor.is-side .studio__turns .btn { gap: 0.25rem; padding-inline: 0.375rem; font-size: var(--fs-14); }
-  .studio__editor.is-side .studio__tools { grid-column: 2; grid-row: 3; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.125rem; }
-  .studio__editor.is-side .studio__toollist { display: contents; }
-  .studio__editor.is-side .studio__tool { min-width: 0; }
-  .studio__editor.is-side .studio__right { grid-column: 2; grid-row: 4; align-self: start; max-height: 100%; min-height: 0; }
-  .studio__editor.is-side .studio__panel { flex: 0 1 auto; }
-  .studio__editor.is-side .studio__body > .btn-lg { justify-self: start; }
+@media (max-width: 63.99rem) and (prefers-reduced-motion: reduce) {
+  .studio__editor.is-open .studio__right { animation: none; }
 }

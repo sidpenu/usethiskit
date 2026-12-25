@@ -825,3 +825,28 @@ html.is-full .toolframe { scroll-margin-top: 3.75rem; }
   .a-foot { font-size: var(--fs-11); }
   .a-foot__links { gap: 0 var(--s-2); }
 }
+
+/* ---------- an editor that fills a phone's screen (Image Studio; shell.ts, phoneEditor) ----------
+   While the tool holds pictures on a window under 64rem wide, only the tool shows, edge to edge on a dark ground,
+   clear of the notch and the home bar. The browser's Back returns to the normal page. */
+@media (max-width: 63.99rem) {
+  html.is-editing, html.is-editing body { background: #0d0f14; overflow: hidden; overscroll-behavior: none; }
+  html.is-editing .a-top,
+  html.is-editing .langhint,
+  html.is-editing .langnote,
+  html.is-editing .fsbar,
+  html.is-editing .a-tool__crumbs,
+  html.is-editing .a-tool > section,
+  html.is-editing .a-tool__body,
+  html.is-editing .a-foot,
+  html.is-editing .tabbar,
+  html.is-editing .actionbar { display: none !important; }
+  html.is-editing .a-tool__head { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html.is-editing .a-tool__head button { display: none; }
+  /* Pinned to the window, so the page under it has nothing to scroll (on an iPhone, hidden overflow alone does not stop it). */
+  html.is-editing body { padding: 0 !important; }
+  html.is-editing .a-tool.wrap { position: fixed; inset: 0; z-index: 40; width: auto; max-width: none; margin: 0; overflow: hidden; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); background: #0d0f14; }
+  html.is-editing .a-tool > .a-tool__stage { width: auto; margin: 0; padding: 0; border-radius: 0; background: none; }
+  html.is-editing .toolframe,
+  html.is-editing .toolframe__frame { min-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+}
