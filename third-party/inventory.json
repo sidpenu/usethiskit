@@ -280,6 +280,30 @@
       "licenseFiles": [
         "third-party/emscripten/LICENSE"
       ]
+    },
+    {
+      "name": "EFF Long Wordlist",
+      "version": "eff_large_wordlist.txt of 19 July 2016",
+      "license": "CC-BY-4.0",
+      "source": "https://www.eff.org/dice (the file: https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt; the article about it: https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases)",
+      "role": "The 7,776 English words the Password Generator draws a passphrase from. The strength checker also uses them as the everyday words it recognises.",
+      "shippedToBrowser": true,
+      "files": [
+        {
+          "file": "third-party/eff-wordlist/eff_large_wordlist.txt",
+          "bytes": 108800,
+          "sha256": "addd35536511597a02fa0a9ff1e5284677b8883b83e986e43f15a3db996b903e",
+          "how": "Kept in this repository and served unchanged under a hashed name in /_engine/, fetched with the Password Generator's page and by no other page."
+        }
+      ],
+      "pullsIn": "Nothing. It is a text file.",
+      "whatItCanDo": "Nothing by itself: it is a list of words. The tool refuses it unless it holds exactly 7,776 different words in the expected form.",
+      "changes": "None. The dice numbers in front of each word are left in the file and skipped when it is read.",
+      "attribution": "EFF Long Wordlist, by the Electronic Frontier Foundation (Joseph Bonneau), 2016, https://www.eff.org/dice, licensed under the Creative Commons Attribution 4.0 International License, https://creativecommons.org/licenses/by/4.0/. Unchanged. What the licence asks of us (section 3(a)): name the creator, keep a notice of the licence with a link to it, link to the material, and say whether it was changed; and (section 2(a)(5)) put no further restrictions on it. The tool's page and the credits page name it, and the licence text is in the notices file. It is kept as a separate file under its own licence, not as part of our AGPL code; a Creative Commons licence is meant for works like this one and not for software. In 2016, when the list was published, EFF's site licence was CC BY 3.0 US, which asks the same.",
+      "licenseFiles": [
+        "third-party/eff-wordlist/LICENSE"
+      ],
+      "chosenOver": "For the strength estimate, a library was considered and not taken: zxcvbn 4.4.2 (MIT; no release since that version) and its maintained successor @zxcvbn-ts/core 4.3.0 with @zxcvbn-ts/language-common and language-en (MIT; 8.5 MB unpacked in all, most of it word and password lists gathered from several sources, each needing its own licence check). The estimate is our own code instead (tools/password-generator/strength.ts and common.ts, about 250 lines and a hand-written list of 410 common passwords): small enough to read in one sitting, with nothing shipped that we did not write except this word list. It knows less than zxcvbn does about names and leaked passwords; docs/VALIDATION-REPORT.md says so. Checked 25 December 2026 from the npm records."
     }
   ],
   "buildAndTest": [

@@ -79,6 +79,7 @@ import arrowLeft_regular from '@phosphor-icons/core/regular/arrow-left.svg?raw';
 import cornersOut_regular from '@phosphor-icons/core/regular/corners-out.svg?raw';
 import cornersIn_regular from '@phosphor-icons/core/regular/corners-in.svg?raw';
 import swap_regular from '@phosphor-icons/core/regular/swap.svg?raw';
+import password_regular from '@phosphor-icons/core/regular/password.svg?raw';
 import arrowRight_duotone from '@phosphor-icons/core/duotone/arrow-right-duotone.svg?raw';
 import arrowUpRight_duotone from '@phosphor-icons/core/duotone/arrow-up-right-duotone.svg?raw';
 import arrowsInSimple_duotone from '@phosphor-icons/core/duotone/arrows-in-simple-duotone.svg?raw';
@@ -157,6 +158,7 @@ import arrowLeft_duotone from '@phosphor-icons/core/duotone/arrow-left-duotone.s
 import cornersOut_duotone from '@phosphor-icons/core/duotone/corners-out-duotone.svg?raw';
 import cornersIn_duotone from '@phosphor-icons/core/duotone/corners-in-duotone.svg?raw';
 import swap_duotone from '@phosphor-icons/core/duotone/swap-duotone.svg?raw';
+import password_duotone from '@phosphor-icons/core/duotone/password-duotone.svg?raw';
 import arrowLeft_bold from '@phosphor-icons/core/bold/arrow-left-bold.svg?raw';
 import arrowRight_bold from '@phosphor-icons/core/bold/arrow-right-bold.svg?raw';
 import arrowUpRight_bold from '@phosphor-icons/core/bold/arrow-up-right-bold.svg?raw';
@@ -260,6 +262,7 @@ export const icons = {
     'corners-out': cornersOut_regular,
     'corners-in': cornersIn_regular,
     'swap': swap_regular,
+    'password': password_regular,
   },
   duotone: {
     'arrow-right': arrowRight_duotone,
@@ -340,6 +343,7 @@ export const icons = {
     'corners-out': cornersOut_duotone,
     'corners-in': cornersIn_duotone,
     'swap': swap_duotone,
+    'password': password_duotone,
   },
   bold: {
     'arrow-left': arrowLeft_bold,

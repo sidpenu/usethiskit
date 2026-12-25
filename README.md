@@ -74,6 +74,7 @@ How each promise is built and tested: the [security model](docs/SECURITY-MODEL.m
 |---|---|
 | JSON Formatter | Formats, checks, minifies and repairs JSON without rounding large numbers |
 | CSV to JSON | Converts both ways, keeping codes and long IDs as written |
+| Password Generator | Makes strong random passwords and passphrases, and says how strong a password of your own is |
 
 [docs/TOOLS.md](docs/TOOLS.md) says where each tool's code and tests are.
 

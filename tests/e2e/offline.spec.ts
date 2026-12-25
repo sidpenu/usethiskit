@@ -8,7 +8,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PAGES, chooseFiles, edit, fixture, inspectPdf, offlineCopy, offlineReady, openTool, saved, startSite } from './helpers';
 
-const isEngine = (path: string) => path.startsWith('/_engine/');
+/**
+ * The PDF engine: the one large file, which must be downloaded once only. The same folder also holds
+ * small data files (the Password Generator's word list); those are kept with the other small files.
+ */
+const isEngine = (path: string) => path.startsWith('/_engine/') && path.endsWith('.wasm');
 
 /** The files the offline worker lists, each with its group: '' shared, 'en', or another language (docs/ARCHITECTURE.md#languages). */
 const listedIn = (dist: string) =>

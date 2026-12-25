@@ -1,0 +1,52 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Password Generator screen. Shared pieces (segmented, check, codearea, buttons) are in components.css. */
+
+.pwwork { display: grid; gap: var(--s-3); }
+.pwpanel { display: grid; gap: var(--s-3); }
+.pwpanel[hidden] { display: none; }
+
+/* The password itself: large, in letters that tell 0 from O, and never cut off. */
+.pwout { width: 100%; min-height: 4.5rem; padding: var(--s-4); border: 1px solid var(--line-strong); border-radius: 1rem; background: var(--bg-soft); color: var(--ink); font-family: var(--font-mono); font-size: var(--fs-20, 1.25rem); font-weight: 600; line-height: 1.4; letter-spacing: 0.02em; text-align: center; overflow-wrap: anywhere; resize: none; }
+.pwactions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.pwactions .btn { flex: 1 1 10rem; }
+
+/* How strong: five steps, a word, and one sentence. */
+.pwmeter { display: grid; gap: var(--s-2); }
+.pwmeter[hidden] { display: none; }
+.pwmeter__bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.pwmeter__step { height: 0.5rem; border-radius: 999px; background: var(--line); }
+.pwmeter[data-level='0'] .pwmeter__step:nth-child(-n + 1) { background: var(--bad); }
+.pwmeter[data-level='1'] .pwmeter__step:nth-child(-n + 2) { background: var(--bad); }
+.pwmeter[data-level='2'] .pwmeter__step:nth-child(-n + 3) { background: var(--warn); }
+.pwmeter[data-level='3'] .pwmeter__step:nth-child(-n + 4) { background: var(--ok); }
+.pwmeter[data-level='4'] .pwmeter__step { background: var(--ok); }
+.pwmeter__line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); }
+.pwmeter__word { font-size: var(--fs-16); font-weight: 800; }
+.pwmeter[data-level='0'] .pwmeter__word, .pwmeter[data-level='1'] .pwmeter__word { color: var(--bad); }
+.pwmeter[data-level='2'] .pwmeter__word { color: var(--warn); }
+.pwmeter[data-level='3'] .pwmeter__word, .pwmeter[data-level='4'] .pwmeter__word { color: var(--ok); }
+.pwmeter__time { color: var(--ink-2); font-size: var(--fs-14); line-height: 1.35; }
+
+.pwsettings { display: grid; gap: var(--s-2); padding: var(--s-3) var(--s-4); border-radius: 1rem; background: var(--bg-soft); }
+.pwsettings__part { display: grid; gap: var(--s-2); }
+.pwsettings__part[hidden] { display: none; }
+.pwsettings__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.pwsettings__label { color: var(--ink); font-size: var(--fs-15); font-weight: 700; }
+.pwsettings__hint { color: var(--ink-2); font-size: var(--fs-14); line-height: 1.35; }
+.pwslider { width: 100%; height: var(--tap); margin: 0; accent-color: var(--accent); cursor: pointer; }
+.pwchecks { display: grid; gap: 0 var(--s-4); }
+@media (min-width: 34rem) { .pwchecks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Checking a password: the box, Show beside it, then the verdict. */
+.pwfield { display: flex; gap: var(--s-2); align-items: stretch; }
+.pwfield__input { flex: 1; min-width: 0; min-height: 3.25rem; padding: 0 var(--s-4); border: 1px solid var(--line-strong); border-radius: 1rem; background: var(--surface); color: var(--ink); font-family: var(--font-mono); font-size: 1rem; }
+.pwfield__input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.pwfield .btn { flex: none; min-height: 3.25rem; }
+.pwlabel { color: var(--ink); font-size: var(--fs-15); font-weight: 700; }
+.pwreasons { display: grid; gap: var(--s-1); margin: 0; padding: 0 0 0 1.25rem; list-style: disc; color: var(--ink); font-size: var(--fs-15); line-height: 1.4; }
+.pwreasons[hidden] { display: none; }
+.pwadvice { color: var(--ink); font-size: var(--fs-15); font-weight: 600; line-height: 1.4; }
+.pwadvice[hidden] { display: none; }
+.pwnote { color: var(--ink-2); font-size: var(--fs-14); line-height: 1.4; }
+.pwproblem { color: var(--bad); font-size: var(--fs-14); font-weight: 600; }
+.pwproblem:empty { display: none; }

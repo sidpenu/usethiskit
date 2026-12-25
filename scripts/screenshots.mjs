@@ -503,6 +503,41 @@ const shots = [
       await page.waitForTimeout(600);
     },
   },
+  // Password Generator: the page, a password, a passphrase, and the checker with a weak and a strong password.
+  // The passwords on screen are made afresh each time, so these pictures differ from run to run.
+  { name: 'password-generator-page', full: true, run: async (page) => { await ready(page, 'password-generator'); await frameOf(page).locator('.pwmeter:visible').waitFor(); } },
+  { name: 'password-generator-start', top: true, run: async (page) => { await ready(page, 'password-generator'); await frameOf(page).locator('.pwmeter:visible').waitFor(); } },
+  {
+    name: 'password-generator-words',
+    run: async (page) => {
+      await ready(page, 'password-generator');
+      await frameOf(page).getByRole('button', { name: 'Random words' }).click();
+      await frameOf(page).getByText('The words are English').waitFor();
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: 'password-generator-check-weak',
+    run: async (page) => {
+      await ready(page, 'password-generator');
+      await frameOf(page).getByRole('button', { name: 'Check a password' }).click();
+      await frameOf(page).getByLabel('Password to check').fill('Summer2024!');
+      await frameOf(page).getByRole('button', { name: 'Show' }).click();
+      await frameOf(page).locator('.pwreasons').waitFor();
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: 'password-generator-check-strong',
+    run: async (page) => {
+      await ready(page, 'password-generator');
+      await frameOf(page).getByRole('button', { name: 'Check a password' }).click();
+      await frameOf(page).getByLabel('Password to check').fill('umbrella-battery-correct-staple-abacus');
+      await frameOf(page).getByRole('button', { name: 'Show' }).click();
+      await frameOf(page).locator('.pwadvice').waitFor();
+      await page.waitForTimeout(400);
+    },
+  },
   // Image Studio (docs/ARCHITECTURE.md#the-two-studios): empty, cropping, adjusting, hiding, saving, and several pictures open.
   { name: 'image-studio-empty', top: true, run: async (page) => ready(page, 'image-studio') },
   { name: 'image-studio-page', full: true, run: async (page) => ready(page, 'image-studio') },

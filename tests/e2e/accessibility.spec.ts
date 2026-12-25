@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chooseFiles, edit, offlineReady, openTool, startSite, writeOfflineWorker } from './helpers';
 
-const TOOLS = ['pdf-studio', 'edit-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'json-formatter', 'csv-to-json'];
+const TOOLS = ['pdf-studio', 'edit-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'json-formatter', 'csv-to-json', 'password-generator'];
 // The Spanish homepage, a Spanish trust page and a Spanish tool page are scanned too (docs/ARCHITECTURE.md#languages).
 const PAGES = ['/', '/tools/', '/apps/', '/pdf-tools/', '/image-tools/', '/data-tools/', '/privacy/', '/open-source/', '/es/', '/es/privacy/', '/fr/tools/', '/hi/', '/ru/privacy/', '/ja/'];
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -222,6 +222,11 @@ test.describe('accessibility checks', () => {
       await expect(frame.locator('.manyrow')).toHaveCount(3);
       await expect(frame.locator('.manytotal .sizeline__saved')).toContainText('% smaller', { timeout: 60_000 });
       await expect(frame.getByLabel('Password for locked.pdf')).toBeVisible();
+    }],
+    ['Password Generator checking a weak password', 'password-generator', async (frame) => {
+      await frame.getByRole('button', { name: 'Check a password' }).click();
+      await frame.getByLabel('Password to check').fill('P@ssw0rd2024');
+      await expect(frame.locator('.pwreasons')).toBeVisible();
     }],
     ['CSV to JSON with a table converted', 'csv-to-json', async (frame) => {
       await frame.getByRole('button', { name: 'Example' }).click();
@@ -489,6 +494,13 @@ test.describe('accessibility checks', () => {
     frame = await openTool(page, 'csv-to-json');
     await frame.getByRole('button', { name: 'Example' }).click();
     await measure('CSV to JSON');
+    frame = await openTool(page, 'password-generator');
+    await expect(frame.getByLabel('Your new password')).not.toHaveValue('');
+    await measure('Password Generator, making');
+    await frame.getByRole('button', { name: 'Check a password' }).click();
+    await frame.getByLabel('Password to check').fill('P@ssw0rd2024');
+    await expect(frame.locator('.pwreasons')).toBeVisible();
+    await measure('Password Generator, checking');
     frame = await openTool(page, 'resize-image');
     await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
     await frame.getByRole('button', { name: 'By percent' }).click();

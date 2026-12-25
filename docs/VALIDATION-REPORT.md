@@ -6,12 +6,55 @@ This report says what was run, what it found, and what was **not** tested. Every
 
 ## The short version
 
+- **Password Generator was added on 25 December 2026**, after HEIC to JPG, and has a section of its own below.
 - **HEIC to JPG was added on 25 December 2026** and has a section of its own below. The rest of this list is as written on 8 December.
 - **Twenty-one tools work** (Passport Photo is the newest): Merge PDF, Split PDF, Organize PDF, Delete PDF Pages, Add Pages to PDF, Rotate PDF, JPG to PDF, PDF to JPG, Compress PDF, Redact PDF, Remove PDF Metadata, Protect PDF, Remove Photo Location, Blur Image, Resize Image, Compress Image, the JSON Formatter, CSV to JSON, PDF Studio, which does several of the PDF jobs in one sitting, and Edit PDF, which adds text, pictures and white boxes to pages. Each was driven through a real browser, and every file it produced was opened again and read back.
 - **They work in three browser engines**: Chromium 159, Firefox 161 and WebKit 27.2 (Safari's engine), and at an iPhone and an Android screen size.
 - **Nothing a tool opens can be sent anywhere.** A deliberately hostile tool tried 58 ways out on each of the five targets. Nothing arrived.
 - **The tests found real faults**, which were fixed. The worst: the first version of the PDF engine silently dropped highlights, comments, links and filled-in form contents. They are listed below.
 - **Nothing was tested on a real phone.** Every "iPhone" and "Android" result is a desktop browser set to a phone's screen size and touch input. This is the largest gap, and only the owner can close it.
+
+## Password Generator (25 December 2026, branch `claude/password-generator`)
+
+A new tool, and the first that takes no file: it makes a password or a passphrase of random words, and says how strong a password is and why ([passwords](ARCHITECTURE.md#passwords)). Everything happens in the sealed frame. No new door was added: Copy uses the existing `copy` door, and a password typed into the checker goes into no message at all.
+
+**Three decisions.**
+
+- **Our own strength estimate, not a library.** zxcvbn 4.4.2 and its successor @zxcvbn-ts are MIT-licensed and good, but bring about 8.5 MB of word lists unpacked for a tool whose whole frame is 123 KB. Ours is one file of 229 lines that can be read in one sitting ([strength.ts](../tools/password-generator/strength.ts)).
+- **The EFF Long Wordlist** (7,776 words) for passphrases, shipped unchanged as a data file of 106 KB beside the tool. The EFF's copyright page gives its material under CC BY 4.0 International (read on 25 December 2026; older notes say CC BY 3.0 US, which asks the same of us: name the source). It is in the inventory and the notices.
+- **Family: Data.** No new family was added. Whether the site wants a "Security" family is the owner's decision.
+
+**What was run**, on the owner's PC, after the last change to the code:
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | exit 0 |
+| `pnpm test` | 299 of 299 passed. 25 are new ([core.test.ts](../tools/password-generator/core.test.ts)) |
+| `pnpm build:test` and `pnpm build` | exit 0. The page passes the index gate in English and the five other languages |
+| `node scripts/i18n-check.mjs --strict` | exit 0, nothing missing. The 10 stale strings in the site's own words are as before |
+| `node packages/tool-sdk/src/notices.mjs --check` | the notices match the inventory |
+| [password-generator.spec.ts](../tests/e2e/password-generator.spec.ts) on the five targets | 50 passed, 5 skipped on purpose (the keyboard test on the two phones, the tap-size test on the three desktop targets) |
+| [sealed-frame.spec.ts](../tests/e2e/sealed-frame.spec.ts) on the five targets | 75 of 75 passed |
+| [offline.spec.ts](../tests/e2e/offline.spec.ts) on the five targets | 45 of 45 passed, after the change to the test described below |
+| The tests in [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts), [first-screen.spec.ts](../tests/e2e/first-screen.spec.ts) and [site.spec.ts](../tests/e2e/site.spec.ts) whose names mention a password | 32 passed, 3 skipped on purpose (the phone-only first-screen test on the desktop targets) |
+
+**What the unit tests do.** The random choice is fed chosen numbers and shown to throw away the ones that would favour some characters, and over many draws every character comes up about equally often. No source file of the tool contains `Math.random`. At every length from 8 to 64 the password has exactly that length. For all fifteen ways of choosing the four kinds of character, every chosen kind is present and no other kind is. With look-alikes left out, none of `0 O o 1 l I |` ever appears. The word list must hold exactly 7,776 different words or it is refused. Well-known passwords, and the same ones with a capital, a digit or letters swapped for numbers, are rated very weak; each reason (too short, common, keyboard run, counting run, date, repeat, dictionary word) is named when it applies.
+
+**What the browser tests do.** A password is there on arrival and no request is made. Each switch does what it says. Copy puts the password on the clipboard (read back in Chromium; in the other browsers the test checks the page was asked and said "Copied"). A passphrase has the number of words asked for, all from the list, joined as asked. The checker rates `password`, `qwertyuiop`, `aaaaaaaaaaaa`, `14/02/1987` and others, each with its reason, and rates longer random passwords higher. **While a password is typed into the checker:** the page makes no request, the frame sends the page nothing but its size, button and busy messages, none of which holds the typed text, and local storage, session storage, cookies and the browser's databases are the same before and after. The box asks the browser not to fill, save, correct or capitalise it. The tool works with the connection off. Everything can be done with the keyboard alone. The automatic accessibility checks find nothing, and on phones every control is at least 44 px tall.
+
+**One fault the tests found in a test.** Five tests in offline.spec.ts counted every file in `/_engine/` as "the PDF engine" and failed, because the word list now sits in that folder. The offline worker was right: it keeps the small word list with the other small files and still downloads the large engine once. The test now counts the `.wasm` file only.
+
+**Limits, recorded here and not on the page.**
+
+- **The strength estimate is an estimate.** It knows 410 common passwords and the 7,776 list words. It knows no names, no words of other languages and no list of leaked passwords, so it is generous to a password built on them: `MyDogRex2019` is rated Fair and `Tr0ub4dor&3` Strong. The "time to guess" assumes ten billion guesses a second, and the page says so.
+- A password made here and then pasted into the checker is now and then rated one step lower than the maker showed, when chance put a pattern such as `5678` in it. In the unit test at least 180 of 200 twelve-character passwords must be rated Strong, and none below Fair.
+- **Password managers.** The box carries the attributes that ask the common managers to leave it alone. No real password manager was installed to see whether it obeys.
+- **The clipboard** was read back in Chromium only. What other apps on a device do with the clipboard is outside the tool.
+- Passphrase words are English only; the page says so in every language.
+
+**Not run:** the whole browser suite (only the files named above); a real phone; the other languages beyond the build and its index gate; a screen reader.
+
+**Screenshots:** [docs/design/password-generator](design/password-generator), 15 pictures at desktop, iPhone and Android sizes, taken from the real build.
 
 ## HEIC to JPG (25 December 2026, branch `claude/heic-to-jpg-78292d`)
 
@@ -287,6 +330,7 @@ Every result was saved through the browser's own download, then opened by a sepa
 | Resize Image | A 640 by 400 picture set to a longest side of 320 comes out 320 by 200, and a PNG stays a PNG. By percent, a phone photo comes out upright at half size without its hidden details. A picture that needs no resizing is not offered for download. Two results saved as one ZIP. In Firefox the test tool does not clear a number box inside the sealed frame, so the tests empty it first. **Not tested: large photos from real phones** |
 | Compress Image | The sizes follow the slider while it moves, and the rows never go blank. A point further right gives a smaller JPG with the same number of dots, and the saving shown equals the saving of the saved file. Two pictures saved as one ZIP, a PNG becoming a JPG. **Not tested: photos from real phones. How a picture looks at each step was judged by eye only** |
 | HEIC to JPG | Small HEIC photos made for the tests become JPG files of the same width and height, upright, without the camera name and place the HEIC carried. PNG on request. Two photos as one ZIP. A JPG, and a JPG named as HEIC, refused in plain words. Still works with the connection off once the page has loaded. **Not tested: a photo from a real iPhone, a 12-megapixel photo, colour, speed** |
+| Password Generator | Passwords of the length and kinds of character asked for, look-alikes left out on request, passphrases of list words. Well-known weak passwords rated very weak with the reason. Nothing requested, sent to the page or stored while a password is typed. Works with the connection off. **Not tested: a real password manager, a real phone** |
 | CSV to JSON | A table becomes JSON with a code with leading zeros and a 20-digit ID kept as text. A file with semicolons opened and saved under its name. JSON becomes a table with a long number copied as written. An unclosed quote and a single value explained |
 | JSON Formatter | A 20-digit number kept exact through format and minify. A mistake explained with line and column, and repaired. A file opened and saved under its own name |
 

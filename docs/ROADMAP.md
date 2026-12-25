@@ -23,6 +23,7 @@ Tools to add to the nine that existed when this was written:
 | PDF Studio | PDF | **Built, 8 December 2026, first version.** The owner asked for one place to do several PDF jobs. Redaction inside the studio is the second version |
 | Edit PDF | PDF | **Built, 8 December 2026, first version.** Text, pictures and white boxes. Changing text that is already in a PDF, shapes and form filling are for a later version |
 | CSV to JSON | Data | **Built, 8 December 2026.** It was on the site's planned list from the start |
+| Password Generator, with a strength checker | Data | **Built, 25 December 2026.** The first tool that is not about a file. Our own code; the passphrase words are the EFF Long Wordlist ([passwords](ARCHITECTURE.md#passwords)). A family of its own ("Security") was not added: that is the owner's call |
 
 Also in this step:
 

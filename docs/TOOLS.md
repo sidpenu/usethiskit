@@ -1,6 +1,6 @@
 # Tool catalogue
 
-Twenty-three tools. Checked on 8 December 2026 at commit `d681e31`; HEIC to JPG was added on 25 December 2026. The names and families come from each `manifest.ts`. Each tool's page is at `/<id>/`, and in Spanish, French, Hindi, Russian and Japanese at `/<lang>/<id>/` ([languages](ARCHITECTURE.md#languages)). Every tool has its screen words in `tools/<id>/i18n/<lang>.json` and its page text in `tools/<id>/content.<lang>.md`. No translation has been read by a person who speaks the language.
+Twenty-four tools. Checked on 8 December 2026 at commit `d681e31`; HEIC to JPG and the Password Generator were added on 25 December 2026. The names and families come from each `manifest.ts`. Each tool's page is at `/<id>/`, and in Spanish, French, Hindi, Russian and Japanese at `/<lang>/<id>/` ([languages](ARCHITECTURE.md#languages)). Every tool has its screen words in `tools/<id>/i18n/<lang>.json` and its page text in `tools/<id>/content.<lang>.md`. No translation has been read by a person who speaks the language.
 
 "Work" is what does the job. "Unit" tests run in Node. "Browser" tests are in `tests/e2e`.
 
@@ -46,14 +46,15 @@ No outside engine, except Blur Image's "Find faces", which runs YuNet with ONNX 
 
 Resize Image, Compress Image and Passport Photo do their work on the frame's page, using the browser's own picture functions. Their `core.ts` is empty. HEIC to JPG opens each photo in its worker, and the frame's page then writes the JPG the same way.
 
-## Data (2 tools)
+## Data (3 tools)
 
-No outside engine.
+No outside engine. The Password Generator is the one tool that is not about a file; it sits here because the site has no family for it. Its passphrase words come from the EFF Long Wordlist, a data file in [third-party/eff-wordlist](../third-party/eff-wordlist/).
 
 | Id | What it does | Work | Unit tests | Browser tests |
 |---|---|---|---|---|
 | [`json-formatter`](../tools/json-formatter/) | Formats, checks, minifies and repairs JSON | [core.ts](../tools/json-formatter/core.ts): `formatJson`, `repairJson` | [core](../tools/json-formatter/core.test.ts), with [JSONTestSuite](../third-party/JSONTestSuite/) files | [json-formatter](../tests/e2e/json-formatter.spec.ts) |
 | [`csv-to-json`](../tools/csv-to-json/) | Converts CSV and JSON both ways | [core.ts](../tools/csv-to-json/core.ts): `csvToJson`, `jsonToCsv` | [core](../tools/csv-to-json/core.test.ts) | [csv-to-json](../tests/e2e/csv-to-json.spec.ts) |
+| [`password-generator`](../tools/password-generator/) | Makes random passwords and passphrases, and estimates how hard a typed password is to guess ([passwords](ARCHITECTURE.md#passwords)) | [random.ts](../tools/password-generator/random.ts) (fair choices), [generate.ts](../tools/password-generator/generate.ts), [strength.ts](../tools/password-generator/strength.ts) with [common.ts](../tools/password-generator/common.ts), offered by [core.ts](../tools/password-generator/core.ts) | [core](../tools/password-generator/core.test.ts) | [password-generator](../tests/e2e/password-generator.spec.ts) |
 
 ## Not tools
 
