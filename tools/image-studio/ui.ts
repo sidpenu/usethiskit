@@ -838,7 +838,9 @@ function openPictures() {
     encoded = null;
     showStrip();
     const shrunk = item.full.width < item.original.width;
-    notes.replaceChildren(...(shrunk ? [notice('info', t('This picture is very large. It is edited and saved at {size}.', { size: sizeText(item.full) }))] : []));
+    // A computer shows it as a notice above the editor. A phone shows nothing (the owner's decision): a box there
+    // pushed the photo down and read as a warning. The size it is saved at is on the Save bar's line.
+    notes.replaceChildren(...(shrunk && isWide() ? [notice('info', t('This picture is very large. It is edited and saved at {size}.', { size: sizeText(item.full) }))] : []));
     choose(tool, true);
     changed();
     host.reveal();

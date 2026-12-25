@@ -592,6 +592,18 @@ a.toolrow:hover { background: var(--bg-soft); }
 .boxlayer__handle { position: absolute; right: -2px; bottom: -2px; width: 1.125rem; height: 1.125rem; border: 2px solid #fff; border-radius: 0.25rem 0 0 0; background: var(--accent); cursor: nwse-resize; }
 /* On a touch screen the corner is easier to catch when it reaches a little outside the box. */
 @media (pointer: coarse) { .boxlayer__handle::after { content: ''; position: absolute; inset: -0.5rem; } }
+/* An oval does not reach its box's corner: its handle sits just outside that corner, round, so it never covers a small oval's edge. */
+.boxlayer__box.is-oval .boxlayer__handle { right: -1.25rem; bottom: -1.25rem; border-radius: 50%; }
+/* The red X on the chosen box: a tap removes it. Drawn 24 px, it takes a 44 px tap. Just outside the top right corner,
+   so it never covers what is in the box (words, a signature); inside the box at the top or right edge of the picture.
+   It keeps its size when the picture is zoomed (--zoom, stagezoom.ts). White on this red is 5.6 : 1. */
+.boxlayer__remove { position: absolute; top: 0; right: 0; z-index: 2; display: none; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #c62828; color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); cursor: pointer; transform: translate(var(--rx, 100%), var(--ry, -100%)) scale(calc(1 / var(--zoom, 1))); }
+.boxlayer__remove::after { content: ''; position: absolute; top: -0.625rem; right: -0.625rem; bottom: -0.625rem; left: -0.625rem; border-radius: 50%; }
+.boxlayer__box.is-selected > .boxlayer__remove { display: grid; }
+.boxlayer__box.is-at-top > .boxlayer__remove { --ry: 0.25rem; }
+.boxlayer__box.is-at-right > .boxlayer__remove { --rx: -0.25rem; }
+.boxlayer__remove:hover { background: #a61f1f; }
+.boxlayer__remove:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* Boxes that show plain black, for tools where the covered part will be black in the result. */
 .boxlayer-solid .boxlayer__box { background: #000; }
 

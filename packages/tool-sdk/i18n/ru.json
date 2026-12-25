@@ -124,7 +124,8 @@
     "Black": "Чёрный",
     "Blue": "Синий",
     "Handwriting": "Рукописный",
-    "Slanted": "Наклонный"
+    "Slanted": "Наклонный",
+    "Remove this box": "Убрать эту рамку"
   },
   "plurals": {
     "picture": {

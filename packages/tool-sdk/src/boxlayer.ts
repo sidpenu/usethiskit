@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // A see-through layer that sits over a picture or a page and lets a person mark
 // parts of it with boxes: drag to draw one, drag a box to move it, drag its
-// corner to resize it. Everything can also be done from the keyboard.
+// corner to resize it, and tap the red X on the chosen box to remove it. Everything can also be done from the keyboard.
 // Plain DOM, like the rest of the tool screens (docs/ARCHITECTURE.md#no-framework).
 // Its looks are in packages/ui/src/components.css, under "box layer".
 
-import { h } from './ui.ts';
+import { h, icon } from './ui.ts';
 import { t } from './i18n.ts';
 
 /** A marked part, in the units given to `reset` (dots of a picture, for example). */
@@ -66,7 +66,7 @@ export function createBoxLayer(options: BoxLayerOptions): BoxLayer {
   let boxes: Box[] = [];
   let selected = -1;
   /** `pending`: the press began in a box that is typed in. It becomes a move only once the finger has really moved, so a tap still places the caret. */
-  let drag: { kind: 'new' | 'move' | 'size'; index: number; startX: number; startY: number; orig: Box; pending?: boolean } | null = null;
+  let drag: { kind: 'new' | 'move' | 'size'; index: number; startX: number; startY: number; orig: Box; pending?: boolean; before?: number } | null = null;
   const layer = h('div', { class: 'boxlayer' });
   const shaped = (b: Box): Box => (options.shape?.() === 'oval' ? { ...b, shape: 'oval' } : b);
 
@@ -76,6 +76,10 @@ export function createBoxLayer(options: BoxLayerOptions): BoxLayer {
     el.style.top = `${(b.y / H) * 100}%`;
     el.style.width = `${(b.w / W) * 100}%`;
     el.style.height = `${(b.h / H) * 100}%`;
+    // At the top or the right edge of the picture, the X moves inside the box, so it is never cut off.
+    const room = 20;
+    el.classList.toggle('is-at-top', (b.y / H) * layer.offsetHeight < room);
+    el.classList.toggle('is-at-right', ((W - b.x - b.w) / W) * layer.offsetWidth < room);
   }
 
   const markSelected = () => {
@@ -100,6 +104,8 @@ export function createBoxLayer(options: BoxLayerOptions): BoxLayer {
         },
       },
       h('span', { class: 'boxlayer__handle', 'aria-hidden': 'true' }),
+      // Shown on the chosen box only. A tap on it removes that box, as Delete does; it never starts a drag.
+      h('button', { class: 'boxlayer__remove', type: 'button', 'aria-label': t('Remove this box'), title: t('Remove this box'), onclick: () => remove(index) }, icon('x', 14)),
     );
     place(el, box);
     options.decorate?.(el, box, index);
@@ -152,6 +158,8 @@ export function createBoxLayer(options: BoxLayerOptions): BoxLayer {
   layer.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const target = e.target as HTMLElement;
+    // The X takes its own tap: no drag, no new box.
+    if (target.closest('.boxlayer__remove')) return;
     const hit = target.closest<HTMLElement>('.boxlayer__box');
     const at = point(e);
     if (hit && target.closest('textarea, input')) {
@@ -164,9 +172,10 @@ export function createBoxLayer(options: BoxLayerOptions): BoxLayer {
       drag = { kind: target.classList.contains('boxlayer__handle') ? 'size' : 'move', index, startX: at.x, startY: at.y, orig: { ...boxes[index] } };
       selected = index;
     } else {
+      const before = selected;
       boxes.push(shaped({ x: at.x, y: at.y, w: 0, h: 0 }));
       selected = boxes.length - 1;
-      drag = { kind: 'new', index: selected, startX: at.x, startY: at.y, orig: { ...boxes[selected] } };
+      drag = { kind: 'new', index: selected, startX: at.x, startY: at.y, orig: { ...boxes[selected] }, before };
       layer.append(boxElement(boxes[selected], selected));
     }
     markSelected();
@@ -211,7 +220,7 @@ export function createBoxLayer(options: BoxLayerOptions): BoxLayer {
 
   const endDrag = (e: PointerEvent) => {
     if (!drag) return;
-    const { kind, index, pending, orig } = drag;
+    const { kind, index, pending, orig, before } = drag;
     drag = null;
     // A tap in a box that is typed in: the caret goes where the finger was, and nothing is drawn again.
     if (pending) return;
@@ -219,9 +228,10 @@ export function createBoxLayer(options: BoxLayerOptions): BoxLayer {
     // Cancelled (the browser took the finger, or a second finger came to zoom): a box being drawn goes, a box being
     // moved or sized goes back to where it was, and nothing counts as a tap.
     if (e.type === 'pointercancel') {
+      // A box being drawn goes, and the box that was chosen before is chosen again (two fingers came to zoom).
       if (kind === 'new') {
         boxes.splice(index, 1);
-        selected = -1;
+        selected = before ?? -1;
       } else boxes[index] = orig;
       changed();
       return;

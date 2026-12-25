@@ -60,9 +60,12 @@ export function createStageZoom(options: {
       tx = 0;
       ty = 0;
       stage.style.removeProperty('transform');
+      stage.style.removeProperty('--zoom');
     } else {
       clamp();
       stage.style.transform = `translate(${tx}px, ${ty}px) scale(${z})`;
+      // What sits on the picture at a fixed size (a box's X) scales back by this.
+      stage.style.setProperty('--zoom', String(z));
     }
     view.classList.toggle('is-zoomed', z > 1);
     const percent = Math.round(z * 100);

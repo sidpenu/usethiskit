@@ -332,7 +332,12 @@ test.describe('Sign PDF', () => {
       const found = await frame.locator('button, a[href], input:not([type=file]), textarea, select').evaluateAll((elements) =>
         elements
           .filter((el) => (el as HTMLElement).offsetParent !== null)
-          .map((el) => ({ label: (el.getAttribute('aria-label') || el.id || el.textContent || el.tagName).trim().slice(0, 40), w: Math.round(el.getBoundingClientRect().width), h: Math.round(el.getBoundingClientRect().height) }))
+          .map((el) => {
+            // The area that takes the tap can be larger than what is drawn (a box's red X).
+            const after = getComputedStyle(el, '::after');
+            const grow = after.content !== 'none' && after.position === 'absolute' ? -parseFloat(after.top || '0') * 2 : 0;
+            return { label: (el.getAttribute('aria-label') || el.id || el.textContent || el.tagName).trim().slice(0, 40), w: Math.round(el.getBoundingClientRect().width + grow), h: Math.round(el.getBoundingClientRect().height + grow) };
+          })
           .filter((b) => b.h < 44 || b.w < 36),
       );
       expect(found, what).toEqual([]);

@@ -124,7 +124,8 @@
     "Black": "黒",
     "Blue": "青",
     "Handwriting": "手書き風",
-    "Slanted": "斜体"
+    "Slanted": "斜体",
+    "Remove this box": "この枠を削除"
   },
   "plurals": {
     "picture": {

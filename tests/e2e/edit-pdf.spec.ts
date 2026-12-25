@@ -30,6 +30,13 @@ test.describe('Edit PDF', () => {
     await frame.getByLabel('Your text').fill('Asha Rao\n12 Hill Road');
     // The words are typed on the page itself, in the frame of the text.
     await expect(frame.locator('.boxlayer__box.is-text textarea')).toHaveValue('Asha Rao\n12 Hill Road');
+    // The chosen text has the red X at its top right, outside the words, so it covers neither them nor the caret.
+    const x = frame.getByRole('button', { name: 'Remove this box' });
+    await expect(x).toBeVisible();
+    const words = (await frame.locator('.boxlayer__box.is-text textarea').boundingBox())!;
+    const spot = (await x.boundingBox())!;
+    const overlap = Math.max(0, Math.min(spot.x + spot.width, words.x + words.width) - Math.max(spot.x, words.x)) * Math.max(0, Math.min(spot.y + spot.height, words.y + words.height) - Math.max(spot.y, words.y));
+    expect(overlap).toBeLessThan(spot.width * spot.height * 0.25);
     await frame.getByRole('button', { name: 'Large' }).click();
     await frame.getByRole('button', { name: 'Blue' }).click();
     await expect(frame.locator('.editstatus')).toHaveText('1 item added on 1 page.');

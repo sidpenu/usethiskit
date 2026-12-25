@@ -21,6 +21,26 @@ async function openEditor(page: Page, files = ['scene.png']) {
   return frame;
 }
 
+/** A plain photo of 5000 by 3400 dots, larger than a phone can edit (17 million dots), drawn in the page as a JPG. */
+async function largePhoto(page: Page) {
+  const b64 = await page.evaluate(async () => {
+    const c = document.createElement('canvas');
+    c.width = 5000;
+    c.height = 3400;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#7aa6c2';
+    g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = '#e9dcc4';
+    g.fillRect(1200, 1400, 1800, 1200);
+    const blob = (await new Promise<Blob | null>((done) => c.toBlob(done, 'image/jpeg', 0.6)))!;
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let text = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(text);
+  });
+  return { name: 'large.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(b64, 'base64') };
+}
+
 /** Fingers on the picture, as fractions of it: each finger is a list of points. Events are made inside the page. */
 async function fingers(frame: FrameLocator, paths: [number, number][][]) {
   await frame.locator('.studio__stage').evaluate((stage, all) => {
@@ -319,15 +339,94 @@ test.describe('Image Studio on a phone', () => {
     expect(after.x).toBeLessThan(before.x - 5);
   });
 
+  test('Hide: the chosen box has a red X at its top right; a tap removes that box and Undo brings it back', async ({ page }) => {
+    const frame = await openEditor(page);
+    await toolButton(frame, 'hide').click();
+    await opt(frame, 'add').click();
+    await opt(frame, 'add').click();
+    const boxes = frame.locator('.boxlayer__box');
+    await expect(boxes).toHaveCount(2);
+    // Only the chosen box shows its X, and it takes a finger.
+    const x = frame.getByRole('button', { name: 'Remove this box' });
+    await expect(x).toHaveCount(1);
+    await expect(x).toBeVisible();
+    const box = (await boxes.nth(1).boundingBox())!;
+    const spot = (await x.boundingBox())!;
+    expect(spot.x + spot.width / 2).toBeGreaterThan(box.x + box.width - 4);
+    expect(spot.y + spot.height / 2).toBeLessThan(box.y + 4);
+    const tapArea = await x.evaluate((b) => b.getBoundingClientRect().width - parseFloat(getComputedStyle(b, '::after').top) * 2);
+    expect(tapArea).toBeGreaterThanOrEqual(44);
+    await x.click();
+    await expect(boxes).toHaveCount(1);
+    await frame.getByRole('button', { name: 'Undo' }).click();
+    await expect(boxes).toHaveCount(2);
+  });
+
+  test('Hide: at the edge of the picture the X is inside the box, and zoomed in it keeps its size', async ({ page }) => {
+    const frame = await openEditor(page);
+    await toolButton(frame, 'hide').click();
+    // A box drawn into the top right corner of the picture.
+    await fingers(frame, [[[0.7, 0.02], [0.85, 0.1], [0.999, 0.2]]]);
+    const x = frame.getByRole('button', { name: 'Remove this box' });
+    await expect(x).toBeVisible();
+    const stage = (await frame.locator('.studio__stage').boundingBox())!;
+    const spot = (await x.boundingBox())!;
+    expect(spot.x + spot.width).toBeLessThanOrEqual(stage.x + stage.width + 1);
+    expect(spot.y).toBeGreaterThanOrEqual(stage.y - 1);
+    const before = spot.width;
+    await fingers(frame, [
+      [[0.45, 0.55], [0.44, 0.56], [0.35, 0.65]],
+      [[0.55, 0.65], [0.65, 0.75]],
+    ]);
+    await expect(frame.locator('.studio__zoomfit')).toBeVisible();
+    const after = (await x.boundingBox())!.width;
+    expect(Math.abs(after - before)).toBeLessThanOrEqual(2);
+  });
+
+  test('a very large photo: no notice and no line on the editor; the size it is saved at is on the Save line', async ({ page }) => {
+    const frame = await openTool(page, 'image-studio');
+    await frame.locator('input[type=file]').first().setInputFiles(await largePhoto(page));
+    await expect(frame.locator('.studio__stage')).toBeVisible({ timeout: 30_000 });
+    // Smaller than the photo's 5000 × 3400: it is edited at the size a phone can draw.
+    await expect(frame.locator('.studio__size')).toHaveText(/^\d+ × \d+ dots$/);
+    expect(Number((await frame.locator('.studio__size').innerText()).split(' ')[0])).toBeLessThan(5000);
+    await expect(frame.locator('.studio__notes .notice')).toHaveCount(0);
+    await expect(frame.locator('.studio__slim')).toBeHidden();
+    await frame.locator('.studio__savetop').click();
+    await expect(slim(frame)).toContainText(/\d+ × \d+/);
+  });
+
+  test('Hide: on a small oval the corner handle and the red X sit outside the oval', async ({ page }) => {
+    const frame = await openEditor(page);
+    await toolButton(frame, 'hide').click();
+    await opt(frame, 'oval').click();
+    await fingers(frame, [[[0.45, 0.45], [0.48, 0.48], [0.52, 0.53]]]);
+    const oval = frame.locator('.boxlayer__box.is-oval');
+    await expect(oval).toHaveCount(1);
+    const box = (await oval.boundingBox())!;
+    // Where the oval's edge is nearest each corner: a point on it, at 45 degrees.
+    const edge = (sx: number, sy: number) => ({ x: box.x + box.width / 2 + sx * (box.width / 2) * Math.SQRT1_2, y: box.y + box.height / 2 + sy * (box.height / 2) * Math.SQRT1_2 });
+    const inside = (r: { x: number; y: number; width: number; height: number }, p: { x: number; y: number }) => p.x > r.x && p.x < r.x + r.width && p.y > r.y && p.y < r.y + r.height;
+    expect(inside((await oval.locator('.boxlayer__handle').boundingBox())!, edge(1, 1))).toBe(false);
+    expect(inside((await frame.getByRole('button', { name: 'Remove this box' }).boundingBox())!, edge(1, -1))).toBe(false);
+  });
+
   test('every control takes a finger, and the editor passes the accessibility scan', async ({ page }) => {
     const frame = await openEditor(page, ['scene.png', 'photo-tall.png']);
+    await toolButton(frame, 'hide').click();
+    await opt(frame, 'add').click();
     await toolButton(frame, 'adjust').click();
     await opt(frame, 'brightness').click();
     const small = await frame.locator('.studio__editor').evaluate((editor) =>
       [...editor.querySelectorAll<HTMLElement>('button, input[type=range], select')]
         // The grabber and the small crosses on the pictures are drawn small and catch a larger area around them.
         .filter((b) => b.offsetParent && !b.matches('.studio__remove'))
-        .map((b) => ({ name: b.getAttribute('aria-label') || b.textContent!.trim(), w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height }))
+        .map((b) => {
+          // The area that takes the tap can be larger than what is drawn (a box's red X).
+          const after = getComputedStyle(b, '::after');
+          const grow = after.content !== 'none' && after.position === 'absolute' ? -parseFloat(after.top || '0') * 2 : 0;
+          return { name: b.getAttribute('aria-label') || b.textContent!.trim(), w: b.getBoundingClientRect().width + grow, h: b.getBoundingClientRect().height + grow };
+        })
         .filter((b) => Math.min(b.w, b.h) < 43.5 && !(b.h >= 43.5 && b.w >= 30)),
     );
     expect(small).toEqual([]);
@@ -378,6 +477,34 @@ test('on a computer the editor stays in the page, beside the site', async ({ pag
   await expect(page.locator('html')).not.toHaveClass(/is-editing/);
   await expect(page.locator('.a-top')).toBeVisible();
   await expect(frame.locator('.studio__savetop')).toBeHidden();
+});
+
+test('on a computer a very large picture keeps its notice above the editor', async ({ page, isMobile, browserName }) => {
+  test.skip(isMobile, 'A computer.');
+  // The test tool cannot hand a file made in the test to the sealed frame in Firefox (docs/TESTING.md).
+  test.skip(browserName === 'firefox', 'A file made in the test cannot be chosen in Firefox.');
+  const frame = await openTool(page, 'image-studio');
+  await frame.locator('input[type=file]').first().setInputFiles(await largePhoto(page));
+  await expect(frame.locator('.studio__notes .notice')).toContainText('This picture is very large. It is edited and saved at', { timeout: 30_000 });
+});
+
+test('on a computer the chosen box has the red X too, Tab reaches it, and Delete still removes a box', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A computer.');
+  const frame = await openTool(page, 'image-studio');
+  await chooseFiles(frame, ['scene.png']);
+  await frame.locator('.studio__tool[data-tool="hide"]').click();
+  await frame.getByRole('button', { name: 'Add a box' }).click();
+  await frame.getByRole('button', { name: 'Add a box' }).click();
+  const boxes = frame.locator('.boxlayer__box');
+  await expect(boxes).toHaveCount(2);
+  await boxes.nth(1).focus();
+  await page.keyboard.press('Tab');
+  await expect(frame.getByRole('button', { name: 'Remove this box' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(boxes).toHaveCount(1);
+  await boxes.first().focus();
+  await page.keyboard.press('Delete');
+  await expect(boxes).toHaveCount(0);
 });
 
 test('on a computer Ctrl and the wheel zoom into the picture, and the button over it shows the whole picture again', async ({ page, isMobile }) => {
