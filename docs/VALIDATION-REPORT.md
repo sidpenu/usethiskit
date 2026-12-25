@@ -6,7 +6,8 @@ This report says what was run, what it found, and what was **not** tested. Every
 
 ## The short version
 
-- **PDF to Text was added on 25 December 2026**, the sixth tool built on `claude/more-tools`, and has a section of its own below. Crop Image, the seventh, waits for a rebase onto main.
+- **Crop Image was added on 25 December 2026**, on the branch `claude/crop-image` cut from main at `d4f3b9a`, and has a section of its own below.
+- **PDF to Text was added on 25 December 2026**, the sixth tool built on `claude/more-tools`, and has a section of its own below.
 - **Watermark PDF was added on 25 December 2026**, the fifth tool built on `claude/more-tools`, and has a section of its own below.
 - **Scan to PDF was added on 25 December 2026**, the fourth tool built on `claude/more-tools` (Crop Image, fourth in the list, waits for a rebase), and has a section of its own below.
 - **Convert Image was added on 25 December 2026**, the third tool on `claude/more-tools`, and has a section of its own below.
@@ -19,6 +20,42 @@ This report says what was run, what it found, and what was **not** tested. Every
 - **Nothing a tool opens can be sent anywhere.** A deliberately hostile tool tried 58 ways out on each of the five targets. Nothing arrived.
 - **The tests found real faults**, which were fixed. The worst: the first version of the PDF engine silently dropped highlights, comments, links and filled-in form contents. They are listed below.
 - **Nothing was tested on a real phone.** Every "iPhone" and "Android" result is a desktop browser set to a phone's screen size and touch input. This is the largest gap, and only the owner can close it.
+
+## Crop Image (25 December 2026, branch `claude/crop-image`)
+
+A new tool with a screen of its own and no work for its worker. The visitor opens one picture, a frame lies on it, and the part inside the frame is saved as a new file of the same kind. No new dependency and no new door.
+
+**What is reused, and from where.** The frame is Image Studio's own, imported from where it is today: `createCropBox` from [tools/image-studio/cropbox.ts](../tools/image-studio/cropbox.ts), which brings `dragCorner`, `startFrame` and `cropInside` of [steps.ts](../tools/image-studio/steps.ts) and the shared [cropmath.ts](../packages/tool-sdk/src/cropmath.ts). No file of Image Studio was changed, moved or renamed. The frame's looks (about fifteen lines of CSS) are repeated in [ui.css](../tools/crop-image/ui.css), because Image Studio's style sheet holds them together with the whole editor; they move to one place when the frame moves into the tool SDK.
+
+**Decisions.**
+
+- **One picture at a time.** Each picture needs its frame in a different place. The page says that Image Studio keeps a crop for each of several pictures.
+- **Nine shapes:** Free, 1:1, the upright 4:5, 3:4, 2:3 and 9:16, and the wide 4:3, 3:2 and 16:9. A picture opens free with the frame around all of it, and the main button stays off until the frame is smaller than the picture.
+- **The part is copied dot for dot** by the browser from the opened picture, with no smoothing, and saved as the kind the picture was: a PNG exactly, a JPG or WebP at quality 0.92. A browser that cannot write WebP saves a PNG, names it so and says so.
+- **On a phone the tool stays in the page** and is not the dark editor that fills the screen: the picture comes first, up to 55% of the screen's height, the shapes are one row of small drawings that scrolls sideways, and there is one main button. On a computer the picture is on the left and the choices beside it.
+- **A very large picture** (over the size a phone can draw) is cropped from a smaller copy, as in the other picture tools, and the screen says at what size.
+
+**What was run**, on the owner's PC, after the last change to the code:
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | exit 0 |
+| `pnpm test` | 350 of 350 passed. 9 are new, in [shapes.test.ts](../tools/crop-image/shapes.test.ts) |
+| `pnpm build:test` and `pnpm build` | exit 0. The page passes the index gate in English and the five other languages |
+| `node scripts/i18n-check.mjs --strict` | exit 0, nothing missing |
+| `node packages/tool-sdk/src/notices.mjs --check` | the notices match the inventory |
+| [crop-image.spec.ts](../tests/e2e/crop-image.spec.ts) on the five targets | 45 of 45 passed |
+| crop-image.spec.ts, [image-studio.spec.ts](../tests/e2e/image-studio.spec.ts), [sealed-frame.spec.ts](../tests/e2e/sealed-frame.spec.ts), [offline.spec.ts](../tests/e2e/offline.spec.ts) and [site.spec.ts](../tests/e2e/site.spec.ts) together, on the five targets, before the one change of colour described below | 280 passed, 10 skipped on purpose |
+| The tests in [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts) and [first-screen.spec.ts](../tests/e2e/first-screen.spec.ts) whose names mention Crop Image or crop-image | 17 passed, 3 skipped on purpose (the phone-only first-screen test on the desktop targets) |
+| The phone test "at least 44 px tall" in accessibility.spec.ts, on the two phone targets | 2 of 2 passed |
+
+**What the new tests do.** In the browsers: a corner dragged inward gives a PNG whose 240,000 dots each equal the original's dot at that place, with no request and no error; each shape gives the largest frame of that shape, a fixed shape stays that shape under a dragged corner, and a square is cut from the middle; the keyboard resizes and moves the frame and the saved part is where the frame was; a turned phone photo is cropped upright, stays a JPG and carries no camera details; see-through parts of a PNG stay see-through; a WebP stays a WebP where the browser writes one and is a named PNG with a note where it cannot; back from the result the frame is where it was; a file that is not a picture is refused in plain words; and the layout is beside the picture on a computer and picture, one row of shapes, one button on a phone. The unit tests cover the list of shapes, the saved kind and name, a frame around the whole picture, the largest frame of each shape, the part of a very large picture a frame stands for, and how tall the picture is drawn.
+
+**Found by the tests and fixed.** The accessibility scan refused the name of the chosen shape: accent blue on the tinted ground was too faint. The name is now in the darkest ink and only the small drawing is blue. The scan passed on all five targets after that; the 290-test run above was made just before this change, which touched one colour rule, and crop-image.spec.ts was run again after it (45 of 45).
+
+**Not tested.** No real phone, and no real finger: the drags in the tests are pointer events made in the page. No picture over the size a phone can draw was cropped in a browser; that path is covered by a unit test of the arithmetic only. No photograph from a camera, only pictures made for the tests. The whole browser suite was not run for this change.
+
+Screenshots at three sizes are in [docs/design/crop-image](design/crop-image/).
 
 ## PDF to Text (25 December 2026, branch `claude/more-tools`)
 
@@ -537,6 +574,7 @@ Every result was saved through the browser's own download, then opened by a sepa
 | Redact PDF | An oval takes the words inside it. Boxes drawn on two pages of a made-up PDF: the covered words are gone from the saved file and the rest is kept. A locked file opened with its password, redacted, saved without one. A filled form box under a cover is removed while the notes and links of another page stay. The boxes changed after a first result. A picture file refused. The boxes are drawn by events made inside the page, as a finger would, because the test tool cannot drag in Firefox. **Not tested: a real finger, scanned documents, right-to-left writing** |
 | Remove PDF Metadata | A made-up PDF with a title, author, program names, dates and an attached file: all listed, and none in the saved copy. Attached files kept when unticked. A PDF with nothing to remove reported as fine |
 | Protect PDF | A locked copy needs its password and opens with it. Mismatched passwords and a comma refused. A known password removed. Notes, links, a form box and bookmarks still there in a locked copy. **Not tested: opening the locked copies in other PDF readers** |
+| Crop Image | A corner dragged inward saves exactly that part of a PNG, dot for dot. Each of eight fixed shapes gives its largest frame and keeps its shape while dragged. The keyboard moves and resizes the frame. A phone photo stays an upright JPG without its hidden details, see-through parts stay see-through, and a WebP stays a WebP or becomes a named PNG |
 | Resize Image | A 640 by 400 picture set to a longest side of 320 comes out 320 by 200, and a PNG stays a PNG. By percent, a phone photo comes out upright at half size without its hidden details. A picture that needs no resizing is not offered for download. Two results saved as one ZIP. In Firefox the test tool does not clear a number box inside the sealed frame, so the tests empty it first. **Not tested: large photos from real phones** |
 | Compress Image | The sizes follow the slider while it moves, and the rows never go blank. A point further right gives a smaller JPG with the same number of dots, and the saving shown equals the saving of the saved file. Two pictures saved as one ZIP, a PNG becoming a JPG. **Not tested: photos from real phones. How a picture looks at each step was judged by eye only** |
 | HEIC to JPG | Small HEIC photos made for the tests become JPG files of the same width and height, upright, without the camera name and place the HEIC carried. PNG on request. Two photos as one ZIP. A JPG, and a JPG named as HEIC, refused in plain words. Still works with the connection off once the page has loaded. **Not tested: a photo from a real iPhone, a 12-megapixel photo, colour, speed** |

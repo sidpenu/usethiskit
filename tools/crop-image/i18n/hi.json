@@ -1,0 +1,31 @@
+{
+  "strings": {
+    "Your picture, with the frame on the part to keep": "आपकी तस्वीर, जिस हिस्से को रखना है उस पर फ़्रेम के साथ",
+    "Drag the frame to move it, or a corner to resize it.": "फ़्रेम को खिसकाने के लिए उसे खींचें, या साइज़ बदलने के लिए कोई कोना खींचें।",
+    "Drag the frame to move it, or a corner to resize it. The arrow keys move it too.": "फ़्रेम को खिसकाने के लिए उसे खींचें, या साइज़ बदलने के लिए कोई कोना खींचें। तीर वाली कुंजियाँ भी उसे खिसकाती हैं।",
+    "Shape of the frame": "फ़्रेम का आकार",
+    "Crop picture": "तस्वीर काटें",
+    "Whole picture": "पूरी तस्वीर",
+    "Drop a picture here": "तस्वीर यहाँ छोड़ें",
+    "Choose a picture": "तस्वीर चुनें",
+    "A JPG, PNG or WebP picture. Drag a frame over the part to keep, then save just that part.": "JPG, PNG या WebP तस्वीर। जो हिस्सा रखना है उस पर फ़्रेम खींचें, फिर सिर्फ़ वही हिस्सा सहेजें।",
+    "Shape": "आकार",
+    "Crop Image": "तस्वीर काटें",
+    "\"{name}\" could not be opened as a picture. This tool takes JPG, PNG and WebP pictures.": "\"{name}\" तस्वीर के रूप में नहीं खुल सकी। यह टूल JPG, PNG और WebP तस्वीरें लेता है।",
+    "This picture is very large. It is cropped and saved from a copy of {size}.": "यह तस्वीर बहुत बड़ी है। इसे {size} की एक कॉपी से काटा और सहेजा जाएगा।",
+    "The frame is around the whole picture. Drag a corner inward, or choose a shape.": "फ़्रेम पूरी तस्वीर पर है। कोई कोना अंदर की ओर खींचें, या कोई आकार चुनें।",
+    "The part in the frame: {size}.": "फ़्रेम के अंदर का हिस्सा: {size}।",
+    "Largest frame": "सबसे बड़ा फ़्रेम",
+    "The browser could not write the picture. Try a smaller one.": "ब्राउज़र तस्वीर नहीं बना सका। छोटी तस्वीर आज़माएँ।",
+    "Your cropped picture is ready": "आपकी कटी हुई तस्वीर तैयार है",
+    "Change the crop": "फ़्रेम बदलें",
+    "This browser cannot write WebP, so the picture was saved as PNG.": "यह ब्राउज़र WebP नहीं लिख सकता, इसलिए तस्वीर PNG के रूप में सहेजी गई।",
+    "The part of the picture that was kept": "तस्वीर का वह हिस्सा जो रखा गया",
+    "Only the part inside the frame is in this file. The rest of the picture is not in it, and neither are hidden details such as the place and time of a photo.": "इस फ़ाइल में सिर्फ़ फ़्रेम के अंदर का हिस्सा है। तस्वीर का बाकी हिस्सा इसमें नहीं है, और फ़ोटो की जगह और समय जैसी छिपी जानकारी भी नहीं।",
+    "Cut a picture down to the part you want, free or to a shape such as 1:1 or 16:9.": "तस्वीर को मनचाहे हिस्से तक काटें, खुले रूप में या 1:1 या 16:9 जैसे आकार में।",
+    "Crop Image: cut a picture to any shape or ratio": "तस्वीर काटें (क्रॉप): किसी भी आकार या अनुपात में",
+    "Crop a JPG, PNG or WebP picture with a frame you drag on it. Free, or held to 1:1, 4:5, 4:3, 16:9 and more. Nothing is uploaded.": "JPG, PNG या WebP तस्वीर को उस पर खींचे जाने वाले फ़्रेम से काटें। खुला, या 1:1, 4:5, 4:3, 16:9 और दूसरे आकारों में। कुछ भी अपलोड नहीं होता।",
+    "Drag a frame over the part of a picture you want to keep, free or held to a shape such as 1:1 or 16:9, and save just that part. Your picture never leaves this device.": "तस्वीर के जिस हिस्से को रखना है उस पर फ़्रेम खींचें, खुला या 1:1 या 16:9 जैसे तय आकार में, और सिर्फ़ वही हिस्सा सहेजें। आपकी तस्वीर कभी इस डिवाइस से बाहर नहीं जाती।",
+    "Free": "खुला"
+  }
+}

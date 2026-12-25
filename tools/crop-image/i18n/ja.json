@@ -1,0 +1,31 @@
+{
+  "strings": {
+    "Your picture, with the frame on the part to keep": "画像と、残す部分を囲む枠",
+    "Drag the frame to move it, or a corner to resize it.": "枠をドラッグして動かし、角をドラッグして大きさを変えます。",
+    "Drag the frame to move it, or a corner to resize it. The arrow keys move it too.": "枠をドラッグして動かし、角をドラッグして大きさを変えます。矢印キーでも動かせます。",
+    "Shape of the frame": "枠の形",
+    "Crop picture": "画像を切り抜く",
+    "Whole picture": "画像全体",
+    "Drop a picture here": "ここに画像をドロップ",
+    "Choose a picture": "画像を選ぶ",
+    "A JPG, PNG or WebP picture. Drag a frame over the part to keep, then save just that part.": "JPG、PNG、WebP の画像。残したい部分に枠を合わせて、その部分だけを保存します。",
+    "Shape": "形",
+    "Crop Image": "画像切り抜き",
+    "\"{name}\" could not be opened as a picture. This tool takes JPG, PNG and WebP pictures.": "「{name}」を画像として開けませんでした。このツールで使えるのは JPG、PNG、WebP の画像です。",
+    "This picture is very large. It is cropped and saved from a copy of {size}.": "この画像はとても大きいため、{size} のコピーから切り抜いて保存します。",
+    "The frame is around the whole picture. Drag a corner inward, or choose a shape.": "枠が画像全体を囲んでいます。角を内側にドラッグするか、形を選んでください。",
+    "The part in the frame: {size}.": "枠の中の部分: {size}",
+    "Largest frame": "最大の枠",
+    "The browser could not write the picture. Try a smaller one.": "ブラウザーが画像を作れませんでした。もっと小さな画像でお試しください。",
+    "Your cropped picture is ready": "切り抜いた画像ができました",
+    "Change the crop": "切り抜きを変更する",
+    "This browser cannot write WebP, so the picture was saved as PNG.": "このブラウザーは WebP を書き出せないため、画像は PNG で保存しました。",
+    "The part of the picture that was kept": "画像のうち残した部分",
+    "Only the part inside the frame is in this file. The rest of the picture is not in it, and neither are hidden details such as the place and time of a photo.": "このファイルに入っているのは枠の中の部分だけです。画像の残りの部分は入っておらず、写真の場所や日時などの隠れた情報も入っていません。",
+    "Cut a picture down to the part you want, free or to a shape such as 1:1 or 16:9.": "画像を必要な部分だけに切り抜きます。自由な形でも、1:1 や 16:9 などの形でも。",
+    "Crop Image: cut a picture to any shape or ratio": "画像切り抜き: 好きな形や比率でトリミング",
+    "Crop a JPG, PNG or WebP picture with a frame you drag on it. Free, or held to 1:1, 4:5, 4:3, 16:9 and more. Nothing is uploaded.": "JPG、PNG、WebP の画像を、ドラッグできる枠で切り抜きます。自由な形のほか 1:1、4:5、16:9 などに固定できます。アップロードはありません。",
+    "Drag a frame over the part of a picture you want to keep, free or held to a shape such as 1:1 or 16:9, and save just that part. Your picture never leaves this device.": "画像の残したい部分に枠をドラッグします。自由な形でも、1:1 や 16:9 などの固定した形でもかまいません。その部分だけを保存します。画像がこの端末の外に出ることはありません。",
+    "Free": "自由"
+  }
+}

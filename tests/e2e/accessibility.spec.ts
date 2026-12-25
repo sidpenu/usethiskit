@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chooseFiles, edit, offlineReady, openTool, startSite, writeOfflineWorker } from './helpers';
 
-const TOOLS = ['pdf-studio', 'edit-pdf', 'sign-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'scan-to-pdf', 'pdf-to-jpg', 'pdf-to-text', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'watermark-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'convert-image', 'json-formatter', 'csv-to-json', 'password-generator'];
+const TOOLS = ['pdf-studio', 'edit-pdf', 'sign-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'scan-to-pdf', 'pdf-to-jpg', 'pdf-to-text', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'watermark-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'crop-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'convert-image', 'json-formatter', 'csv-to-json', 'password-generator'];
 // The Spanish homepage, a Spanish trust page and a Spanish tool page are scanned too (docs/ARCHITECTURE.md#languages).
 const PAGES = ['/', '/tools/', '/apps/', '/pdf-tools/', '/image-tools/', '/data-tools/', '/privacy/', '/open-source/', '/es/', '/es/privacy/', '/fr/tools/', '/hi/', '/ru/privacy/', '/ja/'];
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -323,6 +323,21 @@ test.describe('accessibility checks', () => {
       await expect(frame.locator('.picrow img')).toHaveCount(3);
       await frame.getByRole('group', { name: 'Kind of picture to save' }).getByRole('button', { name: 'PNG', exact: true }).click();
       await expect(frame.locator('.picrow').getByRole('button', { name: /\.png$/ })).toHaveCount(3);
+    }],
+    ['Crop Image with a square frame on a picture', 'crop-image', async (frame) => {
+      await chooseFiles(frame, ['scene.png']);
+      await expect(frame.locator('.cropbox__frame')).toBeVisible();
+      await frame.getByRole('group', { name: 'Shape of the frame' }).getByRole('button', { name: '1:1', exact: true }).click();
+      await frame.locator('.cropbox__frame').focus();
+      await frame.owner().page().keyboard.press('-');
+      await expect(frame.getByRole('button', { name: 'Largest frame' })).toBeVisible();
+    }],
+    ['Crop Image with the cropped picture ready', 'crop-image', async (frame) => {
+      await chooseFiles(frame, ['see-through.png']);
+      await expect(frame.locator('.cropbox__frame')).toBeVisible();
+      await frame.getByRole('group', { name: 'Shape of the frame' }).getByRole('button', { name: '1:1', exact: true }).click();
+      await frame.getByRole('button', { name: 'Crop picture' }).click();
+      await expect(frame.locator('.cropdone__picture')).toBeVisible();
     }],
     // Image Studio on a phone has its own editor (docs/DESIGN.md): the picked tool's options are a second bar, a slim line
     // holds the one slider or number, and Save is on the top bar. Each of those states is scanned on its own.
@@ -664,6 +679,16 @@ test.describe('accessibility checks', () => {
     await chooseFiles(frame, ['photo-wide.jpg', 'see-through.png']);
     await expect(frame.locator('.picrow img')).toHaveCount(2);
     await measure('Convert Image');
+    frame = await openTool(page, 'crop-image');
+    await chooseFiles(frame, ['scene.png']);
+    await frame.getByRole('group', { name: 'Shape of the frame' }).getByRole('button', { name: '4:5', exact: true }).click();
+    await frame.locator('.cropbox__frame').focus();
+    await page.keyboard.press('-');
+    await expect(frame.getByRole('button', { name: 'Largest frame' })).toBeVisible();
+    await measure('Crop Image, a frame on the picture');
+    await frame.getByRole('button', { name: 'Crop picture' }).click();
+    await expect(frame.locator('.cropdone__picture')).toBeVisible();
+    await measure('Crop Image, the cropped picture');
     frame = await openTool(page, 'resize-image');
     await frame.getByLabel('Choose a size').selectOption('instagram-square');
     await chooseFiles(frame, ['quadrants.png']);

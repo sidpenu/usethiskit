@@ -155,6 +155,8 @@ console.log('fixtures written to', out);
 
 // A tiny WebP picture. MuPDF cannot write WebP, so these bytes are spelled out.
 save('tiny.webp', Buffer.from('UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==', 'base64'));
+// A WebP of 64 by 48 dots for Crop Image: the left half blue, the right half yellow, every dot stored exactly.
+save('two-tone.webp', Buffer.from('UklGRioAAABXRUJQVlA4TB4AAAAvP8ALAA9wHtB7SF+Ie/6DB2LBJH/pKXRG9D+qYDs=', 'base64'));
 
 /**
  * A PNG of 64 by 48 dots for Convert Image: the left half is fully see-through, the right half solid orange.

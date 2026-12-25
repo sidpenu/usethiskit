@@ -68,6 +68,7 @@ How each promise is built and tested: the [security model](docs/SECURITY-MODEL.m
 | Image Studio | Crop, turn, straighten, brighten, hide a part and resize one picture or several, then save |
 | Remove Photo Location | Shows what a JPG photo gives away and saves a clean copy |
 | Blur Image | Blacks out, blurs or pixelates boxes or ovals in a picture |
+| Crop Image | Cuts a picture down to the part in a frame, free or held to a shape such as 1:1 or 16:9 |
 | Resize Image | Makes pictures fit a size in pixels or a percent, or crops one to a social media or screen size |
 | Passport Photo | Cuts a photo to the passport size a country asks for, and lays out copies to print |
 | Compress Image | Makes picture files smaller, and shows the saving |

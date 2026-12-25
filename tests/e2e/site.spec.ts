@@ -98,7 +98,7 @@ test.describe('Site', () => {
   test('a JPG photo chosen on the homepage is offered every tool that takes it', async ({ page }) => {
     await page.goto('/');
     await page.locator('[data-drop-input]').setInputFiles([fixture('photo-phone.jpg')]);
-    await expect(page.locator('[data-drop-list] .choice')).toHaveCount(9);
+    await expect(page.locator('[data-drop-list] .choice')).toHaveCount(10);
     await page.locator('[data-drop-list] .choice', { hasText: 'Remove Photo Location' }).click();
     await expect(page).toHaveURL(/\/remove-photo-location\/$/);
     await expect(page.frameLocator('iframe.toolframe__frame').locator('.photorow.is-done')).toHaveCount(1);

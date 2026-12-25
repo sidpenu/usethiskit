@@ -142,7 +142,7 @@ Known limits, recorded in the [validation report](VALIDATION-REPORT.md): a photo
 - **PDF Studio** ([tools/pdf-studio](../tools/pdf-studio/)) is one workspace for a PDF: arrange pages, edit, sign, black out, compress, protect and remove hidden details, with one Export that does everything chosen. A rail of tools, a page canvas and a side panel on a computer; tabs on a phone. Undo and redo for every page change.
 - **Image Studio** ([tools/image-studio](../tools/image-studio/)) does the common picture jobs in one sitting: crop, turn, straighten, adjust, hide parts, resize, and save as JPG, PNG or WebP, for one picture or several. Each picture keeps the file as opened and a list of steps, so undo is exact and the saved file is made once, at full size. All the pixel work is our own code.
 
-Both show only what they really do: no greyed-out buttons, no "coming soon". The single-purpose tools stay, because a page that does one thing answers a search for that thing best.
+Both show only what they really do: no greyed-out buttons, no "coming soon". The single-purpose tools stay, because a page that does one thing answers a search for that thing best. Such a tool uses the studio's own part where it can: Crop Image puts Image Studio's crop frame ([cropbox.ts](../tools/image-studio/cropbox.ts), with the arithmetic of [steps.ts](../tools/image-studio/steps.ts)) on a screen that does nothing else, so both tools crop in exactly the same way.
 
 ## Full screen
 

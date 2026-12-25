@@ -1,0 +1,79 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Crop Image's screen. Shared pieces (drop, btn, notice, result) are in components.css. */
+
+.cropwork [hidden] { display: none; }
+.cropeditor { display: grid; gap: var(--s-3); padding: var(--s-2); min-width: 0; }
+.cropdone { display: grid; gap: var(--s-3); padding: var(--s-2); justify-items: center; }
+.cropnotes { display: grid; gap: var(--s-2); }
+.cropnotes:empty { display: none; }
+
+/* The picture, as wide as its place and no taller than the script allows, with the frame over it. */
+.cropview { display: grid; justify-items: center; min-width: 0; padding: var(--s-2); border-radius: 1rem; background: var(--bg-soft); }
+.cropstage { position: relative; width: 100%; overflow: hidden; border-radius: 0.5rem; box-shadow: 0 0 0 1px var(--line); background: repeating-conic-gradient(#e5e7eb 0 25%, #fff 0 50%) 0 0 / 16px 16px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cropcanvas { display: block; width: 100%; height: auto; }
+
+/* The crop frame is Image Studio's (tools/image-studio/cropbox.ts). These are its looks, as in that tool's ui.css.
+   The part outside the frame is dimmed, so the part that will be kept stands out. */
+.cropbox { position: absolute; inset: 0; touch-action: none; }
+.cropbox__frame { position: absolute; box-sizing: border-box; border: 2px solid #fff; outline: 1px solid rgba(17, 24, 39, 0.6); box-shadow: 0 0 0 100vmax rgba(17, 24, 39, 0.5); cursor: move; touch-action: none; }
+.cropbox__frame:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cropbox__third { position: absolute; background: rgba(255, 255, 255, 0.55); pointer-events: none; }
+.cropbox__third--v1, .cropbox__third--v2 { top: 0; bottom: 0; width: 1px; }
+.cropbox__third--v1 { left: 33.333%; }
+.cropbox__third--v2 { left: 66.667%; }
+.cropbox__third--h1, .cropbox__third--h2 { left: 0; right: 0; height: 1px; }
+.cropbox__third--h1 { top: 33.333%; }
+.cropbox__third--h2 { top: 66.667%; }
+.cropbox__handle { position: absolute; width: 1.25rem; height: 1.25rem; border: 3px solid #fff; border-radius: 0.25rem; background: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+/* A larger place to press than the square that is seen. */
+.cropbox__handle::after { content: ''; position: absolute; inset: -0.75rem; }
+.cropbox__handle--nw { left: -3px; top: -3px; cursor: nwse-resize; }
+.cropbox__handle--ne { right: -3px; top: -3px; cursor: nesw-resize; }
+.cropbox__handle--sw { left: -3px; bottom: -3px; cursor: nesw-resize; }
+.cropbox__handle--se { right: -3px; bottom: -3px; cursor: nwse-resize; }
+
+/* The choices: the shapes, what the frame holds, and the one main button. */
+.cropside { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
+.cropchoice { display: grid; gap: var(--s-2); min-width: 0; }
+.cropchoice__name { margin: 0; color: var(--ink); font-size: var(--fs-14); font-weight: 600; }
+.cropline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-1) var(--s-2); min-height: var(--tap); }
+.cropstatus { color: var(--ink); font-size: var(--fs-15); font-weight: 600; font-variant-numeric: tabular-nums; }
+.crophint { color: var(--ink-2); font-size: var(--fs-14); }
+.cropactions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+/* One shape: a small drawing of it over its name. */
+.cropshapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-1); }
+.cropshape { display: grid; grid-template-rows: 1.75rem auto; justify-items: center; align-content: center; gap: 0.25rem; min-width: 3.75rem; min-height: 3.75rem; padding: 0.375rem 0.25rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--surface); color: var(--ink-2); font: inherit; cursor: pointer; }
+.cropshape:hover { border-color: var(--line-strong); color: var(--ink); }
+/* The chosen shape: its drawing in the accent colour, its name in the darkest ink so it reads on the tinted ground. */
+.cropshape[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft, var(--bg-soft)); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
+.cropshape[aria-pressed='true'] .cropshape__art { color: var(--accent); }
+.cropshape:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.cropshape__art { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; }
+.cropshape__box { display: block; width: 1.5rem; max-width: 1.5rem; max-height: 1.375rem; border: 2px solid currentColor; border-radius: 0.1875rem; }
+.cropshape__name { font-size: var(--fs-13); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+
+.cropdone__picture { max-width: 100%; max-height: 24rem; border-radius: 0.75rem; box-shadow: 0 0 0 1px var(--line); background: repeating-conic-gradient(#e5e7eb 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+.cropdone__note { max-width: 36rem; color: var(--ink-2); font-size: var(--fs-14); text-align: center; }
+
+/* A computer: the picture on the left, the choices beside it. */
+@media (min-width: 60rem) {
+  .cropeditor { grid-template-columns: minmax(0, 1fr) 19rem; align-items: start; gap: var(--s-4); }
+}
+/* A phone or a narrow window: the picture first and large, the shapes in one row that scrolls sideways, one main button. */
+@media (max-width: 59.99rem) {
+  .cropview { padding: var(--s-1); }
+  .cropchoice__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cropshapes { display: flex; gap: var(--s-1); overflow-x: auto; margin-inline: calc(var(--s-2) * -1); padding: 2px var(--s-2); scrollbar-width: none; scroll-snap-type: x proximity; }
+  .cropshapes::-webkit-scrollbar { display: none; }
+  .cropshape { flex: none; scroll-snap-align: start; }
+  .cropactions .btn-primary { flex: 1 1 100%; }
+  .crophint { display: none; }
+}
+/* On a phone the way back to the largest frame is a small button at the end of the line that gives the size. */
+@media (max-width: 59.99rem) {
+  .cropline { flex-wrap: nowrap; }
+  .cropstatus { flex: 1; min-width: 0; }
+  .cropline .btn { flex: none; justify-content: center; min-width: var(--tap); min-height: var(--tap); padding-inline: 0; }
+  .cropline .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

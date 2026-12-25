@@ -15,7 +15,7 @@ export default defineTool({
   produces: [JPG, PNG, WEBP, ZIP],
   needs: { wasm: false, assets: [] },
   status: 'ready',
-  related: ['image-studio', 'compress-image', 'heic-to-jpg', 'blur-image', 'jpg-to-pdf'],
+  related: ['crop-image', 'image-studio', 'compress-image', 'heic-to-jpg', 'blur-image', 'jpg-to-pdf'],
   license: 'AGPL-3.0-or-later',
   credits: [],
 });

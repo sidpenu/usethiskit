@@ -781,6 +781,46 @@ const shots = [
       await page.waitForTimeout(600);
     },
   },
+  // Crop Image: the page, the first screen, a picture with a free frame, one held to a shape, and the saved part.
+  { name: 'crop-image-page', full: true, run: async (page) => ready(page, 'crop-image') },
+  { name: 'crop-image-start', top: true, run: async (page) => ready(page, 'crop-image') },
+  {
+    name: 'crop-image-free',
+    run: async (page) => {
+      await ready(page, 'crop-image');
+      await add(page, ['scene.png']);
+      const frame = frameOf(page);
+      await frame.locator('.cropbox__frame').waitFor();
+      await frame.locator('.cropbox__frame').focus();
+      for (let n = 0; n < 6; n++) await page.keyboard.press('-');
+      for (let n = 0; n < 2; n++) await page.keyboard.press('Shift+ArrowLeft');
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: 'crop-image-shape',
+    run: async (page) => {
+      await ready(page, 'crop-image');
+      await add(page, ['photo-wide.jpg']);
+      const frame = frameOf(page);
+      await frame.locator('.cropbox__frame').waitFor();
+      await frame.getByRole('button', { name: '1:1', exact: true }).click();
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: 'crop-image-done',
+    run: async (page) => {
+      await ready(page, 'crop-image');
+      await add(page, ['photo-wide.jpg']);
+      const frame = frameOf(page);
+      await frame.locator('.cropbox__frame').waitFor();
+      await frame.getByRole('button', { name: '4:5', exact: true }).click();
+      await frame.getByRole('button', { name: 'Crop picture' }).click();
+      await frame.locator('.cropdone__picture').waitFor();
+      await page.waitForTimeout(600);
+    },
+  },
   // Password Generator: the page, a password, a passphrase, and the checker with a weak and a strong password.
   // The passwords on screen are made afresh each time, so these pictures differ from run to run.
   { name: 'password-generator-page', full: true, run: async (page) => { await ready(page, 'password-generator'); await frameOf(page).locator('.pwmeter:visible').waitFor(); } },

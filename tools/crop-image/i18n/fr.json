@@ -1,0 +1,31 @@
+{
+  "strings": {
+    "Your picture, with the frame on the part to keep": "Votre image, avec le cadre sur la partie à garder",
+    "Drag the frame to move it, or a corner to resize it.": "Faites glisser le cadre pour le déplacer, ou un coin pour changer sa taille.",
+    "Drag the frame to move it, or a corner to resize it. The arrow keys move it too.": "Faites glisser le cadre pour le déplacer, ou un coin pour changer sa taille. Les touches fléchées le déplacent aussi.",
+    "Shape of the frame": "Forme du cadre",
+    "Crop picture": "Recadrer l’image",
+    "Whole picture": "Image entière",
+    "Drop a picture here": "Déposez une image ici",
+    "Choose a picture": "Choisir une image",
+    "A JPG, PNG or WebP picture. Drag a frame over the part to keep, then save just that part.": "Une image JPG, PNG ou WebP. Faites glisser un cadre sur la partie à garder, puis enregistrez seulement cette partie.",
+    "Shape": "Forme",
+    "Crop Image": "Recadrer une image",
+    "\"{name}\" could not be opened as a picture. This tool takes JPG, PNG and WebP pictures.": "Impossible d’ouvrir « {name} » comme image. Cet outil accepte les images JPG, PNG et WebP.",
+    "This picture is very large. It is cropped and saved from a copy of {size}.": "Cette image est très grande. Elle est recadrée et enregistrée à partir d’une copie de {size}.",
+    "The frame is around the whole picture. Drag a corner inward, or choose a shape.": "Le cadre entoure toute l’image. Faites glisser un coin vers l’intérieur ou choisissez une forme.",
+    "The part in the frame: {size}.": "La partie dans le cadre : {size}.",
+    "Largest frame": "Cadre le plus grand",
+    "The browser could not write the picture. Try a smaller one.": "Le navigateur n’a pas pu créer l’image. Essayez-en une plus petite.",
+    "Your cropped picture is ready": "Votre image recadrée est prête",
+    "Change the crop": "Modifier le recadrage",
+    "This browser cannot write WebP, so the picture was saved as PNG.": "Ce navigateur ne sait pas écrire le WebP : l’image a donc été enregistrée en PNG.",
+    "The part of the picture that was kept": "La partie de l’image qui a été gardée",
+    "Only the part inside the frame is in this file. The rest of the picture is not in it, and neither are hidden details such as the place and time of a photo.": "Ce fichier ne contient que la partie à l’intérieur du cadre. Le reste de l’image n’y est pas, ni les informations cachées comme le lieu et la date d’une photo.",
+    "Cut a picture down to the part you want, free or to a shape such as 1:1 or 16:9.": "Recadrez une image sur la partie voulue, librement ou à une forme comme 1:1 ou 16:9.",
+    "Crop Image: cut a picture to any shape or ratio": "Recadrer une image : coupez une photo à la forme voulue",
+    "Crop a JPG, PNG or WebP picture with a frame you drag on it. Free, or held to 1:1, 4:5, 4:3, 16:9 and more. Nothing is uploaded.": "Recadrez une image JPG, PNG ou WebP avec un cadre à faire glisser dessus. Libre ou fixé en 1:1, 4:5, 4:3, 16:9 et plus. Rien n’est envoyé.",
+    "Drag a frame over the part of a picture you want to keep, free or held to a shape such as 1:1 or 16:9, and save just that part. Your picture never leaves this device.": "Faites glisser un cadre sur la partie d’une image à garder, librement ou à une forme fixe comme 1:1 ou 16:9, et enregistrez seulement cette partie. Votre image ne quitte jamais cet appareil.",
+    "Free": "Libre"
+  }
+}

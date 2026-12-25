@@ -1,0 +1,31 @@
+{
+  "strings": {
+    "Your picture, with the frame on the part to keep": "Ваша картинка с рамкой на части, которую нужно оставить",
+    "Drag the frame to move it, or a corner to resize it.": "Двигайте рамку, чтобы переместить её, или угол, чтобы изменить размер.",
+    "Drag the frame to move it, or a corner to resize it. The arrow keys move it too.": "Двигайте рамку, чтобы переместить её, или угол, чтобы изменить размер. Клавиши со стрелками тоже двигают её.",
+    "Shape of the frame": "Форма рамки",
+    "Crop picture": "Обрезать картинку",
+    "Whole picture": "Вся картинка",
+    "Drop a picture here": "Перетащите картинку сюда",
+    "Choose a picture": "Выбрать картинку",
+    "A JPG, PNG or WebP picture. Drag a frame over the part to keep, then save just that part.": "Картинка JPG, PNG или WebP. Наведите рамку на часть, которую нужно оставить, и сохраните только её.",
+    "Shape": "Форма",
+    "Crop Image": "Обрезать картинку",
+    "\"{name}\" could not be opened as a picture. This tool takes JPG, PNG and WebP pictures.": "Не удалось открыть «{name}» как картинку. Этот инструмент работает с JPG, PNG и WebP.",
+    "This picture is very large. It is cropped and saved from a copy of {size}.": "Эта картинка очень большая. Она обрезается и сохраняется из копии размером {size}.",
+    "The frame is around the whole picture. Drag a corner inward, or choose a shape.": "Рамка охватывает всю картинку. Потяните угол внутрь или выберите форму.",
+    "The part in the frame: {size}.": "Часть в рамке: {size}.",
+    "Largest frame": "Самая большая рамка",
+    "The browser could not write the picture. Try a smaller one.": "Браузер не смог создать картинку. Попробуйте картинку поменьше.",
+    "Your cropped picture is ready": "Обрезанная картинка готова",
+    "Change the crop": "Изменить обрезку",
+    "This browser cannot write WebP, so the picture was saved as PNG.": "Этот браузер не умеет записывать WebP, поэтому картинка сохранена как PNG.",
+    "The part of the picture that was kept": "Часть картинки, которая оставлена",
+    "Only the part inside the frame is in this file. The rest of the picture is not in it, and neither are hidden details such as the place and time of a photo.": "В этом файле только часть внутри рамки. Остальной картинки в нём нет, как и скрытых сведений, например места и времени съёмки.",
+    "Cut a picture down to the part you want, free or to a shape such as 1:1 or 16:9.": "Обрежьте картинку до нужной части, свободно или по форме, например 1:1 или 16:9.",
+    "Crop Image: cut a picture to any shape or ratio": "Обрезать картинку: любая форма и соотношение сторон",
+    "Crop a JPG, PNG or WebP picture with a frame you drag on it. Free, or held to 1:1, 4:5, 4:3, 16:9 and more. Nothing is uploaded.": "Обрежьте картинку JPG, PNG или WebP рамкой, которую двигаете прямо по ней. Свободно или по форме 1:1, 4:5, 4:3, 16:9 и другим. Ничего не загружается.",
+    "Drag a frame over the part of a picture you want to keep, free or held to a shape such as 1:1 or 16:9, and save just that part. Your picture never leaves this device.": "Наведите рамку на часть картинки, которую нужно оставить, свободно или по форме вроде 1:1 или 16:9, и сохраните только эту часть. Ваша картинка не покидает это устройство.",
+    "Free": "Свободно"
+  }
+}
