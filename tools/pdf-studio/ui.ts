@@ -493,12 +493,16 @@ export function mount(ctx: FrameContext): void {
   const phoneUndo = iconButton('undo', t('Undo the last page change'), undo, 20);
   const phoneRedo = iconButton('redo', t('Redo the page change'), redo, 20);
   const phoneMenu = createMenu(t('More'), [
+    // Export makes the PDF at once: the preview and the file name are here, in the Export bar they open.
+    { label: t('Preview'), icon: 'eye', run: () => { openPhone('export', true); void openPreview(); } },
+    { label: t('File name'), icon: 'text', run: () => openPhone('export', true) },
     { label: t('Add files'), icon: 'add-file', run: () => more.click() },
     { label: t('Blank page'), icon: 'blank', run: () => addBlank() },
     { label: t('Split PDF'), icon: 'scissors', run: () => splitPages() },
     { label: t('Start again'), icon: 'start-over', run: () => startAgain() },
   ]);
-  const phoneExport = button(t('Export'), { kind: 'primary', size: 'sm', icon: 'export', ariaLabel: t('Export PDF'), onClick: () => openPhone('export') });
+  // One press makes the PDF and shows it ready to download and share (the owner: one press on Save saves).
+  const phoneExport = button(t('Export'), { kind: 'primary', size: 'sm', icon: 'export', ariaLabel: t('Export PDF'), onClick: () => void exportAll() });
   phoneExport.classList.add('st-pexport');
   const phoneTop = h('div', { class: 'st-ptop' }, phoneBack, phoneUndo, phoneRedo, h('span', { class: 'st-ptop__gap' }), phoneMenu.element, phoneExport);
   // At most one slim line, then the open tool's options, then the row of tools at the very bottom.

@@ -25,11 +25,10 @@ async function openEditor(page: Page, files = ['alpha.pdf'], path = 'pdf-studio'
   await page.waitForTimeout(500);
   return frame;
 }
-/** Exports from the Export bar and downloads the result. */
+/** Exports with one press on Export, and downloads the result. */
 async function exportFile(page: Page, frame: FrameLocator) {
   return saved(page, async () => {
     await frame.locator('.st-pexport').click();
-    await opt(frame, 'export').click();
     await expect(frame.getByText('Your PDF is ready')).toBeVisible();
     await frame.getByRole('button', { name: 'Download' }).click();
   });
@@ -229,7 +228,6 @@ test.describe('PDF Studio on a phone', () => {
     await frame.locator('#studio-m-clean').check();
     const file = await saved(page, async () => {
       await frame.locator('.st-pexport').click();
-      await opt(frame, 'export').click();
       await expect(frame.locator('.studiodone')).toContainText('Hidden details were removed');
       await expect(frame.locator('.studiodone')).toContainText('This copy is locked. Your original files are not changed.');
       await expect(frame.locator('.st-resultsize')).toBeVisible();
@@ -245,15 +243,15 @@ test.describe('PDF Studio on a phone', () => {
     await frame.locator('#studio-m-pw').fill('one,two');
     await tool(frame, 'pages').click();
     await frame.locator('.st-pexport').click();
-    await opt(frame, 'export').click();
     await expect(tool(frame, 'lock')).toHaveAttribute('aria-pressed', 'true');
     await expect(slim(frame)).toContainText('A password cannot contain a comma here.');
     await expect(frame.locator('#studio-m-pw')).toBeFocused();
   });
 
-  test('Export: its bar, the file name in the slim line, and the preview', async ({ page }) => {
+  test('Export makes the PDF in one press; the file name and the preview are in the menu, in the Export bar', async ({ page }) => {
     const frame = await openEditor(page, ['alpha.pdf', 'bravo.pdf']);
-    await frame.locator('.st-pexport').click();
+    await frame.getByRole('button', { name: 'More' }).click();
+    await frame.getByRole('menuitem', { name: 'File name' }).click();
     await expect(opts(frame).locator('.studio__optlabel')).toHaveText(['Export PDF', 'Preview']);
     const name = frame.locator('#studio-m-name');
     await expect(name).toHaveValue('alpha-edited.pdf');
@@ -276,7 +274,7 @@ test.describe('PDF Studio on a phone', () => {
     const menu = frame.getByRole('button', { name: 'More' });
     await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
-    await expect(frame.getByRole('menuitem')).toHaveText(['Add files', 'Blank page', 'Split PDF', 'Start again']);
+    await expect(frame.getByRole('menuitem')).toHaveText(['Preview', 'File name', 'Add files', 'Blank page', 'Split PDF', 'Start again']);
     await page.keyboard.press('Escape');
     await expect(frame.getByRole('menu')).toBeHidden();
     await menu.click();
@@ -413,7 +411,8 @@ test.describe('PDF Studio on a phone', () => {
       await tool(frame, id).click();
       await check(id);
     }
-    await frame.locator('.st-pexport').click();
+    await frame.getByRole('button', { name: 'More' }).click();
+    await frame.getByRole('menuitem', { name: 'File name' }).click();
     await check('export');
   });
 
@@ -430,7 +429,10 @@ test.describe('PDF Studio on a phone', () => {
         },
         () => tool(frame, 'sign').click(),
         () => opt(frame, 'sign-type').click(),
-        () => frame.locator('.st-pexport').click(),
+        async () => {
+          await frame.locator('.studio__menubtn').click();
+          await frame.locator('.studio__menuitem').nth(1).click();
+        },
       ];
       for (const [n, state] of states.entries()) {
         await state();

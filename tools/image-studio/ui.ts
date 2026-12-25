@@ -106,6 +106,10 @@ export function mount({ root, host, engine }: FrameContext): void {
   let drawing = false;
   let drawAgain = false;
   let saveRun = 0;
+  /** Save was pressed while the file was still being made: it is saved the moment it is ready. */
+  let saveWhenReady = false;
+  /** On a phone, Save has saved this picture once: the Save bar offers to download it again. */
+  let savedOnce = false;
 
   // ---------- the picture ----------
 
@@ -189,7 +193,9 @@ export function mount({ root, host, engine }: FrameContext): void {
   const backButton = iconButton('back', t('Close the editor'), () => leave());
   backButton.classList.add('studio__phone', 'studio__back');
   // Save opens the Save panel; pressed again while it is open, it leaves it open.
-  const saveTop = button(t('Save'), { kind: 'primary', size: 'sm', icon: 'download', onClick: () => (tool === 'save' && panelOpen && !editor.dataset.sheet ? undefined : choose('save')) });
+  // One press saves the file with the settings as they are (the kind chosen in Convert, the quality in Compress), then the
+  // Save bar shows its size and the other ways to save.
+  const saveTop = button(t('Save'), { kind: 'primary', size: 'sm', icon: 'download', onClick: () => saveNow() });
   saveTop.classList.add('studio__phone', 'studio__savetop');
   // On a phone, Start over, Add and Remove this picture are in a small menu beside Save.
   const menu = createMenu(t('More'), [
@@ -653,7 +659,7 @@ function openPictures() {
       if (tool === 'save') {
         name = t('Save');
         entries = [
-          { id: 'download', label: t('Download'), icon: 'download', disabled: downloadButton.disabled, run: () => downloadButton.click() },
+          { id: 'download', label: savedOnce ? t('Download again') : t('Download'), icon: 'download', disabled: downloadButton.disabled, run: () => downloadButton.click() },
           ...(shareButton ? [{ id: 'share', label: t('Share'), icon: 'share' as const, disabled: shareButton.disabled, run: () => shareButton.click() }] : []),
           ...(items.length > 1 ? [{ id: 'all', label: t('All'), aria: t('Save all as one ZIP'), icon: 'zip' as const, disabled: allButton.disabled, run: () => allButton.click() }] : []),
           ...entries,
@@ -836,6 +842,7 @@ function openPictures() {
     live = null;
     rendered = null;
     encoded = null;
+    savedOnce = false;
     showStrip();
     const shrunk = item.full.width < item.original.width;
     // A computer shows it as a notice above the editor. A phone shows nothing (the owner's decision): a box there
@@ -889,6 +896,7 @@ function openPictures() {
     startOverButton.disabled = steps().length === 0;
     rendered = null;
     encoded = null;
+    savedOnce = false;
     showDots();
     syncPanel();
     void draw();
@@ -1241,6 +1249,7 @@ function openPictures() {
       startOverButton.disabled = steps().length === 0;
       rendered = null;
       encoded = null;
+      savedOnce = false;
       showDots();
       // The layer already shows the boxes. Only the buttons and the picture need to follow.
       const panelButtons = panelBody.querySelectorAll<HTMLButtonElement>('.studio__buttons .btn');
@@ -1433,6 +1442,21 @@ function openPictures() {
 
   const fileName = (item: Item, mime: Mime) => cleanFileName(`${baseName(item.file)}-edited.${EXT[mime]}`, `picture-edited.${EXT[mime]}`);
 
+  /** Save, on a phone: the file as it is now is saved at once, or the moment it is made; the Save bar then shows. */
+  function saveNow() {
+    if (!current) return;
+    const key = `${current.id}:${JSON.stringify(current.history.steps)}`;
+    const kindBefore = saveMime;
+    const ready = encoded && encoded.key === key ? encoded : null;
+    if (!(tool === 'save' && panelOpen && !editor.dataset.sheet)) choose('save');
+    // Saved inside the press when the file is ready and of the kind chosen; otherwise as soon as it is made.
+    if (ready && saveMime === kindBefore && (ready.mime === saveMime || !canWebp)) {
+      host.save(ready.name, ready.bytes, ready.mime);
+      savedOnce = true;
+      renderPhone();
+    } else saveWhenReady = true;
+  }
+
   async function encode() {
     if (!current || !SAVING.includes(tool)) return;
     const mine = ++saveRun;
@@ -1448,6 +1472,11 @@ function openPictures() {
       const { bytes, mime } = await write(rendered.canvas, saveMime);
       if (mine !== saveRun) return;
       encoded = { key, bytes, mime, name: fileName(item, mime) };
+      if (saveWhenReady) {
+        saveWhenReady = false;
+        savedOnce = true;
+        host.save(encoded.name, encoded.bytes, encoded.mime);
+      }
       const saving = savedPercent(item.file.size, bytes.length);
       showSaveInfo(formatBytes(bytes.length), saving ? t('{n}% smaller', { n: saving }) : '', `${encoded.name} · ${sizeText(rendered.canvas)}`);
       downloadButton.disabled = false;
@@ -1455,7 +1484,10 @@ function openPictures() {
       host.primary({ label: t('Download'), enabled: true, run: () => downloadButton.click(), element: downloadButton });
       renderPhone();
     } catch (error) {
-      if (mine === saveRun) showSaveInfo('', '', messageOf(error));
+      if (mine === saveRun) {
+        saveWhenReady = false;
+        showSaveInfo('', '', messageOf(error));
+      }
     }
   }
 

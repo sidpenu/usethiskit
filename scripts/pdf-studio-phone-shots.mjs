@@ -111,13 +111,14 @@ try {
     await shot('05-lock');
     await tool('clean').click();
     await shot('06-clean');
-    await frame.locator('.st-pexport').click();
+    await frame.locator('.studio__menubtn').click();
+    await frame.getByRole('menuitem', { name: 'File name' }).click();
     await shot('07-export');
     await frame.locator('.studio__menubtn').click();
     await shot('08-menu');
     // The result: shrunk, cleaned and locked, and what was done in a few lines.
     await page.keyboard.press('Escape');
-    await option('export').click();
+    await frame.locator('.st-pexport').click();
     await frame.getByText('Your PDF is ready').waitFor();
     await shot('09-result');
 

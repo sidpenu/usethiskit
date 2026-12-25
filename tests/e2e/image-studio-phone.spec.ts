@@ -4,7 +4,7 @@
 // slim line above them holds the one slider, number or few words that option needs.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
-import { chooseFiles, openTool, saved, watchNetwork, watchProblems } from './helpers';
+import { chooseFiles, openTool, saved, watchNetwork, watchProblems, inspectImage } from './helpers';
 
 const toolButton = (frame: FrameLocator, id: string) => frame.locator(`.studio__tool[data-tool="${id}"]`);
 const opts = (frame: FrameLocator) => frame.locator('.studio__opts');
@@ -265,10 +265,35 @@ test.describe('Image Studio on a phone', () => {
     await expect(page.locator('.a-top')).toBeVisible();
   });
 
+  test('one press on Save saves the file at once, then the Save bar offers it again, Share, and the kinds', async ({ page }) => {
+    const frame = await openEditor(page);
+    const network = watchNetwork(page);
+    // The picture is a PNG: one press saves it as a PNG, with the settings as they are.
+    const first = await saved(page, () => frame.locator('.studio__savetop').click());
+    expect(first.name).toBe('scene-edited.png');
+    await expect(opts(frame)).toBeVisible();
+    await expect(opt(frame, 'download')).toHaveText('Download again');
+    await expect(slim(frame)).toContainText('scene-edited.png');
+    await opts(frame).getByRole('button', { name: 'JPG', exact: true }).click();
+    await expect(slim(frame)).toContainText('scene-edited.jpg');
+    const again = await saved(page, () => opt(frame, 'download').click());
+    expect(again.name).toBe('scene-edited.jpg');
+    expect(network.requests).toEqual([]);
+  });
+
+  test('after Compress, one press on Save saves the smaller JPG that Compress shows', async ({ page }) => {
+    const frame = await openEditor(page);
+    await toolButton(frame, 'compress').click();
+    await expect(slim(frame).locator('.studio__slimvalue')).toContainText(/[KM]B/);
+    const file = await saved(page, () => frame.locator('.studio__savetop').click());
+    expect(file.name).toBe('scene-edited.jpg');
+    expect(inspectImage(file.path)).toMatchObject({ width: 1200, height: 800, jpeg: true });
+  });
+
   test('Save at the top right shows the ways to save, and Download saves it', async ({ page }) => {
     const frame = await openEditor(page);
     const network = watchNetwork(page);
-    await frame.locator('.studio__savetop').click();
+    await saved(page, () => frame.locator('.studio__savetop').click());
     await expect(opts(frame)).toBeVisible();
     await expect(opt(frame, 'download')).toBeVisible();
     await opts(frame).getByRole('button', { name: 'PNG', exact: true }).click();
@@ -392,7 +417,7 @@ test.describe('Image Studio on a phone', () => {
     expect(Number((await frame.locator('.studio__size').innerText()).split(' ')[0])).toBeLessThan(5000);
     await expect(frame.locator('.studio__notes .notice')).toHaveCount(0);
     await expect(frame.locator('.studio__slim')).toBeHidden();
-    await frame.locator('.studio__savetop').click();
+    await saved(page, () => frame.locator('.studio__savetop').click());
     await expect(slim(frame)).toContainText(/\d+ × \d+/);
   });
 
@@ -466,6 +491,21 @@ test.describe('Image Studio on a phone, finding faces the first time', () => {
     await expect(answer).toContainText(/miss/);
     // Only one line: the bar of Hide's options is still there under it.
     await expect(opts(frame)).toBeVisible();
+  });
+});
+
+test.describe('Image Studio in a narrow desktop window, with a mouse', () => {
+  test.use({ viewport: { width: 900, height: 700 } });
+  test('one click on Save saves the file, as in an installed app window', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'A computer.');
+    const frame = await openTool(page, 'image-studio');
+    await chooseFiles(frame, ['scene.png']);
+    await expect(frame.locator('.studio__savetop')).toBeVisible();
+    await frame.locator('.studio__tool[data-tool="compress"]').click();
+    await expect(frame.locator('.studio__slim .studio__slimvalue')).toContainText(/[KM]B/);
+    const file = await saved(page, () => frame.locator('.studio__savetop').click());
+    expect(file.name).toBe('scene-edited.jpg');
+    expect(inspectImage(file.path)).toMatchObject({ width: 1200, height: 800, jpeg: true });
   });
 });
 

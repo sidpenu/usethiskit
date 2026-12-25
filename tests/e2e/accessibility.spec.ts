@@ -500,8 +500,9 @@ test.describe('accessibility checks', () => {
     ['PDF Studio, the Document part', 'pdf-studio', async (frame, phone) => {
       await chooseFiles(frame, ['alpha.pdf']);
       if (phone) {
-        // The Export bar, with the file name in the slim line.
-        await frame.locator('.st-pexport').click();
+        // The Export bar, with the file name in the slim line, from the menu.
+        await frame.locator('.studio__menubtn').click();
+        await frame.getByRole('menuitem', { name: 'File name' }).click();
         await expect(frame.locator('#studio-m-name')).toBeVisible();
         return;
       }
@@ -510,8 +511,8 @@ test.describe('accessibility checks', () => {
     }],
     ['PDF Studio, the preview', 'pdf-studio', async (frame) => {
       await chooseFiles(frame, ['alpha.pdf']);
-      await frame.locator('.st-pexport').click();
-      await frame.locator('.studio__opt[data-opt="preview"]').click();
+      await frame.locator('.studio__menubtn').click();
+      await frame.getByRole('menuitem', { name: 'Preview' }).click();
       await expect(frame.locator('.studiopreview__where')).toHaveText('Page 1 of 3');
     }, 'phone'],
     ['PDF Studio, the menu behind the three dots and the question on Back', 'pdf-studio', async (frame) => {
@@ -521,13 +522,12 @@ test.describe('accessibility checks', () => {
       await frame.getByRole('button', { name: 'Close the editor' }).click();
       await expect(frame.locator('.studio__opt[data-opt="keep"]')).toBeVisible();
       await frame.locator('.studio__menubtn').click();
-      await expect(frame.getByRole('menuitem')).toHaveCount(4);
+      await expect(frame.getByRole('menuitem')).toHaveCount(6);
     }, 'phone'],
     ['PDF Studio result', 'pdf-studio', async (frame, phone) => {
       await chooseFiles(frame, ['details.pdf']);
       if (phone) {
         await frame.locator('.st-pexport').click();
-        await frame.locator('.studio__opt[data-opt="export"]').click();
       } else await frame.locator('button:visible', { hasText: 'Export PDF' }).first().click();
       await expect(frame.getByText('Your PDF is ready')).toBeVisible();
     }],
@@ -753,7 +753,10 @@ test.describe('accessibility checks', () => {
     await pdfState('shrink', () => pdfTool(frame, 'shrink'));
     await pdfState('lock', () => pdfTool(frame, 'lock'));
     await pdfState('clean', () => pdfTool(frame, 'clean'));
-    await pdfState('export', () => frame.locator('.st-pexport').click());
+    await pdfState('export', async () => {
+      await frame.locator('.studio__menubtn').click();
+      await frame.getByRole('menuitem', { name: 'File name' }).click();
+    });
     await frame.locator('.studio__menubtn').click();
     await expect(frame.getByRole('menuitem').first()).toBeVisible();
     await measure('PDF Studio, the menu');

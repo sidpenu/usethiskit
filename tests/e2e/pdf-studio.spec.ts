@@ -42,12 +42,10 @@ const turnLeft = async (frame: FrameLocator) => {
   if (await onPhone(frame)) for (let i = 0; i < 3; i++) await option(frame, 'turn').click();
   else await press(frame, 'Rotate Left');
 };
-/** Export: the bright button on top. On a phone it opens the Export bar, whose first option makes the PDF. */
+/** Export: the bright button on top makes the PDF in one press, on a phone too. */
 const exportPdf = async (frame: FrameLocator) => {
-  if (await onPhone(frame)) {
-    await frame.locator('.st-pexport').click();
-    await option(frame, 'export').click();
-  } else await press(frame, 'Export PDF');
+  if (await onPhone(frame)) await frame.locator('.st-pexport').click();
+  else await press(frame, 'Export PDF');
 };
 const openLock = async (frame: FrameLocator) => {
   if (!(await frame.locator('#studio-lock').isVisible())) await frame.locator('.st-card__head', { hasText: 'Password Protect' }).click();
@@ -256,8 +254,9 @@ test.describe('PDF Studio', () => {
     const frame = await openTool(page, 'pdf-studio');
     await chooseFiles(frame, ['alpha.pdf', 'scan.pdf']);
     if (await onPhone(frame)) {
-      await frame.locator('.st-pexport').click();
-      await option(frame, 'preview').click();
+      // On a phone Export makes the PDF at once: Preview is in the menu.
+      await frame.getByRole('button', { name: 'More' }).click();
+      await frame.getByRole('menuitem', { name: 'Preview' }).click();
     } else {
       await frame.locator('.st-paneltab', { hasText: 'Document' }).click();
       await frame.getByRole('button', { name: 'Preview', exact: true }).click();

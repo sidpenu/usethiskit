@@ -11,7 +11,11 @@ import { chooseFiles, fixture, inspectImage, openTool, readPixels, readZip, save
 async function tool(frame: FrameLocator, id: string) {
   const button = frame.locator(`.studio__tool[data-tool="${id}"]`);
   if (id === 'save' && !(await button.isVisible())) {
-    if ((await frame.locator('.studio__panel #studio-title').textContent()) !== 'Save' || !(await frame.locator('.studio__panel').isVisible())) await frame.locator('.studio__savetop').click();
+    // On a phone one press on Save saves the file at once (and then shows the Save bar): that download is waited for,
+    // so a later download in the test is the one it asks for.
+    const made = frame.owner().page().waitForEvent('download');
+    await frame.locator('.studio__savetop').click();
+    await made;
     return;
   }
   if ((await button.getAttribute('aria-pressed')) === 'true') return;
