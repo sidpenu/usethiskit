@@ -87,7 +87,7 @@ test.describe('Site', () => {
     await expect(page.locator('[data-drop-choices]')).toBeVisible();
     await expect(page.locator('[data-drop-name]')).toHaveText('alpha.pdf');
     // Every PDF tool is offered. The JSON tool is not.
-    await expect(page.locator('[data-drop-list] .choice')).toHaveCount(16);
+    await expect(page.locator('[data-drop-list] .choice')).toHaveCount(17);
     await page.locator('[data-drop-list] .choice', { hasText: 'Split PDF' }).click();
     await expect(page).toHaveURL(/\/split-pdf\/$/);
     const frame = page.frameLocator('iframe.toolframe__frame');
