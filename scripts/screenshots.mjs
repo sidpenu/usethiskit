@@ -241,6 +241,38 @@ const shots = [
       await page.waitForTimeout(300);
     },
   },
+  // Unlock PDF: the page, the first screen, the password question, the result, and a PDF with no password.
+  { name: 'unlock-pdf-page', full: true, run: async (page) => ready(page, 'unlock-pdf') },
+  { name: 'unlock-pdf-start', top: true, run: async (page) => ready(page, 'unlock-pdf') },
+  {
+    name: 'unlock-pdf-password',
+    run: async (page) => {
+      await ready(page, 'unlock-pdf');
+      await add(page, ['locked.pdf']);
+      await frameOf(page).locator('.pwrow__input').fill('open-sesame');
+      await page.waitForTimeout(300);
+    },
+  },
+  {
+    name: 'unlock-pdf-result',
+    run: async (page) => {
+      await ready(page, 'unlock-pdf');
+      await add(page, ['locked.pdf']);
+      await frameOf(page).locator('.pwrow__input').fill('open-sesame');
+      await frameOf(page).getByRole('button', { name: 'Open' }).click();
+      await frameOf(page).getByText('Your PDF now opens without a password').waitFor();
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: 'unlock-pdf-no-password',
+    run: async (page) => {
+      await ready(page, 'unlock-pdf');
+      await add(page, ['alpha.pdf']);
+      await frameOf(page).getByText('nothing to remove').waitFor();
+      await page.waitForTimeout(300);
+    },
+  },
   { name: 'protect-pdf-page', full: true, run: async (page) => ready(page, 'protect-pdf') },
   {
     name: 'protect-pdf-form',

@@ -55,6 +55,7 @@ How each promise is built and tested: the [security model](docs/SECURITY-MODEL.m
 | Redact PDF | Removes the text under the boxes you draw, not just covers it |
 | Remove PDF Metadata | Shows who wrote a PDF and with what, and saves a copy without that |
 | Protect PDF | Adds a password to a PDF, or removes one you know |
+| Unlock PDF | Removes the password from a PDF you know the password for |
 
 ### Images
 

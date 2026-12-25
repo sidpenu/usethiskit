@@ -1,0 +1,18 @@
+{
+  "strings": {
+    "Unlock PDF": "PDF अनलॉक करें",
+    "Remove the password from a PDF you know the password for.": "उस PDF से पासवर्ड हटाएँ जिसका पासवर्ड आप जानते हैं।",
+    "Unlock PDF: remove the password you know, on your device": "PDF अनलॉक करें: जो पासवर्ड आप जानते हैं उसे हटाएँ",
+    "Type the password of your PDF once and save a copy that opens without it. It needs the password and does not break into files. Nothing is uploaded.": "अपनी PDF का पासवर्ड एक बार लिखें और ऐसी कॉपी सहेजें जो उसके बिना खुलती है। इसे पासवर्ड चाहिए और यह फ़ाइलों में सेंध नहीं लगाता। कुछ भी अपलोड नहीं होता।",
+    "Tired of typing the same password every time you open a statement or a payslip? Type it once here and save a copy that opens freely. The file and the password never leave this device.": "हर बार स्टेटमेंट या वेतन पर्ची खोलते समय वही पासवर्ड लिखते-लिखते थक गए? यहाँ एक बार लिखें और ऐसी कॉपी सहेजें जो सीधे खुलती है। फ़ाइल और पासवर्ड इस डिवाइस से कभी बाहर नहीं जाते।",
+    "Drop a locked PDF here": "लॉक की हुई PDF यहाँ छोड़ें",
+    "Choose a locked PDF": "लॉक की हुई PDF चुनें",
+    "You type its password once, and save a copy that opens without it.": "आप उसका पासवर्ड एक बार लिखते हैं और ऐसी कॉपी सहेजते हैं जो उसके बिना खुलती है।",
+    "This PDF has no password to open it. It already opens freely, so there is nothing to remove.": "इस PDF को खोलने के लिए कोई पासवर्ड नहीं है। यह पहले से सीधे खुलती है, इसलिए हटाने को कुछ नहीं है।",
+    "Removing the password…": "पासवर्ड हटाया जा रहा है…",
+    "Your PDF now opens without a password": "आपकी PDF अब बिना पासवर्ड के खुलती है",
+    "Unlock another PDF": "दूसरी PDF अनलॉक करें",
+    "The copy was opened again and checked: it opens with no password and has every page.": "कॉपी को दोबारा खोलकर जाँचा गया: वह बिना पासवर्ड के खुलती है और उसमें हर पेज है।",
+    "Anyone who gets this copy can read it, so keep it somewhere safe. Your locked original is unchanged.": "जिसके हाथ यह कॉपी लगे वह इसे पढ़ सकता है, इसलिए इसे सुरक्षित जगह रखें। आपकी लॉक की हुई मूल फ़ाइल नहीं बदली है।"
+  }
+}

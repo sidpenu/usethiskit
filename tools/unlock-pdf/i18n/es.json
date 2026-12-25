@@ -1,0 +1,18 @@
+{
+  "strings": {
+    "Unlock PDF": "Desbloquear PDF",
+    "Remove the password from a PDF you know the password for.": "Quita la contraseña de un PDF cuya contraseña conoces.",
+    "Unlock PDF: remove the password you know, on your device": "Desbloquear PDF: quita la contraseña que conoces",
+    "Type the password of your PDF once and save a copy that opens without it. It needs the password and does not break into files. Nothing is uploaded.": "Escribe una vez la contraseña de tu PDF y guarda una copia que se abre sin ella. Necesita la contraseña y no fuerza archivos. No se sube nada.",
+    "Tired of typing the same password every time you open a statement or a payslip? Type it once here and save a copy that opens freely. The file and the password never leave this device.": "¿Cansado de escribir la misma contraseña cada vez que abres un extracto o una nómina? Escríbela una vez aquí y guarda una copia que se abre sin más. El archivo y la contraseña nunca salen de este dispositivo.",
+    "Drop a locked PDF here": "Suelta aquí un PDF protegido",
+    "Choose a locked PDF": "Elige un PDF protegido",
+    "You type its password once, and save a copy that opens without it.": "Escribes su contraseña una vez y guardas una copia que se abre sin ella.",
+    "This PDF has no password to open it. It already opens freely, so there is nothing to remove.": "Este PDF no tiene contraseña para abrirlo. Ya se abre sin más, así que no hay nada que quitar.",
+    "Removing the password…": "Quitando la contraseña…",
+    "Your PDF now opens without a password": "Tu PDF ya se abre sin contraseña",
+    "Unlock another PDF": "Desbloquear otro PDF",
+    "The copy was opened again and checked: it opens with no password and has every page.": "La copia se abrió de nuevo y se comprobó: se abre sin contraseña y tiene todas las páginas.",
+    "Anyone who gets this copy can read it, so keep it somewhere safe. Your locked original is unchanged.": "Cualquiera que tenga esta copia puede leerla, así que guárdala en un lugar seguro. Tu original protegido no ha cambiado."
+  }
+}

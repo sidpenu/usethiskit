@@ -6,6 +6,7 @@ This report says what was run, what it found, and what was **not** tested. Every
 
 ## The short version
 
+- **Unlock PDF was added on 25 December 2026**, the first of seven tools on the branch `claude/more-tools`, and has a section of its own below.
 - **Password Generator was added on 25 December 2026**, after HEIC to JPG, and has a section of its own below.
 - **HEIC to JPG was added on 25 December 2026** and has a section of its own below. The rest of this list is as written on 8 December.
 - **Twenty-one tools work** (Passport Photo is the newest): Merge PDF, Split PDF, Organize PDF, Delete PDF Pages, Add Pages to PDF, Rotate PDF, JPG to PDF, PDF to JPG, Compress PDF, Redact PDF, Remove PDF Metadata, Protect PDF, Remove Photo Location, Blur Image, Resize Image, Compress Image, the JSON Formatter, CSV to JSON, PDF Studio, which does several of the PDF jobs in one sitting, and Edit PDF, which adds text, pictures and white boxes to pages. Each was driven through a real browser, and every file it produced was opened again and read back.
@@ -13,6 +14,34 @@ This report says what was run, what it found, and what was **not** tested. Every
 - **Nothing a tool opens can be sent anywhere.** A deliberately hostile tool tried 58 ways out on each of the five targets. Nothing arrived.
 - **The tests found real faults**, which were fixed. The worst: the first version of the PDF engine silently dropped highlights, comments, links and filled-in form contents. They are listed below.
 - **Nothing was tested on a real phone.** Every "iPhone" and "Android" result is a desktop browser set to a phone's screen size and touch input. This is the largest gap, and only the owner can close it.
+
+## Unlock PDF (25 December 2026, branch `claude/more-tools`)
+
+One job that Protect PDF could already do, given a page and a screen of its own because people look for it by name. The visitor chooses a locked PDF and types its password once; the copy without a password is made at once, with no second button. A PDF that opens without a password is left alone and the tool says so. The engine function is the one Protect PDF uses (`unprotect`); nothing in the engine changed. No new dependency and no new door.
+
+**Two decisions.**
+
+- **It needs the password, and says so.** The page states in one sentence that it removes a lock the visitor can already open and does not guess passwords or break into files.
+- **A PDF that opens freely but forbids printing or copying is not changed.** Such a file has rules for the reader and no password to type, so "remove the password you know" does not describe it. The tool tells the visitor there is nothing to remove, and the page has a question about it.
+
+**What was run**, on the owner's PC, after the last change to the code:
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | exit 0 |
+| `pnpm test` | 300 of 300 passed. 1 is new, in [keep.test.ts](../packages/pdf-engine/src/keep.test.ts) |
+| `pnpm build:test` and `pnpm build` | exit 0. The page passes the index gate, which also compares it with Protect PDF's page, in English and the five other languages |
+| `node scripts/i18n-check.mjs --strict` | exit 0, nothing missing |
+| `node packages/tool-sdk/src/notices.mjs --check` | the notices match the inventory |
+| [unlock-pdf.spec.ts](../tests/e2e/unlock-pdf.spec.ts), [protect-pdf.spec.ts](../tests/e2e/protect-pdf.spec.ts), [sealed-frame.spec.ts](../tests/e2e/sealed-frame.spec.ts) and [offline.spec.ts](../tests/e2e/offline.spec.ts) together, on the five targets | 182 passed, 3 skipped on purpose (the tap-size test on the three desktop targets). 45 of them are the new file: 9 tests on 5 targets |
+| The tests in [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts) and [first-screen.spec.ts](../tests/e2e/first-screen.spec.ts) whose names mention Unlock | 22 passed, 3 skipped on purpose (the phone-only first-screen test on the desktop targets) |
+| The phone tests "every PDF tool" in [ready-ring.spec.ts](../tests/e2e/ready-ring.spec.ts) and "at least 44 px tall" in accessibility.spec.ts, on the two phone targets | 4 of 4 passed |
+
+**What the new tests do.** The unit test locks a PDF that has notes, links, a filled form box and bookmarks, removes the password, and compares what a reader finds in the result with the original: the same, and no lock left in the file. (The older test with that name compared the page text only.) In the browser: the right password gives a copy named `…-unlocked.pdf` that a separate program opens without a password, with the same text; the page made no request. Four wrong passwords in a row, among them the right one in capitals and with a space after it, are each refused in plain words and no file is offered; the right one then works. Enter sends the password. A locked PDF with notes, links, a form box and bookmarks keeps them. A PDF with no password gets the calm message and no Download button. A picture named as a PDF and an empty file are turned away by name. The tool works with the connection off. On phones every control is at least 44 px tall.
+
+**Not run:** the whole browser suite (only the files named above); a real phone; a PDF locked by a bank or by another program than MuPDF (the test files are locked by our own engine, AES-256); older kinds of lock (RC4, AES-128); a PDF that only forbids printing.
+
+**Screenshots:** [docs/design/unlock-pdf](design/unlock-pdf), 15 pictures at desktop, iPhone and Android sizes, taken from the real build.
 
 ## Password Generator (25 December 2026, branch `claude/password-generator`)
 
@@ -331,6 +360,7 @@ Every result was saved through the browser's own download, then opened by a sepa
 | Compress Image | The sizes follow the slider while it moves, and the rows never go blank. A point further right gives a smaller JPG with the same number of dots, and the saving shown equals the saving of the saved file. Two pictures saved as one ZIP, a PNG becoming a JPG. **Not tested: photos from real phones. How a picture looks at each step was judged by eye only** |
 | HEIC to JPG | Small HEIC photos made for the tests become JPG files of the same width and height, upright, without the camera name and place the HEIC carried. PNG on request. Two photos as one ZIP. A JPG, and a JPG named as HEIC, refused in plain words. Still works with the connection off once the page has loaded. **Not tested: a photo from a real iPhone, a 12-megapixel photo, colour, speed** |
 | Password Generator | Passwords of the length and kinds of character asked for, look-alikes left out on request, passphrases of list words. Well-known weak passwords rated very weak with the reason. Nothing requested, sent to the page or stored while a password is typed. Works with the connection off. **Not tested: a real password manager, a real phone** |
+| Unlock PDF | A locked PDF, its password typed once, becomes a copy that opens without one, with the same pages, notes, links, form contents and bookmarks. Wrong passwords refused. A PDF without a password left alone. Works with the connection off. **Not tested: a PDF locked by another program, older kinds of lock** |
 | CSV to JSON | A table becomes JSON with a code with leading zeros and a 20-digit ID kept as text. A file with semicolons opened and saved under its name. JSON becomes a table with a long number copied as written. An unclosed quote and a single value explained |
 | JSON Formatter | A 20-digit number kept exact through format and minify. A mistake explained with line and column, and repaired. A file opened and saved under its own name |
 

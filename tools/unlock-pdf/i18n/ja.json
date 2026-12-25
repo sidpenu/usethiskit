@@ -1,0 +1,18 @@
+{
+  "strings": {
+    "Unlock PDF": "PDF ロック解除",
+    "Remove the password from a PDF you know the password for.": "パスワードを知っている PDF から、そのパスワードを外します。",
+    "Unlock PDF: remove the password you know, on your device": "PDF ロック解除：知っているパスワードを外す",
+    "Type the password of your PDF once and save a copy that opens without it. It needs the password and does not break into files. Nothing is uploaded.": "PDF のパスワードを一度入力すると、パスワードなしで開くコピーを保存できます。パスワードが必要で、こじ開けはしません。アップロードもありません。",
+    "Tired of typing the same password every time you open a statement or a payslip? Type it once here and save a copy that opens freely. The file and the password never leave this device.": "明細や給与明細を開くたびに同じパスワードを入力するのは面倒ではありませんか。ここで一度入力すれば、そのまま開くコピーを保存できます。ファイルもパスワードも、この端末の外には出ません。",
+    "Drop a locked PDF here": "ロックされた PDF をここにドロップ",
+    "Choose a locked PDF": "ロックされた PDF を選ぶ",
+    "You type its password once, and save a copy that opens without it.": "パスワードを一度入力すると、パスワードなしで開くコピーを保存できます。",
+    "This PDF has no password to open it. It already opens freely, so there is nothing to remove.": "この PDF には開くためのパスワードがありません。すでにそのまま開くので、外すものはありません。",
+    "Removing the password…": "パスワードを外しています…",
+    "Your PDF now opens without a password": "PDF はパスワードなしで開くようになりました",
+    "Unlock another PDF": "別の PDF のロックを外す",
+    "The copy was opened again and checked: it opens with no password and has every page.": "コピーをもう一度開いて確かめました。パスワードなしで開き、すべてのページがあります。",
+    "Anyone who gets this copy can read it, so keep it somewhere safe. Your locked original is unchanged.": "このコピーは手に入れた人なら誰でも読めます。安全な場所に保管してください。ロックされた元のファイルは変わっていません。"
+  }
+}

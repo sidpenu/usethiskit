@@ -20,6 +20,7 @@ import images from '@phosphor-icons/core/duotone/images-duotone.svg';
 import info from '@phosphor-icons/core/regular/info.svg';
 import lock from '@phosphor-icons/core/fill/lock-simple-fill.svg';
 import lockKey from '@phosphor-icons/core/duotone/lock-key-duotone.svg';
+import lockKeyOpen from '@phosphor-icons/core/duotone/lock-key-open-duotone.svg';
 import plus from '@phosphor-icons/core/bold/plus-bold.svg';
 import scissors from '@phosphor-icons/core/regular/scissors.svg';
 import share from '@phosphor-icons/core/regular/share-network.svg';
@@ -87,6 +88,7 @@ export const ICONS = {
   info,
   lock,
   'lock-key': lockKey,
+  'lock-key-open': lockKeyOpen,
   plus,
   scissors,
   share,

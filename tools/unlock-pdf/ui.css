@@ -1,0 +1,15 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Unlock PDF's screen. The password row and its input come from the shared PDF styles. */
+@import '@usethiskit/pdf-engine/workspace.css';
+
+.unlockwork { display: grid; gap: var(--s-3); }
+.unlockwork > [hidden] { display: none; }
+.unlocknotes { display: grid; gap: var(--s-2); }
+.unlocknotes:empty { display: none; }
+.unlockstate, .unlockdone { display: grid; gap: var(--s-3); padding: var(--s-2); }
+.unlockdone { justify-items: center; }
+.unlockname { overflow: hidden; color: var(--ink); font-size: var(--fs-15); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.unlockactions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.unlockbusy { display: flex; align-items: center; gap: var(--s-2); color: var(--ink-2); font-size: var(--fs-14); }
+.unlockdone__note { max-width: 38rem; color: var(--ink-2); font-size: var(--fs-14); text-align: center; }
+.unlockdone__note strong { color: var(--ok); }

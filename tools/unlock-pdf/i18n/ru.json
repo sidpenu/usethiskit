@@ -1,0 +1,18 @@
+{
+  "strings": {
+    "Unlock PDF": "Снять пароль с PDF",
+    "Remove the password from a PDF you know the password for.": "Снимите пароль с PDF, пароль от которого вы знаете.",
+    "Unlock PDF: remove the password you know, on your device": "Снять пароль с PDF, если вы его знаете, на устройстве",
+    "Type the password of your PDF once and save a copy that opens without it. It needs the password and does not break into files. Nothing is uploaded.": "Введите пароль от PDF один раз и сохраните копию, которая открывается без него. Пароль нужен: инструмент не взламывает файлы. Ничего не загружается.",
+    "Tired of typing the same password every time you open a statement or a payslip? Type it once here and save a copy that opens freely. The file and the password never leave this device.": "Надоело вводить один и тот же пароль каждый раз, когда открываете выписку или расчётный листок? Введите его здесь один раз и сохраните копию, которая открывается сразу. Файл и пароль не покидают это устройство.",
+    "Drop a locked PDF here": "Перетащите сюда защищённый PDF",
+    "Choose a locked PDF": "Выберите защищённый PDF",
+    "You type its password once, and save a copy that opens without it.": "Вы вводите его пароль один раз и сохраняете копию, которая открывается без него.",
+    "This PDF has no password to open it. It already opens freely, so there is nothing to remove.": "У этого PDF нет пароля для открытия. Он и так открывается свободно, поэтому снимать нечего.",
+    "Removing the password…": "Снимаем пароль…",
+    "Your PDF now opens without a password": "Ваш PDF теперь открывается без пароля",
+    "Unlock another PDF": "Снять пароль с другого PDF",
+    "The copy was opened again and checked: it opens with no password and has every page.": "Копию открыли снова и проверили: она открывается без пароля и содержит все страницы.",
+    "Anyone who gets this copy can read it, so keep it somewhere safe. Your locked original is unchanged.": "Эту копию прочтёт любой, к кому она попадёт, поэтому храните её в надёжном месте. Ваш защищённый оригинал не изменился."
+  }
+}

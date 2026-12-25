@@ -1,12 +1,12 @@
 # Tool catalogue
 
-Twenty-four tools. Checked on 8 December 2026 at commit `d681e31`; HEIC to JPG and the Password Generator were added on 25 December 2026. The names and families come from each `manifest.ts`. Each tool's page is at `/<id>/`, and in Spanish, French, Hindi, Russian and Japanese at `/<lang>/<id>/` ([languages](ARCHITECTURE.md#languages)). Every tool has its screen words in `tools/<id>/i18n/<lang>.json` and its page text in `tools/<id>/content.<lang>.md`. No translation has been read by a person who speaks the language.
+Twenty-five tools. Checked on 8 December 2026 at commit `d681e31`; HEIC to JPG, the Password Generator and Unlock PDF were added on 25 December 2026. The names and families come from each `manifest.ts`. Each tool's page is at `/<id>/`, and in Spanish, French, Hindi, Russian and Japanese at `/<lang>/<id>/` ([languages](ARCHITECTURE.md#languages)). Every tool has its screen words in `tools/<id>/i18n/<lang>.json` and its page text in `tools/<id>/content.<lang>.md`. No translation has been read by a person who speaks the language.
 
 "Work" is what does the job. "Unit" tests run in Node. "Browser" tests are in `tests/e2e`.
 
 Every tool is also covered by shared tests: [site.spec.ts](../tests/e2e/site.spec.ts) (page and security policy), [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts), [first-screen.spec.ts](../tests/e2e/first-screen.spec.ts) (the start button is on a phone's first screen) and [offline.spec.ts](../tests/e2e/offline.spec.ts) (every page opens with the server off). What each tool was made to do in a test, and what was not tried, is in the [validation report](VALIDATION-REPORT.md).
 
-## PDF (14 tools)
+## PDF (15 tools)
 
 All use MuPDF through [packages/pdf-engine](../packages/pdf-engine/src/index.ts). Function names below are in that file.
 
@@ -26,6 +26,7 @@ All use MuPDF through [packages/pdf-engine](../packages/pdf-engine/src/index.ts)
 | [`redact-pdf`](../tools/redact-pdf/) | Removes what is under the boxes you draw | `redact` | [own](../tools/redact-pdf/ui.ts) | [redact](../packages/pdf-engine/src/redact.test.ts) | [redact-pdf](../tests/e2e/redact-pdf.spec.ts) |
 | [`remove-pdf-metadata`](../tools/remove-pdf-metadata/) | Lists and removes hidden details | `details`, `cleanDetails` | [own](../tools/remove-pdf-metadata/ui.ts) | [details](../packages/pdf-engine/src/details.test.ts) | [remove-pdf-metadata](../tests/e2e/remove-pdf-metadata.spec.ts) |
 | [`protect-pdf`](../tools/protect-pdf/) | Adds or removes a password | `protect`, `unprotect` | [own](../tools/protect-pdf/ui.ts) | [protect](../packages/pdf-engine/src/protect.test.ts) | [protect-pdf](../tests/e2e/protect-pdf.spec.ts) |
+| [`unlock-pdf`](../tools/unlock-pdf/) | Removes a password the visitor knows: the password is typed once and the copy is made at once. One job of Protect PDF with a page and a screen of its own | `unprotect` | [own](../tools/unlock-pdf/ui.ts) | [protect](../packages/pdf-engine/src/protect.test.ts), [keep](../packages/pdf-engine/src/keep.test.ts) | [unlock-pdf](../tests/e2e/unlock-pdf.spec.ts) |
 
 The shared screen is [workspace.ts](../packages/pdf-engine/src/workspace.ts). The functions a screen may call are listed in [api.ts](../packages/pdf-engine/src/api.ts).
 

@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chooseFiles, edit, offlineReady, openTool, startSite, writeOfflineWorker } from './helpers';
 
-const TOOLS = ['pdf-studio', 'edit-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'json-formatter', 'csv-to-json', 'password-generator'];
+const TOOLS = ['pdf-studio', 'edit-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'json-formatter', 'csv-to-json', 'password-generator'];
 // The Spanish homepage, a Spanish trust page and a Spanish tool page are scanned too (docs/ARCHITECTURE.md#languages).
 const PAGES = ['/', '/tools/', '/apps/', '/pdf-tools/', '/image-tools/', '/data-tools/', '/privacy/', '/open-source/', '/es/', '/es/privacy/', '/fr/tools/', '/hi/', '/ru/privacy/', '/ja/'];
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -205,6 +205,20 @@ test.describe('accessibility checks', () => {
       await frame.getByLabel('Password', { exact: true }).fill('four words in a row');
       await frame.getByLabel('Type it again').fill('four words');
       await expect(frame.locator('.lockstate')).toContainText('not the same');
+    }],
+    ['Unlock PDF asking for the password', 'unlock-pdf', async (frame) => {
+      await chooseFiles(frame, ['locked.pdf']);
+      await expect(frame.locator('.pwrow__input')).toBeVisible();
+    }],
+    ['Unlock PDF result', 'unlock-pdf', async (frame) => {
+      await chooseFiles(frame, ['locked.pdf']);
+      await frame.locator('.pwrow__input').fill('open-sesame');
+      await frame.getByRole('button', { name: 'Open' }).click();
+      await expect(frame.getByText('Your PDF now opens without a password')).toBeVisible();
+    }],
+    ['Unlock PDF with a PDF that has no password', 'unlock-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await expect(frame.getByText('nothing to remove')).toBeVisible();
     }],
     ['Protect PDF result', 'protect-pdf', async (frame) => {
       await chooseFiles(frame, ['alpha.pdf']);
@@ -472,6 +486,14 @@ test.describe('accessibility checks', () => {
     await chooseFiles(frame, ['alpha.pdf']);
     await expect(frame.getByLabel('Type it again')).toBeVisible();
     await measure('Protect PDF, form');
+    frame = await openTool(page, 'unlock-pdf');
+    await chooseFiles(frame, ['locked.pdf']);
+    await expect(frame.locator('.pwrow__input')).toBeVisible();
+    await measure('Unlock PDF, password');
+    await frame.locator('.pwrow__input').fill('open-sesame');
+    await frame.getByRole('button', { name: 'Open' }).click();
+    await expect(frame.getByText('Your PDF now opens without a password')).toBeVisible();
+    await measure('Unlock PDF, result');
     frame = await openTool(page, 'compress-pdf');
     await chooseFiles(frame, ['scan.pdf']);
     await expect(frame.locator('.smallresult .sizeline__saved')).toContainText('% smaller');

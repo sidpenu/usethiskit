@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { inflateSync } from 'node:zlib';
-import { assemble, closeAll, loadEngine, openPdf, pageText } from './index.ts';
+import { assemble, closeAll, loadEngine, openPdf, pageText, protect, unprotect } from './index.ts';
 import { rawPdf, richPdf, textPdf } from './fixtures.ts';
 
 const m = await loadEngine();
@@ -221,4 +221,20 @@ test('a picture of a page shows its highlights and what was typed into its form'
   assert.ok(count(0, (r, g, b) => r > 200 && g > 200 && b < 140) > 1000, 'the yellow highlight is in the picture');
   // The form box sits 600 to 630 points from the bottom of an 842-point page.
   assert.ok(count(1, (r, g, b) => r < 100 && g < 100 && b < 100, [50, 212, 300, 242]) > 40, 'the typed text is in the picture');
+});
+
+test('removing a password keeps notes, links, form contents and bookmarks, and leaves no lock in the file', () => {
+  const original = richPdf('RICH');
+  closeAll();
+  openPdf('a', original);
+  const locked = protect('a', 'open-sesame');
+  assert.equal(inspect(original).encrypted, false);
+  closeAll();
+  assert.equal(openPdf('a', locked).needsPassword, true);
+  openPdf('a', locked, 'open-sesame');
+  const free = unprotect('a');
+  const [before, after] = [inspect(original), inspect(free)];
+  assert.equal(after.encrypted, false, 'the copy carries no lock at all');
+  assert.ok(before.pages.some((p) => p.notes.length) && before.pages.some((p) => p.links.length) && before.pages.some((p) => p.fields.length) && before.bookmarks.length, 'the test file has all four');
+  assert.deepEqual(after, before);
 });
