@@ -21,6 +21,7 @@ import { TEMPLATES, type Template } from '@usethiskit/tool-sdk/templates';
 import { msg, t } from '@usethiskit/tool-sdk/i18n';
 import manifest from './manifest.ts';
 import { createCropBox } from './cropbox.ts';
+import { createStageZoom } from './zoom.ts';
 import { currentAdjust, History, MAX_STRAIGHTEN, NO_ADJUST, putLast, sizeAfter, withAdjust, type Adjust, type HideBox, type HideStyle, type Step } from './steps.ts';
 
 type Tool = 'crop' | 'adjust' | 'hide' | 'resize' | 'compress' | 'convert' | 'save';
@@ -158,6 +159,17 @@ export function mount({ root, host, engine }: FrameContext): void {
   const pager = h('div', { class: 'studio__pager' }, prevButton, countButton, nextButton);
   const overlay = h('div', { class: 'studio__overlay studio__phone' }, compareOver, h('span', { class: 'studio__gap' }), pager, addOver);
   const view = h('div', { class: 'studio__view' }, stage, pictureRing, sizeLine, overlay);
+  // Two fingers zoom and move the picture; one finger still draws (zoom.ts).
+  const zoom = createStageZoom({
+    view,
+    stage,
+    most: () => Math.min(6, Math.max(2, (canvas.width / Math.max(1, stage.offsetWidth)) * 2)),
+    cancel: (pointerId) => {
+      for (const el of [layer.element, cropbox.element]) el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId }));
+    },
+    freeToMove: () => layer.element.hidden === true && cropbox.element.hidden === true,
+  });
+  overlay.insertBefore(zoom.button, overlay.children[1]);
 
   // ---------- the bar above the picture ----------
 
@@ -486,6 +498,7 @@ export function mount({ root, host, engine }: FrameContext): void {
     bitmap?.close();
     bitmap = opened;
     current = item;
+    zoom.reset();
     faces.reset();
     item.original = { width: opened.width, height: opened.height };
     item.full = drawable(item.original);
@@ -573,6 +586,7 @@ export function mount({ root, host, engine }: FrameContext): void {
         const list = [...(live ?? steps())];
         const result = await engine.call<{ data: Uint8ClampedArray; width: number; height: number; full: Size }>('preview', { id: item.id, steps: list });
         if (item !== current || comparing) continue;
+        if (result.width !== canvas.width || result.height !== canvas.height) zoom.reset();
         canvas.width = result.width;
         canvas.height = result.height;
         ctx.putImageData(pixels(result.data, result.width, result.height), 0, 0);
@@ -693,6 +707,7 @@ export function mount({ root, host, engine }: FrameContext): void {
       const k = Math.min(Math.max(1, across) / canvas.width, high / canvas.height, 3);
       stage.style.width = `${Math.max(1, Math.round(canvas.width * k))}px`;
       stage.style.height = `${Math.max(1, Math.round(canvas.height * k))}px`;
+      zoom.refit();
       return;
     }
     const across = view.clientWidth || 320;

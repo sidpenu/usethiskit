@@ -87,7 +87,9 @@
     "Picture {n} of {count}. Show all pictures": "Картинка {n} из {count}. Показать все картинки",
     "Close the editor?": "Закрыть редактор?",
     "Changes you have not saved are lost. Your original pictures are not changed.": "Несохранённые изменения пропадут. Ваши исходные картинки не меняются.",
-    "Keep editing": "Продолжить"
+    "Keep editing": "Продолжить",
+    "{n}%": "{n} %",
+    "Zoomed to {n}%. Show the whole picture": "Масштаб {n} %. Показать картинку целиком"
   },
   "plurals": {}
 }

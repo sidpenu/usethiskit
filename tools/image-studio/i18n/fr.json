@@ -87,7 +87,9 @@
     "Picture {n} of {count}. Show all pictures": "Image {n} sur {count}. Voir toutes les images",
     "Close the editor?": "Fermer l’éditeur ?",
     "Changes you have not saved are lost. Your original pictures are not changed.": "Les modifications non enregistrées sont perdues. Vos images d’origine ne changent pas.",
-    "Keep editing": "Continuer"
+    "Keep editing": "Continuer",
+    "{n}%": "{n} %",
+    "Zoomed to {n}%. Show the whole picture": "Zoom à {n} %. Voir toute l’image"
   },
   "plurals": {}
 }

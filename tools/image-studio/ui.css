@@ -141,6 +141,16 @@
    above the row of tools, and the row at the very bottom, in reach of a thumb. Everything but Back and Save is in the
    bottom third. The page shows only this while pictures are open (shell.ts, phoneEditor). */
 .studio__phone, .studio__dot { display: none; }
+/* Zoomed in (zoom.ts): the picture and its layers are scaled together from their top left corner. */
+.studio__stage { transform-origin: 0 0; }
+.studio__zoomfit { width: auto !important; min-width: var(--tap); padding: 0 0.75rem !important; font: inherit; font-size: var(--fs-14); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* On a computer only the zoom button shows over the picture, and only while it is zoomed. */
+@media (min-width: 64rem) {
+  .studio__view.is-zoomed > .studio__overlay { position: absolute; left: var(--s-2); bottom: var(--s-2); display: flex; }
+  .studio__overlay > :not(.studio__zoomfit) { display: none !important; }
+  .studio__zoomfit { display: inline-grid; place-items: center; height: var(--tap); border: 0; border-radius: 999px; background: rgba(17, 24, 39, 0.8); color: #fff; cursor: pointer; }
+  .studio__zoomfit[hidden] { display: none; }
+}
 @media (max-width: 63.99rem) {
   /* Dark, with light words that keep at least 4.5 : 1 against it. The shared parts follow these colours. */
   .work.studio.is-editing { padding: 0; border: 0; border-radius: 0.75rem; background: #0d0f14; box-shadow: none; }

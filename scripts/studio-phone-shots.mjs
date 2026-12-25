@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Screenshots of Image Studio's phone editor (tools/image-studio, docs/DESIGN.md), at iPhone and Android screen sizes, and of
 // the computer layout: before a picture is chosen, a photo open with the row of tools, the Adjust panel, the Crop
-// panel, Hide with a box drawn, and several pictures. The pictures are scenes drawn here (sky, hills, a house with a
+// panel, Hide with a box drawn, zoomed in with two fingers, and several pictures. The pictures are scenes drawn here (sky, hills, a house with a
 // sign, a person), at 3:4, 9:16 and 16:10, so that the changes can be seen. No real photo is used.
 //
 //   pnpm build && node tests/make-fixtures.mjs && node scripts/studio-phone-shots.mjs [folder]
@@ -139,6 +139,27 @@ try {
     await page.mouse.move(stage.x + stage.width * 0.55, stage.y + stage.height * 0.78, { steps: 6 });
     await page.mouse.up();
     await shot('hide');
+    if (size.name !== 'desktop') {
+      // Two fingers spread over the sign: zoomed in, to check the cover.
+      await frame.locator('.studio__stage').evaluate((stage) => {
+        const r = stage.getBoundingClientRect();
+        const at = (fx, fy) => ({ x: r.left + r.width * fx, y: r.top + r.height * fy });
+        const fire = (type, id, p) => (document.elementFromPoint(p.x, p.y) ?? stage).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 50 + id, pointerType: 'touch', isPrimary: id === 0, clientX: p.x, clientY: p.y }));
+        const a0 = [at(0.32, 0.74), at(0.31, 0.74), at(0.24, 0.72), at(0.18, 0.7)];
+        const b0 = [at(0.4, 0.78), at(0.48, 0.8), at(0.56, 0.82)];
+        fire('pointerdown', 0, a0[0]);
+        fire('pointermove', 0, a0[1]);
+        fire('pointerdown', 1, b0[0]);
+        for (let i = 1; i < 4; i++) {
+          fire('pointermove', 0, a0[i]);
+          fire('pointermove', 1, b0[Math.min(i, 2)]);
+        }
+        fire('pointerup', 0, a0[3]);
+        fire('pointerup', 1, b0[2]);
+      });
+      await shot('zoom');
+      await frame.locator('.studio__zoomfit').click();
+    }
     await frame.locator('.studio__editor input[type=file]').first().setInputFiles([taller, wide]);
     await page.waitForTimeout(800);
     await shot('several');

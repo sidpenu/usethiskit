@@ -89,6 +89,8 @@ export function createCropBox(onChange: () => void): CropBox {
   });
   const end = (e: PointerEvent) => {
     if (!drag) return;
+    // Cancelled (a second finger came to zoom): the frame goes back to where it was.
+    if (e.type === 'pointercancel') set(drag.orig, false);
     drag = null;
     if (element.hasPointerCapture(e.pointerId)) element.releasePointerCapture(e.pointerId);
     onChange();

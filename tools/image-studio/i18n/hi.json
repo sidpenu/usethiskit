@@ -87,7 +87,9 @@
     "Picture {n} of {count}. Show all pictures": "{count} में से तस्वीर {n}। सारी तस्वीरें देखें",
     "Close the editor?": "एडिटर बंद करें?",
     "Changes you have not saved are lost. Your original pictures are not changed.": "जो बदलाव सेव नहीं किए, वे खो जाएँगे। आपकी असली तस्वीरें नहीं बदलतीं।",
-    "Keep editing": "एडिट करते रहें"
+    "Keep editing": "एडिट करते रहें",
+    "{n}%": "{n}%",
+    "Zoomed to {n}%. Show the whole picture": "{n}% तक ज़ूम किया गया। पूरी तस्वीर देखें"
   },
   "plurals": {}
 }

@@ -211,11 +211,21 @@ export function createBoxLayer(options: BoxLayerOptions): BoxLayer {
 
   const endDrag = (e: PointerEvent) => {
     if (!drag) return;
-    const { kind, index, pending } = drag;
+    const { kind, index, pending, orig } = drag;
     drag = null;
     // A tap in a box that is typed in: the caret goes where the finger was, and nothing is drawn again.
     if (pending) return;
     if (layer.hasPointerCapture(e.pointerId)) layer.releasePointerCapture(e.pointerId);
+    // Cancelled (the browser took the finger, or a second finger came to zoom): a box being drawn goes, a box being
+    // moved or sized goes back to where it was, and nothing counts as a tap.
+    if (e.type === 'pointercancel') {
+      if (kind === 'new') {
+        boxes.splice(index, 1);
+        selected = -1;
+      } else boxes[index] = orig;
+      changed();
+      return;
+    }
     boxes[index] = normal(boxes[index]);
     // A tap or a tiny slip of the finger is not a box.
     const smallest = (8 / layer.getBoundingClientRect().width) * W;

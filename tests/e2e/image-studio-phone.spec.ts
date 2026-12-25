@@ -18,6 +18,24 @@ async function openEditor(page: Page, files = ['scene.png']) {
   return frame;
 }
 
+/** Fingers on the picture, as fractions of it: each finger is a list of points. Events are made inside the page. */
+async function fingers(frame: FrameLocator, paths: [number, number][][]) {
+  await frame.locator('.studio__stage').evaluate((stage, all) => {
+    const r = stage.getBoundingClientRect();
+    const at = ([fx, fy]: [number, number]) => ({ x: r.left + r.width * fx, y: r.top + r.height * fy });
+    const fire = (type: string, id: number, p: { x: number; y: number }) => {
+      const target = document.elementFromPoint(p.x, p.y) ?? stage;
+      target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 40 + id, pointerType: 'touch', isPrimary: id === 0, button: 0, clientX: p.x, clientY: p.y }));
+    };
+    // The first finger lands and moves a little before the second comes, as real fingers do.
+    fire('pointerdown', 0, at(all[0][0]));
+    fire('pointermove', 0, at(all[0][1]));
+    for (let id = 1; id < all.length; id++) fire('pointerdown', id, at(all[id][0]));
+    for (let step = 1; step < all[0].length; step++) all.forEach((path, id) => fire('pointermove', id, at(path[Math.min(step, path.length - 1)])));
+    all.forEach((path, id) => fire('pointerup', id, at(path[path.length - 1])));
+  }, paths);
+}
+
 test.describe('Image Studio on a phone', () => {
   test.beforeEach(({ isMobile }) => {
     test.skip(!isMobile, 'The phone layout.');
@@ -150,6 +168,51 @@ test.describe('Image Studio on a phone', () => {
     await expect(panel(frame)).toBeHidden();
   });
 
+  test('two fingers zoom into the picture while Hide is open, and one finger still draws a box on the zoomed picture', async ({ page }) => {
+    const frame = await openEditor(page);
+    await toolButton(frame, 'hide').click();
+    await expect(frame.locator('.boxlayer')).toBeVisible();
+    // Two fingers spread apart over the middle of the picture.
+    await fingers(frame, [
+      [[0.45, 0.45], [0.44, 0.44], [0.4, 0.4], [0.3, 0.3]],
+      [[0.55, 0.55], [0.6, 0.6], [0.7, 0.7]],
+    ]);
+    const zoomButton = frame.locator('.studio__zoomfit');
+    await expect(zoomButton).toBeVisible();
+    expect(Number((await zoomButton.innerText()).replace(/\D/g, ''))).toBeGreaterThan(150);
+    // What the first finger had started is not a box.
+    await expect(frame.locator('.boxlayer__box')).toHaveCount(0);
+    // One finger on the zoomed picture draws a box, inside the part on the screen.
+    const view = (await frame.locator('.studio__view').boundingBox())!;
+    const stage = (await frame.locator('.studio__stage').boundingBox())!;
+    const fx = (x: number) => (x - stage.x) / stage.width;
+    const fy = (y: number) => (y - stage.y) / stage.height;
+    const cx = view.x + view.width / 2;
+    const cy = view.y + view.height / 2;
+    await fingers(frame, [[[fx(cx - 40), fy(cy - 30)], [fx(cx), fy(cy)], [fx(cx + 40), fy(cy + 30)]]]);
+    await expect(frame.locator('.boxlayer__box')).toHaveCount(1);
+    // The box is where the finger drew it: on the screen, inside the view.
+    const box = (await frame.locator('.boxlayer__box').boundingBox())!;
+    expect(Math.abs(box.x - (cx - 40))).toBeLessThanOrEqual(6);
+    expect(Math.abs(box.width - 80)).toBeLessThanOrEqual(8);
+    await zoomButton.click();
+    await expect(zoomButton).toBeHidden();
+    await expect(frame.locator('.boxlayer__box')).toHaveCount(1);
+  });
+
+  test('zoomed in with no panel open, one finger moves the picture', async ({ page }) => {
+    const frame = await openEditor(page);
+    await fingers(frame, [
+      [[0.45, 0.45], [0.44, 0.44], [0.35, 0.35]],
+      [[0.55, 0.55], [0.65, 0.65]],
+    ]);
+    await expect(frame.locator('.studio__zoomfit')).toBeVisible();
+    const before = (await frame.locator('.studio__stage').boundingBox())!;
+    await fingers(frame, [[[0.5, 0.5], [0.48, 0.5], [0.4, 0.5]]]);
+    const after = (await frame.locator('.studio__stage').boundingBox())!;
+    expect(after.x).toBeLessThan(before.x - 5);
+  });
+
   test('every control takes a finger, and the editor passes the accessibility scan', async ({ page }) => {
     const frame = await openEditor(page, ['scene.png', 'photo-tall.png']);
     await toolButton(frame, 'adjust').click();
@@ -174,4 +237,19 @@ test('on a computer the editor stays in the page, beside the site', async ({ pag
   await expect(page.locator('html')).not.toHaveClass(/is-editing/);
   await expect(page.locator('.a-top')).toBeVisible();
   await expect(frame.locator('.studio__savetop')).toBeHidden();
+});
+
+test('on a computer Ctrl and the wheel zoom into the picture, and the button over it shows the whole picture again', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A computer.');
+  const frame = await openTool(page, 'image-studio');
+  await chooseFiles(frame, ['scene.png']);
+  await expect(frame.locator('.studio__stage')).toBeVisible();
+  await frame.locator('.studio__view').evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, deltaY: -120, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
+  });
+  const zoomButton = frame.locator('.studio__zoomfit');
+  await expect(zoomButton).toBeVisible();
+  await zoomButton.click();
+  await expect(zoomButton).toBeHidden();
 });

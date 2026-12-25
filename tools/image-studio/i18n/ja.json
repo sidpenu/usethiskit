@@ -87,7 +87,9 @@
     "Picture {n} of {count}. Show all pictures": "{count} 枚中 {n} 枚目。すべての画像を表示",
     "Close the editor?": "エディターを閉じますか？",
     "Changes you have not saved are lost. Your original pictures are not changed.": "保存していない変更は失われます。元の画像は変わりません。",
-    "Keep editing": "編集を続ける"
+    "Keep editing": "編集を続ける",
+    "{n}%": "{n}%",
+    "Zoomed to {n}%. Show the whole picture": "{n}% に拡大中。画像全体を表示"
   },
   "plurals": {}
 }
