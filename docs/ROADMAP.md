@@ -15,6 +15,7 @@ Tools to add to the nine that existed when this was written:
 | Compress PDF | PDF | **Built, 8 December 2026.** A slider that glides from best quality to smallest file. An estimate while it moves, the real size and saving once it is let go |
 | Protect PDF (add or remove a password) | PDF | **Built, 8 December 2026** |
 | Unlock PDF (remove a password you know) | PDF | **Built, 25 December 2026.** One job of Protect PDF, given its own page and screen because people look for it by name. It needs the password and says so |
+| Sign PDF (draw, type or photograph a signature and place it) | PDF | **Built, 25 December 2026.** The signature is a picture on the page. The page never calls it a digital, certified or legally binding signature |
 | Redact PDF | Safe to share | **Built, 8 December 2026.** The engine opens every result again and looks under each box before a file is given |
 | Remove PDF Metadata (the "clean PDF details" tool) | Safe to share | **Built, 8 December 2026** |
 | Remove Photo Location | Safe to share | **Built, 8 December 2026.** No engine. Hand-written |

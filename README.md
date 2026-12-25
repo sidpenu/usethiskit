@@ -43,6 +43,7 @@ How each promise is built and tested: the [security model](docs/SECURITY-MODEL.m
 |---|---|
 | PDF Studio | Joins and arranges pages, then compresses, cleans and locks, with one save |
 | Edit PDF | Adds typed text, a picture or signature, and white boxes to pages |
+| Sign PDF | Puts your signature on a PDF: drawn, typed, or from a photo |
 | Merge PDF | Joins several PDFs into one, in the order you choose |
 | Split PDF | Pulls pages out, or splits a PDF into several files |
 | Organize PDF | Moves, turns and removes pages, and mixes pages from several PDFs |

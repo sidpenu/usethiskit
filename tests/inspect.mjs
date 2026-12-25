@@ -4,6 +4,7 @@
 //   node tests/inspect.mjs pdf <file> [password]
 //   node tests/inspect.mjs image <file>
 //   node tests/inspect.mjs pixels <file>
+//   node tests/inspect.mjs colour <pdf> <page>     where the coloured (not black, grey or white) dots of a page are
 import { readFileSync } from 'node:fs';
 import { loadEngine } from '@usethiskit/pdf-engine';
 
@@ -15,6 +16,27 @@ if (kind === 'pixels') {
   const image = new m.Image(bytes);
   const pix = image.toPixmap();
   report = { width: pix.getWidth(), height: pix.getHeight(), n: pix.getPixels().length / (pix.getWidth() * pix.getHeight()), b64: Buffer.from(pix.getPixels()).toString('base64') };
+} else if (kind === 'colour') {
+  // Draws the page and finds the box around everything that has a colour. The test PDFs are black on white,
+  // so what is found is what a tool added: blue ink, or a coloured picture. The box is in parts of the page.
+  const doc = m.Document.openDocument(bytes, 'application/pdf');
+  const page = doc.loadPage(Number(password) || 0);
+  const pix = page.toPixmap(m.Matrix.scale(2, 2), m.ColorSpace.DeviceRGB, false);
+  const [w, h, data] = [pix.getWidth(), pix.getHeight(), pix.getPixels()];
+  const n = data.length / (w * h);
+  let [x0, y0, x1, y1, count] = [w, h, -1, -1, 0];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * n;
+      if (Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]) < 70) continue;
+      count++;
+      x0 = Math.min(x0, x);
+      y0 = Math.min(y0, y);
+      x1 = Math.max(x1, x);
+      y1 = Math.max(y1, y);
+    }
+  }
+  report = count ? { count, x: x0 / w, y: y0 / h, w: (x1 + 1 - x0) / w, h: (y1 + 1 - y0) / h, pageWidth: w / 2, pageHeight: h / 2 } : { count: 0, x: 0, y: 0, w: 0, h: 0, pageWidth: w / 2, pageHeight: h / 2 };
 } else if (kind === 'image') {
   const image = new m.Image(bytes);
   report = { width: image.getWidth(), height: image.getHeight(), jpeg: bytes[0] === 0xff && bytes[1] === 0xd8, png: bytes[0] === 0x89 && bytes[1] === 0x50 };

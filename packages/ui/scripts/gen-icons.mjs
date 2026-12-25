@@ -19,7 +19,7 @@ file-arrow-down file-csv file-pdf file-text file-zip files folder-open frame-cor
 hash heart house image images info lightning list lock-key lock-simple magnifying-glass map-pin-line plus plus-circle qr-code question
 scissors share-network shield-check sliders-horizontal sparkle squares-four stack star table text-aa trash upload-simple users-three
 warning-circle wifi-slash x
-airplane-tilt arrow-clockwise copy seal-check arrows-out-simple file-jpg identification-card push-pin push-pin-slash arrow-left corners-out corners-in swap password lock-key-open`.split(/\s+/);
+airplane-tilt arrow-clockwise copy seal-check arrows-out-simple file-jpg identification-card push-pin push-pin-slash arrow-left corners-out corners-in swap password lock-key-open signature`.split(/\s+/);
 const weights = {
   regular: all,
   duotone: all,

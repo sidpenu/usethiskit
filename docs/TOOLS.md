@@ -1,12 +1,12 @@
 # Tool catalogue
 
-Twenty-five tools. Checked on 8 December 2026 at commit `d681e31`; HEIC to JPG, the Password Generator and Unlock PDF were added on 25 December 2026. The names and families come from each `manifest.ts`. Each tool's page is at `/<id>/`, and in Spanish, French, Hindi, Russian and Japanese at `/<lang>/<id>/` ([languages](ARCHITECTURE.md#languages)). Every tool has its screen words in `tools/<id>/i18n/<lang>.json` and its page text in `tools/<id>/content.<lang>.md`. No translation has been read by a person who speaks the language.
+Twenty-six tools. Checked on 8 December 2026 at commit `d681e31`; HEIC to JPG, the Password Generator, Unlock PDF and Sign PDF were added on 25 December 2026. The names and families come from each `manifest.ts`. Each tool's page is at `/<id>/`, and in Spanish, French, Hindi, Russian and Japanese at `/<lang>/<id>/` ([languages](ARCHITECTURE.md#languages)). Every tool has its screen words in `tools/<id>/i18n/<lang>.json` and its page text in `tools/<id>/content.<lang>.md`. No translation has been read by a person who speaks the language.
 
 "Work" is what does the job. "Unit" tests run in Node. "Browser" tests are in `tests/e2e`.
 
 Every tool is also covered by shared tests: [site.spec.ts](../tests/e2e/site.spec.ts) (page and security policy), [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts), [first-screen.spec.ts](../tests/e2e/first-screen.spec.ts) (the start button is on a phone's first screen) and [offline.spec.ts](../tests/e2e/offline.spec.ts) (every page opens with the server off). What each tool was made to do in a test, and what was not tried, is in the [validation report](VALIDATION-REPORT.md).
 
-## PDF (15 tools)
+## PDF (16 tools)
 
 All use MuPDF through [packages/pdf-engine](../packages/pdf-engine/src/index.ts). Function names below are in that file.
 
@@ -14,6 +14,7 @@ All use MuPDF through [packages/pdf-engine](../packages/pdf-engine/src/index.ts)
 |---|---|---|---|---|---|
 | [`pdf-studio`](../tools/pdf-studio/) | Arranges pages, then compresses, cleans and locks, with one save | `assemble`, `finishPdf` | shared (`organize`, with a finish panel) | [finish](../packages/pdf-engine/src/finish.test.ts), [index](../packages/pdf-engine/src/index.test.ts) | [pdf-studio](../tests/e2e/pdf-studio.spec.ts) |
 | [`edit-pdf`](../tools/edit-pdf/) | Adds text, pictures and white boxes to pages | `addToPages` | [own](../tools/edit-pdf/ui.ts) | [edit](../packages/pdf-engine/src/edit.test.ts) | [edit-pdf](../tests/e2e/edit-pdf.spec.ts) |
+| [`sign-pdf`](../tools/sign-pdf/) | Puts a signature on pages: drawn, typed or a photo of it, placed with a tap. The signature is a picture on the page, not a certificate. Built on Edit PDF's page view and box layer | `addToPages` | [own](../tools/sign-pdf/ui.ts), with [place.ts](../tools/sign-pdf/place.ts) for where it goes | [place](../tools/sign-pdf/place.test.ts), [edit](../packages/pdf-engine/src/edit.test.ts) | [sign-pdf](../tests/e2e/sign-pdf.spec.ts) |
 | [`merge-pdf`](../tools/merge-pdf/) | Joins several PDFs | `assemble` | shared (`merge`) | [index](../packages/pdf-engine/src/index.test.ts), [keep](../packages/pdf-engine/src/keep.test.ts) | [merge-pdf](../tests/e2e/merge-pdf.spec.ts), [offline](../tests/e2e/offline.spec.ts) |
 | [`split-pdf`](../tools/split-pdf/) | Pulls out pages or splits into several files | `assemble` | shared (`extract`) | [index](../packages/pdf-engine/src/index.test.ts), [pages](../packages/pdf-engine/src/pages.test.ts) | [split-pdf](../tests/e2e/split-pdf.spec.ts), [page-buttons](../tests/e2e/page-buttons.spec.ts) |
 | [`organize-pdf`](../tools/organize-pdf/) | Moves, turns, removes and mixes pages | `assemble` | shared (`organize`) | [index](../packages/pdf-engine/src/index.test.ts), [keep](../packages/pdf-engine/src/keep.test.ts) | [organize-pdf](../tests/e2e/organize-pdf.spec.ts), [page-buttons](../tests/e2e/page-buttons.spec.ts), [screens](../tests/e2e/screens.spec.ts) |

@@ -1,0 +1,37 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Sign PDF's screen. The page, the pager and the boxes look as they do in Edit PDF, whose styles are used as they are. */
+@import '../edit-pdf/ui.css';
+
+.signhead { color: var(--ink); font-size: var(--fs-18, 1.125rem); font-weight: 700; }
+.signway { display: grid; gap: var(--s-2); }
+.signway[hidden], .signinks[hidden] { display: none; }
+.signinks { justify-self: start; }
+
+/* Where the signature is drawn: paper white in both themes, with a line to sign on. */
+.signpad { position: relative; max-width: 40rem; border: 1px solid var(--line-strong); border-radius: 0.875rem; background: #fff; overflow: hidden; }
+.signpad::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: 22%; border-bottom: 1px dashed #b9c0cf; pointer-events: none; }
+.signpad__canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; cursor: crosshair; touch-action: none; }
+.signpad__hint { position: absolute; left: 6%; bottom: 24%; color: #8a93a6; font-size: var(--fs-14); pointer-events: none; }
+.signpad__hint[hidden] { display: none; }
+.signpad.is-preview { display: grid; place-items: center; min-height: 7rem; padding: var(--s-3); }
+.signpad.is-preview::after { display: none; }
+.signpreview { max-width: 100%; max-height: 6rem; }
+
+.signfield { display: grid; gap: var(--s-1); max-width: 24rem; }
+.signfield label { color: var(--ink); font-size: var(--fs-14); font-weight: 600; }
+.signname { min-height: var(--tap); padding: 0 var(--s-3); border: 1px solid var(--line-strong); border-radius: 0.75rem; background: var(--surface); color: var(--ink); font: inherit; }
+.signname:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+
+/* The signature in use, above the page, with the way back to change it. */
+.signmine { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.signsample { height: 2.75rem; max-width: 12rem; padding: 0.25rem 0.5rem; border: 1px solid var(--line); border-radius: 0.5rem; background: #fff; object-fit: contain; }
+
+/* A placed signature shows the page through it, as ink does. */
+.boxlayer__box.is-signature { border-color: var(--accent); outline-color: rgba(255, 255, 255, 0.7); }
+
+@media (max-width: 40rem) {
+  .signmine .btn { min-height: var(--tap); }
+}
+
+/* Buttons and the pager are laid out with "display", which would otherwise win over "hidden". */
+.signwork .btn[hidden], .signwork .editpager[hidden] { display: none; }

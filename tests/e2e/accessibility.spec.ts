@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chooseFiles, edit, offlineReady, openTool, startSite, writeOfflineWorker } from './helpers';
 
-const TOOLS = ['pdf-studio', 'edit-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'json-formatter', 'csv-to-json', 'password-generator'];
+const TOOLS = ['pdf-studio', 'edit-pdf', 'sign-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'json-formatter', 'csv-to-json', 'password-generator'];
 // The Spanish homepage, a Spanish trust page and a Spanish tool page are scanned too (docs/ARCHITECTURE.md#languages).
 const PAGES = ['/', '/tools/', '/apps/', '/pdf-tools/', '/image-tools/', '/data-tools/', '/privacy/', '/open-source/', '/es/', '/es/privacy/', '/fr/tools/', '/hi/', '/ru/privacy/', '/ja/'];
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -205,6 +205,32 @@ test.describe('accessibility checks', () => {
       await frame.getByLabel('Password', { exact: true }).fill('four words in a row');
       await frame.getByLabel('Type it again').fill('four words');
       await expect(frame.locator('.lockstate')).toContainText('not the same');
+    }],
+    ['Sign PDF, drawing the signature', 'sign-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await expect(frame.getByRole('heading', { name: 'Make your signature' })).toBeVisible();
+    }],
+    ['Sign PDF, typing the signature', 'sign-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.getByRole('button', { name: 'Type', exact: true }).click();
+      await frame.getByLabel('Your name').fill('Alex Morgan');
+    }],
+    ['Sign PDF with the signature on the page', 'sign-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.getByRole('button', { name: 'Type', exact: true }).click();
+      await frame.getByLabel('Your name').fill('Alex Morgan');
+      await frame.getByRole('button', { name: 'Use this signature' }).click();
+      await frame.getByRole('button', { name: 'Add in the middle' }).click();
+      await expect(frame.locator('.boxlayer__box.is-signature')).toHaveCount(1);
+    }],
+    ['Sign PDF result', 'sign-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.getByRole('button', { name: 'Type', exact: true }).click();
+      await frame.getByLabel('Your name').fill('Alex Morgan');
+      await frame.getByRole('button', { name: 'Use this signature' }).click();
+      await frame.getByRole('button', { name: 'Add in the middle' }).click();
+      await frame.getByRole('button', { name: 'Save the signed PDF' }).click();
+      await expect(frame.getByText('Your signed PDF is ready')).toBeVisible();
     }],
     ['Unlock PDF asking for the password', 'unlock-pdf', async (frame) => {
       await chooseFiles(frame, ['locked.pdf']);

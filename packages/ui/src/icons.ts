@@ -81,6 +81,7 @@ import cornersIn_regular from '@phosphor-icons/core/regular/corners-in.svg?raw';
 import swap_regular from '@phosphor-icons/core/regular/swap.svg?raw';
 import password_regular from '@phosphor-icons/core/regular/password.svg?raw';
 import lockKeyOpen_regular from '@phosphor-icons/core/regular/lock-key-open.svg?raw';
+import signature_regular from '@phosphor-icons/core/regular/signature.svg?raw';
 import arrowRight_duotone from '@phosphor-icons/core/duotone/arrow-right-duotone.svg?raw';
 import arrowUpRight_duotone from '@phosphor-icons/core/duotone/arrow-up-right-duotone.svg?raw';
 import arrowsInSimple_duotone from '@phosphor-icons/core/duotone/arrows-in-simple-duotone.svg?raw';
@@ -161,6 +162,7 @@ import cornersIn_duotone from '@phosphor-icons/core/duotone/corners-in-duotone.s
 import swap_duotone from '@phosphor-icons/core/duotone/swap-duotone.svg?raw';
 import password_duotone from '@phosphor-icons/core/duotone/password-duotone.svg?raw';
 import lockKeyOpen_duotone from '@phosphor-icons/core/duotone/lock-key-open-duotone.svg?raw';
+import signature_duotone from '@phosphor-icons/core/duotone/signature-duotone.svg?raw';
 import arrowLeft_bold from '@phosphor-icons/core/bold/arrow-left-bold.svg?raw';
 import arrowRight_bold from '@phosphor-icons/core/bold/arrow-right-bold.svg?raw';
 import arrowUpRight_bold from '@phosphor-icons/core/bold/arrow-up-right-bold.svg?raw';
@@ -266,6 +268,7 @@ export const icons = {
     'swap': swap_regular,
     'password': password_regular,
     'lock-key-open': lockKeyOpen_regular,
+    'signature': signature_regular,
   },
   duotone: {
     'arrow-right': arrowRight_duotone,
@@ -348,6 +351,7 @@ export const icons = {
     'swap': swap_duotone,
     'password': password_duotone,
     'lock-key-open': lockKeyOpen_duotone,
+    'signature': signature_duotone,
   },
   bold: {
     'arrow-left': arrowLeft_bold,

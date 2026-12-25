@@ -241,6 +241,91 @@ const shots = [
       await page.waitForTimeout(300);
     },
   },
+  // Sign PDF: the page, the first screen, a drawn and a typed signature, the signature on the page, and the result.
+  { name: 'sign-pdf-page', full: true, run: async (page) => ready(page, 'sign-pdf') },
+  { name: 'sign-pdf-start', top: true, run: async (page) => ready(page, 'sign-pdf') },
+  {
+    name: 'sign-pdf-draw',
+    run: async (page) => {
+      await ready(page, 'sign-pdf');
+      await add(page, ['alpha.pdf']);
+      await frameOf(page).getByRole('heading', { name: 'Make your signature' }).waitFor();
+      await frameOf(page).locator('.signpad__canvas').evaluate((pad) => {
+        // A flowing line, as a hand makes: down and up in loops from left to right.
+        const rect = pad.getBoundingClientRect();
+        const fire = (type, x, y) => pad.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'touch', isPrimary: true, button: 0, clientX: rect.left + rect.width * x, clientY: rect.top + rect.height * y }));
+        const at = (i) => [0.15 + i * 0.007, 0.5 + Math.sin(i / 6) * 0.22 * Math.cos(i / 31)];
+        fire('pointerdown', ...at(0));
+        for (let i = 1; i <= 100; i++) fire('pointermove', ...at(i));
+        fire('pointerup', ...at(100));
+      });
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: 'sign-pdf-type',
+    run: async (page) => {
+      await ready(page, 'sign-pdf');
+      await add(page, ['alpha.pdf']);
+      await frameOf(page).getByRole('button', { name: 'Type', exact: true }).click();
+      await frameOf(page).getByLabel('Your name').fill('Alex Morgan');
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: 'sign-pdf-placed',
+    run: async (page) => {
+      await ready(page, 'sign-pdf');
+      await add(page, ['alpha.pdf']);
+      await frameOf(page).getByRole('heading', { name: 'Make your signature' }).waitFor();
+      await frameOf(page).locator('.signpad__canvas').evaluate((pad) => {
+        // A flowing line, as a hand makes: down and up in loops from left to right.
+        const rect = pad.getBoundingClientRect();
+        const fire = (type, x, y) => pad.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'touch', isPrimary: true, button: 0, clientX: rect.left + rect.width * x, clientY: rect.top + rect.height * y }));
+        const at = (i) => [0.15 + i * 0.007, 0.5 + Math.sin(i / 6) * 0.22 * Math.cos(i / 31)];
+        fire('pointerdown', ...at(0));
+        for (let i = 1; i <= 100; i++) fire('pointermove', ...at(i));
+        fire('pointerup', ...at(100));
+      });
+      await frameOf(page).getByRole('button', { name: 'Use this signature' }).click();
+      await frameOf(page).locator('.editstage').waitFor();
+      await frameOf(page).locator('.boxlayer').evaluate((layer) => {
+        const rect = layer.getBoundingClientRect();
+        const fire = (type) => layer.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 5, pointerType: 'touch', isPrimary: true, button: 0, clientX: rect.left + rect.width * 0.6, clientY: rect.top + rect.height * 0.3 }));
+        fire('pointerdown');
+        fire('pointerup');
+      });
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: 'sign-pdf-result',
+    run: async (page) => {
+      await ready(page, 'sign-pdf');
+      await add(page, ['alpha.pdf']);
+      await frameOf(page).getByRole('heading', { name: 'Make your signature' }).waitFor();
+      await frameOf(page).locator('.signpad__canvas').evaluate((pad) => {
+        // A flowing line, as a hand makes: down and up in loops from left to right.
+        const rect = pad.getBoundingClientRect();
+        const fire = (type, x, y) => pad.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'touch', isPrimary: true, button: 0, clientX: rect.left + rect.width * x, clientY: rect.top + rect.height * y }));
+        const at = (i) => [0.15 + i * 0.007, 0.5 + Math.sin(i / 6) * 0.22 * Math.cos(i / 31)];
+        fire('pointerdown', ...at(0));
+        for (let i = 1; i <= 100; i++) fire('pointermove', ...at(i));
+        fire('pointerup', ...at(100));
+      });
+      await frameOf(page).getByRole('button', { name: 'Use this signature' }).click();
+      await frameOf(page).locator('.editstage').waitFor();
+      await frameOf(page).locator('.boxlayer').evaluate((layer) => {
+        const rect = layer.getBoundingClientRect();
+        const fire = (type) => layer.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 5, pointerType: 'touch', isPrimary: true, button: 0, clientX: rect.left + rect.width * 0.6, clientY: rect.top + rect.height * 0.3 }));
+        fire('pointerdown');
+        fire('pointerup');
+      });
+      await frameOf(page).getByRole('button', { name: 'Save the signed PDF' }).click();
+      await frameOf(page).getByText('Your signed PDF is ready').waitFor();
+      await page.waitForTimeout(400);
+    },
+  },
   // Unlock PDF: the page, the first screen, the password question, the result, and a PDF with no password.
   { name: 'unlock-pdf-page', full: true, run: async (page) => ready(page, 'unlock-pdf') },
   { name: 'unlock-pdf-start', top: true, run: async (page) => ready(page, 'unlock-pdf') },

@@ -6,6 +6,7 @@ This report says what was run, what it found, and what was **not** tested. Every
 
 ## The short version
 
+- **Sign PDF was added on 25 December 2026**, the second tool on `claude/more-tools`, and has a section of its own below.
 - **Unlock PDF was added on 25 December 2026**, the first of seven tools on the branch `claude/more-tools`, and has a section of its own below.
 - **Password Generator was added on 25 December 2026**, after HEIC to JPG, and has a section of its own below.
 - **HEIC to JPG was added on 25 December 2026** and has a section of its own below. The rest of this list is as written on 8 December.
@@ -14,6 +15,38 @@ This report says what was run, what it found, and what was **not** tested. Every
 - **Nothing a tool opens can be sent anywhere.** A deliberately hostile tool tried 58 ways out on each of the five targets. Nothing arrived.
 - **The tests found real faults**, which were fixed. The worst: the first version of the PDF engine silently dropped highlights, comments, links and filled-in form contents. They are listed below.
 - **Nothing was tested on a real phone.** Every "iPhone" and "Android" result is a desktop browser set to a phone's screen size and touch input. This is the largest gap, and only the owner can close it.
+
+## Sign PDF (25 December 2026, branch `claude/more-tools`)
+
+A new tool with a screen of its own, built on Edit PDF's page view and box layer and on the engine function Edit PDF uses (`addToPages`). The visitor opens a PDF, makes a signature (drawn with a finger or a mouse, typed, or a photo of it), taps the page where it belongs, and saves. Nothing in the engine or in the box layer changed. No new dependency and no new door.
+
+**Decisions.**
+
+- **A picture of a signature, and said so.** The page and the result screen say that the signature is a picture on the page, as if a printed copy had been signed and scanned. The words "digital signature", "certified" and "legally binding" are not used as claims; one question says plainly that this is not a certificate-based signature.
+- **A photo is placed as it is, with its paper.** Edit PDF does not remove a white background, so neither does this tool; the page tells the visitor to use clean white paper. A drawn or typed signature has no background at all.
+- **A typed signature uses lettering the device already has** (a sealed frame loads no fonts). It can look different on another device, and the page says so; the preview is the very picture that is placed.
+- **The signature always keeps its shape.** The box layer lets a box be pulled to any shape; after every change the tool brings it back to the signature's own ([place.ts](../tools/sign-pdf/place.ts)).
+- **"Put on every page"** copies the page's signatures to all other pages at the same spot, kept as parts of the page so that pages of another size get the signature in its own shape.
+- **The signature is kept for the next PDF of the same visit, in memory only.** Nothing is written to storage.
+
+**What was run**, on the owner's PC, after the last change to the code:
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | exit 0 |
+| `pnpm test` | 305 of 305 passed. 5 are new ([place.test.ts](../tools/sign-pdf/place.test.ts)) |
+| `pnpm build:test` and `pnpm build` | exit 0. The page passes the index gate, which also compares it with Edit PDF's page, in English and the five other languages |
+| `node scripts/i18n-check.mjs --strict` | exit 0, nothing missing |
+| `node packages/tool-sdk/src/notices.mjs --check` | the notices match the inventory |
+| [sign-pdf.spec.ts](../tests/e2e/sign-pdf.spec.ts), [edit-pdf.spec.ts](../tests/e2e/edit-pdf.spec.ts), [sealed-frame.spec.ts](../tests/e2e/sealed-frame.spec.ts) and [offline.spec.ts](../tests/e2e/offline.spec.ts) together, on the five targets | 200 passed, 5 skipped on purpose (the keyboard test on the two phones, the tap-size test on the three desktop targets). 60 of them are the new file: 12 tests on 5 targets |
+| The tests in [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts) and [first-screen.spec.ts](../tests/e2e/first-screen.spec.ts) whose names mention Sign PDF | 27 passed, 3 skipped on purpose (the phone-only first-screen test on the desktop targets) |
+| The phone tests "every PDF tool" in [ready-ring.spec.ts](../tests/e2e/ready-ring.spec.ts) and "at least 44 px tall" in accessibility.spec.ts, on the two phone targets | 4 of 4 passed |
+
+**What the new browser tests do.** The saved PDF is drawn by a separate program and searched for colour ([inspect.mjs](../tests/inspect.mjs), new mode `colour`): the test PDFs are black on white, so a blue signature is found by its colour. A signature drawn in blue and tapped onto the page at its middle is in the saved file with its middle within 2% of that point, a little over a quarter of the page wide, in the shape that was drawn; the other pages have no colour and no picture; the text of every page is unchanged; no request was made, and local storage, session storage and cookies are as before. A typed name shows in the preview and is in the saved file where it was put. A square coloured picture chosen as the "photo" is placed square, 0.28 of the page wide; a text file is refused by name. "Put on every page" on a three-page file, with the signature then removed from page two, gives pictures on pages one and three at the same spot, though page three was never looked at. On a page lying on its side the signature has the same shape. Pulling the box taller or narrower from the keyboard leaves its shape within 5%; arrow keys move it; Delete removes it. Notes, links, a form box and bookmarks survive. The signature is offered again for the next PDF. A locked PDF is opened with its password first. Everything can be done with the keyboard by typing the signature. The tool works with the connection off. On phones every control is at least 44 px tall, with a long typed name too.
+
+**Not run:** the whole browser suite (only the files named above); a real phone and a real finger (the lines are drawn by pointer events made in the page); a pen or a stylus; how the typed signature looks on devices other than this PC's three browsers; a real photo of a signature on paper; a screen reader. Drawing cannot be done from the keyboard: typing is the keyboard way, and the test covers that.
+
+**Screenshots:** [docs/design/sign-pdf](design/sign-pdf), 18 pictures at desktop, iPhone and Android sizes, taken from the real build.
 
 ## Unlock PDF (25 December 2026, branch `claude/more-tools`)
 
@@ -361,6 +394,7 @@ Every result was saved through the browser's own download, then opened by a sepa
 | HEIC to JPG | Small HEIC photos made for the tests become JPG files of the same width and height, upright, without the camera name and place the HEIC carried. PNG on request. Two photos as one ZIP. A JPG, and a JPG named as HEIC, refused in plain words. Still works with the connection off once the page has loaded. **Not tested: a photo from a real iPhone, a 12-megapixel photo, colour, speed** |
 | Password Generator | Passwords of the length and kinds of character asked for, look-alikes left out on request, passphrases of list words. Well-known weak passwords rated very weak with the reason. Nothing requested, sent to the page or stored while a password is typed. Works with the connection off. **Not tested: a real password manager, a real phone** |
 | Unlock PDF | A locked PDF, its password typed once, becomes a copy that opens without one, with the same pages, notes, links, form contents and bookmarks. Wrong passwords refused. A PDF without a password left alone. Works with the connection off. **Not tested: a PDF locked by another program, older kinds of lock** |
+| Sign PDF | A drawn, a typed and a photographed signature placed with a tap and found in the saved PDF at that spot, in its own shape, on one page or on all. Notes, links, form contents and bookmarks kept. Nothing requested or stored. Works with the connection off. **Not tested: a real finger on a real phone, a real photo of a signature** |
 | CSV to JSON | A table becomes JSON with a code with leading zeros and a 20-digit ID kept as text. A file with semicolons opened and saved under its name. JSON becomes a table with a long number copied as written. An unclosed quote and a single value explained |
 | JSON Formatter | A 20-digit number kept exact through format and minify. A mistake explained with line and column, and repaired. A file opened and saved under its own name |
 
