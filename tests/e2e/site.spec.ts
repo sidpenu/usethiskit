@@ -87,7 +87,7 @@ test.describe('Site', () => {
     await expect(page.locator('[data-drop-choices]')).toBeVisible();
     await expect(page.locator('[data-drop-name]')).toHaveText('alpha.pdf');
     // Every PDF tool is offered. The JSON tool is not.
-    await expect(page.locator('[data-drop-list] .choice')).toHaveCount(13);
+    await expect(page.locator('[data-drop-list] .choice')).toHaveCount(16);
     await page.locator('[data-drop-list] .choice', { hasText: 'Split PDF' }).click();
     await expect(page).toHaveURL(/\/split-pdf\/$/);
     const frame = page.frameLocator('iframe.toolframe__frame');
@@ -98,7 +98,7 @@ test.describe('Site', () => {
   test('a JPG photo chosen on the homepage is offered every tool that takes it', async ({ page }) => {
     await page.goto('/');
     await page.locator('[data-drop-input]').setInputFiles([fixture('photo-phone.jpg')]);
-    await expect(page.locator('[data-drop-list] .choice')).toHaveCount(7);
+    await expect(page.locator('[data-drop-list] .choice')).toHaveCount(9);
     await page.locator('[data-drop-list] .choice', { hasText: 'Remove Photo Location' }).click();
     await expect(page).toHaveURL(/\/remove-photo-location\/$/);
     await expect(page.frameLocator('iframe.toolframe__frame').locator('.photorow.is-done')).toHaveCount(1);
