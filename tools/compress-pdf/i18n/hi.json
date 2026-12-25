@@ -33,6 +33,13 @@
     "The tool could not load its engine. Check your connection and reload the page.": "टूल अपना इंजन लोड नहीं कर सका। अपना कनेक्शन जाँचें और पेज दोबारा लोड करें।",
     "Already about as small as it can be. Keep your original.": "यह पहले से ही लगभग जितनी छोटी हो सकती है, उतनी है। अपनी मूल फ़ाइल रखें।",
     "None of these PDFs got smaller at this setting. Move the slider to the right, or keep your originals.": "इस सेटिंग पर इनमें से कोई भी PDF छोटी नहीं हुई। स्लाइडर को दाईं ओर ले जाएँ, या अपनी मूल फ़ाइलें रखें।",
-    "A PDF that does not get smaller is left out of the ZIP. Keep your original of it.": "जो PDF छोटी नहीं होती, वह ZIP में नहीं जाती। उसकी मूल फ़ाइल रखें।"
+    "A PDF that does not get smaller is left out of the ZIP. Keep your original of it.": "जो PDF छोटी नहीं होती, वह ZIP में नहीं जाती। उसकी मूल फ़ाइल रखें।",
+    "When zoomed in, drag the page or press the arrow keys to move around. Plus and minus zoom.": "ज़ूम करने पर, घूमने के लिए पेज को खींचें या तीर वाली कुंजियाँ दबाएँ। प्लस और माइनस से ज़ूम बदलता है।",
+    "Page preview": "पेज का प्रीव्यू",
+    "Zoom out": "ज़ूम आउट",
+    "Zoom in": "ज़ूम इन",
+    "Fit": "पूरा पेज",
+    "Zoom": "ज़ूम",
+    "{n}%": "{n}%"
   }
 }

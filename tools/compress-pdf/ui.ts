@@ -17,6 +17,7 @@ import type { CompressMakeup, CompressReport, Thumbnail } from '@usethiskit/pdf-
 import { msg, t } from '@usethiskit/tool-sdk/i18n';
 import manifest from './manifest.ts';
 import { createBatch } from './batch.ts';
+import { createPageZoom } from './zoom.ts';
 
 const DOC = 'doc';
 const MIME = 'application/pdf';
@@ -107,20 +108,22 @@ export function mount(ctx: FrameContext): void {
   // The preview: a page of the compressed copy, to look at before downloading, with the original a tap away.
   let previewPage = 0;
   let previewOf: 'smaller' | 'original' = 'smaller';
-  const previews = new Map<string, string>();
+  const previews = new Map<string, { url: string; width: number; height: number }>();
   const previewImg = h('img', { class: 'smallpreview__page', alt: '', decoding: 'async' });
   const previewWhere = h('span', { class: 'smallpreview__where', role: 'status', 'aria-live': 'polite' });
-  const previewPrev = button(t('Previous'), { kind: 'secondary', size: 'sm', icon: 'back', ariaLabel: t('Previous page'), onClick: () => { previewPage--; void showPreview(); } });
-  const previewNext = button(t('Next'), { kind: 'secondary', size: 'sm', ariaLabel: t('Next page'), onClick: () => { previewPage++; void showPreview(); } });
+  const previewPrev = button(t('Previous'), { kind: 'secondary', size: 'sm', icon: 'back', ariaLabel: t('Previous page'), onClick: () => { previewPage--; zoom.toTop(); void showPreview(); } });
+  const previewNext = button(t('Next'), { kind: 'secondary', size: 'sm', ariaLabel: t('Next page'), onClick: () => { previewPage++; zoom.toTop(); void showPreview(); } });
   const previewButtons = (['smaller', 'original'] as const).map((which) =>
     h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(which === previewOf), onclick: () => { previewOf = which; void showPreview(); } }, which === 'smaller' ? t('Compressed') : t('Original')),
   );
+  // Zoom and move by hand, to judge letters and photos up close (zoom.ts).
+  const zoom = createPageZoom({ image: previewImg, part: sharpPart });
   const preview = h(
     'div',
     { class: 'smallpreview', hidden: true },
     h('p', { class: 'smallpreview__title', text: t('Preview') }),
     h('div', { class: 'toolbar' }, h('div', { class: 'segmented', role: 'group', 'aria-label': t('Which version to show') }, ...previewButtons), h('span', { class: 'toolbar__gap' }), previewPrev, previewWhere, previewNext),
-    previewImg,
+    zoom.element,
   );
   const sliderSlot = h('div', { class: 'smallslot' });
   const sliderBox = h('div', { class: 'smallslider' }, h('label', { for: 'small-step', text: t('Compress how much?') }), slider, h('div', { class: 'smallslider__ends', 'aria-hidden': 'true' }, h('span', { text: t('Best quality') }), h('span', { text: t('Smallest file') })), stepText);
@@ -198,7 +201,7 @@ export function mount(ctx: FrameContext): void {
   function dropPreviews(all: boolean) {
     for (const [key, url] of previews) {
       if (!all && !key.startsWith('smaller')) continue;
-      URL.revokeObjectURL(url);
+      URL.revokeObjectURL(url.url);
       previews.delete(key);
     }
   }
@@ -218,26 +221,35 @@ export function mount(ctx: FrameContext): void {
     previewPrev.hidden = previewNext.hidden = pages < 2;
     const key = `${previewOf}:${previewPage}`;
     const mine = run;
-    let url = previews.get(key);
-    if (!url) {
+    let drawn = previews.get(key);
+    if (!drawn) {
       try {
         const thumb = await engine.call<Thumbnail>('thumbnail', { id: previewOf === 'smaller' ? SMALLER : DOC, page: previewPage, width: PREVIEW_WIDTH, quality: 92 });
         // A newer copy was started meanwhile. This picture belongs to the one before.
         if (mine !== run) return;
-        url = URL.createObjectURL(new Blob([thumb.bytes as BlobPart], { type: 'image/jpeg' }));
-        previews.set(key, url);
-        previewImg.width = thumb.width;
-        previewImg.height = thumb.height;
+        drawn = { url: URL.createObjectURL(new Blob([thumb.bytes as BlobPart], { type: 'image/jpeg' })), width: thumb.width, height: thumb.height };
+        previews.set(key, drawn);
       } catch {
         return;
       }
     }
     if (key !== `${previewOf}:${previewPage}`) return;
-    previewImg.src = url;
+    zoom.show(drawn.url, drawn.width, drawn.height);
     previewImg.alt = previewOf === 'smaller' ? t('Page {n}, compressed', { n: previewPage + 1 }) : t('Page {n}, original', { n: previewPage + 1 });
   }
 
+  /** The part of the page on screen, sharp at the zoomed size, from the version and page shown now. */
+  async function sharpPart(fullWidth: number, x: number, y: number, w: number, hh: number) {
+    const which = previewOf;
+    const page = previewPage;
+    const mine = run;
+    const got = await engine.call<Thumbnail & { x: number; y: number }>('pagePart', { id: which === 'smaller' ? SMALLER : DOC, page, width: fullWidth, x, y, w, h: hh, quality: 90 });
+    if (mine !== run || which !== previewOf || page !== previewPage) return null;
+    return { url: URL.createObjectURL(new Blob([got.bytes as BlobPart], { type: 'image/jpeg' })), x: got.x, y: got.y, width: got.width, height: got.height };
+  }
+
   function forget() {
+    zoom.fit();
     dropPreviews(true);
     previewPage = 0;
     previewOf = 'smaller';

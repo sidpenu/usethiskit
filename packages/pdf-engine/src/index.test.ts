@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
-import { assemble, closeAll, closePdf, imagesToPdf, jpegTurn, loadEngine, openPdf, pageBox, pageText, renderPage, thumbnail } from './index.ts';
+import { assemble, closeAll, closePdf, imagesToPdf, jpegTurn, loadEngine, openPdf, pageBox, pagePart, pageText, PART_LIMIT, renderPage, thumbnail } from './index.ts';
 import { passwordPdf, picture, textPdf, withJpegOrientation } from './fixtures.ts';
 import { crc32, zipStore } from './zip.ts';
 
@@ -151,6 +151,22 @@ test('draws a small JPEG preview of a page', async () => {
   assert.deepEqual([t.bytes[0], t.bytes[1]], [0xff, 0xd8]);
   assert.ok(Math.abs(t.width - 200) <= 2, `width ${t.width}`);
   assert.ok(Math.abs(t.height - 283) <= 3, `height ${t.height}`);
+});
+
+test('draws one part of a page at a zoomed size, cut to the page and to a size phones can hold', async () => {
+  const a = opened(await textPdf('ALPHA', 1)).key;
+  // The page drawn 2000 dots wide: a 300 by 200 part from (100, 150).
+  const part = pagePart(a, 0, 2000, 100, 150, 300, 200);
+  assert.deepEqual([part.bytes[0], part.bytes[1]], [0xff, 0xd8]);
+  assert.deepEqual([part.x, part.y, part.width, part.height], [100, 150, 300, 200]);
+  // A part that reaches past the page's edge is cut at the edge.
+  const edge = pagePart(a, 0, 2000, 1900, 2700, 500, 500);
+  assert.equal(edge.x + edge.width, 2000);
+  assert.ok(edge.y + edge.height <= 2831 && edge.y + edge.height >= 2829, `bottom ${edge.y + edge.height}`);
+  // A huge part keeps its middle and stays within the limit.
+  const huge = pagePart(a, 0, 6000, 0, 0, 6000, 8500);
+  assert.ok(huge.width * huge.height <= PART_LIMIT, `${huge.width} x ${huge.height}`);
+  assert.ok(huge.x > 0 && huge.y > 0);
 });
 
 test('draws a page as a picture at the asked resolution', async () => {

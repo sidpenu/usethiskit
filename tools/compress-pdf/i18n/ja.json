@@ -33,6 +33,13 @@
     "The tool could not load its engine. Check your connection and reload the page.": "ツールのエンジンを読み込めませんでした。接続を確認して、ページを読み込み直してください。",
     "Already about as small as it can be. Keep your original.": "すでにほぼ最小のサイズです。元のファイルをお使いください。",
     "None of these PDFs got smaller at this setting. Move the slider to the right, or keep your originals.": "この設定では、どの PDF も小さくなりませんでした。スライダーを右に動かすか、元のファイルをお使いください。",
-    "A PDF that does not get smaller is left out of the ZIP. Keep your original of it.": "小さくならなかった PDF は ZIP に入れません。元のファイルをお使いください。"
+    "A PDF that does not get smaller is left out of the ZIP. Keep your original of it.": "小さくならなかった PDF は ZIP に入れません。元のファイルをお使いください。",
+    "When zoomed in, drag the page or press the arrow keys to move around. Plus and minus zoom.": "拡大中は、ページをドラッグするか矢印キーで移動できます。プラスとマイナスで拡大・縮小します。",
+    "Page preview": "ページのプレビュー",
+    "Zoom out": "縮小",
+    "Zoom in": "拡大",
+    "Fit": "全体",
+    "Zoom": "拡大率",
+    "{n}%": "{n}%"
   }
 }

@@ -171,6 +171,64 @@ export function thumbnail(id: string, page: number, width: number, quality = 74)
   }
 }
 
+/** The most dots one part may hold: about a large computer screen at twice its size. Keeps phones within their memory. */
+export const PART_LIMIT = 4_200_000;
+/** The finest a page is drawn: 8 dots for each of its points, which is 576 dots per inch. */
+const PART_MAX_SCALE = 8;
+
+/**
+ * One rectangle of a page, drawn as it looks when the whole page is `width` dots wide, as a JPEG.
+ * For looking closely: only the part on screen is drawn, so it stays sharp at any zoom without
+ * drawing the whole page at that size. `x`, `y`, `w` and `h` are in dots of that whole-page size;
+ * the rectangle is cut to the page, and to PART_LIMIT dots.
+ */
+export function pagePart(id: string, page: number, width: number, x: number, y: number, w: number, h: number, quality = 90): Thumbnail & { x: number; y: number } {
+  const m = engine();
+  const p = docOf(id).loadPage(page);
+  try {
+    const [x0, y0, x1, y1] = p.getBounds();
+    const scale = Math.max(0.05, Math.min(PART_MAX_SCALE, width / Math.max(1, x1 - x0)));
+    const fullW = Math.ceil((x1 - x0) * scale);
+    const fullH = Math.ceil((y1 - y0) * scale);
+    const left = Math.max(0, Math.min(fullW - 1, Math.floor(x)));
+    const top = Math.max(0, Math.min(fullH - 1, Math.floor(y)));
+    let right = Math.max(left + 1, Math.min(fullW, Math.ceil(x + w)));
+    let bottom = Math.max(top + 1, Math.min(fullH, Math.ceil(y + h)));
+    // Too many dots: the rectangle keeps its middle and loses its edges.
+    const over = ((right - left) * (bottom - top)) / PART_LIMIT;
+    if (over > 1) {
+      const keep = 1 / Math.sqrt(over);
+      const cw = Math.floor((right - left) * keep);
+      const ch = Math.floor((bottom - top) * keep);
+      const cx = Math.floor((left + right - cw) / 2);
+      const cy = Math.floor((top + bottom - ch) / 2);
+      right = cx + cw;
+      bottom = cy + ch;
+      return part(cx, cy, right, bottom);
+    }
+    return part(left, top, right, bottom);
+
+    function part(l: number, t: number, r: number, b: number) {
+      const pix = new m.Pixmap(m.ColorSpace.DeviceRGB, [l, t, r, b], false);
+      try {
+        pix.clear(255);
+        const device = new m.DrawDevice(m.Matrix.concat(m.Matrix.translate(-x0, -y0), m.Matrix.scale(scale, scale)), pix);
+        try {
+          p.run(device, m.Matrix.identity);
+          device.close();
+        } finally {
+          device.destroy();
+        }
+        return { bytes: pix.asJPEG(Math.max(1, Math.min(100, Math.round(quality))), false).slice(), width: r - l, height: b - t, x: l, y: t };
+      } finally {
+        pix.destroy();
+      }
+    }
+  } finally {
+    p.destroy();
+  }
+}
+
 export type Turn = 0 | 90 | 180 | 270;
 
 /**

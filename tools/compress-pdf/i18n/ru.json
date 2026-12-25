@@ -33,6 +33,13 @@
     "The tool could not load its engine. Check your connection and reload the page.": "Инструмент не смог загрузить свой модуль. Проверьте подключение и обновите страницу.",
     "Already about as small as it can be. Keep your original.": "Файл уже почти так мал, как только возможно. Оставьте оригинал.",
     "None of these PDFs got smaller at this setting. Move the slider to the right, or keep your originals.": "Ни один из этих PDF не стал меньше при этой настройке. Сдвиньте ползунок вправо или оставьте оригиналы.",
-    "A PDF that does not get smaller is left out of the ZIP. Keep your original of it.": "PDF, который не стал меньше, не попадает в ZIP. Оставьте его оригинал."
+    "A PDF that does not get smaller is left out of the ZIP. Keep your original of it.": "PDF, который не стал меньше, не попадает в ZIP. Оставьте его оригинал.",
+    "When zoomed in, drag the page or press the arrow keys to move around. Plus and minus zoom.": "При увеличении перетаскивайте страницу или нажимайте стрелки, чтобы двигаться по ней. Плюс и минус меняют масштаб.",
+    "Page preview": "Предпросмотр страницы",
+    "Zoom out": "Уменьшить",
+    "Zoom in": "Увеличить",
+    "Fit": "Целиком",
+    "Zoom": "Масштаб",
+    "{n}%": "{n} %"
   }
 }

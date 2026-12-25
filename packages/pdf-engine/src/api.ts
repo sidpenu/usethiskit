@@ -5,7 +5,8 @@
 import { ToolError } from '@usethiskit/tool-sdk/protocol';
 import { t } from '@usethiskit/tool-sdk/i18n';
 import type { WorkContext } from '@usethiskit/tool-sdk/worker';
-import { addToPages, assemble, cleanDetails, compress, finishPdf, pageBox, closeAll, closePdf, details, imagesToPdf, loadEngine, openPdf, protect, redact, renderPage, studioBuild, thumbnail, unprotect, wasLocked, type CompressLevel, type EditItem, type FinishOptions, type ImagePageOptions, type PagePick, type RedactMark, type RenderOptions, type StudioPick } from './index.ts';
+import { addToPages, assemble, cleanDetails, compress, finishPdf, pageBox, closeAll, closePdf, details, imagesToPdf, loadEngine, openPdf, protect, redact, renderPage, studioBuild, thumbnail, pagePart,
+  unprotect, wasLocked, type CompressLevel, type EditItem, type FinishOptions, type ImagePageOptions, type PagePick, type RedactMark, type RenderOptions, type StudioPick } from './index.ts';
 import { zipStore } from './zip.ts';
 
 export interface NamedBytes {
@@ -46,6 +47,8 @@ export const api = {
   close: (args: { id: string }) => closePdf(args.id),
   reset: () => closeAll(),
   thumbnail: (args: { id: string; page: number; width: number; quality?: number }) => thumbnail(args.id, args.page, args.width, args.quality),
+  /** A rectangle of a page, sharp at a zoomed size. See `pagePart` in index.ts. */
+  pagePart: (args: { id: string; page: number; width: number; x: number; y: number; w: number; h: number; quality?: number }) => pagePart(args.id, args.page, args.width, args.x, args.y, args.w, args.h, args.quality),
   /** One new PDF from the listed pages. */
   assemble: guard((args: { picks: PagePick[] }, ctx: WorkContext) => {
     const bytes = assemble(args.picks, (f) => ctx.progress(f, t('Building your PDF…')));

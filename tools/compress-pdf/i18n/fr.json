@@ -33,6 +33,13 @@
     "The tool could not load its engine. Check your connection and reload the page.": "L’outil n’a pas pu charger son moteur. Vérifiez votre connexion et rechargez la page.",
     "Already about as small as it can be. Keep your original.": "Il est déjà presque aussi petit que possible. Gardez l’original.",
     "None of these PDFs got smaller at this setting. Move the slider to the right, or keep your originals.": "Aucun de ces PDF n’est devenu plus petit avec ce réglage. Déplacez le curseur vers la droite, ou gardez vos originaux.",
-    "A PDF that does not get smaller is left out of the ZIP. Keep your original of it.": "Un PDF qui ne devient pas plus petit n’est pas mis dans le ZIP. Gardez son original."
+    "A PDF that does not get smaller is left out of the ZIP. Keep your original of it.": "Un PDF qui ne devient pas plus petit n’est pas mis dans le ZIP. Gardez son original.",
+    "When zoomed in, drag the page or press the arrow keys to move around. Plus and minus zoom.": "Une fois zoomé, faites glisser la page ou utilisez les flèches pour vous déplacer. Plus et moins changent le zoom.",
+    "Page preview": "Aperçu de la page",
+    "Zoom out": "Dézoomer",
+    "Zoom in": "Zoomer",
+    "Fit": "Ajuster",
+    "Zoom": "Zoom",
+    "{n}%": "{n} %"
   }
 }
