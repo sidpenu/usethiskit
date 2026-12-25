@@ -1,5 +1,6 @@
 {
   "strings": {
+    "This browser cannot write WebP, so these pictures were saved as PNG.": "यह ब्राउज़र WebP नहीं लिख सकता, इसलिए ये तस्वीरें PNG के रूप में सहेजी गईं।",
     "Covered part": "ढका हुआ हिस्सा",
     "{noun} {n} of {count}. Arrow keys move it. Shift with an arrow key changes its size. Delete removes it.": "{noun} {n} / {count}. ऐरो कुंजियाँ इसे खिसकाती हैं। Shift के साथ ऐरो कुंजी इसका साइज़ बदलती है। Delete इसे हटाता है।",
     "The part to keep. Arrow keys move it. Plus and minus make it larger or smaller.": "रखने वाला हिस्सा। ऐरो कुंजियाँ इसे खिसकाती हैं। प्लस और माइनस इसे बड़ा या छोटा करते हैं।",

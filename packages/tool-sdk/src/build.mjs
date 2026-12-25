@@ -44,7 +44,7 @@ async function readJson(file) {
 
 /** Every dictionary a tool's frame can use in one language: the shared screens first, the tool's own last. */
 async function dictionaryFor(dir, lang) {
-  const parts = await Promise.all([join(root, 'packages/tool-sdk/i18n', `${lang}.json`), join(root, 'packages/pdf-engine/i18n', `${lang}.json`), join(root, 'packages/face-finder/i18n', `${lang}.json`), join(dir, 'i18n', `${lang}.json`)].map(readJson));
+  const parts = await Promise.all([join(root, 'packages/tool-sdk/i18n', `${lang}.json`), join(root, 'packages/pdf-engine/i18n', `${lang}.json`), join(root, 'packages/face-finder/i18n', `${lang}.json`), join(root, 'packages/heic-decoder/i18n', `${lang}.json`), join(dir, 'i18n', `${lang}.json`)].map(readJson));
   const out = { strings: {}, plurals: {} };
   for (const part of parts) {
     Object.assign(out.strings, part.strings ?? {});

@@ -6,6 +6,7 @@ This report says what was run, what it found, and what was **not** tested. Every
 
 ## The short version
 
+- **Convert Image was added on 25 December 2026**, the third tool on `claude/more-tools`, and has a section of its own below.
 - **Sign PDF was added on 25 December 2026**, the second tool on `claude/more-tools`, and has a section of its own below.
 - **Unlock PDF was added on 25 December 2026**, the first of seven tools on the branch `claude/more-tools`, and has a section of its own below.
 - **Password Generator was added on 25 December 2026**, after HEIC to JPG, and has a section of its own below.
@@ -15,6 +16,43 @@ This report says what was run, what it found, and what was **not** tested. Every
 - **Nothing a tool opens can be sent anywhere.** A deliberately hostile tool tried 58 ways out on each of the five targets. Nothing arrived.
 - **The tests found real faults**, which were fixed. The worst: the first version of the PDF engine silently dropped highlights, comments, links and filled-in form contents. They are listed below.
 - **Nothing was tested on a real phone.** Every "iPhone" and "Android" result is a desktop browser set to a phone's screen size and touch input. This is the largest gap, and only the owner can close it.
+
+## Convert Image (25 December 2026, branch `claude/more-tools`)
+
+A new tool on the shared picture screen in its `convert` mode, the mode made for HEIC to JPG. It takes JPG, PNG, WebP and HEIC pictures and saves each as JPG, PNG or WebP at its full size, one picture or many as a ZIP. The browser opens and writes the pictures; a HEIC photo is opened by the worker HEIC to JPG uses. No new dependency and no new door.
+
+**What changed outside the tool's own folder.**
+
+- **The shared picture screen** ([imagetool.ts](../packages/tool-sdk/src/imagetool.ts)) takes the list of kinds to offer and the name of the ZIP. Where the browser cannot write WebP and hands back a PNG, the screen now says so in one line; the file was already named for what it is. With PNG chosen, the words at the ends of the quality slider are now hidden with the slider (they stayed on screen in HEIC to JPG too).
+- **The HEIC worker moved into its package** ([api.ts](../packages/heic-decoder/src/api.ts)), with its eight sentences and their translations, so that both tools use one worker and one set of words. HEIC to JPG's `core.ts` now points there; its unit tests are unchanged and pass.
+- **In Convert Image the HEIC opener is fetched when the first HEIC photo is added**, not when the tool opens, so a visitor converting a PNG never downloads 1.4 MB for nothing. A visitor needs a connection for their first HEIC photo; after that it works with the connection off.
+
+**What was run**, on the owner's PC, after the last change to the code:
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | exit 0 |
+| `pnpm test` | 305 of 305 passed. None is new: the tool has no logic of its own to test outside the browser |
+| `pnpm build:test` and `pnpm build` | exit 0. The page passes the index gate, which also compares it with HEIC to JPG's and Compress Image's pages, in English and the five other languages |
+| `node scripts/i18n-check.mjs --strict` | exit 0, nothing missing, nothing stale in the tools |
+| `node packages/tool-sdk/src/notices.mjs --check` | the notices match the inventory |
+| [convert-image.spec.ts](../tests/e2e/convert-image.spec.ts), [heic-to-jpg.spec.ts](../tests/e2e/heic-to-jpg.spec.ts), [image-tools.spec.ts](../tests/e2e/image-tools.spec.ts), [size-first.spec.ts](../tests/e2e/size-first.spec.ts), [resize-templates.spec.ts](../tests/e2e/resize-templates.spec.ts), [sealed-frame.spec.ts](../tests/e2e/sealed-frame.spec.ts) and [offline.spec.ts](../tests/e2e/offline.spec.ts) together, on the five targets | 306 passed, 4 skipped on purpose (the tap-size test on the three desktop targets; the second half of the WebP test in Firefox, see below). 50 of them are the new file: 10 tests on 5 targets |
+| The tests in [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts) and [first-screen.spec.ts](../tests/e2e/first-screen.spec.ts) whose names mention Convert Image or HEIC | 24 passed, 6 skipped on purpose (phone-only first-screen tests on the desktop targets). Run before the one-line style change described above |
+| "at least 44 px tall" in accessibility.spec.ts, on the two phone targets | 2 of 2 passed. Run before the same style change |
+
+**What the new browser tests do.** A JPG is saved as a PNG of the same width and height, read back by a separate program; no request is made, and the HEIC opener is not fetched. A PNG whose left half is see-through becomes a JPG with that half white, and a PNG with that half still see-through and the other half's colour exact. WebP: where the browser writes it, the file starts as a WebP file does, and given back to the tool it opens at the same size with the see-through half still see-through; where the browser cannot write it, the screen says so and a PNG is saved. A WebP opens. A HEIC photo stored on its side comes out upright, and the opener is fetched only then. The slider gives a larger JPG at one end and a smaller one at the other, at the same size in dots. A JPG, a PNG and a HEIC are saved together as `converted-pictures.zip`, each under its name with the new ending. A photo that names a camera and a place gives a JPG and a PNG that hold neither. A text file is turned away by name; a JPG with a HEIC name is converted all the same. With the connection off, JPG and HEIC are still converted once one HEIC photo was opened. On phones every control is at least 44 px tall.
+
+**Limits.**
+
+- In Firefox the test tool cannot hand a file from the disk to the sealed frame, so giving the saved WebP back to the tool is tested in the four other targets only.
+- Which of the test browsers write WebP was not recorded per browser: the test takes whichever path the browser offers. Safari on a real device was not tried.
+- A saved WebP is not read by a separate program (the PDF engine used for that does not read WebP); it is read back by the browser.
+- Colour: a picture in a wide colour range is written by the browser as the browser sees fit. Not measured.
+- The largest test picture has 1 million dots. A picture above 16 million dots is saved at 16 million, by the same rule as the other picture tools; that path was not run here.
+
+**Not run:** the whole browser suite (only the files named above); a real phone; AVIF, GIF, BMP or TIFF (the tool does not take them).
+
+**Screenshots:** [docs/design/convert-image](design/convert-image), 12 pictures at desktop, iPhone and Android sizes, taken from the real build.
 
 ## Sign PDF (25 December 2026, branch `claude/more-tools`)
 
@@ -392,6 +430,7 @@ Every result was saved through the browser's own download, then opened by a sepa
 | Resize Image | A 640 by 400 picture set to a longest side of 320 comes out 320 by 200, and a PNG stays a PNG. By percent, a phone photo comes out upright at half size without its hidden details. A picture that needs no resizing is not offered for download. Two results saved as one ZIP. In Firefox the test tool does not clear a number box inside the sealed frame, so the tests empty it first. **Not tested: large photos from real phones** |
 | Compress Image | The sizes follow the slider while it moves, and the rows never go blank. A point further right gives a smaller JPG with the same number of dots, and the saving shown equals the saving of the saved file. Two pictures saved as one ZIP, a PNG becoming a JPG. **Not tested: photos from real phones. How a picture looks at each step was judged by eye only** |
 | HEIC to JPG | Small HEIC photos made for the tests become JPG files of the same width and height, upright, without the camera name and place the HEIC carried. PNG on request. Two photos as one ZIP. A JPG, and a JPG named as HEIC, refused in plain words. Still works with the connection off once the page has loaded. **Not tested: a photo from a real iPhone, a 12-megapixel photo, colour, speed** |
+| Convert Image | JPG, PNG, WebP and HEIC pictures saved as another kind at the same width and height. See-through parts white in a JPG and kept in a PNG and a WebP. Several as one ZIP. The camera and place of a photo not carried over. Works with the connection off. **Not tested: a 12-megapixel photo, Safari on a real device, colour** |
 | Password Generator | Passwords of the length and kinds of character asked for, look-alikes left out on request, passphrases of list words. Well-known weak passwords rated very weak with the reason. Nothing requested, sent to the page or stored while a password is typed. Works with the connection off. **Not tested: a real password manager, a real phone** |
 | Unlock PDF | A locked PDF, its password typed once, becomes a copy that opens without one, with the same pages, notes, links, form contents and bookmarks. Wrong passwords refused. A PDF without a password left alone. Works with the connection off. **Not tested: a PDF locked by another program, older kinds of lock** |
 | Sign PDF | A drawn, a typed and a photographed signature placed with a tap and found in the saved PDF at that spot, in its own shape, on one page or on all. Notes, links, form contents and bookmarks kept. Nothing requested or stored. Works with the connection off. **Not tested: a real finger on a real phone, a real photo of a signature** |

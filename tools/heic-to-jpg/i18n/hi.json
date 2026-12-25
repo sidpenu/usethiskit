@@ -6,14 +6,6 @@
     "Turn HEIC photos from an iPhone into JPG or PNG pictures that open anywhere. One photo or many, at full size and upright. Nothing is uploaded.": "iPhone की HEIC फ़ोटो को JPG या PNG तस्वीरों में बदलें, जो हर जगह खुलती हैं। एक फ़ोटो या कई, पूरे साइज़ में और सीधी। कुछ भी अपलोड नहीं होता।",
     "Turn the HEIC photos an iPhone saves into JPG pictures that every phone, computer and website opens. Full size, upright, and your photos never leave this device.": "iPhone जो HEIC फ़ोटो सेव करता है, उन्हें JPG तस्वीरों में बदलें जिन्हें हर फ़ोन, कंप्यूटर और वेबसाइट खोल लेती है। पूरा साइज़, सीधी, और आपकी फ़ोटो इस डिवाइस से कभी बाहर नहीं जातीं।",
     "HEIC photos from an iPhone. They become JPG pictures that open anywhere.": "iPhone की HEIC फ़ोटो। वे JPG तस्वीरें बन जाती हैं, जो हर जगह खुलती हैं।",
-    "\"{name}\" is not a HEIC photo, so it was not added. This tool takes HEIC and HEIF photos.": "\"{name}\" HEIC फ़ोटो नहीं है, इसलिए यह नहीं जोड़ी गई। यह टूल HEIC और HEIF फ़ोटो लेता है।",
-    "The HEIC opener is still loading. Try again in a moment.": "HEIC रीडर अभी लोड हो रहा है। थोड़ी देर में फिर कोशिश करें।",
-    "This photo is too large for this device to open.": "यह फ़ोटो इतनी बड़ी है कि यह डिवाइस इसे खोल नहीं सकता।",
-    "This file is already a JPG, whatever its name says. It needs no converting.": "यह फ़ाइल पहले से JPG है, इसका नाम चाहे जो कहे। इसे बदलने की ज़रूरत नहीं।",
-    "This file is a PNG picture, whatever its name says. It is not a HEIC photo.": "यह फ़ाइल PNG तस्वीर है, इसका नाम चाहे जो कहे। यह HEIC फ़ोटो नहीं है।",
-    "This is an AVIF picture, not a HEIC photo. This tool does not open it.": "यह AVIF तस्वीर है, HEIC फ़ोटो नहीं। यह टूल इसे नहीं खोलता।",
-    "This file is not a HEIC photo.": "यह फ़ाइल HEIC फ़ोटो नहीं है।",
-    "This HEIC photo could not be opened. It may be damaged, or of a kind this tool does not read.": "यह HEIC फ़ोटो खुल नहीं सकी। हो सकता है यह ख़राब हो, या ऐसी क़िस्म की हो जिसे यह टूल नहीं पढ़ता।",
-    "The HEIC opener could not start on this device ({detail}).": "HEIC रीडर इस डिवाइस पर शुरू नहीं हो सका ({detail})।"
+    "\"{name}\" is not a HEIC photo, so it was not added. This tool takes HEIC and HEIF photos.": "\"{name}\" HEIC फ़ोटो नहीं है, इसलिए यह नहीं जोड़ी गई। यह टूल HEIC और HEIF फ़ोटो लेता है।"
   }
 }

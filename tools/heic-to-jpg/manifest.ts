@@ -19,7 +19,7 @@ export default defineTool({
     assets: [{ name: 'heic-decoder', package: 'libheif-js', file: 'libheif-wasm/libheif.wasm', onDemand: true }],
   },
   status: 'ready',
-  related: ['image-studio', 'compress-image', 'resize-image', 'remove-photo-location'],
+  related: ['convert-image', 'image-studio', 'compress-image', 'resize-image'],
   license: 'AGPL-3.0-or-later',
   credits: [
     { name: 'libheif', license: 'LGPL-3.0-or-later', url: 'https://github.com/strukturag/libheif' },

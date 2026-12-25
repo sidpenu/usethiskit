@@ -6,14 +6,6 @@
     "Turn HEIC photos from an iPhone into JPG or PNG pictures that open anywhere. One photo or many, at full size and upright. Nothing is uploaded.": "Превратите HEIC-фото с iPhone в картинки JPG или PNG, которые открываются везде. Одно фото или много, в полном размере и не на боку. Ничего не загружается.",
     "Turn the HEIC photos an iPhone saves into JPG pictures that every phone, computer and website opens. Full size, upright, and your photos never leave this device.": "Превратите HEIC-фото, которые сохраняет iPhone, в картинки JPG, которые открывает любой телефон, компьютер и сайт. Полный размер, правильное положение, и ваши фото никогда не покидают это устройство.",
     "HEIC photos from an iPhone. They become JPG pictures that open anywhere.": "HEIC-фото с iPhone. Они становятся картинками JPG, которые открываются везде.",
-    "\"{name}\" is not a HEIC photo, so it was not added. This tool takes HEIC and HEIF photos.": "«{name}» — не фото HEIC, поэтому оно не добавлено. Этот инструмент принимает фото HEIC и HEIF.",
-    "The HEIC opener is still loading. Try again in a moment.": "Модуль чтения HEIC ещё загружается. Попробуйте ещё раз через минуту.",
-    "This photo is too large for this device to open.": "Это фото слишком большое, чтобы открыть его на этом устройстве.",
-    "This file is already a JPG, whatever its name says. It needs no converting.": "Этот файл уже JPG, что бы ни говорило его имя. Конвертировать его не нужно.",
-    "This file is a PNG picture, whatever its name says. It is not a HEIC photo.": "Этот файл — картинка PNG, что бы ни говорило его имя. Это не фото HEIC.",
-    "This is an AVIF picture, not a HEIC photo. This tool does not open it.": "Это картинка AVIF, а не фото HEIC. Этот инструмент её не открывает.",
-    "This file is not a HEIC photo.": "Этот файл — не фото HEIC.",
-    "This HEIC photo could not be opened. It may be damaged, or of a kind this tool does not read.": "Это фото HEIC не удалось открыть. Возможно, оно повреждено или относится к типу, который этот инструмент не читает.",
-    "The HEIC opener could not start on this device ({detail}).": "Модуль чтения HEIC не смог запуститься на этом устройстве ({detail})."
+    "\"{name}\" is not a HEIC photo, so it was not added. This tool takes HEIC and HEIF photos.": "«{name}» — не фото HEIC, поэтому оно не добавлено. Этот инструмент принимает фото HEIC и HEIF."
   }
 }

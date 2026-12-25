@@ -1,5 +1,6 @@
 {
   "strings": {
+    "This browser cannot write WebP, so these pictures were saved as PNG.": "このブラウザーは WebP を書き出せないため、これらの画像は PNG で保存しました。",
     "Covered part": "隠した部分",
     "{noun} {n} of {count}. Arrow keys move it. Shift with an arrow key changes its size. Delete removes it.": "{noun} {n}/{count}。矢印キーで移動、Shift と矢印キーで大きさを変更、Delete で削除します。",
     "The part to keep. Arrow keys move it. Plus and minus make it larger or smaller.": "残す部分です。矢印キーで移動、プラスとマイナスで大きさを変えられます。",

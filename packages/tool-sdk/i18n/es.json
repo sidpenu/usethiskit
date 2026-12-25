@@ -1,5 +1,6 @@
 {
   "strings": {
+    "This browser cannot write WebP, so these pictures were saved as PNG.": "Este navegador no puede escribir WebP, así que estas imágenes se guardaron como PNG.",
     "Covered part": "Parte tapada",
     "{noun} {n} of {count}. Arrow keys move it. Shift with an arrow key changes its size. Delete removes it.": "{noun} {n} de {count}. Las flechas la mueven. Mayúsculas con una flecha cambia su tamaño. Suprimir la quita.",
     "The part to keep. Arrow keys move it. Plus and minus make it larger or smaller.": "La parte que se guarda. Las flechas la mueven. Más y menos la hacen más grande o más pequeña.",

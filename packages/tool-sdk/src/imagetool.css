@@ -13,6 +13,8 @@
 .picnumber { width: 7rem; height: var(--tap); padding: 0 var(--s-3); border: 1px solid var(--line-strong); border-radius: 0.75rem; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; }
 .picslider { width: 100%; height: var(--tap); margin: 0; accent-color: var(--accent); cursor: pointer; }
 .picslider__ends { display: flex; justify-content: space-between; color: var(--ink-2); font-size: var(--fs-13); }
+/* With PNG chosen there is no quality to set, and the words at the slider's ends go with it. */
+.picslider__ends[hidden] { display: none; }
 .picstatus { color: var(--ink-2); font-size: var(--fs-14); }
 .picstatus:empty { display: none; }
 /* The total: the size large, at the top of the settings, right above the control that changes it. */

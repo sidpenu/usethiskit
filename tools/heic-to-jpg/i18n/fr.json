@@ -6,14 +6,6 @@
     "Turn HEIC photos from an iPhone into JPG or PNG pictures that open anywhere. One photo or many, at full size and upright. Nothing is uploaded.": "Transformez les photos HEIC d’un iPhone en images JPG ou PNG lisibles partout. Une photo ou plusieurs, en taille réelle et dans le bon sens. Rien n’est envoyé.",
     "Turn the HEIC photos an iPhone saves into JPG pictures that every phone, computer and website opens. Full size, upright, and your photos never leave this device.": "Transformez les photos HEIC qu’enregistre un iPhone en images JPG que tous les téléphones, ordinateurs et sites savent ouvrir. Taille réelle, bon sens, et vos photos ne quittent jamais cet appareil.",
     "HEIC photos from an iPhone. They become JPG pictures that open anywhere.": "Des photos HEIC d’iPhone. Elles deviennent des images JPG lisibles partout.",
-    "\"{name}\" is not a HEIC photo, so it was not added. This tool takes HEIC and HEIF photos.": "« {name} » n’est pas une photo HEIC, elle n’a donc pas été ajoutée. Cet outil accepte les photos HEIC et HEIF.",
-    "The HEIC opener is still loading. Try again in a moment.": "Le lecteur HEIC est encore en cours de chargement. Réessayez dans un instant.",
-    "This photo is too large for this device to open.": "Cette photo est trop grande pour être ouverte sur cet appareil.",
-    "This file is already a JPG, whatever its name says. It needs no converting.": "Ce fichier est déjà un JPG, quoi qu’en dise son nom. Il n’a pas besoin d’être converti.",
-    "This file is a PNG picture, whatever its name says. It is not a HEIC photo.": "Ce fichier est une image PNG, quoi qu’en dise son nom. Ce n’est pas une photo HEIC.",
-    "This is an AVIF picture, not a HEIC photo. This tool does not open it.": "C’est une image AVIF, pas une photo HEIC. Cet outil ne l’ouvre pas.",
-    "This file is not a HEIC photo.": "Ce fichier n’est pas une photo HEIC.",
-    "This HEIC photo could not be opened. It may be damaged, or of a kind this tool does not read.": "Cette photo HEIC n’a pas pu être ouverte. Elle est peut-être endommagée, ou d’un type que cet outil ne lit pas.",
-    "The HEIC opener could not start on this device ({detail}).": "Le lecteur HEIC n’a pas pu démarrer sur cet appareil ({detail})."
+    "\"{name}\" is not a HEIC photo, so it was not added. This tool takes HEIC and HEIF photos.": "« {name} » n’est pas une photo HEIC, elle n’a donc pas été ajoutée. Cet outil accepte les photos HEIC et HEIF."
   }
 }

@@ -1,0 +1,12 @@
+{
+  "strings": {
+    "The HEIC opener is still loading. Try again in a moment.": "El lector de HEIC todavía se está cargando. Inténtalo de nuevo en un momento.",
+    "This photo is too large for this device to open.": "Esta foto es demasiado grande para abrirla en este dispositivo.",
+    "This file is already a JPG, whatever its name says. It needs no converting.": "Este archivo ya es un JPG, diga lo que diga su nombre. No hace falta convertirlo.",
+    "This file is a PNG picture, whatever its name says. It is not a HEIC photo.": "Este archivo es una imagen PNG, diga lo que diga su nombre. No es una foto HEIC.",
+    "This is an AVIF picture, not a HEIC photo. This tool does not open it.": "Esto es una imagen AVIF, no una foto HEIC. Esta herramienta no la abre.",
+    "This file is not a HEIC photo.": "Este archivo no es una foto HEIC.",
+    "This HEIC photo could not be opened. It may be damaged, or of a kind this tool does not read.": "No se ha podido abrir esta foto HEIC. Puede que esté dañada, o que sea de un tipo que esta herramienta no lee.",
+    "The HEIC opener could not start on this device ({detail}).": "El lector de HEIC no ha podido iniciarse en este dispositivo ({detail})."
+  }
+}

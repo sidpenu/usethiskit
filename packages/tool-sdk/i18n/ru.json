@@ -1,5 +1,6 @@
 {
   "strings": {
+    "This browser cannot write WebP, so these pictures were saved as PNG.": "Этот браузер не умеет записывать WebP, поэтому эти изображения сохранены как PNG.",
     "Covered part": "Закрытая часть",
     "{noun} {n} of {count}. Arrow keys move it. Shift with an arrow key changes its size. Delete removes it.": "{noun} {n} из {count}. Стрелки двигают её. Shift со стрелкой меняет размер. Delete удаляет.",
     "The part to keep. Arrow keys move it. Plus and minus make it larger or smaller.": "Часть, которая останется. Стрелки двигают её. Плюс и минус увеличивают и уменьшают её.",

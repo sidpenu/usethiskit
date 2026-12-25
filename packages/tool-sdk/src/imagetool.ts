@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The screen shared by Resize Image, Compress Image and HEIC to JPG. Pictures are opened and written by the
+// The screen shared by Resize Image, Compress Image, HEIC to JPG and Convert Image. Pictures are opened and written by the
 // browser itself, so no outside code touches them. The one exception is HEIC to JPG, whose photos most
 // browsers cannot open: it hands in its own way to open a file (`open`), which runs in its worker.
 // The sizes come from imagemath.ts.
@@ -26,7 +26,14 @@ export interface ImageToolConfig {
   open?: (file: File) => Promise<ImageBitmap>;
   /** What to say about a file that was turned away. Left out, the sentence for JPG, PNG and WebP is used. */
   refused?: (name: string) => string;
+  /** For 'convert': the kinds of picture offered, the first one chosen at the start. Left out: JPG and PNG. */
+  kinds?: readonly PictureKind[];
+  /** For 'convert': the name of the ZIP that holds several results. Left out: converted-photos.zip. */
+  zipName?: string;
 }
+
+export type PictureKind = 'image/jpeg' | 'image/png' | 'image/webp';
+const KIND_WORDS: Record<PictureKind, string> = { 'image/jpeg': 'JPG', 'image/png': 'PNG', 'image/webp': 'WebP' };
 
 
 interface Item {
@@ -307,7 +314,9 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
       later(120);
     });
     // HEIC to JPG offers PNG, which stores every dot exactly, in place of WebP. The slider does nothing for a PNG, so it steps aside.
-    const kinds = convert ? ([['image/jpeg', 'JPG'], ['image/png', 'PNG']] as const) : ([['image/jpeg', 'JPG'], ['image/webp', 'WebP']] as const);
+    // Convert Image offers all three.
+    const offered: readonly PictureKind[] = convert ? (config.kinds ?? ['image/jpeg', 'image/png']) : ['image/jpeg', 'image/webp'];
+    const kinds = offered.map((kind) => [kind, KIND_WORDS[kind]] as const);
     const ends = h('div', { class: 'picslider__ends', 'aria-hidden': 'true' }, h('span', { text: t('Best quality') }), h('span', { text: t('Smallest file') }));
     const stepLabel = h('label', { class: 'picsettings__label', for: 'pic-step', text: convert ? t('Quality') : t('Compress how much?') });
     const exact = h('p', { class: 'picsettings__hint', hidden: true, text: t('A PNG stores every dot exactly, so there is no quality to choose. The files are much larger.') });
@@ -524,12 +533,17 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
       const after = ready.reduce((sum, i) => sum + i.out!.bytes.length, 0);
       const dims = one && (resize || convert) ? `${one.out!.size.width} × ${one.out!.size.height}` : items.length > 1 ? plural(ready.length, 'picture') : undefined;
       total.set(after, { before: convert ? undefined : before, extra: dims, working: pending > 0 });
+      // Some browsers (Safari) cannot write WebP and hand back a PNG. The files are named for what they are; this says why.
+      if (convert && format === 'image/webp' && !pending && ready.some((i) => i.out!.mime !== 'image/webp')) {
+        totalNote.hidden = false;
+        totalNote.textContent = t('This browser cannot write WebP, so these pictures were saved as PNG.');
+      }
     }
   }
 
   function downloadAll() {
     const ready = items.filter((i) => i.out && !i.kept);
     if (!ready.length) return;
-    host.save(resize ? 'resized-pictures.zip' : convert ? 'converted-photos.zip' : 'smaller-pictures.zip', zipStore(ready.map((i) => ({ name: i.out!.name, bytes: i.out!.bytes }))), 'application/zip');
+    host.save(resize ? 'resized-pictures.zip' : convert ? (config.zipName ?? 'converted-photos.zip') : 'smaller-pictures.zip', zipStore(ready.map((i) => ({ name: i.out!.name, bytes: i.out!.bytes }))), 'application/zip');
   }
 }

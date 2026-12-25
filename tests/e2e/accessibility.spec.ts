@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chooseFiles, edit, offlineReady, openTool, startSite, writeOfflineWorker } from './helpers';
 
-const TOOLS = ['pdf-studio', 'edit-pdf', 'sign-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'json-formatter', 'csv-to-json', 'password-generator'];
+const TOOLS = ['pdf-studio', 'edit-pdf', 'sign-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'convert-image', 'json-formatter', 'csv-to-json', 'password-generator'];
 // The Spanish homepage, a Spanish trust page and a Spanish tool page are scanned too (docs/ARCHITECTURE.md#languages).
 const PAGES = ['/', '/tools/', '/apps/', '/pdf-tools/', '/image-tools/', '/data-tools/', '/privacy/', '/open-source/', '/es/', '/es/privacy/', '/fr/tools/', '/hi/', '/ru/privacy/', '/ja/'];
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -284,6 +284,12 @@ test.describe('accessibility checks', () => {
     ['HEIC to JPG with two photos', 'heic-to-jpg', async (frame) => {
       await chooseFiles(frame, ['IMG_4021.heic', 'IMG_4023.heic']);
       await expect(frame.locator('.picrow img')).toHaveCount(2);
+    }],
+    ['Convert Image with three pictures, saving as PNG', 'convert-image', async (frame) => {
+      await chooseFiles(frame, ['photo-wide.jpg', 'see-through.png', 'IMG_4021.heic']);
+      await expect(frame.locator('.picrow img')).toHaveCount(3);
+      await frame.getByRole('group', { name: 'Kind of picture to save' }).getByRole('button', { name: 'PNG', exact: true }).click();
+      await expect(frame.locator('.picrow').getByRole('button', { name: /\.png$/ })).toHaveCount(3);
     }],
     ['Image Studio cropping', 'image-studio', async (frame) => {
       await chooseFiles(frame, ['scene.png']);
@@ -562,6 +568,10 @@ test.describe('accessibility checks', () => {
     await chooseFiles(frame, ['IMG_4021.heic', 'IMG_4023.heic']);
     await expect(frame.locator('.picrow img')).toHaveCount(2);
     await measure('HEIC to JPG');
+    frame = await openTool(page, 'convert-image');
+    await chooseFiles(frame, ['photo-wide.jpg', 'see-through.png']);
+    await expect(frame.locator('.picrow img')).toHaveCount(2);
+    await measure('Convert Image');
     frame = await openTool(page, 'resize-image');
     await frame.getByLabel('Choose a size').selectOption('instagram-square');
     await chooseFiles(frame, ['quadrants.png']);

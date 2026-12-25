@@ -1,0 +1,12 @@
+{
+  "strings": {
+    "The HEIC opener is still loading. Try again in a moment.": "HEIC の読み取りプログラムを読み込み中です。少し待ってからもう一度お試しください。",
+    "This photo is too large for this device to open.": "この写真は大きすぎて、この端末では開けません。",
+    "This file is already a JPG, whatever its name says. It needs no converting.": "このファイルは、名前にかかわらずすでに JPG です。変換の必要はありません。",
+    "This file is a PNG picture, whatever its name says. It is not a HEIC photo.": "このファイルは、名前にかかわらず PNG 画像です。HEIC 写真ではありません。",
+    "This is an AVIF picture, not a HEIC photo. This tool does not open it.": "これは AVIF 画像で、HEIC 写真ではありません。このツールでは開けません。",
+    "This file is not a HEIC photo.": "このファイルは HEIC 写真ではありません。",
+    "This HEIC photo could not be opened. It may be damaged, or of a kind this tool does not read.": "この HEIC 写真を開けませんでした。壊れているか、このツールが対応していない種類の可能性があります。",
+    "The HEIC opener could not start on this device ({detail}).": "この端末では HEIC の読み取りプログラムを起動できませんでした（{detail}）。"
+  }
+}

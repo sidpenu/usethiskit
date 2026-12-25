@@ -137,6 +137,7 @@ async function areas() {
   out.push({ name: 'tool-sdk', dir: join(root, 'packages/tool-sdk/i18n'), ...collect(filesIn(join(root, 'packages/tool-sdk/src'), isCode)) });
   out.push({ name: 'pdf-engine', dir: join(root, 'packages/pdf-engine/i18n'), ...collect(filesIn(join(root, 'packages/pdf-engine/src'), isCode)) });
   out.push({ name: 'face-finder', dir: join(root, 'packages/face-finder/i18n'), ...collect(filesIn(join(root, 'packages/face-finder/src'), isCode)) });
+  out.push({ name: 'heic-decoder', dir: join(root, 'packages/heic-decoder/i18n'), ...collect(filesIn(join(root, 'packages/heic-decoder/src'), isCode)) });
   for (const id of readdirSync(join(root, 'tools')).sort()) {
     const dir = join(root, 'tools', id);
     if (!existsSync(join(dir, 'manifest.ts'))) continue;
@@ -172,7 +173,7 @@ for (const language of languages.filter((l) => l.code !== 'en')) {
     const plurals = dict.plurals ?? {};
     // A tool's frame also gets the shared screens' words, and the PDF engine's frame gets the tool SDK's
     // (packages/tool-sdk/src/build.mjs). A string translated there counts as translated here.
-    const shared = area.name.startsWith('tools/') ? ['tool-sdk', 'pdf-engine', 'face-finder'] : area.name === 'pdf-engine' ? ['tool-sdk'] : [];
+    const shared = area.name.startsWith('tools/') ? ['tool-sdk', 'pdf-engine', 'face-finder', 'heic-decoder'] : area.name === 'pdf-engine' ? ['tool-sdk'] : [];
     const inherited = { strings: {}, plurals: {} };
     for (const name of shared) {
       const d = readJson(join(all.find((a) => a.name === name).dir, `${language.code}.json`));

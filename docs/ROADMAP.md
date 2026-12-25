@@ -22,6 +22,7 @@ Tools to add to the nine that existed when this was written:
 | Blur Image (blur or black out part of a picture) | Safe to share | **Built, 8 December 2026.** No engine |
 | Resize Image, Compress Image | Images | **Built, 8 December 2026.** No engine: the browser itself opens and writes the pictures |
 | HEIC to JPG | Images | **Built, 25 December 2026**, after a visitor asked for HEIC support (issue 1 in the repository). libheif opens the photo in a worker; the browser writes the JPG ([opening HEIC photos](ARCHITECTURE.md#opening-heic-photos)) |
+| Convert Image (JPG, PNG, WebP to each other, HEIC in) | Images | **Built, 25 December 2026.** The shared picture screen in its convert mode, now with three kinds to save as. The HEIC opener is fetched only when a HEIC photo is added |
 | PDF Studio | PDF | **Built, 8 December 2026, first version.** The owner asked for one place to do several PDF jobs. Redaction inside the studio is the second version |
 | Edit PDF | PDF | **Built, 8 December 2026, first version.** Text, pictures and white boxes. Changing text that is already in a PDF, shapes and form filling are for a later version |
 | CSV to JSON | Data | **Built, 8 December 2026.** It was on the site's planned list from the start |

@@ -620,6 +620,29 @@ const shots = [
       await page.waitForTimeout(600);
     },
   },
+  // Convert Image: the page, the first screen, one picture, and several of different kinds saved as PNG.
+  { name: 'convert-image-page', full: true, run: async (page) => ready(page, 'convert-image') },
+  { name: 'convert-image-start', top: true, run: async (page) => ready(page, 'convert-image') },
+  {
+    name: 'convert-image-one',
+    run: async (page) => {
+      await ready(page, 'convert-image');
+      await add(page, ['scene.png']);
+      await frameOf(page).locator('.picpreview').waitFor();
+      await page.waitForTimeout(600);
+    },
+  },
+  {
+    name: 'convert-image-several',
+    run: async (page) => {
+      await ready(page, 'convert-image');
+      await add(page, ['photo-wide.jpg', 'scene-dusk.png', 'IMG_4023.heic']);
+      await frameOf(page).locator('.picrow img').nth(2).waitFor();
+      await frameOf(page).getByRole('group', { name: 'Kind of picture to save' }).getByRole('button', { name: 'PNG', exact: true }).click();
+      await frameOf(page).locator('.picrow').getByRole('button', { name: /\.png$/ }).nth(2).waitFor();
+      await page.waitForTimeout(600);
+    },
+  },
   // Password Generator: the page, a password, a passphrase, and the checker with a weak and a strong password.
   // The passwords on screen are made afresh each time, so these pictures differ from run to run.
   { name: 'password-generator-page', full: true, run: async (page) => { await ready(page, 'password-generator'); await frameOf(page).locator('.pwmeter:visible').waitFor(); } },

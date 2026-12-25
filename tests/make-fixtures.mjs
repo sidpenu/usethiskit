@@ -155,3 +155,29 @@ console.log('fixtures written to', out);
 
 // A tiny WebP picture. MuPDF cannot write WebP, so these bytes are spelled out.
 save('tiny.webp', Buffer.from('UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==', 'base64'));
+
+/**
+ * A PNG of 64 by 48 dots for Convert Image: the left half is fully see-through, the right half solid orange.
+ * A tool that keeps see-through parts leaves the left half see-through; a JPG, which has none, makes it white.
+ */
+function seeThrough(width, height) {
+  const raw = Buffer.alloc(height * (1 + width * 4));
+  for (let y = 0; y < height; y++) {
+    const row = y * (1 + width * 4);
+    for (let x = width / 2; x < width; x++) raw.set([240, 130, 20, 255], row + 1 + x * 4);
+  }
+  const chunk = (type, data) => {
+    const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+    const head = Buffer.alloc(4);
+    head.writeUInt32BE(data.length);
+    const tail = Buffer.alloc(4);
+    tail.writeUInt32BE(crc32(body));
+    return Buffer.concat([head, body, tail]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr.set([8, 6, 0, 0, 0], 8);
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+save('see-through.png', seeThrough(64, 48));
