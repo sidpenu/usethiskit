@@ -69,6 +69,24 @@ import broom from '@phosphor-icons/core/regular/broom.svg';
 import dotsSix from '@phosphor-icons/core/regular/dots-six-vertical.svg';
 import plusCircle from '@phosphor-icons/core/fill/plus-circle-fill.svg';
 import lockOpen from '@phosphor-icons/core/regular/lock-simple-open.svg';
+import sun from '@phosphor-icons/core/regular/sun.svg';
+import circleHalf from '@phosphor-icons/core/regular/circle-half.svg';
+import drop from '@phosphor-icons/core/regular/drop.svg';
+import thermometer from '@phosphor-icons/core/regular/thermometer.svg';
+import magicWand from '@phosphor-icons/core/regular/magic-wand.svg';
+import dropHalf from '@phosphor-icons/core/regular/drop-half.svg';
+import circle from '@phosphor-icons/core/regular/circle.svg';
+import square from '@phosphor-icons/core/regular/square.svg';
+import percent from '@phosphor-icons/core/regular/percent.svg';
+import ruler from '@phosphor-icons/core/regular/ruler.svg';
+import gauge from '@phosphor-icons/core/regular/gauge.svg';
+import fileJpg from '@phosphor-icons/core/regular/file-jpg.svg';
+import filePng from '@phosphor-icons/core/regular/file-png.svg';
+import fileImage from '@phosphor-icons/core/regular/file-image.svg';
+import fileZip from '@phosphor-icons/core/regular/file-zip.svg';
+import angle from '@phosphor-icons/core/regular/angle.svg';
+import clockCounterClockwise from '@phosphor-icons/core/regular/clock-counter-clockwise.svg';
+import dotsThreeVertical from '@phosphor-icons/core/bold/dots-three-vertical-bold.svg';
 
 export const ICONS = {
   'arrow-down': arrowDown,
@@ -136,6 +154,24 @@ export const ICONS = {
   'flip-v': flipVertical,
   resize: arrowsOutSimple,
   convert: arrowsLeftRight,
+  'sun': sun,
+  'contrast': circleHalf,
+  'colour': drop,
+  'warmth': thermometer,
+  'looks': magicWand,
+  'blur': dropHalf,
+  'oval': circle,
+  'rectangle': square,
+  'percent': percent,
+  'ruler': ruler,
+  'quality': gauge,
+  'jpg': fileJpg,
+  'png': filePng,
+  'webp': fileImage,
+  'zip': fileZip,
+  'straighten': angle,
+  'start-over': clockCounterClockwise,
+  'menu': dotsThreeVertical,
 } as const;
 
 export type FrameIcon = keyof typeof ICONS;

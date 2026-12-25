@@ -35,12 +35,15 @@ export interface FaceFinderOptions {
   boxes: () => { x: number; y: number; w: number; h: number }[];
   /** Adds these covers as ordinary boxes, and makes a tap place a face-sized oval. */
   add: (covers: Cover[]) => void;
+  /** Answers in a few words, which open to the whole answer (Image Studio on a phone). */
+  brief?: boolean | (() => boolean);
 }
 
 /** In plain words, for the note under the button. */
 const megabytes = (bytes: number) => t('{n} MB', { n: Math.max(1, Math.round(bytes / 1_000_000)) });
 
-export function createFaceFinder({ host, picture, boxes, add }: FaceFinderOptions) {
+export function createFaceFinder({ host, picture, boxes, add, brief = false }: FaceFinderOptions) {
+  const isBrief = () => (typeof brief === 'function' ? brief() : brief);
   const downloadBytes = FILES.reduce((sum, name) => sum + engineFileBytes(name), 0);
   let engine: Engine | null = null;
   let starting: Promise<Engine> | null = null;
@@ -174,6 +177,7 @@ export function createFaceFinder({ host, picture, boxes, add }: FaceFinderOption
   /** The words after a search. Honest about what a face finder misses, and never "all". */
   function report(count: number, alreadyCovered: number): HTMLElement {
     const touch = host.touch;
+    if (count === 0 && isBrief()) return shortAnswer(touch ? t('No faces found. Tap any face to cover it.') : t('No faces found. Click any face to cover it.'), touch ? t('No faces were found. That does not mean there are none. Tap each face in the picture to cover it with an oval.') : t('No faces were found. That does not mean there are none. Click each face in the picture to cover it with an oval.'));
     if (count === 0)
       return notice(
         'warn',
@@ -193,11 +197,27 @@ export function createFaceFinder({ host, picture, boxes, add }: FaceFinderOption
     const check = touch
       ? t('Check the whole picture: small, turned, covered or shadowed faces can be missed. Tap any face it missed to add an oval, and remove an oval that is not on a face.')
       : t('Check the whole picture: small, turned, covered or shadowed faces can be missed. Click any face it missed to add an oval, and remove an oval that is not on a face.');
-    return notice('info', `${t('Found {faces}.', { faces: plural(count, 'face') })} ${covered} ${check}`);
+    const full = `${t('Found {faces}.', { faces: plural(count, 'face') })} ${covered} ${check}`;
+    if (!isBrief()) return notice('info', full);
+    // In a slim line (Image Studio on a phone): a few words, which open to the whole answer when tapped.
+    return shortAnswer(t('{faces} covered. Check for any it missed.', { faces: plural(count, 'face') }), full);
+  }
+
+  /** A few words that open to the whole answer, so what a face finder misses is always one tap away. */
+  function shortAnswer(short: string, full: string): HTMLElement {
+    const line = h('button', { class: 'facefind__brief', type: 'button', 'aria-expanded': 'false' }, short);
+    line.addEventListener('click', () => {
+      const open = line.getAttribute('aria-expanded') !== 'true';
+      line.setAttribute('aria-expanded', String(open));
+      line.textContent = open ? full : short;
+    });
+    return line;
   }
 
   return {
     element,
+    /** Starts a search, as the button does. For a screen that offers it from its own button. */
+    find: () => void find(),
     /** A new picture, or none: forget the last answer. The finder itself stays loaded. */
     reset() {
       run++;

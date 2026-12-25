@@ -15,7 +15,10 @@
     "Each one now has an oval.": "Теперь на каждом есть овал.",
     "Check the whole picture: small, turned, covered or shadowed faces can be missed. Tap any face it missed to add an oval, and remove an oval that is not on a face.": "Проверьте всю картинку: маленькие, повёрнутые, закрытые или затенённые лица можно пропустить. Коснитесь пропущенного лица, чтобы добавить овал, и уберите овал, который не на лице.",
     "Check the whole picture: small, turned, covered or shadowed faces can be missed. Click any face it missed to add an oval, and remove an oval that is not on a face.": "Проверьте всю картинку: маленькие, повёрнутые, закрытые или затенённые лица можно пропустить. Щёлкните по пропущенному лицу, чтобы добавить овал, и уберите овал, который не на лице.",
-    "Found {faces}.": "Найдено: {faces}."
+    "Found {faces}.": "Найдено: {faces}.",
+    "No faces found. Tap any face to cover it.": "Лица не найдены. Коснитесь лица, чтобы закрыть его.",
+    "No faces found. Click any face to cover it.": "Лица не найдены. Нажмите на лицо, чтобы закрыть его.",
+    "{faces} covered. Check for any it missed.": "Закрыто: {faces}. Проверьте, не пропущено ли лицо."
   },
   "plurals": {
     "oval": {

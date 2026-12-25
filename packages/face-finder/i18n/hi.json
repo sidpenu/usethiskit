@@ -15,7 +15,10 @@
     "Each one now has an oval.": "अब हर एक पर अंडाकार है।",
     "Check the whole picture: small, turned, covered or shadowed faces can be missed. Tap any face it missed to add an oval, and remove an oval that is not on a face.": "पूरी तस्वीर जाँचें: छोटे, मुड़े, ढके या परछाईं वाले चेहरे छूट सकते हैं। जो चेहरा छूटा हो उस पर टैप करके अंडाकार जोड़ें, और जो अंडाकार चेहरे पर नहीं है उसे हटाएँ।",
     "Check the whole picture: small, turned, covered or shadowed faces can be missed. Click any face it missed to add an oval, and remove an oval that is not on a face.": "पूरी तस्वीर जाँचें: छोटे, मुड़े, ढके या परछाईं वाले चेहरे छूट सकते हैं। जो चेहरा छूटा हो उस पर क्लिक करके अंडाकार जोड़ें, और जो अंडाकार चेहरे पर नहीं है उसे हटाएँ।",
-    "Found {faces}.": "{faces} मिले।"
+    "Found {faces}.": "{faces} मिले।",
+    "No faces found. Tap any face to cover it.": "कोई चेहरा नहीं मिला। किसी चेहरे को ढकने के लिए उस पर टैप करें।",
+    "No faces found. Click any face to cover it.": "कोई चेहरा नहीं मिला। किसी चेहरे को ढकने के लिए उस पर क्लिक करें।",
+    "{faces} covered. Check for any it missed.": "{faces} ढके गए। देखें कि कोई छूटा तो नहीं।"
   },
   "plurals": {
     "oval": {

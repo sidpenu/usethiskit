@@ -51,8 +51,13 @@ function requests(page: Page): string[] {
 
 async function findFaces(frame: FrameLocator): Promise<string> {
   await frame.getByRole('button', { name: 'Find faces' }).click();
-  const answer = frame.locator('.facefind__answer .notice');
+  // On a phone the answer is a few words, which open to the whole of it when tapped.
+  const answer = frame.locator('.facefind__answer .notice, .facefind__answer .facefind__brief');
   await expect(answer).toBeVisible(FINDING);
+  if ((await answer.getAttribute('aria-expanded')) === 'false') {
+    await answer.click();
+    await expect(answer).toHaveAttribute('aria-expanded', 'true');
+  }
   return (await answer.textContent()) ?? '';
 }
 
@@ -90,7 +95,7 @@ test.describe('Image Studio: Find faces', () => {
       expect(near[0].w).toBeGreaterThan(size * 0.8);
       expect(near[0].w).toBeLessThan(size * 2);
     }
-    await expect(frame.getByRole('button', { name: 'Oval' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(frame.getByRole('button', { name: 'Oval', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(frame.locator('.facefind__note')).toHaveText('Looks for faces on this device.');
     if (isMobile) await pictureInView(page, frame, 'after finding');
 
@@ -139,7 +144,7 @@ test.describe('Image Studio: Find faces', () => {
     const words = await findFaces(frame);
     expect(words).toMatch(/^No faces were found\. That does not mean there are none\. (Tap|Click) each face in the picture to cover it with an oval\.$/);
     await expect(frame.locator('.boxlayer__box')).toHaveCount(0);
-    await expect(frame.getByRole('button', { name: 'Oval' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(frame.getByRole('button', { name: 'Oval', exact: true })).toHaveAttribute('aria-pressed', 'true');
     if (isMobile) await pictureInView(page, frame, 'after the answer');
     // A tap without a drag, made with events inside the page (the test tool cannot drag inside the sealed frame in Firefox).
     await frame.locator('.boxlayer').evaluate((layer) => {

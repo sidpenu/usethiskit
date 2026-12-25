@@ -89,7 +89,19 @@
     "Changes you have not saved are lost. Your original pictures are not changed.": "保存していない変更は失われます。元の画像は変わりません。",
     "Keep editing": "編集を続ける",
     "{n}%": "{n}%",
-    "Zoomed to {n}%. Show the whole picture": "{n}% に拡大中。画像全体を表示"
+    "Zoomed to {n}%. Show the whole picture": "{n}% に拡大中。画像全体を表示",
+    "More": "その他",
+    "Remove this picture": "この画像を外す",
+    "Put {name} back to {value}": "{name} を {value} に戻す",
+    "Back": "戻る",
+    "Back to the sliders": "スライダーに戻る",
+    "Faces": "顔",
+    "Remove": "外す",
+    "Back to the sizes": "サイズに戻る",
+    "Sizes for social media and screens": "SNS と画面のサイズ",
+    "All": "すべて",
+    "dots": "ドット",
+    "Pixels": "モザイク"
   },
   "plurals": {}
 }

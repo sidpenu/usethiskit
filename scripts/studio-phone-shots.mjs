@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Screenshots of Image Studio's phone editor (tools/image-studio, docs/DESIGN.md), at iPhone and Android screen sizes, and of
-// the computer layout: before a picture is chosen, a photo open with the row of tools, the Adjust panel, the Crop
-// panel, Hide with a box drawn, zoomed in with two fingers, and several pictures. The pictures are scenes drawn here (sky, hills, a house with a
-// sign, a person), at 3:4, 9:16 and 16:10, so that the changes can be seen. No real photo is used.
+// the computer layout, for the ten screens of the approved design: no tool, Crop, an Adjust slider, Looks, Hide with a box,
+// the first tap on Faces, Resize, Compress, Convert and several pictures, and three in Russian for the longest words.
+// The pictures are scenes drawn here (sky, hills, a house with a sign, a person) and the test faces. No real photo is used.
 //
 //   pnpm build && node tests/make-fixtures.mjs && node scripts/studio-phone-shots.mjs [folder]
 //
@@ -97,6 +97,7 @@ async function scene(width, height, name) {
 const tall = await scene(1200, 1600, 'usethiskit-scene-3x4.jpg');
 const taller = await scene(1080, 1920, 'usethiskit-scene-9x16.jpg');
 const wide = await scene(1600, 1000, 'usethiskit-scene-16x10.jpg');
+const faces = join(root, 'tests/fixtures/out/faces.png');
 const sizes = [
   { name: 'iphone', engine: webkit, options: { ...devices['iPhone 15'] } },
   { name: 'android', engine: chromium, options: { ...devices['Pixel 7'] } },
@@ -107,68 +108,109 @@ const { origin, close } = await startServer(0);
 try {
   for (const size of sizes) {
     const browser = await size.engine.launch();
-    const page = await (await browser.newContext(size.options)).newPage();
+    const context = await browser.newContext(size.options);
+    const page = await context.newPage();
     const frame = page.frameLocator('iframe.toolframe__frame');
     const shot = async (state) => {
       await page.waitForTimeout(700);
       await page.screenshot({ path: join(outDir, `${size.name}-${state}.png`) });
     };
     const tool = (name) => frame.locator(`.studio__tool[data-tool="${name}"]`);
+    const option = (id) => frame.locator(`.studio__opt[data-opt="${id}"]`);
     await page.goto(`${origin}/image-studio/`);
     await frame.locator('.drop').first().waitFor();
-    await shot('start');
     await frame.locator('input[type=file]').first().setInputFiles([tall]);
     await frame.locator('.studio__editor:not([hidden])').waitFor();
     await page.waitForTimeout(800);
     if (size.name === 'desktop') {
+      // A computer keeps its layout: the picture, the rail of tools, the panel.
       await frame.locator('.studio__editor').evaluate((el) => el.scrollIntoView({ block: 'start' }));
       await page.evaluate(() => scrollBy(0, -90));
+      await shot('01-open');
+      await tool('adjust').click();
+      await shot('03-adjust');
+      await browser.close();
+      continue;
     }
-    await shot('open');
-    await tool('adjust').click();
-    await frame.locator('#studio-brightness').fill('35');
-    await frame.locator('#studio-brightness').dispatchEvent('change');
-    await shot('adjust');
+    // 1. No tool picked: the picture, Original and the counter's corner, the row of tools.
+    await shot('01-no-tool');
+    // 2. Crop: the shapes, turn and mirror; the frame is on the picture.
     await tool('crop').click();
-    await shot('crop');
+    await shot('02-crop');
+    // 3. Adjust, with one slider in the slim line.
+    await tool('adjust').click();
+    await option('brightness').click();
+    await frame.locator('#studio-m-brightness').fill('30');
+    await frame.locator('#studio-m-brightness').dispatchEvent('change');
+    await shot('03-adjust-slider');
+    // 4. Adjust, the looks.
+    await option('looks').click();
+    await shot('04-adjust-looks');
+    await option('looks-back').click();
+    // 5. Hide, with a box over the telephone number.
     await tool('hide').click();
     const stage = await frame.locator('.studio__stage').boundingBox();
-    // Over the telephone number on the sign.
     await page.mouse.move(stage.x + stage.width * 0.13, stage.y + stage.height * 0.74);
     await page.mouse.down();
     await page.mouse.move(stage.x + stage.width * 0.55, stage.y + stage.height * 0.78, { steps: 6 });
     await page.mouse.up();
-    await shot('hide');
-    if (size.name !== 'desktop') {
-      // Two fingers spread over the sign: zoomed in, to check the cover.
-      await frame.locator('.studio__stage').evaluate((stage) => {
-        const r = stage.getBoundingClientRect();
-        const at = (fx, fy) => ({ x: r.left + r.width * fx, y: r.top + r.height * fy });
-        const fire = (type, id, p) => (document.elementFromPoint(p.x, p.y) ?? stage).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 50 + id, pointerType: 'touch', isPrimary: id === 0, clientX: p.x, clientY: p.y }));
-        const a0 = [at(0.32, 0.74), at(0.31, 0.74), at(0.24, 0.72), at(0.18, 0.7)];
-        const b0 = [at(0.4, 0.78), at(0.48, 0.8), at(0.56, 0.82)];
-        fire('pointerdown', 0, a0[0]);
-        fire('pointermove', 0, a0[1]);
-        fire('pointerdown', 1, b0[0]);
-        for (let i = 1; i < 4; i++) {
-          fire('pointermove', 0, a0[i]);
-          fire('pointermove', 1, b0[Math.min(i, 2)]);
-        }
-        fire('pointerup', 0, a0[3]);
-        fire('pointerup', 1, b0[2]);
-      });
-      await shot('zoom');
-      await frame.locator('.studio__zoomfit').click();
-    }
+    await shot('05-hide-box');
+    // 7. Resize: the number in the slim line, the sizes in the bar.
+    await tool('resize').click();
+    await shot('07-resize');
+    // 8. Compress: the quality, with the new size at the right.
+    await tool('compress').scrollIntoViewIfNeeded();
+    await tool('compress').click();
+    await page.waitForTimeout(1200);
+    await shot('08-compress');
+    // 9. Convert: JPG, PNG, WebP.
+    await tool('convert').scrollIntoViewIfNeeded();
+    await tool('convert').click();
+    await shot('09-convert');
+    await tool('convert').click();
+    // 10. Several pictures: the counter.
     await frame.locator('.studio__editor input[type=file]').first().setInputFiles([taller, wide]);
-    await page.waitForTimeout(800);
-    await shot('several');
-    if (size.name !== 'desktop') {
-      await frame.locator('.studio__count').click();
-      await shot('pictures');
-      await frame.locator('.studio__tool[data-tool="compress"]').scrollIntoViewIfNeeded();
-      await frame.locator('.studio__savetop').click();
-      await shot('save');
+    await page.waitForTimeout(900);
+    await shot('10-several');
+    // 6. Hide, the first tap on Faces: the download as it goes (slowed down here), then the answer.
+    // A page of its own whose background worker is held back, so that the finder's download is really slowed.
+    const slowContext = await browser.newContext({ ...size.options, serviceWorkers: 'block' });
+    const slowly = await slowContext.newPage();
+    if (size.engine === chromium) {
+      // A slow connection, so the finder's download shows its progress.
+      const cdp = await slowContext.newCDPSession(slowly);
+      await cdp.send('Network.enable');
+      await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 50, downloadThroughput: 3_000_000, uploadThroughput: 1_000_000 });
+    }
+    await slowly.route('**/_ondemand/**', async (route) => {
+      await new Promise((r) => setTimeout(r, 2500));
+      await route.continue();
+    });
+    const facesFrame = slowly.frameLocator('iframe.toolframe__frame');
+    await slowly.goto(`${origin}/image-studio/`);
+    await facesFrame.locator('.drop').first().waitFor();
+    await facesFrame.locator('input[type=file]').first().setInputFiles([faces]);
+    await facesFrame.locator('.studio__editor:not([hidden])').waitFor();
+    await facesFrame.locator('.studio__tool[data-tool="hide"]').click();
+    await facesFrame.locator('.studio__opt[data-opt="faces"]').click();
+    await slowly.waitForTimeout(size.engine === chromium ? 5000 : 1200);
+    await slowly.screenshot({ path: join(outDir, `${size.name}-06-hide-faces.png`) });
+    await facesFrame.locator('.facefind__brief').waitFor({ timeout: 60_000 });
+    await slowly.waitForTimeout(500);
+    await slowly.screenshot({ path: join(outDir, `${size.name}-06-hide-faces-answer.png`) });
+    await slowContext.close();
+    // In Russian, for the longest words: Crop and Hide.
+    if (size.name === 'android') {
+      await page.goto(`${origin}/ru/image-studio/`);
+      await frame.locator('.drop').first().waitFor();
+      await frame.locator('input[type=file]').first().setInputFiles([tall]);
+      await frame.locator('.studio__editor:not([hidden])').waitFor();
+      await tool('hide').click();
+      await shot('11-ru-hide');
+      await tool('crop').click();
+      await shot('12-ru-crop');
+      await tool('adjust').click();
+      await shot('13-ru-adjust');
     }
     await browser.close();
   }

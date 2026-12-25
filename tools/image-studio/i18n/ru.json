@@ -89,7 +89,19 @@
     "Changes you have not saved are lost. Your original pictures are not changed.": "Несохранённые изменения пропадут. Ваши исходные картинки не меняются.",
     "Keep editing": "Продолжить",
     "{n}%": "{n} %",
-    "Zoomed to {n}%. Show the whole picture": "Масштаб {n} %. Показать картинку целиком"
+    "Zoomed to {n}%. Show the whole picture": "Масштаб {n} %. Показать картинку целиком",
+    "More": "Ещё",
+    "Remove this picture": "Убрать эту картинку",
+    "Put {name} back to {value}": "Вернуть {name}: {value}",
+    "Back": "Назад",
+    "Back to the sliders": "Назад к ползункам",
+    "Faces": "Лица",
+    "Remove": "Убрать",
+    "Back to the sizes": "Назад к размерам",
+    "Sizes for social media and screens": "Размеры для соцсетей и экранов",
+    "All": "Все",
+    "dots": "точек",
+    "Pixels": "Пиксели"
   },
   "plurals": {}
 }

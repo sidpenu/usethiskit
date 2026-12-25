@@ -89,7 +89,19 @@
     "Changes you have not saved are lost. Your original pictures are not changed.": "Les modifications non enregistrées sont perdues. Vos images d’origine ne changent pas.",
     "Keep editing": "Continuer",
     "{n}%": "{n} %",
-    "Zoomed to {n}%. Show the whole picture": "Zoom à {n} %. Voir toute l’image"
+    "Zoomed to {n}%. Show the whole picture": "Zoom à {n} %. Voir toute l’image",
+    "More": "Plus",
+    "Remove this picture": "Retirer cette image",
+    "Put {name} back to {value}": "Remettre {name} à {value}",
+    "Back": "Retour",
+    "Back to the sliders": "Retour aux curseurs",
+    "Faces": "Visages",
+    "Remove": "Retirer",
+    "Back to the sizes": "Retour aux tailles",
+    "Sizes for social media and screens": "Tailles pour réseaux sociaux et écrans",
+    "All": "Toutes",
+    "dots": "points",
+    "Pixels": "Pixels"
   },
   "plurals": {}
 }

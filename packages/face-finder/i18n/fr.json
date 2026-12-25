@@ -15,7 +15,10 @@
     "Each one now has an oval.": "Chacun a maintenant un ovale.",
     "Check the whole picture: small, turned, covered or shadowed faces can be missed. Tap any face it missed to add an oval, and remove an oval that is not on a face.": "Vérifiez toute l’image : des visages petits, tournés, cachés ou dans l’ombre peuvent être manqués. Touchez un visage manqué pour ajouter un ovale, et retirez un ovale qui n’est pas sur un visage.",
     "Check the whole picture: small, turned, covered or shadowed faces can be missed. Click any face it missed to add an oval, and remove an oval that is not on a face.": "Vérifiez toute l’image : des visages petits, tournés, cachés ou dans l’ombre peuvent être manqués. Cliquez sur un visage manqué pour ajouter un ovale, et retirez un ovale qui n’est pas sur un visage.",
-    "Found {faces}.": "Trouvé : {faces}."
+    "Found {faces}.": "Trouvé : {faces}.",
+    "No faces found. Tap any face to cover it.": "Aucun visage trouvé. Touchez un visage pour le couvrir.",
+    "No faces found. Click any face to cover it.": "Aucun visage trouvé. Cliquez sur un visage pour le couvrir.",
+    "{faces} covered. Check for any it missed.": "{faces} couverts. Vérifiez s’il en manque."
   },
   "plurals": {
     "oval": {

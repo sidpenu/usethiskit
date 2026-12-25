@@ -27,6 +27,29 @@ async function savePng(page: Page, frame: FrameLocator) {
   return saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
 }
 
+/** A ready look. On a phone the looks are behind "Looks" in Adjust's bar. */
+async function look(frame: FrameLocator, name: string) {
+  const button = frame.getByRole('button', { name, exact: true });
+  if (!(await button.isVisible())) await frame.locator('.studio__opt[data-opt="looks"]').click();
+  await button.click();
+}
+
+/** Start over: a button on a computer, in the menu behind the three dots on a phone. */
+async function startOver(frame: FrameLocator) {
+  const button = frame.getByRole('button', { name: 'Start over' });
+  if (await button.isVisible()) return button.click();
+  await frame.getByRole('button', { name: 'More' }).click();
+  await frame.getByRole('menuitem', { name: 'Start over' }).click();
+}
+
+/** Downloads what the open saving tool made. On a phone Download is in Save's bar, from Save at the top. */
+async function download(page: Page, frame: FrameLocator) {
+  const button = frame.getByRole('button', { name: 'Download' });
+  if (!(await button.isVisible())) await tool(frame, 'save');
+  await expect(frame.getByRole('button', { name: 'Download' })).toBeEnabled();
+  return saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
+}
+
 /** Opens one of several pictures: from the strip on a computer, from "Your pictures" behind the counter on a phone. */
 async function pick(frame: FrameLocator, name: string) {
   const button = frame.getByRole('button', { name: `Edit ${name}` });
@@ -118,7 +141,7 @@ test.describe('Image Studio', () => {
     const frame = await openTool(page, 'image-studio');
     await chooseFiles(frame, ['scene.png']);
     await tool(frame, 'adjust');
-    await frame.getByRole('button', { name: 'Black and white' }).click();
+    await look(frame, 'Black and white');
     await expect(frame.getByLabel('Colour')).toHaveValue('-100');
     const grey = readPixels((await savePng(page, frame)).path);
     for (const [x, y] of [[100, 100], [870, 220], [600, 700]]) {
@@ -127,7 +150,7 @@ test.describe('Image Studio', () => {
     }
     // Warmer: more red and less blue than the original, in the sky.
     await tool(frame, 'adjust');
-    await frame.getByRole('button', { name: 'Warmer' }).click();
+    await look(frame, 'Warmer');
     const warm = readPixels((await savePng(page, frame)).path);
     const before = readPixels(fixture('scene.png'));
     const [r0, , b0] = at(before, 600, 50).split(',').map(Number);
@@ -164,7 +187,7 @@ test.describe('Image Studio', () => {
     await expect(frame.locator('.studio__size')).toHaveText('1200 × 800 dots');
     await redo.click();
     await expect(frame.locator('.studio__size')).toHaveText('800 × 1200 dots');
-    await frame.getByRole('button', { name: 'Start over' }).click();
+    await startOver(frame);
     await expect(frame.locator('.studio__size')).toHaveText('1200 × 800 dots');
     await undo.click();
     await expect(frame.locator('.studio__size')).toHaveText('800 × 1200 dots');
@@ -198,16 +221,15 @@ test.describe('Image Studio', () => {
     const frame = await openTool(page, 'image-studio');
     await chooseFiles(frame, ['scene.png']);
     await tool(frame, 'compress');
-    await expect(frame.getByRole('button', { name: 'JPG', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(frame.locator('.studio__saveinfo')).toContainText('% smaller');
-    const high = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
+    const high = await download(page, frame);
     const before = await frame.locator('.studio__saveinfo').textContent();
-    await frame.getByLabel('Quality').fill('40');
+    await tool(frame, 'compress');
+    await frame.getByLabel('Quality', { exact: true }).filter({ visible: true }).fill('40');
     // The file is made again a moment after the slider stops. Wait for the new size.
     await expect(frame.locator('.studio__saveinfo')).not.toHaveText(before ?? '');
     await expect(frame.locator('.studio__saveinfo')).toContainText('% smaller');
-    await expect(frame.getByRole('button', { name: 'Download' })).toBeEnabled();
-    const low = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
+    const low = await download(page, frame);
     const { statSync } = await import('node:fs');
     expect(statSync(low.path).size).toBeLessThan(statSync(high.path).size);
     expect(inspectImage(low.path)).toMatchObject({ width: 1200, height: 800, jpeg: true });
@@ -255,54 +277,6 @@ test.describe('Image Studio', () => {
     expect(Math.abs(after.height - before.height)).toBeLessThanOrEqual(2);
     expect(problems.list).toEqual([]);
   });
-  test('on a phone the picture stays on the screen while each tool is used and a slider is dragged by a finger', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'The phone layout.');
-    const problems = watchProblems(page);
-    const frame = await openTool(page, 'image-studio');
-    await chooseFiles(frame, ['scene.png']);
-    const stage = frame.locator('.studio__stage');
-    await expect(stage).toBeVisible();
-    const screen = page.viewportSize()!;
-    /** The whole picture, the open panel and the row of tools are inside the visible screen. */
-    const allInView = async (what: string) => {
-      for (const [name, part] of [['picture', stage], ['panel', frame.locator('.studio__panel')], ['tools', frame.locator('.studio__tools')]] as const) {
-        const box = (await part.boundingBox())!;
-        expect(box.y, `${what}: top of the ${name}`).toBeGreaterThanOrEqual(0);
-        expect(box.y + box.height, `${what}: bottom of the ${name}`).toBeLessThanOrEqual(screen.height + 1);
-      }
-      // The picture is a real size, not squeezed away.
-      expect((await stage.boundingBox())!.height, `${what}: height of the picture`).toBeGreaterThan(100);
-    };
-    for (const id of ['crop', 'adjust', 'hide', 'resize', 'compress', 'convert', 'save']) {
-      await tool(frame, id);
-      await page.waitForTimeout(600);
-      await allInView(id);
-    }
-
-    // Adjust: drag the Warmth slider with a finger. The picture stays where it is, and changes.
-    await tool(frame, 'adjust');
-    await page.waitForTimeout(600);
-    const slider = frame.locator('#studio-warmth');
-    await slider.scrollIntoViewIfNeeded();
-    const before = (await stage.boundingBox())!;
-    const box = (await slider.boundingBox())!;
-    await slider.evaluate((input, [x0, x1, y]) => {
-      // A finger's drag, made inside the page: press in the middle, move to the right, lift.
-      const fire = (type: string, x: number) => input.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 3, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y }));
-      fire('pointerdown', x0);
-      (input as HTMLInputElement).value = '60';
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-      fire('pointermove', x1);
-      fire('pointerup', x1);
-      input.dispatchEvent(new Event('change', { bubbles: true }));
-    }, [box.width / 2, box.width * 0.8, box.height / 2]);
-    await expect(frame.locator('.studio__sliderrow output[for="studio-warmth"]')).toHaveText('+60');
-    const after = (await stage.boundingBox())!;
-    expect(Math.abs(after.y - before.y), 'the picture did not move').toBeLessThanOrEqual(1);
-    await allInView('after the drag');
-    expect(problems.list).toEqual([]);
-  });
-
   for (const width of [650, 900]) {
     test.describe(`${width} px wide`, () => {
       // Set when the browser starts: the installed Firefox hangs when a running test resizes the window.
@@ -319,7 +293,7 @@ test.describe('Image Studio', () => {
           await page.waitForTimeout(500);
           const seen = await frame.locator('.studio__editor').evaluate((editor) => {
             const box = (el: Element) => el.getBoundingClientRect();
-            const buttons = [...editor.querySelectorAll<HTMLElement>('.studio__right button')].filter((b) => b.offsetParent);
+            const buttons = [...editor.querySelectorAll<HTMLElement>('.studio__opts button, .studio__slim button')].filter((b) => b.offsetParent);
             const tallest = buttons.reduce((a, b) => (box(b).height > a.height ? { height: box(b).height, name: b.textContent!.trim() } : a), { height: 0, name: '' });
             const e = box(editor);
             const view = box(editor.querySelector('.studio__view')!);
@@ -331,8 +305,8 @@ test.describe('Image Studio', () => {
             return { tallest, share: (view.width * view.height) / (e.width * e.height), fill: Math.max(stage.width / roomW, stage.height / roomH) };
           });
           expect(seen.tallest.height, `${width} px, ${id}: "${seen.tallest.name}" is no taller than a usual button`).toBeLessThanOrEqual(56);
-          // With a tool's panel open above the row of tools, the picture still has the larger part of the screen.
-          expect(seen.share, `${width} px, ${id}: the picture's box is at least two fifths of the tool`).toBeGreaterThanOrEqual(0.4);
+          // With a tool's bars open above the row of tools, the picture still has more than half of the screen.
+          expect(seen.share, `${width} px, ${id}: the picture's box is at least half of the tool`).toBeGreaterThanOrEqual(0.5);
           // No wide empty bands: the picture reaches its box's edges one way or the other.
           expect(seen.fill, `${width} px, ${id}: the picture fills its box one way`).toBeGreaterThanOrEqual(0.9);
         }
@@ -346,8 +320,9 @@ test.describe('Image Studio', () => {
     const frame = await openTool(page, 'image-studio');
     await chooseFiles(frame, ['scene.png']);
     await tool(frame, 'adjust');
+    await frame.locator('.studio__opt[data-opt="brightness"]').click();
     await page.waitForTimeout(600);
-    const slider = frame.locator('#studio-brightness');
+    const slider = frame.locator('#studio-m-brightness');
     const box = (await slider.boundingBox())!;
     const y = box.y + box.height / 2;
     // The test tool's mouse stands in for the finger: press on the middle of the slider and move right.
@@ -355,7 +330,7 @@ test.describe('Image Studio', () => {
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * 0.75, y, { steps: 6 });
     await page.mouse.up();
-    await expect(frame.locator('output[for="studio-brightness"]')).not.toHaveText('0');
+    await expect(frame.locator('.studio__slimvalue')).not.toHaveText('0');
     const picture = (await frame.locator('.studio__stage').boundingBox())!;
     expect(picture.y).toBeGreaterThanOrEqual(0);
     expect(picture.y + picture.height).toBeLessThanOrEqual(page.viewportSize()!.height);

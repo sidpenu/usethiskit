@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Image Studio on a phone (docs/DESIGN.md): once a picture is open, the editor fills the screen, dark, with a bar on top,
-// the picture, and one row of tools at the bottom whose panels open just above it.
+// the picture, and one row of tools at the bottom. A tool's options are a second bar just above that row, and at most one
+// slim line above them holds the one slider, number or few words that option needs.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
 import { chooseFiles, openTool, saved, watchNetwork, watchProblems } from './helpers';
 
 const toolButton = (frame: FrameLocator, id: string) => frame.locator(`.studio__tool[data-tool="${id}"]`);
-const panel = (frame: FrameLocator) => frame.locator('.studio__panel');
+const opts = (frame: FrameLocator) => frame.locator('.studio__opts');
+const slim = (frame: FrameLocator) => frame.locator('.studio__slim');
+const opt = (frame: FrameLocator, id: string) => frame.locator(`.studio__opt[data-opt="${id}"]`);
 
 async function openEditor(page: Page, files = ['scene.png']) {
   const frame = await openTool(page, 'image-studio');
@@ -57,13 +60,16 @@ test.describe('Image Studio on a phone', () => {
     // Back and Save on top; the panel starts closed, so the picture has all the room.
     await expect(frame.getByRole('button', { name: 'Close the editor' })).toBeVisible();
     await expect(frame.locator('.studio__savetop')).toBeVisible();
-    await expect(panel(frame)).toBeHidden();
+    // No tool is open, so the picture has all the room: no second bar, no slim line, no panel.
+    await expect(opts(frame)).toBeHidden();
+    await expect(slim(frame)).toBeHidden();
+    await expect(frame.locator('.studio__panel')).toBeHidden();
     // The page under it does not scroll.
     expect(await page.evaluate(() => scrollY)).toBe(0);
     expect(problems.list).toEqual([]);
   });
 
-  test('the row of tools scrolls sideways, a tap opens a panel above it, and a second tap or the grabber closes it', async ({ page }) => {
+  test('the row of tools scrolls sideways, a tap shows the tool\'s bar above it, and a second tap hides it', async ({ page }) => {
     const frame = await openEditor(page);
     const list = frame.locator('.studio__toollist');
     expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
@@ -73,27 +79,127 @@ test.describe('Image Studio on a phone', () => {
     const full = (await stage.boundingBox())!;
 
     await toolButton(frame, 'adjust').click();
-    await expect(panel(frame)).toBeVisible();
+    await expect(opts(frame)).toBeVisible();
+    await expect(opts(frame)).toHaveAttribute('role', 'toolbar');
     await expect(toolButton(frame, 'adjust')).toHaveAttribute('aria-pressed', 'true');
-    await expect(toolButton(frame, 'adjust')).toHaveAttribute('aria-expanded', 'true');
-    // The panel sits just above the row, and the whole picture is still above it.
-    // Once it has slid up, the panel sits just above the row, and the whole picture is still above it.
+    // The bar sits just above the row, the picture above both, and no panel of words comes with it.
     const row = (await frame.locator('.studio__tools').boundingBox())!;
-    await expect.poll(async () => { const b = (await panel(frame).boundingBox())!; return b.y + b.height; }).toBeLessThanOrEqual(row.y + 1);
-    const p = (await panel(frame).boundingBox())!;
-    const withPanel = (await stage.boundingBox())!;
-    expect(withPanel.y + withPanel.height).toBeLessThanOrEqual(p.y + 1);
-    await expect(frame.getByLabel('Brightness')).toBeVisible();
+    const bar = (await opts(frame).boundingBox())!;
+    expect(bar.y + bar.height).toBeLessThanOrEqual(row.y + 1);
+    expect(bar.height).toBeLessThan(110);
+    await expect.poll(async () => { const b = (await stage.boundingBox())!; return b.y + b.height; }).toBeLessThanOrEqual(bar.y + 1);
+    await expect(frame.locator('.studio__panel')).toBeHidden();
+    await expect(slim(frame)).toBeHidden();
 
+    // A second tap on the open tool hides its bar and its line, and the picture has the room again.
+    await opt(frame, 'brightness').click();
+    await expect(slim(frame)).toBeVisible();
     await toolButton(frame, 'adjust').click();
-    await expect(panel(frame)).toBeHidden();
+    await expect(opts(frame)).toBeHidden();
+    await expect(slim(frame)).toBeHidden();
     await expect(toolButton(frame, 'adjust')).toHaveAttribute('aria-pressed', 'false');
     await expect.poll(async () => (await stage.boundingBox())!.height).toBeGreaterThanOrEqual(full.height - 1);
+  });
 
+  test('each tool has its own bar, and the slim line only where an option needs one', async ({ page }) => {
+    const frame = await openEditor(page);
+    const expected: [string, string[], boolean][] = [
+      ['crop', ['Apply crop', 'Free', '1:1', 'Turn left', 'Turn right', 'Mirror'], false],
+      ['adjust', ['Brightness', 'Contrast', 'Colour', 'Warmth', 'Looks'], false],
+      ['hide', ['Faces', 'Black out', 'Blur', 'Pixels', 'Rectangle', 'Oval'], false],
+      ['resize', ['By size', 'By percent', 'More'], true],
+      ['convert', ['JPG', 'PNG', 'WebP'], false],
+    ];
+    for (const [id, labels, line] of expected) {
+      await toolButton(frame, id).click();
+      await expect(opts(frame)).toBeVisible();
+      const shown = await opts(frame).locator('.studio__optlabel').allInnerTexts();
+      for (const label of labels) expect(shown, `${id}: ${label}`).toContain(label);
+      if (line) await expect(slim(frame), `${id}: the slim line`).toBeVisible();
+      else await expect(slim(frame), `${id}: no slim line`).toBeHidden();
+      await toolButton(frame, id).click();
+    }
+    // Compress has one setting, so it has no bar: only the slim line, with the quality and the new file's size.
+    await toolButton(frame, 'compress').click();
+    await expect(opts(frame)).toBeHidden();
+    await expect(slim(frame)).toBeVisible();
+    await expect(slim(frame).getByRole('slider', { name: 'Quality' })).toBeVisible();
+    await expect(slim(frame)).toContainText(/\d+(\.\d+)? (KB|MB)/);
+    // Resize's line: the number, its unit, and the size it makes.
+    await toolButton(frame, 'resize').click();
+    await expect(slim(frame).locator('input[type=number]')).toBeVisible();
+    await expect(slim(frame)).toContainText(/\d+ × \d+/);
+    await opt(frame, 'more').click();
+    await expect(opt(frame, 'more-back')).toBeVisible();
+    await expect(opts(frame).locator('.studio__opt[data-opt^="tpl-"]').first()).toBeVisible();
+  });
+
+  test('Adjust shows one slider at a time; a dot marks a changed one, and a tap on its value puts it back', async ({ page }) => {
+    const frame = await openEditor(page);
+    await toolButton(frame, 'adjust').click();
+    await opt(frame, 'brightness').click();
+    await expect(opt(frame, 'brightness')).toHaveAttribute('aria-pressed', 'true');
+    await expect(slim(frame).locator('input[type=range]')).toHaveCount(1);
+    await expect(slim(frame).getByRole('slider', { name: 'Brightness' })).toBeVisible();
+    await slim(frame).getByRole('slider', { name: 'Brightness' }).fill('30');
+    await expect(slim(frame).locator('.studio__slimvalue')).toHaveText('+30');
+    await expect(opt(frame, 'brightness')).toHaveClass(/has-change/);
+    await expect(toolButton(frame, 'adjust').locator('.studio__dot')).toBeVisible();
+    // Another entry swaps the one slider; the first keeps its dot.
+    await opt(frame, 'contrast').click();
+    await expect(slim(frame).locator('input[type=range]')).toHaveCount(1);
+    await expect(slim(frame).getByRole('slider', { name: 'Contrast' })).toBeVisible();
+    await expect(opt(frame, 'brightness')).toHaveClass(/has-change/);
+    await opt(frame, 'brightness').click();
+    await slim(frame).getByRole('button', { name: /Put Brightness back to 0/ }).click();
+    await expect(slim(frame).locator('.studio__slimvalue')).toHaveText('0');
+    await expect(opt(frame, 'brightness')).not.toHaveClass(/has-change/);
+  });
+
+  test('Looks swaps the bar to the looks, with Back first, and no slim line', async ({ page }) => {
+    const frame = await openEditor(page);
+    await toolButton(frame, 'adjust').click();
+    await opt(frame, 'looks').click();
+    await expect(opts(frame).locator('.studio__opt').first()).toHaveAttribute('data-opt', 'looks-back');
+    await expect(slim(frame)).toBeHidden();
+    await expect(opt(frame, 'brightness')).toHaveCount(0);
+    await opts(frame).getByRole('button', { name: 'Warmer', exact: true }).click();
+    await expect(opts(frame).getByRole('button', { name: 'Warmer', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await opt(frame, 'looks-back').click();
+    await expect(opt(frame, 'brightness')).toBeVisible();
+  });
+
+  test('the bar moves its focus with the arrow keys', async ({ page }) => {
+    const frame = await openEditor(page);
+    await toolButton(frame, 'convert').click();
+    const buttons = opts(frame).locator('.studio__opt');
+    await buttons.first().focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(buttons.nth(1)).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(buttons.last()).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(buttons.first()).toBeFocused();
+  });
+
+  test('Start over is in the menu behind the three dots, and can be undone', async ({ page }) => {
+    const frame = await openEditor(page);
     await toolButton(frame, 'crop').click();
-    await expect(panel(frame)).toBeVisible();
-    await frame.getByRole('button', { name: 'Close the panel' }).click();
-    await expect(panel(frame)).toBeHidden();
+    await opt(frame, 'right').click();
+    await expect(frame.locator('.studio__size')).toHaveText('800 × 1200 dots');
+    await expect(frame.locator('.studio__startover')).toBeHidden();
+    const menu = frame.getByRole('button', { name: 'More' });
+    await menu.click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await frame.getByRole('menuitem', { name: 'Start over' }).click();
+    await expect(frame.locator('.studio__size')).toHaveText('1200 × 800 dots');
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await frame.getByRole('button', { name: 'Undo' }).click();
+    await expect(frame.locator('.studio__size')).toHaveText('800 × 1200 dots');
+    // Escape closes the menu.
+    await menu.click();
+    await page.keyboard.press('Escape');
+    await expect(frame.getByRole('menu')).toBeHidden();
   });
 
   test('a tool with a change in the picture shows a dot', async ({ page }) => {
@@ -113,9 +219,10 @@ test.describe('Image Studio on a phone', () => {
     await toolButton(frame, 'crop').click();
     await frame.getByRole('button', { name: 'Turn right' }).click();
     await frame.getByRole('button', { name: 'Close the editor' }).click();
-    await expect(panel(frame)).toContainText('Changes you have not saved are lost.');
+    await expect(slim(frame)).toContainText('Changes you have not saved are lost.');
     await frame.getByRole('button', { name: 'Keep editing' }).click();
-    await expect(panel(frame)).toBeHidden();
+    await expect(opts(frame)).toBeHidden();
+    await expect(slim(frame)).toBeHidden();
     await expect(frame.locator('.studio__size')).toHaveText('800 × 1200 dots');
     await frame.getByRole('button', { name: 'Close the editor' }).click();
     await frame.getByRole('button', { name: 'Close', exact: true }).click();
@@ -138,17 +245,16 @@ test.describe('Image Studio on a phone', () => {
     await expect(page.locator('.a-top')).toBeVisible();
   });
 
-  test('Save at the top right makes the file, and Download saves it', async ({ page }) => {
+  test('Save at the top right shows the ways to save, and Download saves it', async ({ page }) => {
     const frame = await openEditor(page);
     const network = watchNetwork(page);
     await frame.locator('.studio__savetop').click();
-    await expect(panel(frame)).toBeVisible();
-    // Pressed again, Save leaves its panel open.
-    await frame.locator('.studio__savetop').click();
-    await expect(panel(frame)).toBeVisible();
-    await frame.getByRole('button', { name: 'PNG', exact: true }).click();
-    await expect(frame.getByRole('button', { name: 'Download' })).toBeEnabled();
-    const file = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
+    await expect(opts(frame)).toBeVisible();
+    await expect(opt(frame, 'download')).toBeVisible();
+    await opts(frame).getByRole('button', { name: 'PNG', exact: true }).click();
+    await expect(slim(frame)).toContainText('scene-edited.png');
+    await expect(opt(frame, 'download')).toBeEnabled();
+    const file = await saved(page, () => opt(frame, 'download').click());
     expect(file.name).toBe('scene-edited.png');
     expect(network.requests).toEqual([]);
   });
@@ -162,10 +268,10 @@ test.describe('Image Studio on a phone', () => {
     await frame.getByRole('button', { name: 'The picture before' }).click();
     await expect(frame.locator('.studio__count')).toHaveText('1 of 3');
     await frame.locator('.studio__count').click();
-    await expect(panel(frame)).toContainText('Your pictures');
+    await expect(opts(frame)).toHaveAttribute('aria-label', 'Your pictures');
     await frame.getByRole('button', { name: 'Edit photo-wide.jpg' }).click();
     await expect(frame.locator('.studio__count')).toHaveText('3 of 3');
-    await expect(panel(frame)).toBeHidden();
+    await expect(opts(frame)).toBeHidden();
   });
 
   test('two fingers zoom into the picture while Hide is open, and one finger still draws a box on the zoomed picture', async ({ page }) => {
@@ -216,16 +322,51 @@ test.describe('Image Studio on a phone', () => {
   test('every control takes a finger, and the editor passes the accessibility scan', async ({ page }) => {
     const frame = await openEditor(page, ['scene.png', 'photo-tall.png']);
     await toolButton(frame, 'adjust').click();
+    await opt(frame, 'brightness').click();
     const small = await frame.locator('.studio__editor').evaluate((editor) =>
       [...editor.querySelectorAll<HTMLElement>('button, input[type=range], select')]
         // The grabber and the small crosses on the pictures are drawn small and catch a larger area around them.
-        .filter((b) => b.offsetParent && !b.matches('.studio__grabber, .studio__remove'))
+        .filter((b) => b.offsetParent && !b.matches('.studio__remove'))
         .map((b) => ({ name: b.getAttribute('aria-label') || b.textContent!.trim(), w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height }))
         .filter((b) => Math.min(b.w, b.h) < 43.5 && !(b.h >= 43.5 && b.w >= 30)),
     );
     expect(small).toEqual([]);
+    // No word under an icon is cut: each fits its button.
+    const cut = await opts(frame).locator('.studio__optlabel').evaluateAll((labels) => labels.filter((l) => l.scrollWidth > l.parentElement!.clientWidth + 1).map((l) => l.textContent));
+    expect(cut).toEqual([]);
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.help} e.g. ${v.nodes[0].target.join(' ')}`)).toEqual([]);
+  });
+});
+
+test.describe('Image Studio on a phone, finding faces the first time', () => {
+  // No offline copy, and the finder's files come slowly, so its download can be seen.
+  test.use({ serviceWorkers: 'block' });
+  test.beforeEach(({ isMobile }) => {
+    test.skip(!isMobile, 'The phone layout.');
+  });
+
+  test('the first tap on Faces shows the download in the slim line, then a short answer that opens to the whole of it', async ({ page }) => {
+    await page.route('**/_ondemand/**', async (route) => {
+      await new Promise((done) => setTimeout(done, 1500));
+      await route.continue();
+    });
+    const frame = await openEditor(page, ['faces.png']);
+    await toolButton(frame, 'hide').click();
+    await expect(slim(frame)).toBeHidden();
+    await opt(frame, 'faces').click();
+    await expect(slim(frame)).toBeVisible();
+    await expect(slim(frame)).toContainText(/Starting the face finder|Getting the face finder ready/);
+    const answer = slim(frame).locator('.facefind__brief');
+    await expect(answer).toBeVisible({ timeout: 90_000 });
+    await expect(answer).toContainText('Check for any it missed.');
+    await expect(answer).toHaveAttribute('aria-expanded', 'false');
+    // The full guidance, that it can miss faces, is one tap away.
+    await answer.click();
+    await expect(answer).toHaveAttribute('aria-expanded', 'true');
+    await expect(answer).toContainText(/miss/);
+    // Only one line: the bar of Hide's options is still there under it.
+    await expect(opts(frame)).toBeVisible();
   });
 });
 

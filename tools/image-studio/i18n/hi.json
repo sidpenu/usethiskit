@@ -89,7 +89,19 @@
     "Changes you have not saved are lost. Your original pictures are not changed.": "जो बदलाव सेव नहीं किए, वे खो जाएँगे। आपकी असली तस्वीरें नहीं बदलतीं।",
     "Keep editing": "एडिट करते रहें",
     "{n}%": "{n}%",
-    "Zoomed to {n}%. Show the whole picture": "{n}% तक ज़ूम किया गया। पूरी तस्वीर देखें"
+    "Zoomed to {n}%. Show the whole picture": "{n}% तक ज़ूम किया गया। पूरी तस्वीर देखें",
+    "More": "और",
+    "Remove this picture": "यह तस्वीर हटाएँ",
+    "Put {name} back to {value}": "{name} को {value} पर वापस करें",
+    "Back": "वापस",
+    "Back to the sliders": "स्लाइडरों पर वापस",
+    "Faces": "चेहरे",
+    "Remove": "हटाएँ",
+    "Back to the sizes": "साइज़ों पर वापस",
+    "Sizes for social media and screens": "सोशल मीडिया और स्क्रीन के साइज़",
+    "All": "सभी",
+    "dots": "डॉट",
+    "Pixels": "पिक्सेल"
   },
   "plurals": {}
 }

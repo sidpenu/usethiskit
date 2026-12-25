@@ -15,7 +15,10 @@
     "Each one now has an oval.": "それぞれに楕円を付けました。",
     "Check the whole picture: small, turned, covered or shadowed faces can be missed. Tap any face it missed to add an oval, and remove an oval that is not on a face.": "画像全体を確かめてください。小さい顔、横を向いた顔、隠れた顔、影になった顔は見落とすことがあります。見落とした顔はタップして楕円を追加し、顔にない楕円は削除してください。",
     "Check the whole picture: small, turned, covered or shadowed faces can be missed. Click any face it missed to add an oval, and remove an oval that is not on a face.": "画像全体を確かめてください。小さい顔、横を向いた顔、隠れた顔、影になった顔は見落とすことがあります。見落とした顔はクリックして楕円を追加し、顔にない楕円は削除してください。",
-    "Found {faces}.": "{faces}が見つかりました。"
+    "Found {faces}.": "{faces}が見つかりました。",
+    "No faces found. Tap any face to cover it.": "顔は見つかりませんでした。顔をタップすると隠せます。",
+    "No faces found. Click any face to cover it.": "顔は見つかりませんでした。顔をクリックすると隠せます。",
+    "{faces} covered. Check for any it missed.": "{faces}を隠しました。見落としがないか確認してください。"
   },
   "plurals": {
     "oval": {

@@ -6,9 +6,11 @@
 // hidden details. Plain DOM, no framework (docs/ARCHITECTURE.md#no-framework).
 //
 // On a phone (under 64rem) it is a dark editor that fills the screen while pictures are open (the page does that;
-// manifest.ts, phoneEditor): a slim bar on top with Back, Undo, Redo, Start over and Save, the picture as large as it
-// can be, and one row of tools at the bottom. A tap on a tool opens its panel just above the row; a tap on the same
-// tool, or on the grabber, closes it. Original and the pictures' counter sit over the picture's bottom corners.
+// manifest.ts, phoneEditor): a slim bar on top with Back, Undo, Redo, the zoom, a menu and Save; the picture as large
+// as it can be; at most one slim line (one slider, one number, a short answer); a second bar with the open tool's
+// options, icon over one word; and the row of tools at the very bottom. A tap on the open tool hides the second bar
+// and the line, so the picture is full size. The phone's bars only work the controls of the computer's panel, which
+// is built but not shown, so the two layouts do exactly the same things.
 
 import type { FrameContext } from '@usethiskit/tool-sdk/frame';
 import { acceptDrops, button, cleanFileName, dropZone, fileInput, formatBytes, h, icon, iconButton, messageOf, notice, plural } from '@usethiskit/tool-sdk/ui';
@@ -22,6 +24,7 @@ import { msg, t } from '@usethiskit/tool-sdk/i18n';
 import manifest from './manifest.ts';
 import { createCropBox } from './cropbox.ts';
 import { createStageZoom } from './zoom.ts';
+import { createMenu, createOptionBar, type Entry } from './phone.ts';
 import { currentAdjust, History, MAX_STRAIGHTEN, NO_ADJUST, putLast, sizeAfter, withAdjust, type Adjust, type HideBox, type HideStyle, type Step } from './steps.ts';
 
 type Tool = 'crop' | 'adjust' | 'hide' | 'resize' | 'compress' | 'convert' | 'save';
@@ -137,6 +140,7 @@ export function mount({ root, host, engine }: FrameContext): void {
       return item === current ? { bitmap: picture, width: size.width, height: size.height } : null;
     },
     boxes: () => layer.boxes,
+    brief: () => !isWide(),
     add: (found) => {
       hideShape = 'oval';
       showShape();
@@ -169,7 +173,6 @@ export function mount({ root, host, engine }: FrameContext): void {
     },
     freeToMove: () => layer.element.hidden === true && cropbox.element.hidden === true,
   });
-  overlay.insertBefore(zoom.button, overlay.children[1]);
 
   // ---------- the bar above the picture ----------
 
@@ -177,6 +180,7 @@ export function mount({ root, host, engine }: FrameContext): void {
   const redoButton = iconButton('redo', t('Redo'), () => step('redo'));
   const compareButton = h('button', { class: 'btn btn-quiet btn-sm studio__compare', type: 'button', 'aria-label': t('See the original. Hold to compare.') }, icon('eye', 16), h('span', { text: t('Original') }));
   const startOverButton = button(t('Start over'), { kind: 'quiet', size: 'sm', onClick: () => step('over') });
+  startOverButton.classList.add('studio__startover');
   const addInput = fileInput(manifest.accepts, true, (files, rejected) => addFiles(files, rejected));
   const addButton = iconButton('plus', t('Add pictures'), () => addInput.click());
   addButton.classList.add('studio__addbtn');
@@ -186,7 +190,13 @@ export function mount({ root, host, engine }: FrameContext): void {
   // Save opens the Save panel; pressed again while it is open, it leaves it open.
   const saveTop = button(t('Save'), { kind: 'primary', size: 'sm', icon: 'download', onClick: () => (tool === 'save' && panelOpen && !editor.dataset.sheet ? undefined : choose('save')) });
   saveTop.classList.add('studio__phone', 'studio__savetop');
-  const bar = h('div', { class: 'studio__bar' }, backButton, undoButton, redoButton, compareButton, h('span', { class: 'studio__gap' }), addButton, startOverButton, saveTop, addInput);
+  // On a phone, Start over, Add and Remove this picture are in a small menu beside Save.
+  const menu = createMenu(t('More'), [
+    { label: t('Start over'), icon: 'start-over', run: () => step('over'), hidden: () => !steps().length },
+    { label: t('Add pictures'), icon: 'plus', run: () => addInput.click() },
+    { label: t('Remove this picture'), icon: 'trash', run: () => current && removeItem(current), hidden: () => items.length < 2 },
+  ]);
+  const bar = h('div', { class: 'studio__bar' }, backButton, undoButton, redoButton, compareButton, h('span', { class: 'studio__gap' }), zoom.button, addButton, startOverButton, menu.element, saveTop, addInput);
 
   // The strip of open pictures starts with a tile to add more, as in the owner's mock-up.
   const addTile = h('li', { class: 'studio__chip studio__chip--add' }, h('button', { class: 'studio__pick studio__add', type: 'button', onclick: () => addInput.click() }, icon('plus', 20), h('span', { text: t('Add') })));
@@ -221,7 +231,10 @@ export function mount({ root, host, engine }: FrameContext): void {
     onFiles: (files, rejected) => addFiles(files, rejected),
   });
   const left = h('div', { class: 'studio__left' }, view, strip);
-  const main = h('div', { class: 'studio__main' }, toolRow, left, h('div', { class: 'studio__right' }, panel));
+  /** On a phone: at most one line between the picture and the second bar. */
+  const slim = h('div', { class: 'studio__slim', hidden: true });
+  const opts = createOptionBar(t('Tools'));
+  const main = h('div', { class: 'studio__main' }, toolRow, left, slim, opts.element, h('div', { class: 'studio__right' }, panel));
   const editor = h(
     'div',
     { class: 'studio__editor', hidden: true },
@@ -372,6 +385,7 @@ export function mount({ root, host, engine }: FrameContext): void {
     countButton.setAttribute('aria-label', t('Picture {n} of {count}. Show all pictures', { n: at + 1, count: items.length }));
     prevButton.disabled = at <= 0;
     nextButton.disabled = at >= items.length - 1;
+    renderPhone();
   }
 
   function pickBy(by: number) {
@@ -381,35 +395,29 @@ export function mount({ root, host, engine }: FrameContext): void {
   }
 
   /** On a phone: the pictures, in the panel, to choose one, add more or take one away. */
-  function openPictures() {
+function openPictures() {
     keepCrop();
     panelOpen = true;
-    panelTitle.textContent = t('Your pictures');
-    panelAction.replaceChildren();
-    panelBody.replaceChildren(strip);
     editor.dataset.sheet = 'pictures';
     showPanel();
+    renderPhone();
   }
 
-  /** Back, on a phone: closes the pictures. When something was changed, it asks first, in the panel. */
+  /** Back, on a phone: closes the pictures. When something was changed, it asks first, in the second bar. */
   function leave() {
     if (!items.some((i) => i.history.steps.length)) return startAgain();
     keepCrop();
     panelOpen = true;
-    panelTitle.textContent = t('Close the editor?');
-    panelAction.replaceChildren();
-    panelBody.replaceChildren(
-      h('p', { class: 'studio__hint', text: t('Changes you have not saved are lost. Your original pictures are not changed.') }),
-      h('div', { class: 'studio__buttons' }, button(t('Close'), { kind: 'primary', onClick: () => startAgain() }), button(t('Keep editing'), { kind: 'secondary', onClick: () => closePanel() })),
-    );
     editor.dataset.sheet = 'leave';
     showPanel();
+    renderPhone();
   }
 
-  /** On a phone: closes the open panel, so the picture has all the room. What the panel did is kept. */
+    /** On a phone: closes the open panel, so the picture has all the room. What the panel did is kept. */
   function closePanel() {
     keepCrop();
     panelOpen = false;
+    sub = '';
     if (strip.parentElement !== left) left.append(strip);
     choose(tool, true);
   }
@@ -434,6 +442,316 @@ export function mount({ root, host, engine }: FrameContext): void {
     layer.element.hidden = tool !== 'hide' || !open || !!editor.dataset.sheet;
   }
 
+  // ---------- the phone's two bars (phone.ts, docs/DESIGN.md) ----------
+  // Each entry works a control of the computer's panel (built in panelBody, not shown on a phone), so the two
+  // layouts share one set of controls and one history of changes.
+
+  /** The open tool's option that has a slim line: a slider, Looks, More sizes, Find faces, a warning. */
+  let sub = '';
+  /** What the slim line shows now, so the same line is updated rather than drawn again while a finger is on it. */
+  let slimKey = '';
+  let slimUpdate: () => void = () => {};
+  let slimTimer = 0;
+
+  /** A control of the computer's panel, by the words on it. */
+  const real = (text: string) => [...panelBody.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === text) ?? null;
+  const press = (text: string) => real(text)?.click();
+  const isOn = (text: string) => real(text)?.getAttribute('aria-pressed') === 'true';
+  const realInput = (id: string) => panelBody.querySelector<HTMLInputElement>(`#${id}`);
+
+  /** Sets a control of the computer's panel as a finger would, so it does what it does there. */
+  function setReal(input: HTMLInputElement, value: string, done: boolean) {
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    if (done) input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  /** One slider in the slim line: its name, the slider, its value at the right. A tap on the value puts it back. */
+  function sliderLine(key: string, name: string, of: HTMLInputElement, shown: (v: number) => string, reset: number | null, right?: () => string) {
+    if (slimKey !== key) {
+      slimKey = key;
+      const id = `studio-m-${key}`;
+      const input = h('input', { class: 'studio__slider', id, type: 'range', min: of.min, max: of.max, step: of.step, value: of.value });
+      const value = h('button', { class: 'studio__slimvalue', type: 'button', disabled: reset === null }) as HTMLButtonElement;
+      input.addEventListener('input', () => {
+        setReal(of, input.value, false);
+        say();
+      });
+      input.addEventListener('change', () => setReal(of, input.value, true));
+      value.addEventListener('click', () => {
+        if (reset === null) return;
+        input.value = String(reset);
+        setReal(of, input.value, true);
+        say();
+      });
+      input.addEventListener('dblclick', () => value.click());
+      const say = () => {
+        const v = Number(input.value);
+        input.setAttribute('aria-valuetext', shown(v));
+        value.textContent = right ? right() : shown(v);
+        if (reset !== null) value.setAttribute('aria-label', t('Put {name} back to {value}', { name, value: shown(reset) }));
+      };
+      slim.replaceChildren(h('label', { class: 'studio__slimlabel', for: id, text: name }), input, value);
+      slimUpdate = () => {
+        if (document.activeElement !== input) input.value = of.value;
+        say();
+      };
+    }
+    slimUpdate();
+  }
+
+  /** A few words in the slim line. */
+  function wordsLine(key: string, text: string) {
+    if (slimKey === key && slim.textContent === text) return;
+    slimKey = key;
+    slimUpdate = () => {};
+    slim.replaceChildren(h('p', { class: 'studio__slimtext', role: 'status', text }));
+  }
+
+  /** Shows a line for a few seconds, then lets the picture have the room again. */
+  function forAWhile(key: string, ms: number) {
+    clearTimeout(slimTimer);
+    slimTimer = setTimeout(() => {
+      if (sub === key) {
+        sub = '';
+        renderPhone();
+      }
+    }, ms) as unknown as number;
+  }
+
+  /** The current picture, small, with a look's colours, for the Looks bar. Close to the look; the picture itself shows it exactly. */
+  const LOOK_FILTERS = ['none', 'grayscale(1) contrast(1.1)', 'brightness(1.2) contrast(1.1)', 'sepia(0.35) saturate(1.2)', 'saturate(0.85) hue-rotate(12deg) brightness(1.03)', 'saturate(1.5) contrast(1.15)'];
+  function lookPicture(n: number): HTMLElement {
+    const img = h('img', { class: 'studio__lookpic', alt: '', src: current?.thumb.toDataURL('image/jpeg', 0.8) ?? '' });
+    img.style.filter = LOOK_FILTERS[n] ?? 'none';
+    return img;
+  }
+
+  /** The second bar and the slim line for the open tool, on a phone. Called after every change. */
+  function renderPhone() {
+    if (editor.hidden || !phone() || !panelOpen) {
+      opts.element.hidden = true;
+      slim.hidden = true;
+      slimKey = '';
+      return;
+    }
+    const sheet = editor.dataset.sheet;
+    let entries: Entry[] = [];
+    let name = t(TOOLS.find((x) => x[0] === tool)![1]);
+    let line = false;
+    if (sheet === 'pictures') {
+      name = t('Your pictures');
+      entries = [
+        ...items.map((item, n) => ({ id: `pic-${item.id}`, label: String(n + 1), aria: t('Edit {name}', { name: item.file.name }), picture: pictureOf(item), pressed: item === current, run: () => void select(item) })),
+        { id: 'add', label: t('Add'), aria: t('Add pictures'), icon: 'plus' as const, run: () => addInput.click() },
+      ];
+    } else if (sheet === 'leave') {
+      name = t('Close the editor?');
+      entries = [
+        { id: 'close', label: t('Close'), icon: 'x', run: () => startAgain() },
+        { id: 'keep', label: t('Keep editing'), icon: 'check-small', run: () => closePanel() },
+      ];
+      wordsLine('leave', t('Changes you have not saved are lost. Your original pictures are not changed.'));
+      line = true;
+    } else if (tool === 'crop') {
+      const straighten = realInput('studio-straighten');
+      entries = [
+        { id: 'apply', label: t('Apply crop'), icon: 'check-small', run: () => press(t('Apply crop')) },
+        ...RATIOS.map(([label, ratio]) => ({ id: `ratio-${label}`, label: t(label), shape: ratio ?? undefined, icon: ratio ? undefined : ('crop' as const), pressed: isOn(t(label)), run: () => press(t(label)) })),
+        { id: 'left', label: t('Turn left'), icon: 'rotate-left', run: () => press(t('Turn left')) },
+        { id: 'right', label: t('Turn right'), icon: 'rotate-right', run: () => press(t('Turn right')) },
+        { id: 'mirror', label: t('Mirror'), icon: 'flip-h', run: () => press(t('Mirror')) },
+        { id: 'flip', label: t('Upside down'), icon: 'flip-v', run: () => press(t('Upside down')) },
+        { id: 'straighten', label: t('Straighten'), icon: 'straighten', pressed: sub === 'straighten', dot: !!straighten && Number(straighten.value) !== 0, run: () => pick('straighten') },
+      ];
+      if (sub === 'straighten' && straighten) {
+        sliderLine('straighten', t('Straighten'), straighten, (v) => t('{n}°', { n: v }), 0);
+        line = true;
+      }
+    } else if (tool === 'adjust') {
+      if (sub === 'looks') {
+        name = t('Looks');
+        entries = [
+          { id: 'looks-back', label: t('Back'), aria: t('Back to the sliders'), icon: 'back', run: () => pick('') },
+          ...LOOKS.map(([label], n) => ({ id: `look-${n}`, label: t(label), picture: lookPicture(n), pressed: isOn(t(label)), run: () => press(t(label)) })),
+        ];
+      } else {
+        const icons: Record<string, Entry['icon']> = { brightness: 'sun', contrast: 'contrast', colour: 'colour', warmth: 'warmth' };
+        entries = [
+          ...SLIDERS.map(([key, label]) => {
+            const input = realInput(`studio-${key}`);
+            return { id: key, label: t(label), icon: icons[key], pressed: sub === key, dot: !!input && Number(input.value) !== 0, run: () => pick(sub === key ? '' : key) };
+          }),
+          { id: 'looks', label: t('Looks'), icon: 'looks', run: () => pick('looks') },
+        ];
+        const chosen = SLIDERS.find(([key]) => key === sub);
+        const input = chosen && realInput(`studio-${chosen[0]}`);
+        if (chosen && input) {
+          sliderLine(chosen[0], t(chosen[1]), input, (v) => (v > 0 ? `+${v}` : String(v)), 0);
+          line = true;
+        }
+      }
+    } else if (tool === 'hide') {
+      const boxes = layer.boxes.length;
+      entries = [
+        { id: 'faces', label: t('Faces'), aria: t('Find faces'), icon: 'faces', run: () => findFacesHere() },
+        // Pixelate has a shorter word under its icon, which fits a phone's bar in every language.
+        ...STYLES.map(([value, label]) => ({ id: `style-${value}`, label: value === 'pixelate' ? t('Pixels') : t(label), icon: (value === 'black' ? 'black-box' : value === 'blur' ? 'blur' : 'pages') as Entry['icon'], pressed: isOn(t(label)), run: () => coverWith(label) })),
+        { id: 'rectangle', label: t('Rectangle'), icon: 'rectangle', pressed: hideShape === 'box', run: () => press(t('Rectangle')) },
+        { id: 'oval', label: t('Oval'), icon: 'oval', pressed: hideShape === 'oval', run: () => press(t('Oval')) },
+        { id: 'add', label: t('Add'), aria: t('Add a box'), icon: 'plus', run: () => press(t('Add a box')) },
+        { id: 'remove', label: t('Remove'), aria: t('Remove box'), icon: 'trash', disabled: layer.selected < 0, run: () => press(t('Remove box')) },
+        { id: 'clear', label: t('Remove all'), icon: 'clear', disabled: !boxes, run: () => press(t('Remove all')) },
+      ];
+      if (sub === 'faces') {
+        // Find faces, in a few words: the download as it goes, then the answer, which opens to the whole of it.
+        if (slimKey !== 'faces') {
+          slimKey = 'faces';
+          slimUpdate = () => {};
+          // Until the download shows its own ring and percent, a few words say what is happening.
+          slim.replaceChildren(h('p', { class: 'studio__slimtext studio__facesstart', text: t('Starting the face finder…') }), faces.element);
+        }
+        line = true;
+      } else if (sub === 'warn') {
+        wordsLine('warn', t('For writing and numbers, use Black out. Blurred or pixelated writing can sometimes be guessed.'));
+        line = true;
+      }
+    } else if (tool === 'resize') {
+      const number = realInput('studio-number');
+      const percent = isOn(t('By percent'));
+      const presetBox = panelBody.querySelector<HTMLElement>('.studio__buttons');
+      if (sub === 'more') {
+        name = t('Or a size for social media or a screen');
+        entries = [
+          { id: 'more-back', label: t('Back'), aria: t('Back to the sizes'), icon: 'back', run: () => pick('') },
+          ...TEMPLATES.map((x) => ({ id: `tpl-${x.id}`, label: t(x.label), glyph: `${x.width}×${x.height}`, aria: `${t(x.label)}, ${x.width} × ${x.height}`, run: () => useTemplate(x.id) })),
+        ];
+      } else {
+        const presets = [...(presetBox?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
+        entries = [
+          { id: 'longest', label: t('By size'), icon: 'ruler', pressed: !percent, run: () => press(t('By size')) },
+          { id: 'percent', label: t('By percent'), icon: 'percent', pressed: percent, run: () => press(t('By percent')) },
+          ...presets.map((b) => ({ id: `preset-${b.textContent}`, label: b.textContent ?? '', aria: b.getAttribute('aria-label') ?? undefined, icon: 'resize' as const, run: () => { b.click(); resizeNow(); } })),
+          { id: 'more', label: t('More'), aria: t('Sizes for social media and screens'), icon: 'menu', run: () => pick('more') },
+        ];
+        if (number) {
+          numberLine(number, percent);
+          line = true;
+        }
+      }
+    } else if (tool === 'compress') {
+      const quality = realInput('studio-quality');
+      if (quality) {
+        sliderLine('quality', t('Quality'), quality, (v) => t('{n}%', { n: v }), null, () => saveBytes.textContent || '…');
+        line = true;
+      }
+    } else if (tool === 'convert' || tool === 'save') {
+      const kinds = [['JPG', 'jpg'], ['PNG', 'png'], ['WebP', 'webp']].filter(([label]) => real(label));
+      entries = kinds.map(([label, glyph]) => ({ id: `kind-${glyph}`, label, icon: glyph as Entry['icon'], pressed: isOn(label), run: () => press(label) }));
+      if (tool === 'save') {
+        name = t('Save');
+        entries = [
+          { id: 'download', label: t('Download'), icon: 'download', disabled: downloadButton.disabled, run: () => downloadButton.click() },
+          ...(shareButton ? [{ id: 'share', label: t('Share'), icon: 'share' as const, disabled: shareButton.disabled, run: () => shareButton.click() }] : []),
+          ...(items.length > 1 ? [{ id: 'all', label: t('All'), aria: t('Save all as one ZIP'), icon: 'zip' as const, disabled: allButton.disabled, run: () => allButton.click() }] : []),
+          ...entries,
+        ];
+        wordsLine(`save-${saveBytes.textContent}-${saveName.textContent}`, [saveBytes.textContent, saveLess.textContent, saveName.textContent].filter(Boolean).join(' · ') || t('Working…'));
+        line = true;
+      }
+    }
+    opts.element.hidden = !entries.length;
+    if (entries.length) opts.set(entries, name);
+    else opts.clear();
+    slim.hidden = !line;
+    if (!line) slimKey = '';
+  }
+
+  /** Picks an option that has a slim line (or none), and shows it. */
+  function pick(next: string) {
+    sub = next;
+    clearTimeout(slimTimer);
+    renderPhone();
+  }
+
+  /** Blur and Pixelate can be read again in writing: said once, briefly, when one is chosen on a phone. */
+  let warned = false;
+  function coverWith(label: string) {
+    press(t(label));
+    if (label !== 'Black out' && !warned) {
+      warned = true;
+      pick('warn');
+      forAWhile('warn', 7000);
+    } else if (sub === 'warn') pick('');
+  }
+
+  /** Find faces from the second bar: its download and its answer in the slim line, then the line goes. */
+  function findFacesHere() {
+    pick('faces');
+    faces.find();
+  }
+  // The answer stays a little while, longer when it is opened, then the picture has the room again.
+  new MutationObserver(() => {
+    // The answer can change the shape (no face found: ovals, to tap on each face), so the bar is drawn again.
+    if (faces.element.querySelector('.facefind__answer > *')) renderPhone();
+    if (sub !== 'faces' || !faces.element.querySelector('.facefind__answer > *')) return;
+    forAWhile('faces', faces.element.querySelector('[aria-expanded="true"]') ? 30_000 : 12_000);
+  }).observe(faces.element, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded'] });
+
+  /** The new size: a number and its unit, the size it makes at the right. Applied when it is set. */
+  function numberLine(of: HTMLInputElement, percent: boolean) {
+    const key = percent ? 'number-percent' : 'number-longest';
+    const result = () => {
+      const words = panelBody.querySelector('.studio__hint[role="status"]')?.textContent ?? '';
+      const sizes = words.match(/\d+ × \d+/g) ?? [];
+      return sizes[sizes.length - 1] ?? '';
+    };
+    if (slimKey !== key) {
+      slimKey = key;
+      const id = 'studio-m-number';
+      const input = h('input', { class: 'picnumber studio__slimnumber', id, type: 'number', inputMode: 'numeric', min: '1', max: of.max, value: of.value });
+      const unit = h('span', { class: 'studio__slimunit', text: percent ? '%' : t('dots') });
+      const out = h('span', { class: 'studio__slimvalue', role: 'status' });
+      input.addEventListener('input', () => {
+        setReal(of, input.value, false);
+        out.textContent = result();
+      });
+      input.addEventListener('change', () => resizeNow());
+      input.addEventListener('focus', () => input.select());
+      slim.replaceChildren(h('label', { class: 'studio__slimlabel visually-hidden', for: id, text: percent ? t('Percent of the size') : t('Longest side, in dots') }), input, unit, out);
+      slimUpdate = () => {
+        if (document.activeElement !== input) input.value = of.value;
+        out.textContent = result();
+      };
+    }
+    slimUpdate();
+  }
+
+  /** Resizes to the number set, as the computer's Resize button does. */
+  function resizeNow() {
+    const apply = real(t('Resize'));
+    if (apply && !apply.disabled) apply.click();
+  }
+
+  /** A size for social media or a screen: chosen as on a computer, it opens Crop with a frame of that shape. */
+  function useTemplate(id: string) {
+    const select = panelBody.querySelector<HTMLSelectElement>('#studio-template');
+    if (!select) return;
+    select.value = id;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  /** A picture's small copy, for the pictures' bar. */
+  function pictureOf(item: Item): HTMLElement {
+    return h('img', { class: 'studio__lookpic', alt: '', src: item.thumb.toDataURL('image/jpeg', 0.8) });
+  }
+
+  // Turning a phone or widening a window across 64rem: the right layout for the width.
+  matchMedia('(min-width: 64rem)').addEventListener('change', () => {
+    if (!current) return;
+    choose(tool, true);
+  });
+
   /** A dot on each tool that has a change in the picture. */
   function showDots() {
     const kinds = new Set(steps().map((x) => x.kind));
@@ -444,6 +762,7 @@ export function mount({ root, host, engine }: FrameContext): void {
       resize: kinds.has('resize'),
     };
     toolButtons.forEach((b) => b.classList.toggle('has-change', !!has[b.dataset.tool as Tool]));
+    renderPhone();
   }
 
   function removeItem(item: Item) {
@@ -721,7 +1040,10 @@ export function mount({ root, host, engine }: FrameContext): void {
 
   function choose(next: Tool, quiet = false) {
     if (phone() && !quiet && next === tool && panelOpen && !editor.dataset.sheet) return closePanel();
-    if (next !== tool) keepCrop();
+    if (next !== tool) {
+      keepCrop();
+      sub = '';
+    }
     tool = next;
     delete editor.dataset.sheet;
     if (strip.parentElement !== left) left.append(strip);
@@ -748,6 +1070,7 @@ export function mount({ root, host, engine }: FrameContext): void {
   function syncPanel() {
     showPanel();
     sync();
+    renderPhone();
   }
 
   // Crop
@@ -1018,8 +1341,11 @@ export function mount({ root, host, engine }: FrameContext): void {
     if (items.length >= 2) allInfo.textContent = t('Each picture is saved with its own changes, as {kind}.', { kind: EXT[saveMime].toUpperCase() });
   }
 
+  /** The picture whose kind of file was last chosen: Save keeps that choice, so a phone's Compress then Save gives the smaller file. */
+  let kindFor: Item | null = null;
   function savePanel(kind: Tool): HTMLElement[] {
-    if (current) {
+    if (current && current !== kindFor) {
+      kindFor = current;
       const own = mimeOf(current.file);
       saveMime = own === 'image/webp' && !canWebp ? 'image/png' : own;
       // Compress: a PNG keeps every dot, so it has no quality to lower. A JPG is offered instead.
@@ -1123,6 +1449,7 @@ export function mount({ root, host, engine }: FrameContext): void {
       downloadButton.disabled = false;
       if (shareButton) shareButton.disabled = false;
       host.primary({ label: t('Download'), enabled: true, run: () => downloadButton.click(), element: downloadButton });
+      renderPhone();
     } catch (error) {
       if (mine === saveRun) showSaveInfo('', '', messageOf(error));
     }
