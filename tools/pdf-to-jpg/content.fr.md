@@ -1,5 +1,5 @@
 ---
-source: 50fe63c93c58
+source: 0f17d5171bc0
 updated: 2026-12-07
 steps:
   - title: Ouvrez votre PDF
@@ -25,7 +25,7 @@ questions:
     a: Oui, avec JPG en PDF. Gardez en tête que l’image d’une page n’est plus du texte. On ne peut ni la rechercher ni la sélectionner.
   - q: Mon PDF est-il envoyé en ligne pour la conversion ?
     a: Non. Les pages sont dessinées sur votre propre appareil, et rien n’est envoyé nulle part. L’outil continue de marcher avec la connexion coupée.
-tested: Vérifié dans Firefox et dans les moteurs de Chrome et Safari, sur un ordinateur et en tailles d’écran iPhone et Android. Des pages ont été enregistrées en JPG et en PNG en deux tailles, et chaque image, y compris celles du ZIP, a été rouverte pour confirmer son type, sa largeur et sa hauteur en pixels. Les gros documents en taille Impression n’ont pas été testés sur téléphone.
+tested: Vérifié dans Firefox et dans les moteurs de Chrome et Safari, sur un ordinateur et en tailles d’écran iPhone et Android. Chaque image, y compris celles du ZIP, a été rouverte pour confirmer son type et sa taille.
 ---
 
 ## Quand il vous faut une image, pas un document

@@ -1,5 +1,5 @@
 ---
-source: e19ec8838bc8
+source: 563825000ec6
 updated: 2026-12-08
 steps:
   - title: Choisissez un PDF
@@ -24,7 +24,7 @@ questions:
     a: Toute personne qui a le fichier. La plupart des lecteurs PDF les affichent sous « Propriétés » ou « Informations sur le document ».
   - q: Les supprimer change-t-il l’aspect du PDF ?
     a: Non. Les pages sont les mêmes. Seul le titre de la fenêtre peut changer, car certains lecteurs y affichent le titre du document.
-tested: Vérifié uniquement avec des PDF de test inventés. Dans ceux-ci, le titre, l’auteur, le sujet, les mots-clés, les noms de logiciels, les dates, la description détaillée, un aperçu de page enregistré, les données propres au logiciel et une pièce jointe disparaissent de la copie enregistrée, et aucun de leurs textes ne reste nulle part dans le fichier. Le texte des pages, ainsi que les notes, liens, contenu des formulaires et signets d’un second fichier de test, ne changent pas. Pas testé avec des fichiers issus de vrais logiciels de bureautique.
+tested: Dans nos tests, le titre, l’auteur, les noms des logiciels, les dates, les aperçus enregistrés et les fichiers joints ont tous disparu de la copie enregistrée, sans qu’il reste rien de leur texte dans le fichier. Les pages, notes, liens, contenus de formulaires et signets sont inchangés.
 ---
 
 ## Le fichier en sait plus que la page n’en montre

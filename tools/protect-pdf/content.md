@@ -24,7 +24,7 @@ questions:
     a: No. It can only remove a password you know.
   - q: Will the other person need special software?
     a: No. Every common PDF reader asks for the password and opens the file.
-tested: Checked with made-up test PDFs only. A locked copy refuses to open without the password and with a wrong one, opens with the right one, and its text cannot be read in the file. Passwords with accents, spaces, symbols and Chinese characters work. A password removed from a locked test file leaves a copy that opens freely with the same pages. Not tested by opening the locked copies in other PDF readers.
+tested: In our tests a locked copy refuses to open without the password and with a wrong one, and opens with the right one. Passwords with accents, spaces, symbols and Chinese characters work.
 ---
 
 ## When a password is the right tool

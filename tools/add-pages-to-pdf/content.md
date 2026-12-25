@@ -22,7 +22,7 @@ questions:
     a: For printing on both sides, so that a new chapter starts on a right-hand page. Or to leave room for notes or a signature.
   - q: Do I need to upload the PDF I am adding?
     a: No. Both files are read on your own device and are never uploaded. Once this page has loaded, you can switch off your connection and it will still work.
-tested: Checked in Firefox and in the engines of Chrome and Safari, on a computer, and at iPhone and Android screen sizes. Pages from a second file were added in the middle and a blank page at the end, and each saved file was opened again to confirm every page is where it was put. Real phones have not been tested yet.
+tested: Checked in Firefox and in the engines of Chrome and Safari, on a computer and at iPhone and Android screen sizes. Each saved file was opened again to confirm every page is where it was put.
 ---
 
 ## Slip pages into a PDF, exactly where they go

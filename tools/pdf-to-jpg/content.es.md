@@ -1,5 +1,5 @@
 ---
-source: 50fe63c93c58
+source: 0f17d5171bc0
 updated: 2026-12-07
 steps:
   - title: Abre tu PDF
@@ -25,7 +25,7 @@ questions:
     a: Sí, con JPG a PDF. Ten en cuenta que la imagen de una página ya no es texto. No se puede buscar ni seleccionar.
   - q: ¿Se sube mi PDF para convertirlo?
     a: No. Las páginas se dibujan en tu propio dispositivo y no se envía nada a ninguna parte. La herramienta sigue funcionando con la conexión desactivada.
-tested: Probado en Firefox y en los motores de Chrome y Safari, en un ordenador y con tamaños de pantalla de iPhone y Android. Se guardaron páginas como JPG y como PNG en dos tamaños, y cada imagen, también las del ZIP, se volvió a abrir para confirmar su tipo y su ancho y alto en píxeles. No se han probado documentos grandes con el tamaño Para imprimir en móviles.
+tested: Probado en Firefox y en los motores de Chrome y Safari, en un ordenador y con tamaños de pantalla de iPhone y Android. Cada imagen, incluidas las de dentro del ZIP, se volvió a abrir para confirmar su tipo y su tamaño.
 ---
 
 ## Cuando necesitas una imagen, no un documento

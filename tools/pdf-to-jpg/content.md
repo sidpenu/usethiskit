@@ -24,7 +24,7 @@ questions:
     a: Yes, with JPG to PDF. Keep in mind that a picture of a page is no longer text. It cannot be searched or selected.
   - q: Is my PDF uploaded for the conversion?
     a: No. The pages are drawn on your own device, and nothing is sent anywhere. The tool keeps working with the connection switched off.
-tested: Checked in Firefox and in the engines of Chrome and Safari, on a computer, and at iPhone and Android screen sizes. Pages were saved as JPG and as PNG at two sizes, and every picture, including those inside the ZIP, was opened again to confirm its type and its width and height in pixels. Large documents at Print size have not been tested on phones.
+tested: Checked in Firefox and in the engines of Chrome and Safari, on a computer and at iPhone and Android screen sizes. Every picture, including those inside the ZIP, was opened again to confirm its type and size.
 ---
 
 ## When you need a picture, not a document

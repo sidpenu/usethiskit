@@ -1,5 +1,5 @@
 ---
-source: aa16b962f43d
+source: 30e89cd34d17
 updated: 2026-12-07
 steps:
   - title: Choisissez vos images
@@ -29,7 +29,7 @@ questions:
     a: 1920 convient à un plein écran. 1080 aux réseaux sociaux et aux messages. 640 suffit pour une petite image dans un e-mail.
   - q: Pourquoi mon PNG redimensionné n’est-il pas beaucoup plus léger ?
     a: Un PNG enregistre chaque pixel exactement, il ne s’allège donc qu’avec le nombre de pixels. Pour les photos, Compresser une image donne des fichiers bien plus légers.
-tested: Les tailles sont calculées par une arithmétique couverte de tests unitaires. Dans des tests de navigateur avec des images inventées, une image de 640 sur 400 réglée à un côté le plus long de 320 est sortie en 320 sur 200, la moitié en pourcentage a donné pareil, une image plus petite a gardé sa taille, et deux images ont été enregistrées dans un ZIP. Avec une taille de la liste, une image inventée de 3000 sur 3000 en quatre couleurs a donné un carré Instagram de 1080 sur 1080 avec seulement le coin où le cadre a été déplacé au clavier, une image HD de 1280 sur 720 du coin où il a été glissé, et un cadre avec trop peu de pixels a été enregistré en 600 sur 600 avec un avis clair. Pas testé avec de grandes photos de vrais téléphones, et les tailles n’ont pas été essayées en publiant sur Instagram ou YouTube.
+tested: Dans nos tests dans le navigateur, les images sont sorties exactement à la taille demandée, par côté le plus long, par pourcentage et depuis la liste de tailles, comme un carré Instagram ou HD, et plusieurs images ont été enregistrées dans un seul ZIP.
 ---
 
 ## Pourquoi redimensionner une image

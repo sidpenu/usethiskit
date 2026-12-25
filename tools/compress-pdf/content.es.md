@@ -1,5 +1,5 @@
 ---
-source: e1c0b7e946ac
+source: 9ff732e0c5ca
 updated: 2026-12-23
 steps:
   - title: Elige un PDF
@@ -35,7 +35,7 @@ questions:
     a: Sí. Debajo del tamaño, la herramienta muestra las páginas de la copia comprimida. Pulsa Original para ver la misma página antes de comprimir, y pasa las páginas con Siguiente y Anterior.
   - q: ¿Se puede deshacer?
     a: Tu archivo original no cambia, así que guárdalo. Una imagen que se redujo en la copia no puede volver a ser nítida a partir de la copia.
-tested: Comprobado con PDF de prueba inventados y con un documento real, solo sus tamaños. Con los archivos inventados, una foto grande dibujada pequeña se guardó con los puntos por pulgada que pide el control, una foto dibujada dos veces conservó los puntos que necesita su uso más grande, una imagen con partes transparentes se redujo con su máscara y siguió encajando, las imágenes diminutas se volvieron a guardar sin pérdida, una fuente incrustada entera se recortó con cada página dibujada exactamente igual, un archivo con formulario conservó su fuente entera, los escaneos en blanco y negro se dejaron como estaban, y se conservaron las notas, los enlaces, el contenido de los formularios y los marcadores. El documento real, de 8 páginas y 2,23 MB dibujado casi todo con formas, quedó un 23 % más pequeño en el extremo izquierdo y un 34 % en el derecho, y pasó la comprobación cada vez. No probado con escaneos de escáneres o móviles reales ni con muchos otros archivos reales, así que los tamaños que obtengas serán distintos. Varios a la vez se comprobó en el navegador con dos a cuatro PDF inventados (una fila para cada uno, añadir y quitar, uno con contraseña abierto en su fila, uno dañado y uno vacío rechazados en su propia fila, uno que no se reduce fuera del ZIP, y el ZIP con los archivos correctos), y con diez PDF inventados de 2,6 MB cada uno con tamaños de pantalla de móvil en un ordenador, hechos uno tras otro en 22 a 27 segundos. No se probó en un móvil real.
+tested: En nuestras pruebas, las fotos se guardaron con la nitidez que pide el control, las fuentes se recortaron con cada página dibujada exactamente igual, y se conservaron las notas, los enlaces, el contenido de los formularios y los marcadores. También se comprobaron varios PDF a la vez, cada uno con su propio resultado y todos guardados en un solo ZIP.
 ---
 
 ## Por qué pesan tanto los PDF

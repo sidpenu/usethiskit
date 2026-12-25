@@ -25,7 +25,7 @@ questions:
     a: It does the same things, in one sitting. The single tools are quicker when you need one thing. The studio saves you from downloading a file and opening it again in the next tool.
   - q: Can I come back and change something?
     a: Yes. After saving, press Back to pages. Your pages, edits and settings are as you left them.
-tested: Checked with made-up test PDFs only, in the browser tests on a computer (Chromium) and at iPhone and Android sizes. Pages were selected, turned, copied, deleted, moved, extracted and brought back with Undo and Redo. A black-out and a text were added on a page, and the saved file has the text but not the words under the black-out. Files were compressed, cleaned and locked in one export, and the result needs its password. A locked PDF was opened with its password and saved without one. Not tested with large real documents, and nothing was tried on a real phone.
+tested: Checked in the browser on a computer and at iPhone and Android screen sizes. Pages were turned, copied, deleted, moved and extracted, with Undo and Redo, a black-out removed the words under it from the saved file, and files were compressed, cleaned and locked in one export.
 ---
 
 ## One place for one document

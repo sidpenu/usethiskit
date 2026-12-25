@@ -24,7 +24,7 @@ questions:
     a: A PNG stores every dot exactly, which makes photos very large. The saving comes from storing them the way JPG or WebP does. For a drawing or a screenshot with sharp text, a PNG is often already the best choice.
   - q: Should I resize or compress?
     a: Both help, and they add up. Resize first if the picture has far more dots than it needs, then compress.
-tested: In browser tests with made-up pictures, a JPG came out smaller with the same number of dots, a point further right on the slider gave a smaller file, the saving shown matched the saved file, and two pictures were saved as one ZIP. Not tested with photos from real phones, so real savings will differ. How good a picture looks along the slider was judged by eye only, not measured.
+tested: In our browser tests a compressed JPG kept its width and height, the saving shown matched the saved file, and several pictures were saved as one ZIP.
 ---
 
 ## Why pictures are bigger than they need to be

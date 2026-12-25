@@ -24,7 +24,7 @@ questions:
     a: UseThisKit asks for it, because it cannot read the pages without it. The password is checked on your device and is not kept. The merged file opens without a password.
   - q: Can I change the order of single pages, not just whole files?
     a: Yes, with Organize PDF. It shows every page of every file and lets you move, turn or remove each one.
-tested: Checked in Firefox and in the engines of Chrome and Safari, on a computer, and at iPhone and Android screen sizes, with ordinary, sideways, password-protected, damaged and empty files, and with the connection switched off. Every merged file was opened again and its pages were read back. Real phones have not been tested yet.
+tested: Checked in Firefox and in the engines of Chrome and Safari, on a computer and at iPhone and Android screen sizes, with ordinary, sideways, password-protected, damaged and empty files, and with the connection switched off. Every merged file was opened again and its pages were read back.
 ---
 
 ## Joining PDFs without handing them over

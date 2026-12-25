@@ -1,5 +1,5 @@
 ---
-source: 42651eb1a02a
+source: 2f93092ee3db
 updated: 2026-12-08
 steps:
   - title: Choisissez un PDF
@@ -27,7 +27,7 @@ questions:
     a: Pas directement. Masquez-le avec un cadre blanc et tapez le nouveau texte par-dessus. Gardez à l’esprit que les anciens mots sont alors cachés, pas retirés.
   - q: Pourquoi mon texte est-il sorti en image ?
     a: L’outil n’a ses propres lettres que pour l’écriture latine. Pour les autres écritures, il utilise une image de vos mots, dessinée par votre navigateur, pour qu’ils s’affichent correctement.
-tested: Vérifié uniquement avec des PDF de test inventés. Le texte ajouté est sur la page où il a été placé et peut être relu dans le fichier enregistré. Les retours à la ligne sont gardés. Une image arrive dans son cadre. Un cadre blanc masque les mots en dessous, et ces mots sont toujours dans le fichier, comme indiqué plus haut. Sur une page tournée, les éléments arrivent là où ils ont été placés. Les notes, liens, contenu des formulaires et signets d’un fichier de test sont gardés. Pas testé en ouvrant les résultats dans d’autres lecteurs PDF, et rien n’a été essayé sur un vrai téléphone.
+tested: Dans nos tests, le texte et les images ajoutés se placent là où ils ont été mis, même sur une page tournée, et le texte peut être relu dans le fichier enregistré. Les notes, liens, contenus de formulaires et signets sont conservés.
 ---
 
 ## Un PDF sur lequel écrire

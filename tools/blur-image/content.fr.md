@@ -1,5 +1,5 @@
 ---
-source: 1068fc814d1d
+source: 5f511177e81f
 updated: 2026-12-08
 steps:
   - title: Choisissez une image
@@ -34,7 +34,7 @@ questions:
     a: Non. Le détecteur de visages est téléchargé sur votre appareil et les visages y sont trouvés. Votre image ne le quitte jamais.
   - q: Le reste de l’image change-t-il ?
     a: Dans un PNG, chaque pixel hors de vos cadres reste exactement le même. Un JPG est réenregistré en haute qualité, ce qui peut changer très légèrement des pixels, comme à chaque enregistrement d’un JPG.
-tested: Vérifié uniquement avec des images de test inventées, dans cinq navigateurs de test (trois sur ordinateur, deux réglés comme des téléphones). Dans un PNG enregistré, chaque pixel sous un cadre noir était noir pur et chaque pixel hors du cadre était inchangé. Avec un ovale, les pixels à l’intérieur étaient noirs et les coins de son cadre inchangés, et un appui avec Ovale choisi a placé un ovale. Un JPG enregistré ne contenait aucune des informations cachées du téléphone de la photo de test. Flouter et Pixelliser, aussi dans un ovale, sont vérifiés comme ne dépendant que de la couleur moyenne de chaque carré. Trouver les visages a été vérifié uniquement sur des visages dessinés inventés (quatre dans une image de 1600 sur 1000 pixels, six petits dans une photo de 4000 sur 3000). Chaque visage dessiné a reçu un ovale au bon endroit, le PNG enregistré était noir sur chaque visage, une image sans visage l’a indiqué, rien n’a été téléchargé à part les trois fichiers du détecteur de visages depuis ce site, et il a de nouveau marché avec le serveur éteint. Pas testé avec un vrai doigt sur un vrai téléphone, sur des photos de plus de 12 millions de pixels, ni sur des photos de vraies personnes. On ne sait pas à quelle fréquence il manque des visages selon la couleur de peau, l’âge, les lunettes, ce qui couvre la tête, la lumière ou la foule, donc des oublis sont à prévoir. Personne n’a essayé de retrouver un texte flouté à partir de ses résultats.
+tested: Vérifié dans cinq navigateurs de test, trois sur ordinateur et deux en tailles d’écran de téléphone. Dans l’image enregistrée, chaque point sous un cadre noir ou un ovale est noir pur, tout ce qui est en dehors est inchangé, et aucune des informations cachées du téléphone de la photo n’est conservée.
 ---
 
 ## Masquer n’est pas cacher

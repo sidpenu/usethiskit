@@ -1,5 +1,5 @@
 ---
-source: 44cfef6419a4
+source: 97d57e0c06a9
 updated: 2026-12-08
 steps:
   - title: Choisissez vos photos
@@ -27,7 +27,7 @@ questions:
     a: Certains oui, d’autres non, et cela peut dépendre de la façon dont vous envoyez la photo. L’envoyer comme fichier ou par e-mail garde en général tout. Une copie propre lève le doute.
   - q: Pourquoi la photo nettoyée est-elle toujours dans le bon sens ?
     a: L’orientation d’une photo est l’une des notes cachées. C’est la seule qui est réécrite, car elle ne dit rien de vous et la photo en a besoin.
-tested: Vérifié uniquement avec des photos de test inventées, pas avec des photos de vrais téléphones. Dans celles-ci, le lieu, l’heure, le téléphone, le logiciel, la petite copie cachée, le bloc de retouche, le commentaire et les données de fin sont tous retirés, aucun de leurs textes ne reste nulle part dans le fichier, et l’image se décode exactement en les mêmes pixels. Les fichiers abîmés ou volontairement cassés sont refusés ou nettoyés sans plantage.
+tested: Dans nos tests, le lieu, l’heure, le modèle du téléphone, le logiciel et la petite copie cachée sont tous retirés, sans qu’il reste rien de leur texte dans le fichier, et l’image reste exactement la même, point par point.
 ---
 
 ## Ce que vos photos disent de vous

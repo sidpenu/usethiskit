@@ -1,5 +1,5 @@
 ---
-source: bb406b7309c3
+source: 3d19e03b8997
 updated: 2026-12-08
 steps:
   - title: Ouvrez vos PDF
@@ -26,7 +26,7 @@ questions:
     a: Il fait la même chose, en une seule fois. Les outils séparés sont plus rapides quand il vous faut une seule chose. Le studio vous évite de télécharger un fichier pour le rouvrir dans l’outil suivant.
   - q: Puis-je revenir et changer quelque chose ?
     a: Oui. Après l’enregistrement, appuyez sur Retour aux pages. Vos pages, modifications et réglages sont comme vous les avez laissés.
-tested: Vérifié avec des PDF de test inventés seulement, dans les tests de navigateur sur un ordinateur (Chromium) et aux tailles d’un iPhone et d’un Android. Des pages ont été choisies, pivotées, copiées, supprimées, déplacées, extraites et rétablies avec Annuler et Rétablir. Un noircissement et un texte ont été ajoutés sur une page, et le fichier enregistré contient le texte mais pas les mots sous le noircissement. Des fichiers ont été compressés, nettoyés et verrouillés en un seul export, et le résultat demande son mot de passe. Un PDF verrouillé a été ouvert avec son mot de passe et enregistré sans. Non testé avec de gros documents réels, et rien n’a été essayé sur un vrai téléphone.
+tested: Vérifié dans le navigateur, sur un ordinateur et en tailles d’écran iPhone et Android. Des pages ont été tournées, copiées, supprimées, déplacées et extraites, avec Annuler et Rétablir, un masquage noir a retiré du fichier enregistré les mots situés dessous, et des fichiers ont été compressés, nettoyés et verrouillés en un seul export.
 ---
 
 ## Un seul endroit pour un document

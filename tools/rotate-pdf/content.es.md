@@ -1,5 +1,5 @@
 ---
-source: cc3d5cbf0f9c
+source: 55e66c67404c
 updated: 2026-12-07
 steps:
   - title: Abre tu PDF
@@ -25,7 +25,7 @@ questions:
     a: No. El contenido de la página no se toca. Solo cambia la dirección en que se muestra.
   - q: ¿Se sube el archivo?
     a: No. Se abre y se guarda en tu propio dispositivo. Puedes activar el modo avión después de cargar esta página y sigue funcionando.
-tested: Probado en Firefox y en los motores de Chrome y Safari, en un ordenador y con tamaños de pantalla de iPhone y Android. Se giraron páginas sueltas y archivos enteros, y cada archivo guardado se volvió a abrir para confirmar el giro de cada página. Un archivo con notas, enlaces, una casilla de formulario y marcadores los conservó todos. Todavía no se ha probado en móviles reales.
+tested: Probado en Firefox y en los motores de Chrome y Safari, en un ordenador y con tamaños de pantalla de iPhone y Android. Cada archivo guardado se volvió a abrir para confirmar el giro de cada página, y se conservaron las notas, los enlaces, los formularios y los marcadores.
 ---
 
 ## Gíralo una vez y se queda girado

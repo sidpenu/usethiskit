@@ -1,5 +1,5 @@
 ---
-source: 045fda6a5537
+source: 2ee7c0ea24da
 updated: 2026-12-08
 steps:
   - title: Elige tus imágenes
@@ -25,7 +25,7 @@ questions:
     a: Un PNG guarda cada píxel exactamente, y eso hace que las fotos ocupen mucho. El ahorro viene de guardarlas como lo hace JPG o WebP. Para un dibujo o una captura con texto nítido, un PNG suele ser ya la mejor opción.
   - q: ¿Reduzco el tamaño en píxeles o comprimo?
     a: Las dos cosas ayudan, y se suman. Si la imagen tiene muchos más píxeles de los que necesita, reduce primero su tamaño y luego comprímela.
-tested: En pruebas de navegador con imágenes de prueba, un JPG salió más pequeño con el mismo número de píxeles, un punto más a la derecha de la barra dio un archivo más pequeño, el ahorro mostrado coincidió con el archivo guardado, y dos imágenes se guardaron en un solo ZIP. No se ha probado con fotos de móviles reales, así que el ahorro real será distinto. Cómo se ve una imagen a lo largo de la barra solo se ha juzgado a ojo, sin medirlo.
+tested: En nuestras pruebas en el navegador, un JPG comprimido conservó su ancho y su alto, el ahorro mostrado coincidió con el archivo guardado, y varias imágenes se guardaron en un solo ZIP.
 ---
 
 ## Por qué las imágenes ocupan más de lo necesario

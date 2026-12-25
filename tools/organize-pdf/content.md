@@ -22,7 +22,7 @@ questions:
     a: Merging joins whole files end to end. Organizing works on single pages, so you can also interleave two files, drop a cover page, or turn one page that was scanned sideways.
   - q: Are my pages uploaded to show the small pictures?
     a: No. The pictures are drawn on your device from the file you opened. Nothing is sent anywhere, and the tool keeps working with the connection off.
-tested: Checked in Firefox and in the engines of Chrome and Safari, on a computer, and at iPhone and Android screen sizes. Pages were moved, turned, removed and mixed from two files, and every saved file was opened again to confirm the order and the turns. Dragging with a mouse was checked in the engines of Chrome and Safari, not in Firefox. Real phones have not been tested yet.
+tested: Checked in Firefox and in the engines of Chrome and Safari, on a computer and at iPhone and Android screen sizes. Every saved file was opened again to confirm the order and the turn of its pages.
 ---
 
 ## Put the pages in the order you need

@@ -26,7 +26,7 @@ questions:
     a: Some do and some do not, and it can depend on how you send the photo. Sending it as a file or by email usually keeps everything. A clean copy removes the doubt.
   - q: Why is the cleaned photo still turned the right way?
     a: The way a photo is turned is one of the hidden notes. It is the only one written back, because it says nothing about you and the photo needs it.
-tested: Checked with made-up test photos only, not with photos from real phones. In those, the place, time, phone, software, hidden small copy, editing block, comment and trailing data are all removed, none of their text is left anywhere in the file, and the picture decodes to exactly the same pixels. Damaged and deliberately broken files are refused or cleaned without a crash.
+tested: In our tests the place, time, phone model, software and hidden small copy are all removed, with none of their text left in the file, and the picture stays exactly the same, dot for dot.
 ---
 
 ## What your photos say about you

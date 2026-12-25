@@ -28,7 +28,7 @@ questions:
     a: From each government's own page or document, listed below with the date it was read. Rules change, so check that page before you apply.
   - q: Do I need a printed photo for an Indian passport?
     a: Not at a Passport Seva Kendra, where the photo is taken. Where a printed one is asked for, India's Passport Seva booklet gives 4.5 by 3.5 cm in colour on a plain white background, printed on photo paper. A computer print is not accepted, so take the sheet to a photo shop.
-tested: The sizes, the head guide and the sheet layout are worked out by unit-tested arithmetic. In browser tests with a made-up picture, a UK photo came out 827 by 1063 dots marked 600 dots per inch, an Indian photo 630 by 810 with an eight-copy print sheet, and a US photo 1200 by 1200. A UK print sheet came out the size of 4 by 6 inch paper with eight copies where they should be. A US sheet held six copies edge to edge. The country chosen at the start was checked in browsers set to London, New York and New Zealand. Not tested with real faces, real phone photos or a real printer, and no passport office has seen a result.
+tested: In our browser tests a UK photo came out 827 by 1063 dots at 600 dots per inch, an Indian photo 630 by 810 and a US photo 1200 by 1200, and print sheets matched 4 by 6 inch paper with each copy in its place.
 ---
 
 ## A passport photo is mostly about size

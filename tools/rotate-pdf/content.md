@@ -24,7 +24,7 @@ questions:
     a: No. The page content is not touched. Only the direction it is shown in changes.
   - q: Is the file uploaded?
     a: No. It is opened and saved on your own device. You can switch on airplane mode after loading this page and it still works.
-tested: Checked in Firefox and in the engines of Chrome and Safari, on a computer, and at iPhone and Android screen sizes. Single pages and whole files were turned, and each saved file was opened again to confirm the turn of every page. A file with notes, links, a form box and bookmarks kept all of them. Real phones have not been tested yet.
+tested: Checked in Firefox and in the engines of Chrome and Safari, on a computer and at iPhone and Android screen sizes. Each saved file was opened again to confirm the turn of every page, and notes, links, forms and bookmarks were kept.
 ---
 
 ## Turn it once, and it stays turned

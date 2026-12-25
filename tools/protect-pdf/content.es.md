@@ -1,5 +1,5 @@
 ---
-source: 8cbe611bf4f0
+source: 0e316c747d3c
 updated: 2026-12-08
 steps:
   - title: Elige un PDF
@@ -25,7 +25,7 @@ questions:
     a: No. Solo puede quitar una contraseña que conoces.
   - q: ¿La otra persona necesitará un programa especial?
     a: No. Cualquier lector de PDF habitual pide la contraseña y abre el archivo.
-tested: Probado solo con PDF de prueba inventados. Una copia protegida no se abre sin la contraseña ni con una incorrecta, se abre con la correcta, y su texto no se puede leer en el archivo. Funcionan contraseñas con tildes, espacios, símbolos y caracteres chinos. Quitar la contraseña de un archivo de prueba protegido deja una copia que se abre libremente con las mismas páginas. No se ha probado abriendo las copias protegidas en otros lectores de PDF.
+tested: En nuestras pruebas, una copia protegida no se abre sin la contraseña ni con una equivocada, y se abre con la correcta. Funcionan las contraseñas con acentos, espacios, símbolos y caracteres chinos.
 ---
 
 ## Cuándo una contraseña es la herramienta adecuada

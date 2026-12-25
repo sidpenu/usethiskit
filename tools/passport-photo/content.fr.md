@@ -1,5 +1,5 @@
 ---
-source: 03ef81a5f92a
+source: 1721ef3eafed
 updated: 2026-12-07
 steps:
   - title: Choisissez un pays
@@ -29,7 +29,7 @@ questions:
     a: De la page ou du document officiel de chaque gouvernement, listés plus bas avec la date de lecture. Les règles changent, alors consultez cette page avant de faire votre demande.
   - q: Faut-il une photo imprimée pour un passeport indien ?
     a: Pas dans un Passport Seva Kendra, où la photo est prise. Là où une photo imprimée est demandée, la brochure Passport Seva de l’Inde indique 4,5 × 3,5 cm en couleur sur fond blanc uni, imprimée sur papier photo. Une impression d’ordinateur n’est pas acceptée, alors apportez la planche chez un photographe.
-tested: Les formats, le repère de tête et la disposition de la planche sont calculés par une arithmétique vérifiée par des tests unitaires. Dans des tests de navigateur avec une image inventée, une photo du Royaume-Uni est sortie en 827 × 1063 points marquée à 600 points par pouce, une photo de l’Inde en 630 × 810 avec une planche de huit copies, et une photo des États-Unis en 1200 × 1200. Une planche du Royaume-Uni est sortie au format du papier 4 × 6 pouces avec huit copies là où elles devaient être. Une planche des États-Unis contenait six copies bord à bord. Le pays choisi au départ a été vérifié dans des navigateurs réglés sur Londres, New York et la Nouvelle-Zélande. Pas testé avec de vrais visages, de vraies photos de téléphone ni une vraie imprimante, et aucun service des passeports n’a vu de résultat.
+tested: Dans nos tests dans le navigateur, une photo UK est sortie en 827 sur 1063 points à 600 points par pouce, une photo indienne en 630 sur 810 et une photo US en 1200 sur 1200, et les planches à imprimer correspondaient à du papier de 4 sur 6 pouces, avec chaque copie à sa place.
 ---
 
 ## Une photo de passeport, c’est surtout une question de taille

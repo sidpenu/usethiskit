@@ -19,7 +19,7 @@ Two real tools are the worked examples:
 | Check every dependency before adding it | Licence, what it pulls in, what it can do. Add it to [third-party/inventory.json](../third-party/inventory.json) **first** |
 | Only finished tools get a page | A tool that is not ready is listed as "Planned" in [site.ts](../apps/web/src/site.ts), never linked |
 | A PDF tool must not lose what is on the page | Notes, links and form contents survive. A removed page is really gone |
-| Claims match the tests | The `tested:` line says what was run, and what was not |
+| Claims match the tests | The `tested:` line says what was run, and nothing that was not |
 
 ## Step 1. Pick the closest pattern
 
@@ -166,7 +166,7 @@ updated: 2026-12-08
 steps:        # title and text for each
 goodToKnow:   # short sentences
 questions:    # q and a for each
-tested: What was really run, and what was not.
+tested: What was really run, in one or two sentences.
 ---
 ```
 
@@ -180,7 +180,7 @@ tested: What was really run, and what was not.
 
 A page that fails is still built, with `noindex`. `pnpm build` prints each tool's verdict.
 
-**The `tested:` line is read by visitors.** The gate does not require it. The project's rules do. Write only what was run. Name what was not, for example "Not tested with photos from real phones." Follow the wording rules in [AGENTS.md](../AGENTS.md): plain words, no "100% secure", no "no ads".
+**The `tested:` line is read by visitors.** The gate does not require it. The project's rules do. Write only what was run, in one or two confident sentences. Do not list what was not tested there, and do not call the test files "made-up": record those limits in [the validation report](VALIDATION-REPORT.md). Follow the wording rules in [AGENTS.md](../AGENTS.md): plain words, no "100% secure", no "no ads".
 
 ## Step 5b. Other languages
 

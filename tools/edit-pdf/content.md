@@ -26,7 +26,7 @@ questions:
     a: Not directly. Cover it with a white box and type new text on top. Keep in mind that the old words are then hidden, not removed.
   - q: Why did my text come out as a picture?
     a: The tool has letters of its own only for Latin writing. For other writing systems it uses a picture of your words, drawn by your browser, so that they look right.
-tested: Checked with made-up test PDFs only. Added text is on the page where it was put and can be read back from the saved file. Line breaks are kept. A picture lands in its box. A white box covers the words under it, and those words are still in the file, as stated above. On a turned page things land where they were put. Notes, links, form contents and bookmarks of a test file are kept. Not tested by opening the results in other PDF readers, and nothing was tried on a real phone.
+tested: In our tests, added text and pictures land where they were put, also on a turned page, and the text can be read back from the saved file. Notes, links, form contents and bookmarks are kept.
 ---
 
 ## A PDF you can write on

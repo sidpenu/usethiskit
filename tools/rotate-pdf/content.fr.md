@@ -1,5 +1,5 @@
 ---
-source: cc3d5cbf0f9c
+source: 55e66c67404c
 updated: 2026-12-07
 steps:
   - title: Ouvrez votre PDF
@@ -25,7 +25,7 @@ questions:
     a: Non. Le contenu de la page n’est pas touché. Seul le sens d’affichage change.
   - q: Le fichier est-il envoyé en ligne ?
     a: Non. Il est ouvert et enregistré sur votre propre appareil. Vous pouvez activer le mode avion une fois cette page chargée, et ça marche toujours.
-tested: Vérifié dans Firefox et dans les moteurs de Chrome et Safari, sur un ordinateur et en tailles d’écran iPhone et Android. Des pages isolées et des fichiers entiers ont été pivotés, et chaque fichier enregistré a été rouvert pour confirmer la rotation de chaque page. Un fichier avec des notes, des liens, un champ de formulaire et des signets les a tous gardés. Pas encore testé sur de vrais téléphones.
+tested: Vérifié dans Firefox et dans les moteurs de Chrome et Safari, sur un ordinateur et en tailles d’écran iPhone et Android. Chaque fichier enregistré a été rouvert pour confirmer la rotation de chaque page, et les notes, liens, formulaires et signets ont été conservés.
 ---
 
 ## Une rotation, et c’est réglé

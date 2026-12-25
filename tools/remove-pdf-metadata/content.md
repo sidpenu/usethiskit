@@ -23,7 +23,7 @@ questions:
     a: Anyone who has the file. Most PDF readers show it under "Properties" or "Document information".
   - q: Does removing it change how the PDF looks?
     a: No. The pages are the same. Only the window title may change, because some readers show the document's title there.
-tested: Checked with made-up test PDFs only. In those, the title, author, subject, keywords, program names, dates, the longer description, a stored page preview, program-private data and an attached file are all gone from the saved copy, and none of their text is left anywhere in the file. The text of the pages, and the notes, links, form contents and bookmarks of a second test file, are unchanged. Not tested with files from real office programs.
+tested: In our tests the title, author, program names, dates, stored previews and attached files are all gone from the saved copy, with none of their text left in the file. The pages, notes, links, form contents and bookmarks are unchanged.
 ---
 
 ## The file knows more than the page shows

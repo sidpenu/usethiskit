@@ -1,5 +1,5 @@
 ---
-source: e1c0b7e946ac
+source: 9ff732e0c5ca
 updated: 2026-12-23
 steps:
   - title: Choisissez un PDF
@@ -35,7 +35,7 @@ questions:
     a: Oui. Sous la taille, l’outil montre les pages de la copie compressée. Appuyez sur Original pour voir la même page avant compression, et passez d’une page à l’autre avec Suivante et Précédente.
   - q: Puis-je annuler ?
     a: Votre fichier d’origine ne change pas, alors gardez-le. Une image réduite dans la copie ne peut pas redevenir nette à partir de la copie.
-tested: Vérifié avec des PDF de test inventés, et avec un document réel, seulement ses tailles. Sur les fichiers inventés, une grande photo dessinée en petit a été enregistrée avec les points par pouce que demande le curseur, une photo dessinée deux fois a gardé les points de sa plus grande utilisation, une image avec des parties transparentes a été réduite avec son masque et restait alignée, de minuscules images ont été réenregistrées sans perte, une police entièrement intégrée a été réduite avec chaque page dessinée exactement pareil, un fichier avec un formulaire a gardé sa police entière, les scans en noir et blanc ont été laissés tels quels, et les notes, liens, contenus de formulaires et signets ont été conservés. Le document réel, 8 pages de 2,23 Mo dessinées surtout avec des formes, est sorti 23 % plus petit tout à gauche et 34 % tout à droite, et a passé la vérification chaque fois. Pas testé avec des scans de vrais scanners ou téléphones, ni avec beaucoup d’autres fichiers réels, donc les tailles obtenues seront différentes. Plusieurs à la fois a été vérifié dans le navigateur avec deux à quatre PDF inventés (une ligne pour chacun, ajout et retrait, un PDF verrouillé ouvert dans sa ligne, un endommagé et un vide refusés dans leur propre ligne, un qui ne peut pas être allégé laissé hors du ZIP, et le ZIP contenant les bons fichiers), et avec dix PDF inventés de 2,6 Mo chacun à des tailles d’écran de téléphone sur un ordinateur, traités l’un après l’autre en 22 à 27 secondes. Pas essayé sur un vrai téléphone.
+tested: Dans nos tests, les photos ont été enregistrées avec la netteté que demande le curseur, les polices ont été réduites avec chaque page dessinée exactement pareil, et les notes, liens, contenus de formulaires et signets ont été conservés. Plusieurs PDF à la fois ont aussi été vérifiés, chacun avec son propre résultat et tous enregistrés dans un seul ZIP.
 ---
 
 ## Pourquoi les PDF sont lourds

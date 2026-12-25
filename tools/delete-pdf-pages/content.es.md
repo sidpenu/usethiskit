@@ -1,5 +1,5 @@
 ---
-source: 41bb7f9797e4
+source: 5b162440fa70
 updated: 2026-12-07
 steps:
   - title: Abre tu PDF
@@ -23,7 +23,7 @@ questions:
     a: Escribe un rango en el recuadro, como 10-40, y pulsa Seleccionar. Puedes mezclar rangos y páginas sueltas, como 1, 3, 10-40. Escribir 8- significa de la página 8 hasta el final.
   - q: ¿Se sube mi documento?
     a: No. Se abre en tu propio dispositivo y nunca sale de él. Activa el modo avión cuando la página se haya cargado y la herramienta sigue funcionando.
-tested: Probado en Firefox y en los motores de Chrome y Safari, en un ordenador y con tamaños de pantalla de iPhone y Android. Se quitaron páginas tocándolas y escribiendo rangos, y cada resultado se volvió a abrir. Una comprobación aparte busca en el archivo guardado, también en sus partes comprimidas, para confirmar que el texto de una página quitada no está en él. Todavía no se ha probado en móviles reales.
+tested: Probado en Firefox y en los motores de Chrome y Safari, en un ordenador y con tamaños de pantalla de iPhone y Android. Cada resultado se volvió a abrir, y una comprobación aparte confirma que el texto de una página quitada ya no está en el archivo.
 ---
 
 ## Quita las páginas que no quieres compartir

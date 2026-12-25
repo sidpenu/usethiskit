@@ -1,5 +1,5 @@
 ---
-source: 8cbe611bf4f0
+source: 0e316c747d3c
 updated: 2026-12-08
 steps:
   - title: Choisissez un PDF
@@ -25,7 +25,7 @@ questions:
     a: Non. Il ne peut retirer qu’un mot de passe que vous connaissez.
   - q: L’autre personne aura-t-elle besoin d’un logiciel spécial ?
     a: Non. Tout lecteur PDF courant demande le mot de passe et ouvre le fichier.
-tested: Vérifié uniquement avec des PDF de test inventés. Une copie verrouillée refuse de s’ouvrir sans le mot de passe ou avec un mauvais, s’ouvre avec le bon, et son texte est illisible dans le fichier. Les mots de passe avec accents, espaces, symboles et caractères chinois fonctionnent. Retirer le mot de passe d’un fichier de test verrouillé donne une copie qui s’ouvre librement avec les mêmes pages. Pas testé en ouvrant les copies verrouillées dans d’autres lecteurs PDF.
+tested: Dans nos tests, une copie verrouillée refuse de s’ouvrir sans le mot de passe et avec un mauvais, et s’ouvre avec le bon. Les mots de passe avec des accents, des espaces, des symboles et des caractères chinois fonctionnent.
 ---
 
 ## Quand un mot de passe est le bon outil

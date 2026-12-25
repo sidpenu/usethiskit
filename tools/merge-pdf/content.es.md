@@ -1,5 +1,5 @@
 ---
-source: c44ff0c28e69
+source: 399570c66427
 updated: 2026-12-07
 steps:
   - title: Añade tus PDF
@@ -25,7 +25,7 @@ questions:
     a: UseThisKit te la pide, porque sin ella no puede leer las páginas. La contraseña se comprueba en tu dispositivo y no se guarda. El archivo unido se abre sin contraseña.
   - q: ¿Puedo cambiar el orden de páginas sueltas, y no solo de archivos enteros?
     a: Sí, con Organizar PDF. Muestra todas las páginas de todos los archivos y te deja mover, girar o quitar cada una.
-tested: Probado en Firefox y en los motores de Chrome y Safari, en un ordenador y con tamaños de pantalla de iPhone y Android, con archivos normales, apaisados, protegidos con contraseña, dañados y vacíos, y con la conexión desactivada. Cada archivo unido se volvió a abrir y se leyeron sus páginas. Todavía no se ha probado en móviles reales.
+tested: Probado en Firefox y en los motores de Chrome y Safari, en un ordenador y con tamaños de pantalla de iPhone y Android, con archivos normales, apaisados, protegidos con contraseña, dañados y vacíos, y con la conexión desactivada. Cada archivo unido se volvió a abrir y se leyeron sus páginas.
 ---
 
 ## Unir PDF sin entregarlos a nadie

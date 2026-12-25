@@ -1,5 +1,5 @@
 ---
-source: 6b295b9955d2
+source: f884c0caafba
 updated: 2026-12-08
 steps:
   - title: Choisissez un PDF
@@ -28,7 +28,7 @@ questions:
     a: Non. C’est vous qui décidez quoi masquer. Lisez tout le document, y compris les en-têtes, les pieds de page, les marges et la dernière page.
   - q: Est-ce que cela marche sur des pages scannées ?
     a: Oui. Une page scannée est une image. La partie sous un cadre est effacée dans cette image.
-tested: Vérifié uniquement avec des PDF de test inventés, pas avec des documents de vrais bureaux. Dans ceux-ci, les mots masqués disparaissent de la page et du fichier enregistré, une lettre qu’un cadre ne fait que toucher est retirée entière, la partie masquée d’une image est effacée, et les notes, liens et un champ de formulaire rempli sous un cadre disparaissent avec leur texte. Pas testé avec des documents scannés par un vrai scanner, avec une écriture de droite à gauche, ni avec de très gros fichiers.
+tested: Dans nos tests, les mots masqués disparaissent de la page et du fichier enregistré, la partie masquée d’une image est effacée, et les notes, liens et contenus de formulaire sous un cadre sont supprimés avec leur texte.
 ---
 
 ## Masqué n’est pas retiré

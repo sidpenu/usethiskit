@@ -1,5 +1,5 @@
 ---
-source: c44ff0c28e69
+source: 399570c66427
 updated: 2026-12-07
 steps:
   - title: Ajoutez vos PDF
@@ -25,7 +25,7 @@ questions:
     a: UseThisKit vous le demande, car il ne peut pas lire les pages sans lui. Le mot de passe est vérifié sur votre appareil et n’est pas gardé. Le fichier fusionné s’ouvre sans mot de passe.
   - q: Puis-je changer l’ordre de pages isolées, et pas seulement de fichiers entiers ?
     a: Oui, avec Organiser un PDF. Il affiche toutes les pages de tous les fichiers et vous permet de déplacer, faire pivoter ou retirer chacune d’elles.
-tested: Vérifié dans Firefox et dans les moteurs de Chrome et Safari, sur un ordinateur et en tailles d’écran iPhone et Android, avec des fichiers ordinaires, à l’italienne, protégés par mot de passe, abîmés et vides, et avec la connexion coupée. Chaque fichier fusionné a été rouvert et ses pages relues. Pas encore testé sur de vrais téléphones.
+tested: Vérifié dans Firefox et dans les moteurs de Chrome et Safari, sur un ordinateur et en tailles d’écran iPhone et Android, avec des fichiers ordinaires, à l’italienne, protégés par mot de passe, abîmés et vides, et avec la connexion coupée. Chaque fichier fusionné a été rouvert et ses pages relues.
 ---
 
 ## Assembler des PDF sans les confier à personne

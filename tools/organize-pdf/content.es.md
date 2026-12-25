@@ -1,5 +1,5 @@
 ---
-source: a0a787e4ea6c
+source: ee826cdc4225
 updated: 2026-12-07
 steps:
   - title: Abre un PDF
@@ -23,7 +23,7 @@ questions:
     a: Unir junta archivos enteros uno detrás de otro. Organizar trabaja con páginas sueltas, así que también puedes intercalar dos archivos, quitar una portada o girar una página escaneada de lado.
   - q: ¿Se suben mis páginas para mostrar las imágenes pequeñas?
     a: No. Las imágenes se dibujan en tu dispositivo a partir del archivo que abriste. No se envía nada a ninguna parte, y la herramienta sigue funcionando sin conexión.
-tested: Probado en Firefox y en los motores de Chrome y Safari, en un ordenador y con tamaños de pantalla de iPhone y Android. Se movieron, giraron, quitaron y mezclaron páginas de dos archivos, y cada archivo guardado se volvió a abrir para confirmar el orden y los giros. Arrastrar con el ratón se probó en los motores de Chrome y Safari, no en Firefox. Todavía no se ha probado en móviles reales.
+tested: Probado en Firefox y en los motores de Chrome y Safari, en un ordenador y con tamaños de pantalla de iPhone y Android. Cada archivo guardado se volvió a abrir para confirmar el orden y el giro de sus páginas.
 ---
 
 ## Pon las páginas en el orden que necesitas

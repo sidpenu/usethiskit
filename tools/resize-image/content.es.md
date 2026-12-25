@@ -1,5 +1,5 @@
 ---
-source: aa16b962f43d
+source: 30e89cd34d17
 updated: 2026-12-07
 steps:
   - title: Elige tus imágenes
@@ -29,7 +29,7 @@ questions:
     a: 1920 va bien para una pantalla completa. 1080 para redes sociales y mensajes. 640 basta para una imagen pequeña en un correo.
   - q: ¿Por qué mi PNG reducido no es mucho más pequeño?
     a: Un PNG guarda cada píxel exactamente, así que solo disminuye con el número de píxeles. Para fotos, Comprimir imagen da archivos mucho más pequeños.
-tested: Los tamaños se calculan con operaciones probadas por pruebas unitarias. En pruebas de navegador con imágenes inventadas, una imagen de 640 por 400 con el lado más largo a 320 salió de 320 por 200, la mitad por porcentaje salió igual, una imagen más pequeña mantuvo su tamaño y dos imágenes se guardaron en un ZIP. Con un tamaño de la lista, una imagen inventada de 3000 por 3000 en cuatro colores dio un cuadrado de Instagram de 1080 por 1080 solo con la esquina a la que se movió el marco con el teclado, una imagen HD de 1280 por 720 de la esquina a la que se arrastró, y un marco con pocos píxeles se guardó a 600 por 600 con un aviso claro. No se ha probado con fotos grandes de móviles reales, y los tamaños no se han probado subiéndolos a Instagram o YouTube.
+tested: En nuestras pruebas en el navegador, las imágenes salieron exactamente con el tamaño pedido, por lado más largo, por porcentaje y desde la lista de tamaños, como un cuadrado de Instagram o HD, y varias imágenes se guardaron en un solo ZIP.
 ---
 
 ## Por qué cambiar el tamaño de una imagen

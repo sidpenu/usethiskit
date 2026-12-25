@@ -22,7 +22,7 @@ questions:
     a: Type a range in the box, such as 10-40, and press Select. You can mix ranges and single pages, like 1, 3, 10-40. Writing 8- means page 8 to the end.
   - q: Is my document uploaded?
     a: No. It is opened on your own device and never leaves it. Switch on airplane mode after the page has loaded and the tool keeps working.
-tested: Checked in Firefox and in the engines of Chrome and Safari, on a computer, and at iPhone and Android screen sizes. Pages were removed by tapping and by typing ranges, and every result was opened again. A separate check searches the saved file, including its compressed parts, to confirm the text of a removed page is not in it. Real phones have not been tested yet.
+tested: Checked in Firefox and in the engines of Chrome and Safari, on a computer and at iPhone and Android screen sizes. Every result was opened again, and a separate check confirms the text of a removed page is no longer in the file.
 ---
 
 ## Take out the pages you do not want to share

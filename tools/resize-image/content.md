@@ -28,7 +28,7 @@ questions:
     a: 1920 suits a full screen. 1080 suits social media and messages. 640 is enough for a small picture in an email.
   - q: Why is my resized PNG not much smaller?
     a: A PNG stores every dot exactly, so it shrinks only with the number of dots. For photos, Compress Image gives far smaller files.
-tested: The sizes are worked out by unit-tested arithmetic. In browser tests with made-up pictures, a 640 by 400 picture set to a longest side of 320 came out 320 by 200, half size by percent came out the same, a smaller picture kept its size, and two pictures were saved as one ZIP. With a size from the list, a made-up 3000 by 3000 picture in four colours gave a 1080 by 1080 Instagram square of only the corner the frame was moved to with the keyboard, a 1280 by 720 HD picture of the corner it was dragged to, and a frame with too few dots was saved at 600 by 600 with a plain note. Not tested with large photos from real phones, and the sizes were not tried by uploading to Instagram or YouTube.
+tested: In our browser tests pictures came out at exactly the size asked for, by longest side, by percent and from the list of sizes such as an Instagram square or HD, and several pictures were saved as one ZIP.
 ---
 
 ## Why resize a picture

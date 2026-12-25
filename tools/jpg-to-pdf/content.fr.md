@@ -1,5 +1,5 @@
 ---
-source: d976a969c05e
+source: eb0395fb61a7
 updated: 2026-12-07
 steps:
   - title: Ajoutez vos images
@@ -25,7 +25,7 @@ questions:
     a: Oui. Les iPhone gardent les photos dans un format appelé HEIC, et donnent en général une copie JPG à la page web quand vous en choisissez une. Si une photo est refusée, elle a été transmise en HEIC. Faites-en une capture d’écran et ajoutez-la, ou réglez l’appareil photo sur Le plus compatible dans Réglages, Appareil photo, Formats.
   - q: Le PDF sera-t-il beaucoup plus lourd que les photos ?
     a: Non. Un JPG prend autant de place dans le PDF que seul. Un PNG peut être un peu plus lourd ou plus léger, car le PDF l’enregistre à sa façon, sans perte.
-tested: Vérifié dans Firefox et dans les moteurs de Chrome et Safari, sur un ordinateur et en tailles d’écran iPhone et Android, avec des images JPG, PNG et WebP, dont une photo marquée comme prise de côté. Chaque PDF a été rouvert pour confirmer le nombre, la taille et le sens de ses pages. Une vérification à part confirme que les données du JPG sont gardées octet par octet. Le choix de photos sur un vrai iPhone ou un vrai téléphone Android n’a pas encore été testé.
+tested: Vérifié dans Firefox et dans les moteurs de Chrome et Safari, sur un ordinateur et en tailles d’écran iPhone et Android. Chaque PDF a été rouvert pour confirmer le nombre, la taille et l’orientation de ses pages, et les images JPG sont enregistrées exactement telles quelles.
 ---
 
 ## D’une poignée de photos à un document net

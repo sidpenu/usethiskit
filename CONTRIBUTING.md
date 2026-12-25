@@ -57,7 +57,7 @@ A file you port from another project keeps its original licence and copyright no
 - **Tool logic is separate from its screen.** A tool asks the page to open, save and share files; it never uses the browser's file features itself.
 - **Phones first.** Nothing may depend on a feature only one browser has.
 - **Only finished tools get a page.**
-- **Claims match the evidence.** Each tool's `content.md` has a `tested:` line that visitors read: it says accurately what was run. The site's headline claim, "100% secure and private", is the project's own decision; do not add others such as "guaranteed" or numbers that were not measured.
+- **Claims match the evidence.** Each tool's `content.md` has a `tested:` line that visitors read: it says accurately what was run, in one or two confident sentences. What is still untested goes in `docs/VALIDATION-REPORT.md`, not on the page. The site's headline claim, "100% secure and private", is the project's own decision; do not add others such as "guaranteed" or numbers that were not measured.
 - **A PDF tool does not lose what is on the page.** Notes, links and form contents survive, and a removed page is really gone (`packages/pdf-engine/src/keep.test.ts`).
 
 ## Outside code: check it, then list it

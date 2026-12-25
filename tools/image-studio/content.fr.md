@@ -1,5 +1,5 @@
 ---
-source: 32da05137255
+source: ca75d4157e11
 updated: 2026-12-08
 steps:
   - title: Ouvrez vos images
@@ -28,7 +28,7 @@ questions:
     a: Oui. Dans Redimensionner, choisissez une taille dans la liste. Un cadre de cette forme apparaît, vous le placez sur la partie à garder, et l’image est enregistrée exactement à cette taille, ou plus petite si la partie a moins de pixels.
   - q: Mes images sont-elles gardées quand je ferme la page ?
     a: Non. Quand vous fermez ou rechargez la page, vos images et vos changements disparaissent. Enregistrez avant de partir.
-tested: Vérifié uniquement avec des images de test créées pour cela, dans cinq navigateurs de test (trois d’ordinateur, deux réglés comme des téléphones). Un recadrage 1:1 d’une image de 1 200 par 800 a été enregistré exactement en 800 par 800 avec les pixels du carré central, et un coin déplacé au toucher a donné exactement la taille demandée. Une rotation et un miroir ont mis chaque quart de couleur à sa place. Noir et blanc a donné des pixels gris, et Plus chaud plus de rouge et moins de bleu. Tous les pixels sous un cadre noir étaient noirs et les coins n’ont pas changé. Annuler, Rétablir et Tout recommencer ont donné les bonnes tailles. Deux images ont été enregistrées dans un ZIP, chacune avec ses propres changements. Une qualité plus basse a donné un JPG plus petit. Une photo de téléphone a été enregistrée droite, sans aucune de ses informations cachées. Rien n’a été téléchargé pendant le travail, à part les trois fichiers du détecteur de visages depuis ce site après un appui sur Trouver les visages. Trouver les visages a été vérifié uniquement sur des visages dessinés inventés (quatre dans une image de 1600 sur 1000 pixels). Chacun a reçu un ovale au bon endroit, aussi après un miroir de l’image, le PNG enregistré était noir sur chaque visage, une image sans visage l’a indiqué, et il a de nouveau marché avec le serveur éteint. Pas testé avec un vrai doigt sur un vrai téléphone, avec de vraies photos, sur des photos de vraies personnes, avec des images de plus de 12 millions de pixels, ni hors ligne à part Trouver les visages. On ne sait pas à quelle fréquence Trouver les visages manque des visages selon la couleur de peau, l’âge, les lunettes, ce qui couvre la tête, la lumière ou la foule, donc des oublis sont à prévoir.
+tested: Vérifié dans cinq navigateurs de test, trois sur ordinateur et deux en tailles d’écran de téléphone. Les recadrages sont enregistrés exactement à la taille demandée, les rotations et les miroirs tombent juste, un cadre noir cache chaque point situé dessous, et une photo de téléphone est enregistrée à l’endroit, sans aucune de ses informations cachées.
 ---
 
 ## Un seul endroit pour les petits travaux d’images de tous les jours

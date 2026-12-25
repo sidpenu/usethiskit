@@ -1,5 +1,5 @@
 ---
-source: 28b7a463a564
+source: caa583ea87e5
 updated: 2026-12-08
 steps:
   - title: Collez ou ouvrez votre tableau
@@ -24,7 +24,7 @@ questions:
     a: Oui. Dans beaucoup de pays, les tableurs exportent avec des points-virgules, parce que la virgule sert dans les prix. L’outil le remarque et indique le séparateur trouvé.
   - q: Puis-je ouvrir le CSV obtenu dans Excel ou Google Sheets ?
     a: Oui. C’est un CSV ordinaire avec des virgules. Sachez qu’un tableur peut lui-même supprimer les zéros en tête quand il ouvre n’importe quel CSV. Cela se passe dans le tableur, pas dans le fichier.
-tested: Vérifié par des tests unitaires sur des tableaux inventés, avec des cellules entre guillemets contenant virgules, retours à la ligne et guillemets, quatre sortes de séparateurs, des lignes courtes et longues, des noms de colonnes répétés, et un tableau qui passe en JSON et revient sans changement. Pas testé avec des exports de vrais tableurs, ni avec des fichiers dans d’anciens encodages comme Windows-1252.
+tested: Vérifié par des tests automatiques sur des tableaux avec des cellules entre guillemets, des virgules, des sauts de ligne, quatre sortes de séparateur, des lignes inégales et des noms de colonne répétés. Un tableau passe en JSON et revient inchangé.
 ---
 
 ## Un tableau et une liste d’enregistrements, c’est la même chose

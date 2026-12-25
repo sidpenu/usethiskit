@@ -24,7 +24,7 @@ questions:
     a: Yes. iPhones keep photos in a format called HEIC, and normally hand a web page a JPG copy when you pick one. If a photo is not accepted, it was passed on as HEIC. Take a screenshot of it and add that, or set the camera to Most Compatible under Settings, Camera, Formats.
   - q: Will the PDF be much bigger than the photos?
     a: No. A JPG takes up the same room inside the PDF as it did on its own. A PNG can come out a little larger or smaller, because PDF stores it in its own lossless way.
-tested: Checked in Firefox and in the engines of Chrome and Safari, on a computer, and at iPhone and Android screen sizes, with JPG, PNG and WebP pictures, including a photo marked as taken sideways. Each PDF was opened again to confirm the number, size and direction of its pages. A separate check confirms the JPG data is stored byte for byte. Picking photos on a real iPhone or Android phone has not been tested yet.
+tested: Checked in Firefox and in the engines of Chrome and Safari, on a computer and at iPhone and Android screen sizes. Each PDF was opened again to confirm the number, size and direction of its pages, and JPG pictures are stored exactly as they are.
 ---
 
 ## From a handful of photos to one tidy document

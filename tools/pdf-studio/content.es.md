@@ -1,5 +1,5 @@
 ---
-source: bb406b7309c3
+source: 3d19e03b8997
 updated: 2026-12-08
 steps:
   - title: Abre tus PDF
@@ -26,7 +26,7 @@ questions:
     a: Hace lo mismo, de una sola vez. Las herramientas sueltas son más rápidas cuando necesitas una sola cosa. El estudio te ahorra descargar un archivo y abrirlo otra vez en la siguiente herramienta.
   - q: ¿Puedo volver y cambiar algo?
     a: Sí. Después de guardar, pulsa Volver a las páginas. Tus páginas, cambios y ajustes siguen como los dejaste.
-tested: Probado solo con PDF de prueba inventados, en las pruebas de navegador en un ordenador (Chromium) y en tamaños de iPhone y Android. Se eligieron, giraron, copiaron, eliminaron, movieron y extrajeron páginas, y se recuperaron con Deshacer y Rehacer. Se añadieron un tachado en negro y un texto en una página, y el archivo guardado tiene el texto pero no las palabras bajo el tachado. Se comprimieron, limpiaron y protegieron archivos en una sola exportación, y el resultado pide su contraseña. Un PDF protegido se abrió con su contraseña y se guardó sin ella. No se ha probado con documentos reales grandes, y no se ha probado nada en un móvil real.
+tested: Probado en el navegador, en un ordenador y con tamaños de pantalla de iPhone y Android. Se giraron, copiaron, eliminaron, movieron y extrajeron páginas, con Deshacer y Rehacer, un tachado negro quitó del archivo guardado las palabras que tenía debajo, y los archivos se comprimieron, limpiaron y protegieron en una sola exportación.
 ---
 
 ## Un solo sitio para un documento

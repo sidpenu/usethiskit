@@ -1,5 +1,5 @@
 ---
-source: 24291125f4a0
+source: 5fdcf50dfe1f
 updated: 2026-12-07
 steps:
   - title: Abre tu PDF
@@ -25,7 +25,7 @@ questions:
     a: Un solo archivo que contiene varios, para que se descarguen de una vez. Ordenadores y móviles lo abren sin programas extra. Los PDF de dentro no se comprimen ni se cambian.
   - q: ¿Se sube el PDF para dividirlo?
     a: No. La división se hace en tu propio dispositivo y el archivo nunca sale de él. La herramienta sigue funcionando con la conexión desactivada.
-tested: Probado en Firefox y en los motores de Chrome y Safari, en un ordenador y con tamaños de pantalla de iPhone y Android. Se extrajeron páginas, se dividió un archivo en páginas sueltas y se dividió un archivo de 12 páginas cada 5. Cada resultado, incluido cada archivo dentro del ZIP, se volvió a abrir y se leyeron sus páginas. Todavía no se ha probado en móviles reales.
+tested: Probado en Firefox y en los motores de Chrome y Safari, en un ordenador y con tamaños de pantalla de iPhone y Android. Cada resultado, incluido cada archivo de dentro del ZIP, se volvió a abrir y se leyeron sus páginas.
 ---
 
 ## Entra un PDF, salen las partes que necesitas

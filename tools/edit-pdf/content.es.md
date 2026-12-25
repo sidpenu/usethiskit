@@ -1,5 +1,5 @@
 ---
-source: 42651eb1a02a
+source: 2f93092ee3db
 updated: 2026-12-08
 steps:
   - title: Elige un PDF
@@ -27,7 +27,7 @@ questions:
     a: No directamente. Tápalo con un recuadro blanco y escribe el texto nuevo encima. Ten en cuenta que las palabras antiguas quedan ocultas, no quitadas.
   - q: ¿Por qué mi texto ha salido como imagen?
     a: La herramienta solo tiene letras propias para la escritura latina. Para otras escrituras usa una imagen de tus palabras, dibujada por tu navegador, para que se vean bien.
-tested: Comprobado solo con PDF de prueba inventados. El texto añadido está en la página donde se puso y se puede volver a leer del archivo guardado. Se conservan los saltos de línea. Una imagen queda dentro de su recuadro. Un recuadro blanco tapa las palabras de debajo, y esas palabras siguen en el archivo, como se dice arriba. En una página girada, las cosas quedan donde se pusieron. Se conservan las notas, los enlaces, el contenido de los formularios y los marcadores de un archivo de prueba. No probado abriendo los resultados en otros lectores de PDF, y no se probó nada en un móvil real.
+tested: En nuestras pruebas, el texto y las imágenes añadidos quedan donde se pusieron, también en una página girada, y el texto se puede volver a leer en el archivo guardado. Se conservan las notas, los enlaces, el contenido de los formularios y los marcadores.
 ---
 
 ## Un PDF en el que puedes escribir

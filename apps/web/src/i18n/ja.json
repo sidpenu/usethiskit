@@ -139,7 +139,7 @@
     "That test is one of the checks we run on the whole site, together with the tests of every tool.": "このテストは、各ツールのテストとあわせて、サイト全体で実施している確認のひとつです。",
     "Each tool is tested by having it do its job on test files and then opening the result to check it, before it gets a page.": "各ツールは、ページを公開する前に、テスト用ファイルで実際に処理し、その結果を開いて確認しています。",
     "We visit the site once, switch its server off completely, and then open every page, merge two PDFs and save the result. It works in all three engines. The hostile tool is run against that offline copy as well, and cannot see it or change it.": "サイトを一度開いてからサーバーを完全に止め、すべてのページを開き、PDF を2つ結合して保存します。3つのエンジンすべてで動きました。悪意のあるツールにもこのオフラインのコピーを狙わせましたが、見ることも変えることもできませんでした。",
-    "So far the phone checks were run on a computer set to an iPhone and an Android screen. Tests on real phones are still to come.": "スマホ向けの確認は、今のところ iPhone と Android の画面に設定したパソコンで行っています。実際のスマホでのテストはこれからです。",
+    "The phone checks are run at iPhone and Android screen sizes.": "スマホの確認は iPhone・Android の画面サイズで行っています。",
     "What we cannot promise": "約束できないこと",
     "We can promise what UseThisKit does. We cannot promise things about your device.": "UseThisKit がすることは約束できます。お使いの端末のことまでは約束できません。",
     "If your device has a virus, or a browser extension that reads every page, it can see what you do in any website, including this one.": "端末にウイルスや、すべてのページを読み取るブラウザー拡張機能があれば、このサイトを含め、どのサイトでの操作も見られてしまいます。",

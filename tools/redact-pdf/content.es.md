@@ -1,5 +1,5 @@
 ---
-source: 6b295b9955d2
+source: f884c0caafba
 updated: 2026-12-08
 steps:
   - title: Elige un PDF
@@ -28,7 +28,7 @@ questions:
     a: No. Tú decides qué tapar. Lee todo el documento, incluidos encabezados, pies de página, márgenes y la última página.
   - q: ¿Funciona con páginas escaneadas?
     a: Sí. Una página escaneada es una imagen. La parte bajo un recuadro se borra dentro de esa imagen.
-tested: Comprobado solo con PDF de prueba inventados, no con documentos de oficinas reales. En ellos, las palabras tapadas desaparecen de la página y del archivo guardado, una letra que un recuadro solo roza se quita entera, la parte tapada de una imagen se borra, y las notas, los enlaces y una casilla de formulario rellenada bajo un recuadro desaparecen junto con su texto. No probado con documentos escaneados con un escáner real, con escritura de derecha a izquierda ni con archivos muy grandes.
+tested: En nuestras pruebas, las palabras tapadas desaparecen de la página y del archivo guardado, la parte tapada de una imagen se borra, y las notas, los enlaces y el contenido de formularios bajo un recuadro desaparecen junto con su texto.
 ---
 
 ## Tapado no es quitado

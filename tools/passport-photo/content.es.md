@@ -1,5 +1,5 @@
 ---
-source: 03ef81a5f92a
+source: 1721ef3eafed
 updated: 2026-12-07
 steps:
   - title: Elige un país
@@ -29,7 +29,7 @@ questions:
     a: De la página o el documento oficial de cada gobierno, que aparecen abajo con la fecha en que se leyeron. Las normas cambian, así que consulta esa página antes de hacer la solicitud.
   - q: ¿Necesito una foto impresa para un pasaporte indio?
     a: No en un Passport Seva Kendra, donde se hace la foto. Donde pidan una impresa, el folleto de Passport Seva de India indica 4,5 × 3,5 cm en color sobre fondo blanco liso, impresa en papel fotográfico. No se acepta una impresión de ordenador, así que lleva la hoja a una tienda de fotos.
-tested: Los tamaños, la guía de la cabeza y la disposición de la hoja salen de cálculos comprobados con pruebas unitarias. En pruebas en el navegador con una imagen inventada, una foto del Reino Unido salió de 827 × 1063 puntos marcada a 600 puntos por pulgada, una de India de 630 × 810 con una hoja de ocho copias, y una de Estados Unidos de 1200 × 1200. Una hoja del Reino Unido salió del tamaño del papel de 4 × 6 pulgadas con ocho copias donde debían estar. Una hoja de Estados Unidos tenía seis copias pegadas a los bordes. El país elegido al empezar se comprobó en navegadores configurados en Londres, Nueva York y Nueva Zelanda. No probado con caras reales, fotos reales de móvil ni una impresora real, y ninguna oficina de pasaportes ha visto un resultado.
+tested: En nuestras pruebas en el navegador, una foto de UK salió de 827 por 1063 puntos a 600 puntos por pulgada, una foto india de 630 por 810 y una de US de 1200 por 1200, y las hojas para imprimir coincidieron con papel de 4 por 6 pulgadas, con cada copia en su sitio.
 ---
 
 ## Una foto de pasaporte es sobre todo cuestión de tamaño

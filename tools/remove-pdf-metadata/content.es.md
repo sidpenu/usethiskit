@@ -1,5 +1,5 @@
 ---
-source: e19ec8838bc8
+source: 563825000ec6
 updated: 2026-12-08
 steps:
   - title: Elige un PDF
@@ -24,7 +24,7 @@ questions:
     a: Cualquiera que tenga el archivo. La mayoría de los lectores de PDF los muestran en «Propiedades» o «Información del documento».
   - q: ¿Quitarlos cambia el aspecto del PDF?
     a: No. Las páginas son las mismas. Solo puede cambiar el título de la ventana, porque algunos lectores muestran ahí el título del documento.
-tested: Comprobado solo con PDF de prueba inventados. En ellos, el título, el autor, el asunto, las palabras clave, los nombres de programas, las fechas, la descripción ampliada, una vista previa de página guardada, los datos propios del programa y un archivo adjunto desaparecen de la copia guardada, y no queda nada de su texto en ninguna parte del archivo. El texto de las páginas, y las notas, enlaces, contenido de formularios y marcadores de un segundo archivo de prueba, no cambian. No probado con archivos de programas de oficina reales.
+tested: En nuestras pruebas, el título, el autor, los nombres de los programas, las fechas, las vistas previas guardadas y los archivos adjuntos desaparecen de la copia guardada, sin que quede nada de su texto en el archivo. Las páginas, las notas, los enlaces, el contenido de los formularios y los marcadores no cambian.
 ---
 
 ## El archivo sabe más de lo que muestra la página

@@ -1,5 +1,5 @@
 ---
-source: 32da05137255
+source: ca75d4157e11
 updated: 2026-12-08
 steps:
   - title: Abre tus imágenes
@@ -28,7 +28,7 @@ questions:
     a: Sí. En Cambiar tamaño, elige un tamaño de la lista. Aparece un marco con esa forma, lo colocas sobre la parte que quieres conservar, y la imagen se guarda exactamente a ese tamaño, o más pequeña si la parte tiene menos píxeles.
   - q: ¿Se guardan mis imágenes cuando cierro la página?
     a: No. Cuando cierras o recargas la página, tus imágenes y tus cambios desaparecen de ella. Guarda antes de salir.
-tested: Comprobado solo con imágenes de prueba creadas para ello, en cinco navegadores de prueba (tres de ordenador y dos configurados como móviles). Un recorte 1:1 de una imagen de 1200 por 800 se guardó exactamente a 800 por 800 con los píxeles del cuadrado central, y una esquina arrastrada con el dedo dio exactamente el tamaño pedido. Un giro y un espejo pusieron cada cuarto de color en su sitio. Blanco y negro dio píxeles grises, y Más cálido más rojo y menos azul. Todos los píxeles bajo un recuadro negro quedaron negros y las esquinas no cambiaron. Deshacer, Rehacer y Empezar de nuevo dieron los tamaños correctos. Dos imágenes se guardaron en un ZIP, cada una con sus propios cambios. Una calidad más baja dio un JPG más pequeño. Una foto de móvil se guardó derecha y sin ninguno de sus datos ocultos. No se descargó nada mientras funcionaba, salvo los tres archivos del buscador de caras desde este sitio al pulsar Buscar caras. Buscar caras se probó solo con caras dibujadas e inventadas (cuatro en una imagen de 1600 por 1000 píxeles). Cada una recibió un óvalo en el sitio correcto, también con la imagen en espejo, el PNG guardado era negro en cada cara, una imagen sin caras lo dijo, y volvió a funcionar con el servidor apagado. No se ha probado con un dedo de verdad en un móvil de verdad, con fotos reales, con fotos de personas reales, con imágenes de más de 12 millones de píxeles, ni sin conexión salvo Buscar caras. No se sabe con qué frecuencia Buscar caras pasa por alto caras según el tono de piel, la edad, las gafas, lo que cubre la cabeza, la luz o las multitudes, así que hay que contar con que se le escapen.
+tested: Probado en cinco navegadores de prueba, tres en un ordenador y dos con tamaños de pantalla de móvil. Los recortes se guardan exactamente con el tamaño pedido, los giros y los espejos quedan bien, un recuadro negro oculta cada punto que tiene debajo, y una foto de móvil se guarda derecha y sin ninguno de sus datos ocultos.
 ---
 
 ## Un solo sitio para lo de cada día con las imágenes

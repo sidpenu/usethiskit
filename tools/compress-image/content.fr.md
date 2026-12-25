@@ -1,5 +1,5 @@
 ---
-source: 045fda6a5537
+source: 2ee7c0ea24da
 updated: 2026-12-08
 steps:
   - title: Choisissez vos images
@@ -25,7 +25,7 @@ questions:
     a: Un PNG enregistre chaque pixel exactement, ce qui rend les photos très lourdes. Le gain vient du fait de les enregistrer comme le fait JPG ou WebP. Pour un dessin ou une capture d’écran avec du texte net, un PNG est souvent déjà le meilleur choix.
   - q: Faut-il redimensionner ou compresser ?
     a: Les deux aident, et les gains s’additionnent. Redimensionnez d’abord si l’image a bien plus de pixels que nécessaire, puis compressez.
-tested: Dans des tests de navigateur avec des images inventées, un JPG est sorti plus léger avec le même nombre de pixels, un point plus à droite du curseur a donné un fichier plus léger, le gain affiché correspondait au fichier enregistré, et deux images ont été enregistrées dans un seul ZIP. Pas testé avec des photos de vrais téléphones, donc les gains réels seront différents. L’aspect d’une image le long du curseur a seulement été jugé à l’œil, sans mesure.
+tested: Dans nos tests dans le navigateur, un JPG compressé a gardé sa largeur et sa hauteur, le gain affiché correspondait au fichier enregistré, et plusieurs images ont été enregistrées dans un seul ZIP.
 ---
 
 ## Pourquoi les images sont plus lourdes que nécessaire

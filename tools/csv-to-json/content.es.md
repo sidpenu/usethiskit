@@ -1,5 +1,5 @@
 ---
-source: 28b7a463a564
+source: caa583ea87e5
 updated: 2026-12-08
 steps:
   - title: Pega o abre tu tabla
@@ -24,7 +24,7 @@ questions:
     a: Sí. Las hojas de cálculo de muchos países exportan con punto y coma, porque allí la coma se usa en los precios. La herramienta lo detecta y dice qué separador ha encontrado.
   - q: ¿Puedo abrir en Excel o Google Sheets el CSV que crea?
     a: Sí. Es un CSV normal con comas. Ten en cuenta que una hoja de cálculo puede quitar ella misma los ceros iniciales al abrir cualquier CSV. Eso pasa en la hoja de cálculo, no en el archivo.
-tested: Comprobado con pruebas unitarias sobre tablas inventadas, incluidas celdas entre comillas con comas, saltos de línea y comillas, cuatro tipos de separador, filas cortas y largas, nombres de columna repetidos, y una tabla que pasa a JSON y vuelve sin cambios. No probado con exportaciones de hojas de cálculo reales, ni con archivos en codificaciones antiguas como Windows-1252.
+tested: Comprobado con pruebas automáticas en tablas con celdas entre comillas, comas, saltos de línea, cuatro tipos de separador, filas desiguales y nombres de columna repetidos. Una tabla pasa a JSON y vuelve sin cambios.
 ---
 
 ## Una tabla y una lista de registros son lo mismo

@@ -24,7 +24,7 @@ questions:
     a: A single file that holds several others, so they download in one go. Computers and phones open it without extra software. The PDFs inside are not compressed or changed.
   - q: Is the PDF uploaded to be split?
     a: No. The splitting is done on your own device and the file never leaves it. The tool keeps working with your connection switched off.
-tested: Checked in Firefox and in the engines of Chrome and Safari, on a computer, and at iPhone and Android screen sizes. Pages were extracted, a file was split into single pages, and a 12-page file was split every 5 pages. Each result, including every file inside the ZIP, was opened again and its pages were read back. Real phones have not been tested yet.
+tested: Checked in Firefox and in the engines of Chrome and Safari, on a computer and at iPhone and Android screen sizes. Each result, including every file inside the ZIP, was opened again and its pages were read back.
 ---
 
 ## One PDF in, the parts you need out

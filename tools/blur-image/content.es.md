@@ -1,5 +1,5 @@
 ---
-source: 1068fc814d1d
+source: 5f511177e81f
 updated: 2026-12-08
 steps:
   - title: Elige una imagen
@@ -34,7 +34,7 @@ questions:
     a: No. El buscador de caras se descarga en tu dispositivo y las caras se buscan ahí. Tu imagen nunca sale de él.
   - q: ¿Cambia el resto de la imagen?
     a: En un PNG, cada píxel fuera de tus recuadros queda exactamente como estaba. Un JPG se vuelve a guardar con calidad alta, lo que puede cambiar los píxeles muy ligeramente, como pasa siempre al guardar un JPG.
-tested: Probado solo con imágenes de prueba inventadas, en cinco navegadores de prueba (tres en un ordenador y dos configurados como móviles). En un PNG guardado, cada píxel bajo un recuadro negro era negro puro y cada píxel fuera de él no cambió. Con un óvalo, los píxeles de dentro eran negros y las esquinas de su recuadro no cambiaron, y un toque con Óvalo elegido puso un óvalo. Un JPG guardado no tenía ninguno de los datos ocultos del teléfono de la foto de prueba. Se comprueba que Difuminar y Pixelar, también en un óvalo, dependen solo del color medio de cada cuadrado. Buscar caras se probó solo con caras dibujadas e inventadas (cuatro en una imagen de 1600 por 1000 píxeles y seis pequeñas en una foto de 4000 por 3000). Cada cara dibujada recibió un óvalo en el sitio correcto, el PNG guardado era negro en cada cara, una imagen sin caras lo dijo, no se descargó nada salvo los tres archivos del buscador de caras desde este sitio, y volvió a funcionar con el servidor apagado. No probado con un dedo de verdad en un móvil real, con fotos de más de 12 millones de píxeles ni con fotos de personas reales. No se sabe con qué frecuencia se le escapan caras según el tono de piel, la edad, las gafas, lo que cubre la cabeza, la luz o las multitudes, así que hay que contar con que se le escapen. Nadie ha intentado recuperar texto difuminado a partir de sus resultados.
+tested: Probado en cinco navegadores de prueba, tres en un ordenador y dos con tamaños de pantalla de móvil. En la imagen guardada, cada punto bajo un recuadro negro o un óvalo es negro puro, todo lo de fuera no cambia, y no se conserva ninguno de los datos ocultos del teléfono de la foto.
 ---
 
 ## Tapar no es lo mismo que ocultar

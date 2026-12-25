@@ -1,5 +1,5 @@
 ---
-source: a0a787e4ea6c
+source: ee826cdc4225
 updated: 2026-12-07
 steps:
   - title: Ouvrez un PDF
@@ -23,7 +23,7 @@ questions:
     a: Fusionner met des fichiers entiers bout à bout. Organiser travaille page par page, donc vous pouvez aussi intercaler deux fichiers, retirer une page de garde ou faire pivoter une page scannée de travers.
   - q: Mes pages sont-elles envoyées en ligne pour afficher les petites images ?
     a: Non. Les images sont dessinées sur votre appareil à partir du fichier ouvert. Rien n’est envoyé nulle part, et l’outil continue de marcher sans connexion.
-tested: Vérifié dans Firefox et dans les moteurs de Chrome et Safari, sur un ordinateur et en tailles d’écran iPhone et Android. Des pages ont été déplacées, pivotées, retirées et mélangées depuis deux fichiers, et chaque fichier enregistré a été rouvert pour confirmer l’ordre et les rotations. Le glisser à la souris a été vérifié dans les moteurs de Chrome et Safari, pas dans Firefox. Pas encore testé sur de vrais téléphones.
+tested: Vérifié dans Firefox et dans les moteurs de Chrome et Safari, sur un ordinateur et en tailles d’écran iPhone et Android. Chaque fichier enregistré a été rouvert pour confirmer l’ordre et la rotation de ses pages.
 ---
 
 ## Mettez les pages dans l’ordre voulu

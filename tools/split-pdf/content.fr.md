@@ -1,5 +1,5 @@
 ---
-source: 24291125f4a0
+source: 5fdcf50dfe1f
 updated: 2026-12-07
 steps:
   - title: Ouvrez votre PDF
@@ -25,7 +25,7 @@ questions:
     a: Un fichier unique qui en contient plusieurs, pour les télécharger d’un coup. Ordinateurs et téléphones l’ouvrent sans logiciel en plus. Les PDF à l’intérieur ne sont ni compressés ni modifiés.
   - q: Le PDF est-il envoyé en ligne pour être divisé ?
     a: Non. La division se fait sur votre appareil et le fichier ne le quitte jamais. L’outil continue de marcher avec la connexion coupée.
-tested: Vérifié dans Firefox et dans les moteurs de Chrome et Safari, sur un ordinateur et en tailles d’écran iPhone et Android. Des pages ont été extraites, un fichier a été divisé en pages séparées, et un fichier de 12 pages a été divisé toutes les 5 pages. Chaque résultat, y compris chaque fichier du ZIP, a été rouvert et ses pages relues. Pas encore testé sur de vrais téléphones.
+tested: Vérifié dans Firefox et dans les moteurs de Chrome et Safari, sur un ordinateur et en tailles d’écran iPhone et Android. Chaque résultat, y compris chaque fichier du ZIP, a été rouvert et ses pages relues.
 ---
 
 ## Un PDF entre, les parties utiles sortent

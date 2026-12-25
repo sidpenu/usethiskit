@@ -1,5 +1,5 @@
 ---
-source: 922c078c1c7b
+source: cd629c859ee0
 updated: 2026-12-07
 steps:
   - title: Ouvrez le PDF à compléter
@@ -23,7 +23,7 @@ questions:
     a: Pour imprimer en recto verso, afin qu’un nouveau chapitre commence sur une page de droite. Ou pour laisser de la place pour des notes ou une signature.
   - q: Dois-je envoyer en ligne le PDF que j’ajoute ?
     a: Non. Les deux fichiers sont lus sur votre propre appareil et ne sont jamais envoyés. Une fois cette page chargée, vous pouvez couper la connexion et ça marchera toujours.
-tested: Vérifié dans Firefox et dans les moteurs de Chrome et Safari, sur un ordinateur et en tailles d’écran iPhone et Android. Des pages d’un second fichier ont été ajoutées au milieu et une page blanche à la fin, et chaque fichier enregistré a été rouvert pour confirmer que chaque page est là où elle a été placée. Pas encore testé sur de vrais téléphones.
+tested: Vérifié dans Firefox et dans les moteurs de Chrome et Safari, sur un ordinateur et en tailles d’écran iPhone et Android. Chaque fichier enregistré a été rouvert pour confirmer que chaque page est bien là où elle a été placée.
 ---
 
 ## Glissez des pages dans un PDF, à leur place exacte

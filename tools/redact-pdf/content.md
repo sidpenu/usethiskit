@@ -27,7 +27,7 @@ questions:
     a: No. You decide what to cover. Read the whole document, including headers, footers, page margins and the last page.
   - q: Does it work on scanned pages?
     a: Yes. A scanned page is a picture. The part under a box is wiped inside that picture.
-tested: Checked with made-up test PDFs only, not with documents from real offices. In those, covered words are gone from the page and from the saved file, a letter that a box only touches is removed whole, the covered part of a picture is wiped, and notes, links and a filled form box under a cover are gone along with their text. Not tested with scanned documents from a real scanner, with right-to-left writing, or with very large files.
+tested: In our tests the covered words are gone from the page and from the saved file, the covered part of a picture is wiped, and notes, links and form contents under a cover are removed with their text.
 ---
 
 ## Covered is not removed

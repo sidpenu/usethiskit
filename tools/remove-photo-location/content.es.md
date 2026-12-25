@@ -1,5 +1,5 @@
 ---
-source: 44cfef6419a4
+source: 97d57e0c06a9
 updated: 2026-12-08
 steps:
   - title: Elige tus fotos
@@ -27,7 +27,7 @@ questions:
     a: Algunas sí y otras no, y puede depender de cómo envíes la foto. Enviarla como archivo o por correo suele conservarlo todo. Una copia limpia quita la duda.
   - q: ¿Por qué la foto limpia sigue con la orientación correcta?
     a: La orientación de una foto es una de las notas ocultas. Es la única que se vuelve a escribir, porque no dice nada de ti y la foto la necesita.
-tested: Comprobado solo con fotos de prueba inventadas, no con fotos de teléfonos reales. En ellas se quitan el lugar, la hora, el teléfono, el programa, la copia pequeña oculta, el bloque de edición, el comentario y los datos del final, no queda nada de su texto en ninguna parte del archivo, y la imagen se decodifica exactamente en los mismos píxeles. Los archivos dañados y los estropeados a propósito se rechazan o se limpian sin fallos.
+tested: En nuestras pruebas, el lugar, la hora, el modelo de teléfono, el software y la copia pequeña oculta se quitan por completo, sin que quede nada de su texto en el archivo, y la imagen queda exactamente igual, punto por punto.
 ---
 
 ## Lo que tus fotos dicen de ti

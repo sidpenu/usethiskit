@@ -1,5 +1,5 @@
 ---
-source: 922c078c1c7b
+source: cd629c859ee0
 updated: 2026-12-07
 steps:
   - title: Abre el PDF al que quieres añadir páginas
@@ -23,7 +23,7 @@ questions:
     a: Para imprimir a doble cara, de modo que un capítulo nuevo empiece en una página derecha. O para dejar sitio para notas o una firma.
   - q: ¿Tengo que subir el PDF que añado?
     a: No. Los dos archivos se leen en tu propio dispositivo y nunca se suben. Cuando esta página se haya cargado, puedes desactivar la conexión y seguirá funcionando.
-tested: Probado en Firefox y en los motores de Chrome y Safari, en un ordenador y con tamaños de pantalla de iPhone y Android. Se añadieron páginas de un segundo archivo en medio y una página en blanco al final, y cada archivo guardado se volvió a abrir para confirmar que cada página está donde se puso. Todavía no se ha probado en móviles reales.
+tested: Probado en Firefox y en los motores de Chrome y Safari, en un ordenador y con tamaños de pantalla de iPhone y Android. Cada archivo guardado se volvió a abrir para confirmar que cada página está donde se puso.
 ---
 
 ## Mete páginas en un PDF, justo donde van

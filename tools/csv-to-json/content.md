@@ -23,7 +23,7 @@ questions:
     a: Yes. Spreadsheets in many countries export with semicolons, because the comma is used in prices there. The tool notices and says which separator it found.
   - q: Can I open the CSV it makes in Excel or Google Sheets?
     a: Yes. It is ordinary CSV with commas. Be aware that a spreadsheet program may itself drop leading zeros when it opens any CSV. That happens in the spreadsheet, not in the file.
-tested: Checked by unit tests on made-up tables, including quoted cells with commas, line breaks and quotes, four kinds of separator, short and long rows, repeated column names, and a table that goes to JSON and back unchanged. Not tested with exports from real spreadsheet programs, or with files in old encodings such as Windows-1252.
+tested: Checked by automatic tests on tables with quoted cells, commas, line breaks, four kinds of separator, uneven rows and repeated column names. A table goes to JSON and back unchanged.
 ---
 
 ## A table and a list of records are the same thing

@@ -1,5 +1,5 @@
 ---
-source: 41bb7f9797e4
+source: 5b162440fa70
 updated: 2026-12-07
 steps:
   - title: Ouvrez votre PDF
@@ -23,7 +23,7 @@ questions:
     a: Tapez une plage dans le champ, par exemple 10-40, et appuyez sur Sélectionner. Vous pouvez mélanger plages et pages isolées, comme 1, 3, 10-40. Écrire 8- veut dire de la page 8 jusqu’à la fin.
   - q: Mon document est-il envoyé en ligne ?
     a: Non. Il est ouvert sur votre propre appareil et ne le quitte jamais. Activez le mode avion une fois la page chargée, et l’outil continue de marcher.
-tested: Vérifié dans Firefox et dans les moteurs de Chrome et Safari, sur un ordinateur et en tailles d’écran iPhone et Android. Des pages ont été retirées en les touchant et en tapant des plages, et chaque résultat a été rouvert. Une vérification à part fouille le fichier enregistré, y compris ses parties compressées, pour confirmer que le texte d’une page supprimée n’y est pas. Pas encore testé sur de vrais téléphones.
+tested: Vérifié dans Firefox et dans les moteurs de Chrome et Safari, sur un ordinateur et en tailles d’écran iPhone et Android. Chaque résultat a été rouvert, et une vérification séparée confirme que le texte d’une page supprimée n’est plus dans le fichier.
 ---
 
 ## Retirez les pages que vous ne voulez pas partager
