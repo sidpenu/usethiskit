@@ -1,5 +1,10 @@
 {
   "strings": {
+    "Look": "見た目",
+    "Look of the pages": "ページの見た目",
+    "Grey": "グレー",
+    "Black and white": "白黒",
+    "Colour": "カラー",
     "The result would be larger than a browser can hold at once. Choose fewer pages or a smaller size.": "結果がブラウザーで一度に扱える大きさを超えてしまいます。ページ数を減らすか、サイズを小さくしてください。",
     "This needs more memory than the browser gave the tool. Reload the page, then try a smaller file or fewer pages.": "ブラウザーがツールに割り当てたメモリーでは足りません。ページを読み込み直してから、小さいファイルか少ないページでお試しください。",
     "Building your PDF…": "PDF を作成中…",

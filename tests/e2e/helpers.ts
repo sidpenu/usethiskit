@@ -87,7 +87,8 @@ export function inspectPdf(path: string, password?: string): PdfReport {
   return JSON.parse(execFileSync(process.execPath, args, { encoding: 'utf8' }));
 }
 /** Where the coloured dots of one page of a PDF are, as parts of the page. `count` is 0 when the page is black, grey and white only. */
-export function colourOnPage(path: string, page = 0): { count: number; x: number; y: number; w: number; h: number; pageWidth: number; pageHeight: number } {
+/** `tones` counts the dots of the page (drawn at twice its size in points) that are dark, light, or a grey in between. */
+export function colourOnPage(path: string, page = 0): { count: number; x: number; y: number; w: number; h: number; pageWidth: number; pageHeight: number; tones: { dark: number; middle: number; light: number } } {
   return JSON.parse(execFileSync(process.execPath, [join(here, '../inspect.mjs'), 'colour', path, String(page)], { encoding: 'utf8' }));
 }
 export function inspectImage(path: string): { width: number; height: number; jpeg: boolean; png: boolean } {
@@ -146,7 +147,7 @@ export function readZip(path: string): { name: string; bytes: Buffer }[] {
 }
 
 /** The finished tools, and every page a visitor can open. */
-export const TOOLS = ['pdf-studio', 'edit-pdf', 'sign-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'convert-image', 'json-formatter', 'csv-to-json', 'password-generator'];
+export const TOOLS = ['pdf-studio', 'edit-pdf', 'sign-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'scan-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'convert-image', 'json-formatter', 'csv-to-json', 'password-generator'];
 export const PAGES = ['/', '/tools/', '/pdf-tools/', '/image-tools/', '/data-tools/', '/privacy/', '/open-source/', ...TOOLS.map((id) => `/${id}/`)];
 
 /**

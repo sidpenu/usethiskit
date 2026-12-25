@@ -1,12 +1,12 @@
 # Tool catalogue
 
-Twenty-seven tools. Checked on 8 December 2026 at commit `d681e31`; HEIC to JPG, the Password Generator, Unlock PDF, Sign PDF and Convert Image were added on 25 December 2026. The names and families come from each `manifest.ts`. Each tool's page is at `/<id>/`, and in Spanish, French, Hindi, Russian and Japanese at `/<lang>/<id>/` ([languages](ARCHITECTURE.md#languages)). Every tool has its screen words in `tools/<id>/i18n/<lang>.json` and its page text in `tools/<id>/content.<lang>.md`. No translation has been read by a person who speaks the language.
+Twenty-eight tools. Checked on 8 December 2026 at commit `d681e31`; HEIC to JPG, the Password Generator, Unlock PDF, Sign PDF, Convert Image and Scan to PDF were added on 25 December 2026. The names and families come from each `manifest.ts`. Each tool's page is at `/<id>/`, and in Spanish, French, Hindi, Russian and Japanese at `/<lang>/<id>/` ([languages](ARCHITECTURE.md#languages)). Every tool has its screen words in `tools/<id>/i18n/<lang>.json` and its page text in `tools/<id>/content.<lang>.md`. No translation has been read by a person who speaks the language.
 
 "Work" is what does the job. "Unit" tests run in Node. "Browser" tests are in `tests/e2e`.
 
 Every tool is also covered by shared tests: [site.spec.ts](../tests/e2e/site.spec.ts) (page and security policy), [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts), [first-screen.spec.ts](../tests/e2e/first-screen.spec.ts) (the start button is on a phone's first screen) and [offline.spec.ts](../tests/e2e/offline.spec.ts) (every page opens with the server off). What each tool was made to do in a test, and what was not tried, is in the [validation report](VALIDATION-REPORT.md).
 
-## PDF (16 tools)
+## PDF (17 tools)
 
 All use MuPDF through [packages/pdf-engine](../packages/pdf-engine/src/index.ts). Function names below are in that file.
 
@@ -22,6 +22,7 @@ All use MuPDF through [packages/pdf-engine](../packages/pdf-engine/src/index.ts)
 | [`add-pages-to-pdf`](../tools/add-pages-to-pdf/) | Inserts another PDF or blank pages | `assemble` | shared (`insert`) | [index](../packages/pdf-engine/src/index.test.ts) | [add-pages-to-pdf](../tests/e2e/add-pages-to-pdf.spec.ts), [page-buttons](../tests/e2e/page-buttons.spec.ts) |
 | [`rotate-pdf`](../tools/rotate-pdf/) | Turns pages and saves the turn | `assemble` | shared (`rotate`) | [index](../packages/pdf-engine/src/index.test.ts), [keep](../packages/pdf-engine/src/keep.test.ts) | [rotate-pdf](../tests/e2e/rotate-pdf.spec.ts), [page-buttons](../tests/e2e/page-buttons.spec.ts) |
 | [`jpg-to-pdf`](../tools/jpg-to-pdf/) | Turns pictures into one PDF | `imagesToPdf` | shared (`from-images`) | [index](../packages/pdf-engine/src/index.test.ts) | [jpg-to-pdf](../tests/e2e/jpg-to-pdf.spec.ts) |
+| [`scan-to-pdf`](../tools/scan-to-pdf/) | Makes one PDF from photos of paper pages, in grey or black and white like a scan, or as photographed. JPG to PDF's screen with the choice of a look | `imagesToPdf`; the look is [scanlook.ts](../packages/pdf-engine/src/scanlook.ts), applied on the screen before the PDF is made | shared, mode `from-images` with `scanLook` | [scanlook](../packages/pdf-engine/src/scanlook.test.ts) | [scan-to-pdf](../tests/e2e/scan-to-pdf.spec.ts) |
 | [`pdf-to-jpg`](../tools/pdf-to-jpg/) | Saves pages as pictures | `renderPage` | shared (`to-images`) | [index](../packages/pdf-engine/src/index.test.ts), [render-turn](../packages/pdf-engine/src/render-turn.test.ts) | [pdf-to-jpg](../tests/e2e/pdf-to-jpg.spec.ts), [page-buttons](../tests/e2e/page-buttons.spec.ts) |
 | [`compress-pdf`](../tools/compress-pdf/) | Makes a PDF smaller, or several at once into one ZIP | `compress` | [own](../tools/compress-pdf/ui.ts), several at once in [batch.ts](../tools/compress-pdf/batch.ts) | [compress](../packages/pdf-engine/src/compress.test.ts) | [compress-pdf](../tests/e2e/compress-pdf.spec.ts), [several](../tests/e2e/compress-pdf-many.spec.ts) |
 | [`redact-pdf`](../tools/redact-pdf/) | Removes what is under the boxes you draw | `redact` | [own](../tools/redact-pdf/ui.ts) | [redact](../packages/pdf-engine/src/redact.test.ts) | [redact-pdf](../tests/e2e/redact-pdf.spec.ts) |

@@ -1,0 +1,13 @@
+{
+  "strings": {
+    "Scan to PDF": "Numériser en PDF",
+    "Turn photos of paper pages into one clean PDF, like a scanner does.": "Transformez des photos de pages papier en un PDF net, comme le fait un scanner.",
+    "Scan to PDF: photos of pages into one PDF, on your device": "Numériser en PDF : des photos de pages en un seul PDF",
+    "Photograph the pages of a letter, a receipt or a contract and make one PDF from them, in grey or black and white like a scan. The photos are never uploaded.": "Photographiez les pages d'une lettre, d'un reçu ou d'un contrat et faites-en un seul PDF, en gris ou en noir et blanc comme un scan. Rien n'est envoyé.",
+    "No scanner at hand? Photograph each page with your phone and get one PDF that looks scanned: no colour cast, white paper, dark writing. The photos never leave this device.": "Pas de scanner sous la main ? Photographiez chaque page avec votre téléphone et obtenez un PDF qui a l'air numérisé : sans dominante de couleur, papier blanc, écriture foncée. Les photos ne quittent jamais cet appareil.",
+    "Drop photos of your pages here": "Déposez ici les photos de vos pages",
+    "Take or choose photos of your pages": "Prenez ou choisissez des photos de vos pages",
+    "One photo for each page, in any order. You can sort and turn them before the PDF is made.": "Une photo par page, dans n'importe quel ordre. Vous pouvez les trier et les tourner avant de créer le PDF.",
+    "Choose photos": "Choisir des photos"
+  }
+}

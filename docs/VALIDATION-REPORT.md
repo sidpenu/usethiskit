@@ -6,6 +6,7 @@ This report says what was run, what it found, and what was **not** tested. Every
 
 ## The short version
 
+- **Scan to PDF was added on 25 December 2026**, the fourth tool built on `claude/more-tools` (Crop Image, fourth in the list, waits for a rebase), and has a section of its own below.
 - **Convert Image was added on 25 December 2026**, the third tool on `claude/more-tools`, and has a section of its own below.
 - **Sign PDF was added on 25 December 2026**, the second tool on `claude/more-tools`, and has a section of its own below.
 - **Unlock PDF was added on 25 December 2026**, the first of seven tools on the branch `claude/more-tools`, and has a section of its own below.
@@ -16,6 +17,42 @@ This report says what was run, what it found, and what was **not** tested. Every
 - **Nothing a tool opens can be sent anywhere.** A deliberately hostile tool tried 58 ways out on each of the five targets. Nothing arrived.
 - **The tests found real faults**, which were fixed. The worst: the first version of the PDF engine silently dropped highlights, comments, links and filled-in form contents. They are listed below.
 - **Nothing was tested on a real phone.** Every "iPhone" and "Android" result is a desktop browser set to a phone's screen size and touch input. This is the largest gap, and only the owner can close it.
+
+## Scan to PDF (25 December 2026, branch `claude/more-tools`)
+
+A new tool on JPG to PDF's screen (the shared PDF screen in its `from-images` mode): photos of paper pages become one PDF, in order, with turn and reorder. What it adds is the choice of a look: **Grey** (chosen at the start), **Black and white**, or **Colour**, which leaves each photo as it is. No new dependency and no new door.
+
+**How the look is made, and what it does not do.** It came cheaply from plain sums on the dots of a picture ([scanlook.ts](../packages/pdf-engine/src/scanlook.ts), 60 lines, our own): the photo's colour is dropped, and its light is spread from its own ink (the level of the darkest 2 in 100 dots) to its own paper (the level 7 in 10 dots stay under), so the paper turns white and the writing dark. Black and white adds a steep step in the middle. The levels are worked out once for the whole photo. So the tool **does not straighten a page photographed at an angle and cannot remove a shadow or even out uneven light**: a darker corner stays darker. The page says both in one plain line and has a question about a dark corner. Straightening was out of scope by the brief.
+
+- The small pages on screen are made with the same sums, so they show the look that will be saved.
+- A picture with a look is drawn again by the browser, upright, and stored as a JPG (grey) or a PNG (black and white). In Colour a JPG or PNG goes into the PDF untouched, as in JPG to PDF.
+- The shared PDF screen ([workspace.ts](../packages/pdf-engine/src/workspace.ts)) got one option, `scanLook`. Without it nothing changes for the tools that use that screen.
+
+**What was run**, on the owner's PC, after the last change to the code:
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | exit 0 |
+| `pnpm test` | 311 of 311 passed. 6 are new ([scanlook.test.ts](../packages/pdf-engine/src/scanlook.test.ts)) |
+| `pnpm build:test` and `pnpm build` | exit 0. The page passes the index gate, which also compares it with JPG to PDF's page, in English and the five other languages |
+| `node scripts/i18n-check.mjs --strict` | exit 0, nothing missing |
+| `node packages/tool-sdk/src/notices.mjs --check` | the notices match the inventory |
+| [scan-to-pdf.spec.ts](../tests/e2e/scan-to-pdf.spec.ts), [jpg-to-pdf.spec.ts](../tests/e2e/jpg-to-pdf.spec.ts), [merge-pdf.spec.ts](../tests/e2e/merge-pdf.spec.ts), [organize-pdf.spec.ts](../tests/e2e/organize-pdf.spec.ts), [sealed-frame.spec.ts](../tests/e2e/sealed-frame.spec.ts) and [offline.spec.ts](../tests/e2e/offline.spec.ts) together, on the five targets | 217 passed, 3 skipped on purpose (the tap-size test on the three desktop targets). 40 of them are the new file: 8 tests on 5 targets |
+| The tests in [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts) and [first-screen.spec.ts](../tests/e2e/first-screen.spec.ts) whose names mention Scan to PDF or JPG to PDF | 17 passed, 3 skipped on purpose (the phone-only first-screen test on the desktop targets) |
+| The phone tests "every PDF tool" in [ready-ring.spec.ts](../tests/e2e/ready-ring.spec.ts) and "at least 44 px tall" in accessibility.spec.ts, on the two phone targets | 4 of 4 passed |
+
+**The test "photos"** are three drawn pages of 600 by 800 dots (`page-1.png` to `page-3.png`, made by [make-fixtures.mjs](../tests/make-fixtures.mjs)): yellowish-grey paper that is 12% darker at the bottom, 3, 6 or 9 dark blue lines of writing, a red stamp, and a little grain on every dot as a camera's picture has. No real photo of a real page was used.
+
+**What the new tests do.** The unit tests: Colour changes nothing; the paper and ink levels of a page are found; Grey leaves no colour, white paper, black ink and a middle grey for the red stamp; Black and white leaves no grey at all on that page; a picture of one flat colour is not torn apart; three million dots take under two seconds. In the browser, each saved page is drawn by a separate program and its dots are counted. Three photos become one PDF of three pages of the right size, with no coloured dot, more than 6 in 10 dots light, and more dark dots on each later page (3, 6, 9 lines), so the order is the one shown; no request is made. Colour keeps the red and blue; Black and white leaves under 2 in 100 dots between black and white; for one page the grey PDF is smaller than the colour one and the black-and-white one under a third of the grey one. The small page on screen has no colour in Grey and in Black and white and has colour in Colour. Reorder, turn and A4 give the pages asked for. A photo stored on its side gives the same page in Grey as in Colour, and the camera and place it names are in the Colour PDF and not in the Grey one. A text file is left out by name. The tool works with the connection off. On phones every control is at least 44 px tall.
+
+**Not run:** the whole browser suite (only the files named above); a real phone and its camera; a real photo of a real page (creased paper, a shadow, a page at an angle, handwriting in pencil); a 12-megapixel photo (the largest test picture has 0.5 million dots; a look needs about four bytes of memory for each dot while it is worked out).
+
+**Two faults found on the way.**
+
+- A French sentence in Convert Image's page text held " : " in a list line, which the page-text format reads as a name and a value: that line showed as "[object Object]" on the French page from commit `5952254` until this one. It is reworded here.
+- **The same fault is on Compress PDF's page in all six languages, from before this work**: its "good to know" line that begins "The copy is opened again and checked" contains "the original: outside pictures", and shows as "[object Object]". Not fixed here, because it is outside this task; it is one reworded line in each of six files.
+
+**Screenshots:** [docs/design/scan-to-pdf](design/scan-to-pdf), 18 pictures at desktop, iPhone and Android sizes, taken from the real build.
 
 ## Convert Image (25 December 2026, branch `claude/more-tools`)
 
@@ -434,6 +471,7 @@ Every result was saved through the browser's own download, then opened by a sepa
 | Password Generator | Passwords of the length and kinds of character asked for, look-alikes left out on request, passphrases of list words. Well-known weak passwords rated very weak with the reason. Nothing requested, sent to the page or stored while a password is typed. Works with the connection off. **Not tested: a real password manager, a real phone** |
 | Unlock PDF | A locked PDF, its password typed once, becomes a copy that opens without one, with the same pages, notes, links, form contents and bookmarks. Wrong passwords refused. A PDF without a password left alone. Works with the connection off. **Not tested: a PDF locked by another program, older kinds of lock** |
 | Sign PDF | A drawn, a typed and a photographed signature placed with a tap and found in the saved PDF at that spot, in its own shape, on one page or on all. Notes, links, form contents and bookmarks kept. Nothing requested or stored. Works with the connection off. **Not tested: a real finger on a real phone, a real photo of a signature** |
+| Scan to PDF | Drawn test pages become one PDF, a page for each in the order shown, turned as asked. In Grey and in Black and white the saved pages hold no colour and the paper is white; Colour keeps the photo as it is. Works with the connection off. **Not tested: a real photo of a real page, a phone's camera, a 12-megapixel photo** |
 | CSV to JSON | A table becomes JSON with a code with leading zeros and a 20-digit ID kept as text. A file with semicolons opened and saved under its name. JSON becomes a table with a long number copied as written. An unclosed quote and a single value explained |
 | JSON Formatter | A 20-digit number kept exact through format and minify. A mistake explained with line and column, and repaired. A file opened and saved under its own name |
 

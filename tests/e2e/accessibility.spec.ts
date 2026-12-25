@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chooseFiles, edit, offlineReady, openTool, startSite, writeOfflineWorker } from './helpers';
 
-const TOOLS = ['pdf-studio', 'edit-pdf', 'sign-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'convert-image', 'json-formatter', 'csv-to-json', 'password-generator'];
+const TOOLS = ['pdf-studio', 'edit-pdf', 'sign-pdf', 'merge-pdf', 'split-pdf', 'organize-pdf', 'delete-pdf-pages', 'add-pages-to-pdf', 'rotate-pdf', 'jpg-to-pdf', 'scan-to-pdf', 'pdf-to-jpg', 'compress-pdf', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf', 'unlock-pdf', 'image-studio', 'remove-photo-location', 'blur-image', 'resize-image', 'passport-photo', 'compress-image', 'heic-to-jpg', 'convert-image', 'json-formatter', 'csv-to-json', 'password-generator'];
 // The Spanish homepage, a Spanish trust page and a Spanish tool page are scanned too (docs/ARCHITECTURE.md#languages).
 const PAGES = ['/', '/tools/', '/apps/', '/pdf-tools/', '/image-tools/', '/data-tools/', '/privacy/', '/open-source/', '/es/', '/es/privacy/', '/fr/tools/', '/hi/', '/ru/privacy/', '/ja/'];
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -413,6 +413,12 @@ test.describe('accessibility checks', () => {
       await chooseFiles(frame, ['alpha.pdf']);
       await frame.locator('.pagecard__main').first().click();
     }],
+    ['Scan to PDF with pages, in black and white on A4', 'scan-to-pdf', async (frame) => {
+      await chooseFiles(frame, ['page-1.png', 'page-2.png']);
+      await frame.getByRole('button', { name: 'A4' }).click();
+      await frame.getByRole('group', { name: 'Look of the pages' }).getByRole('button', { name: 'Black and white', exact: true }).click();
+      await expect(frame.locator('.pagecard__img:not([hidden])')).toHaveCount(2);
+    }],
     ['JPG to PDF with pictures', 'jpg-to-pdf', async (frame) => {
       await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
       await frame.getByRole('button', { name: 'A4' }).click();
@@ -488,6 +494,10 @@ test.describe('accessibility checks', () => {
     await chooseFiles(frame, ['alpha.pdf']);
     await frame.getByRole('button', { name: 'Split every…' }).click();
     await measure('Split PDF, options');
+    frame = await openTool(page, 'scan-to-pdf');
+    await chooseFiles(frame, ['page-1.png', 'page-2.png']);
+    await expect(frame.getByRole('group', { name: 'Look of the pages' })).toBeVisible();
+    await measure('Scan to PDF, pages');
     frame = await openTool(page, 'jpg-to-pdf');
     await chooseFiles(frame, ['photo-wide.jpg']);
     await frame.getByRole('button', { name: 'A4' }).click();

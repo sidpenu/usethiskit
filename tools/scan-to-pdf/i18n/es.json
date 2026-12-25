@@ -1,0 +1,13 @@
+{
+  "strings": {
+    "Scan to PDF": "Escanear a PDF",
+    "Turn photos of paper pages into one clean PDF, like a scanner does.": "Convierte fotos de páginas de papel en un PDF limpio, como hace un escáner.",
+    "Scan to PDF: photos of pages into one PDF, on your device": "Escanear a PDF: fotos de páginas en un solo PDF",
+    "Photograph the pages of a letter, a receipt or a contract and make one PDF from them, in grey or black and white like a scan. The photos are never uploaded.": "Fotografía las páginas de una carta, un recibo o un contrato y haz con ellas un solo PDF, en gris o en blanco y negro como un escaneado. Las fotos nunca se suben.",
+    "No scanner at hand? Photograph each page with your phone and get one PDF that looks scanned: no colour cast, white paper, dark writing. The photos never leave this device.": "¿No tienes escáner a mano? Fotografía cada página con el móvil y obtén un PDF que parece escaneado: sin tinte de color, papel blanco, letra oscura. Las fotos nunca salen de este dispositivo.",
+    "Drop photos of your pages here": "Suelta aquí las fotos de tus páginas",
+    "Take or choose photos of your pages": "Haz o elige fotos de tus páginas",
+    "One photo for each page, in any order. You can sort and turn them before the PDF is made.": "Una foto por página, en cualquier orden. Puedes ordenarlas y girarlas antes de crear el PDF.",
+    "Choose photos": "Elegir fotos"
+  }
+}

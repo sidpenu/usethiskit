@@ -1,0 +1,13 @@
+{
+  "strings": {
+    "Scan to PDF": "Скан в PDF",
+    "Turn photos of paper pages into one clean PDF, like a scanner does.": "Превратите фотографии бумажных страниц в один чистый PDF, как это делает сканер.",
+    "Scan to PDF: photos of pages into one PDF, on your device": "Скан в PDF: фото бумажных страниц в один PDF на устройстве",
+    "Photograph the pages of a letter, a receipt or a contract and make one PDF from them, in grey or black and white like a scan. The photos are never uploaded.": "Сфотографируйте страницы письма, чека или договора и сделайте из них один PDF, серый или чёрно-белый, как скан. Фотографии никуда не загружаются.",
+    "No scanner at hand? Photograph each page with your phone and get one PDF that looks scanned: no colour cast, white paper, dark writing. The photos never leave this device.": "Нет сканера под рукой? Сфотографируйте каждую страницу телефоном и получите PDF, который выглядит как скан: без цветного оттенка, белая бумага, тёмный текст. Фотографии не покидают это устройство.",
+    "Drop photos of your pages here": "Перетащите сюда фото ваших страниц",
+    "Take or choose photos of your pages": "Сделайте или выберите фото страниц",
+    "One photo for each page, in any order. You can sort and turn them before the PDF is made.": "По одному фото на страницу, в любом порядке. До создания PDF их можно упорядочить и повернуть.",
+    "Choose photos": "Выбрать фото"
+  }
+}

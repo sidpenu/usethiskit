@@ -25,9 +25,13 @@ if (kind === 'pixels') {
   const [w, h, data] = [pix.getWidth(), pix.getHeight(), pix.getPixels()];
   const n = data.length / (w * h);
   let [x0, y0, x1, y1, count] = [w, h, -1, -1, 0];
+  // Also how many dots are dark, light, or a grey in between, by how light they are.
+  const tones = { dark: 0, middle: 0, light: 0 };
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * n;
+      const lightness = (data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000;
+      tones[lightness < 60 ? 'dark' : lightness > 200 ? 'light' : 'middle']++;
       if (Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]) < 70) continue;
       count++;
       x0 = Math.min(x0, x);
@@ -36,7 +40,7 @@ if (kind === 'pixels') {
       y1 = Math.max(y1, y);
     }
   }
-  report = count ? { count, x: x0 / w, y: y0 / h, w: (x1 + 1 - x0) / w, h: (y1 + 1 - y0) / h, pageWidth: w / 2, pageHeight: h / 2 } : { count: 0, x: 0, y: 0, w: 0, h: 0, pageWidth: w / 2, pageHeight: h / 2 };
+  report = count ? { count, x: x0 / w, y: y0 / h, w: (x1 + 1 - x0) / w, h: (y1 + 1 - y0) / h, pageWidth: w / 2, pageHeight: h / 2, tones } : { count: 0, x: 0, y: 0, w: 0, h: 0, pageWidth: w / 2, pageHeight: h / 2, tones };
 } else if (kind === 'image') {
   const image = new m.Image(bytes);
   report = { width: image.getWidth(), height: image.getHeight(), jpeg: bytes[0] === 0xff && bytes[1] === 0xd8, png: bytes[0] === 0x89 && bytes[1] === 0x50 };

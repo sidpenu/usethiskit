@@ -1,5 +1,10 @@
 {
   "strings": {
+    "Look": "Aspecto",
+    "Look of the pages": "Aspecto de las páginas",
+    "Grey": "Gris",
+    "Black and white": "Blanco y negro",
+    "Colour": "Color",
     "The PDF engine is still loading. Try again in a moment.": "El motor de PDF todavía se está cargando. Inténtalo de nuevo en un momento.",
     "That file is no longer open. Add it again.": "Ese archivo ya no está abierto. Vuelve a añadirlo.",
     "This file is not a PDF, or it is too damaged to open.": "Este archivo no es un PDF, o está demasiado dañado para abrirlo.",

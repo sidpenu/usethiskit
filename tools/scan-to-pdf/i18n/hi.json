@@ -1,0 +1,13 @@
+{
+  "strings": {
+    "Scan to PDF": "स्कैन से PDF",
+    "Turn photos of paper pages into one clean PDF, like a scanner does.": "काग़ज़ के पन्नों की फ़ोटो को एक साफ़ PDF में बदलें, जैसे स्कैनर करता है।",
+    "Scan to PDF: photos of pages into one PDF, on your device": "स्कैन से PDF: पन्नों की फ़ोटो से एक PDF, अपने डिवाइस पर",
+    "Photograph the pages of a letter, a receipt or a contract and make one PDF from them, in grey or black and white like a scan. The photos are never uploaded.": "किसी पत्र, रसीद या अनुबंध के पन्नों की फ़ोटो लें और उनसे एक PDF बनाएँ, स्कैन की तरह धूसर या काले-सफ़ेद रूप में। फ़ोटो कभी अपलोड नहीं होतीं।",
+    "No scanner at hand? Photograph each page with your phone and get one PDF that looks scanned: no colour cast, white paper, dark writing. The photos never leave this device.": "पास में स्कैनर नहीं है? हर पन्ने की फ़ोन से फ़ोटो लें और ऐसी PDF पाएँ जो स्कैन की हुई लगे: बिना रंग की झलक, सफ़ेद काग़ज़, गहरी लिखावट। फ़ोटो इस डिवाइस से कभी बाहर नहीं जातीं।",
+    "Drop photos of your pages here": "अपने पन्नों की फ़ोटो यहाँ छोड़ें",
+    "Take or choose photos of your pages": "अपने पन्नों की फ़ोटो लें या चुनें",
+    "One photo for each page, in any order. You can sort and turn them before the PDF is made.": "हर पन्ने के लिए एक फ़ोटो, किसी भी क्रम में। PDF बनने से पहले आप उन्हें क्रम में लगा और घुमा सकते हैं।",
+    "Choose photos": "फ़ोटो चुनें"
+  }
+}

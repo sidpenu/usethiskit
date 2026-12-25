@@ -12,6 +12,7 @@ import type { NamedBytes } from './api.ts';
 import type { FinishOptions, FinishReport, PagePick, PdfInfo, Thumbnail, Turn } from './index.ts';
 import { pictureSetting } from './compress-steps.ts';
 import { chunk, describeRanges, padded, parseRanges } from './pages.ts';
+import { applyLook, type ScanLook } from './scanlook.ts';
 
 export type PdfMode = 'merge' | 'organize' | 'insert' | 'delete' | 'extract' | 'rotate' | 'to-images' | 'from-images';
 
@@ -30,6 +31,11 @@ export interface PdfToolConfig {
    * password. This is PDF Studio. Only meant for the "organize" mode.
    */
   finish?: boolean;
+  /**
+   * Adds the choice of how the pages look: as photographed, or like a scan (grey, or black and white), and
+   * starts with this one. This is Scan to PDF. Only meant for the "from-images" mode.
+   */
+  scanLook?: ScanLook;
 }
 
 interface FileItem {
@@ -65,7 +71,7 @@ const letter = (n: number): string => (n < 26 ? String.fromCharCode(65 + n) : le
 const nextTurn = (turn: Turn, by: number): Turn => ((((turn + by) % 360) + 360) % 360) as Turn;
 
 /** A small preview of a picture, made one at a time so a phone never holds many full-size photos. */
-async function pictureThumb(file: File): Promise<string> {
+async function pictureThumb(file: File, look: ScanLook = 'photo'): Promise<string> {
   try {
     const bitmap = await createImageBitmap(file, { resizeWidth: 320, resizeQuality: 'medium', imageOrientation: 'from-image' });
     const canvas = document.createElement('canvas');
@@ -76,6 +82,7 @@ async function pictureThumb(file: File): Promise<string> {
     paint.fillRect(0, 0, canvas.width, canvas.height);
     paint.drawImage(bitmap, 0, 0);
     bitmap.close();
+    inLook(canvas, look);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.78));
     if (blob) return URL.createObjectURL(blob);
   } catch {
@@ -84,16 +91,26 @@ async function pictureThumb(file: File): Promise<string> {
   return URL.createObjectURL(file);
 }
 
+/** Gives the picture on a drawing surface the look of a scan (scanlook.ts). 'photo' leaves it alone. */
+function inLook(canvas: HTMLCanvasElement, look: ScanLook): void {
+  if (look === 'photo') return;
+  const paint = canvas.getContext('2d')!;
+  const dots = paint.getImageData(0, 0, canvas.width, canvas.height);
+  applyLook(dots.data, look);
+  paint.putImageData(dots, 0, 0);
+}
+
 /**
  * The bytes to put in the PDF. JPG and PNG go in untouched. Anything else the
- * browser can show (WebP, for example) is redrawn as a JPG first.
+ * browser can show (WebP, for example) is redrawn as a JPG first. So is every
+ * picture that gets the look of a scan, turned upright as the camera noted.
  */
-async function pictureBytes(file: File): Promise<ArrayBuffer> {
+async function pictureBytes(file: File, look: ScanLook = 'photo'): Promise<ArrayBuffer> {
   const bytes = await file.arrayBuffer();
   const head = new Uint8Array(bytes, 0, Math.min(4, bytes.byteLength));
   const isJpeg = head[0] === 0xff && head[1] === 0xd8;
   const isPng = head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47;
-  if (isJpeg || isPng) return bytes;
+  if ((isJpeg || isPng) && look === 'photo') return bytes;
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -110,7 +127,9 @@ async function pictureBytes(file: File): Promise<ArrayBuffer> {
   paint.fillRect(0, 0, canvas.width, canvas.height);
   paint.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+  inLook(canvas, look);
+  // Black and white is stored exactly, which also makes the smaller file. Grey and colour are stored as a JPG.
+  const blob = await new Promise<Blob | null>((resolve) => (look === 'ink' ? canvas.toBlob(resolve, 'image/png') : canvas.toBlob(resolve, 'image/jpeg', look === 'grey' ? 0.85 : 0.92)));
   if (!blob) throw new Error(t('"{name}" could not be converted. Try a JPG or PNG.', { name: file.name }));
   return blob.arrayBuffer();
 }
@@ -148,6 +167,8 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
   let imageDpi = 150;
   let paper: 'image' | 'a4' | 'letter' = 'image';
   let margin = 24;
+  /** Scan to PDF: how the pages look. For every other tool this stays 'photo' and nothing is offered. */
+  let look: ScanLook = config.scanLook ?? 'photo';
   /** Key of the page being moved, or 0. */
   let moving = 0;
   /** Position where the "add here" choices are open, or null. */
@@ -180,7 +201,7 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
   const thumbs = new Map<string, string>();
   const waiting: { page: PageItem; img: HTMLImageElement }[] = [];
   let drawing = false;
-  const thumbKey = (p: PageItem) => `${p.file}:${p.index}`;
+  const thumbKey = (p: PageItem) => `${p.file}:${p.index}${look === 'photo' ? '' : `:${look}`}`;
   async function drawNext() {
     if (drawing) return;
     drawing = true;
@@ -191,7 +212,7 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
       try {
         let url = thumbs.get(key);
         if (!url) {
-          if (pictures) url = await pictureThumb(fileOf(page.file)!.source!);
+          if (pictures) url = await pictureThumb(fileOf(page.file)!.source!, look);
           else {
             const thumb = await engine.call<Thumbnail>('thumbnail', { id: page.file, page: page.index, width: 300 });
             url = URL.createObjectURL(new Blob([thumb.bytes as BlobPart], { type: 'image/jpeg' }));
@@ -331,10 +352,11 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
     const used = new Set(pages.map((p) => p.file));
     for (const f of files.filter((x) => !used.has(x.id))) {
       if (!pictures) engine.call('close', { id: f.id }).catch(() => {});
-      const url = thumbs.get(`${f.id}:0`);
-      if (pictures && url) {
+      // A picture has one small picture for each look it was shown in.
+      for (const [key, url] of pictures ? [...thumbs] : []) {
+        if (!key.startsWith(`${f.id}:`)) continue;
         URL.revokeObjectURL(url);
-        thumbs.delete(`${f.id}:0`);
+        thumbs.delete(key);
       }
     }
     files = files.filter((f) => used.has(f.id));
@@ -424,7 +446,7 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
         const buffers: ArrayBuffer[] = [];
         for (const [i, p] of list.entries()) {
           bar.set(0.03 + 0.4 * (i / list.length), t('Reading picture {n} of {count}…', { n: i + 1, count: list.length }));
-          buffers.push(await pictureBytes(fileOf(p.file)!.source!));
+          buffers.push(await pictureBytes(fileOf(p.file)!.source!, look));
         }
         bar.set(0.45, t('Getting the PDF engine ready…'));
         await whenEngine;
@@ -1030,6 +1052,14 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
             paper === 'image' ? null : h('span', { class: 'pdfoptions__label', text: t('White edge') }),
             paper === 'image' ? null : segmented(msg('White edge'), [[0, msg('None')], [24, msg('Small')], [54, msg('Wide')]] as [number, string][], margin, (v) => (margin = v)),
           ),
+          config.scanLook
+            ? h(
+                'div',
+                { class: 'pdfoptions__row' },
+                h('span', { class: 'pdfoptions__label', text: t('Look') }),
+                segmented(msg('Look of the pages'), [['grey', msg('Grey')], ['ink', msg('Black and white')], ['photo', msg('Colour')]] as [ScanLook, string][], look, (v) => (look = v)),
+              )
+            : null,
         ),
       ];
     }

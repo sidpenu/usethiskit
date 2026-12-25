@@ -51,6 +51,7 @@ How each promise is built and tested: the [security model](docs/SECURITY-MODEL.m
 | Add Pages to PDF | Inserts another PDF, or blank pages, where you choose |
 | Rotate PDF | Turns pages and saves the turn into the file |
 | JPG to PDF | Turns JPG, PNG and WebP pictures into one PDF |
+| Scan to PDF | Turns photos of paper pages into one PDF that looks scanned, in grey or black and white |
 | PDF to JPG | Saves pages as JPG or PNG pictures |
 | Compress PDF | Makes a PDF smaller, and shows the new size first |
 | Redact PDF | Removes the text under the boxes you draw, not just covers it |

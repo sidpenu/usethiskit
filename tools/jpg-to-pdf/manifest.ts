@@ -15,7 +15,7 @@ export default defineTool({
   produces: [PDF],
   needs: { wasm: true, assets: [{ name: 'mupdf', package: 'mupdf', file: 'dist/mupdf-wasm.wasm' }] },
   status: 'ready',
-  related: ['pdf-studio', 'merge-pdf', 'pdf-to-jpg', 'organize-pdf'],
+  related: ['scan-to-pdf', 'pdf-studio', 'merge-pdf', 'pdf-to-jpg'],
   license: 'AGPL-3.0-or-later',
   credits: [{ name: 'MuPDF', license: 'AGPL-3.0-or-later', url: 'https://mupdf.com' }],
 });

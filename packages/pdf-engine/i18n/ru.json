@@ -1,5 +1,10 @@
 {
   "strings": {
+    "Look": "Вид",
+    "Look of the pages": "Вид страниц",
+    "Grey": "Серый",
+    "Black and white": "Чёрно-белый",
+    "Colour": "Цветной",
     "The result would be larger than a browser can hold at once. Choose fewer pages or a smaller size.": "Результат получится больше, чем браузер может удержать за раз. Выберите меньше страниц или размер поменьше.",
     "This needs more memory than the browser gave the tool. Reload the page, then try a smaller file or fewer pages.": "Нужно больше памяти, чем браузер выделил инструменту. Обновите страницу и попробуйте файл поменьше или меньше страниц.",
     "Building your PDF…": "Создаём ваш PDF…",

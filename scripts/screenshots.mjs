@@ -241,6 +241,51 @@ const shots = [
       await page.waitForTimeout(300);
     },
   },
+  // Scan to PDF: the page, the first screen, three pages in each look, and the result.
+  { name: 'scan-to-pdf-page', full: true, run: async (page) => ready(page, 'scan-to-pdf') },
+  { name: 'scan-to-pdf-start', top: true, run: async (page) => ready(page, 'scan-to-pdf') },
+  {
+    name: 'scan-to-pdf-grey',
+    run: async (page) => {
+      await ready(page, 'scan-to-pdf');
+      await add(page, ['page-1.png', 'page-2.png', 'page-3.png']);
+      await thumbs(page, 3);
+      await page.waitForTimeout(500);
+    },
+  },
+  {
+    name: 'scan-to-pdf-black-white',
+    run: async (page) => {
+      await ready(page, 'scan-to-pdf');
+      await add(page, ['page-1.png', 'page-2.png', 'page-3.png']);
+      await thumbs(page, 3);
+      await frameOf(page).getByRole('group', { name: 'Look of the pages' }).getByRole('button', { name: 'Black and white', exact: true }).click();
+      await page.waitForTimeout(400);
+      await page.waitForTimeout(500);
+    },
+  },
+  {
+    name: 'scan-to-pdf-photographed',
+    run: async (page) => {
+      await ready(page, 'scan-to-pdf');
+      await add(page, ['page-1.png', 'page-2.png', 'page-3.png']);
+      await thumbs(page, 3);
+      await frameOf(page).getByRole('group', { name: 'Look of the pages' }).getByRole('button', { name: 'Colour', exact: true }).click();
+      await page.waitForTimeout(400);
+      await page.waitForTimeout(500);
+    },
+  },
+  {
+    name: 'scan-to-pdf-result',
+    run: async (page) => {
+      await ready(page, 'scan-to-pdf');
+      await add(page, ['page-1.png', 'page-2.png', 'page-3.png']);
+      await thumbs(page, 3);
+      await frameOf(page).getByRole('button', { name: 'Make PDF from 3 pictures' }).click();
+      await frameOf(page).getByText('Your PDF is ready').waitFor();
+      await page.waitForTimeout(500);
+    },
+  },
   // Sign PDF: the page, the first screen, a drawn and a typed signature, the signature on the page, and the result.
   { name: 'sign-pdf-page', full: true, run: async (page) => ready(page, 'sign-pdf') },
   { name: 'sign-pdf-start', top: true, run: async (page) => ready(page, 'sign-pdf') },

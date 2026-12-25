@@ -181,3 +181,47 @@ function seeThrough(width, height) {
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 save('see-through.png', seeThrough(64, 48));
+
+/**
+ * A "photo of a paper page" for Scan to PDF, 600 by 800 dots: yellowish-grey paper that is a little darker
+ * towards the bottom (uneven light), dark blue lines of writing, and a red stamp. `lines` tells the pages apart:
+ * a page with more lines has more dark dots. Every dot carries a little grain, as a camera's picture does,
+ * so the files have the weight of a photo and not of a drawing.
+ */
+function pagePhoto(lines) {
+  const [width, height] = [600, 800];
+  // The same grain every time the fixtures are made.
+  let seed = 7 + lines;
+  const grain = () => {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    return (seed % 11) - 5;
+  };
+  const raw = Buffer.alloc(height * (1 + width * 3));
+  for (let y = 0; y < height; y++) {
+    const row = y * (1 + width * 3);
+    const shade = 1 - (y / height) * 0.12;
+    for (let x = 0; x < width; x++) {
+      const line = Math.floor((y - 80) / 60);
+      const writing = y >= 80 && line < lines && (y - 80) % 60 < 14 && x >= 60 && x < 540 - ((line * 53) % 160);
+      const stamp = y >= 640 && y < 720 && x >= 400 && x < 520;
+      const colour = writing ? [38, 44, 92] : stamp ? [196, 48, 44] : [205 * shade, 198 * shade, 180 * shade];
+      raw.set(colour.map((v) => Math.max(0, Math.min(255, Math.round(v) + grain()))), row + 1 + x * 3);
+    }
+  }
+  const chunk = (type, data) => {
+    const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+    const head = Buffer.alloc(4);
+    head.writeUInt32BE(data.length);
+    const tail = Buffer.alloc(4);
+    tail.writeUInt32BE(crc32(body));
+    return Buffer.concat([head, body, tail]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr.set([8, 2, 0, 0, 0], 8);
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+save('page-1.png', pagePhoto(3));
+save('page-2.png', pagePhoto(6));
+save('page-3.png', pagePhoto(9));

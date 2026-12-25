@@ -1,5 +1,10 @@
 {
   "strings": {
+    "Look": "रूप",
+    "Look of the pages": "पन्नों का रूप",
+    "Grey": "धूसर",
+    "Black and white": "काला-सफ़ेद",
+    "Colour": "रंगीन",
     "The result would be larger than a browser can hold at once. Choose fewer pages or a smaller size.": "नतीजा इतना बड़ा होगा कि ब्राउज़र एक बार में नहीं संभाल पाएगा। कम पेज या छोटा साइज़ चुनें।",
     "This needs more memory than the browser gave the tool. Reload the page, then try a smaller file or fewer pages.": "इसके लिए ब्राउज़र ने टूल को जितनी मेमोरी दी है, उससे ज़्यादा चाहिए। पेज दोबारा लोड करें, फिर छोटी फ़ाइल या कम पेज के साथ कोशिश करें।",
     "Building your PDF…": "आपकी PDF बन रही है…",

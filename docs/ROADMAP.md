@@ -16,6 +16,7 @@ Tools to add to the nine that existed when this was written:
 | Protect PDF (add or remove a password) | PDF | **Built, 8 December 2026** |
 | Unlock PDF (remove a password you know) | PDF | **Built, 25 December 2026.** One job of Protect PDF, given its own page and screen because people look for it by name. It needs the password and says so |
 | Sign PDF (draw, type or photograph a signature and place it) | PDF | **Built, 25 December 2026.** The signature is a picture on the page. The page never calls it a digital, certified or legally binding signature |
+| Scan to PDF (photos of pages into one PDF, with a scanned look) | PDF | **Built, 25 December 2026.** JPG to PDF's screen with a choice of look: grey, black and white, or as photographed. It does not straighten a page or remove a shadow, and says so |
 | Redact PDF | Safe to share | **Built, 8 December 2026.** The engine opens every result again and looks under each box before a file is given |
 | Remove PDF Metadata (the "clean PDF details" tool) | Safe to share | **Built, 8 December 2026** |
 | Remove Photo Location | Safe to share | **Built, 8 December 2026.** No engine. Hand-written |

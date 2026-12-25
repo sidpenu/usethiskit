@@ -10,7 +10,7 @@ steps:
     text: Enregistrez une image, ou toutes ensemble dans un fichier ZIP. Chacune garde son nom et reçoit sa nouvelle extension.
 goodToKnow:
   - Chaque image est enregistrée à sa largeur et sa hauteur entières. Rien n'est rogné ni réduit.
-  - Le JPG convient aux photos et s'ouvre partout, même sur d'anciens appareils. Il n'a pas de parties transparentes : elles deviennent blanches.
+  - Le JPG convient aux photos et s'ouvre partout, même sur d'anciens appareils. Il n'a pas de parties transparentes, qui deviennent donc blanches.
   - Le PNG conserve chaque point exactement et garde les parties transparentes. C'est le bon choix pour les logos, les captures d'écran et les dessins, et il donne de gros fichiers avec les photos.
   - Le WebP donne des fichiers plus petits que le JPG pour le même aspect et garde les parties transparentes. Certains logiciels anciens ne l'ouvrent pas.
   - Un navigateur qui ne sait pas écrire le WebP enregistre un PNG et nomme le fichier pour ce qu'il est vraiment. Il le dit à l'écran.

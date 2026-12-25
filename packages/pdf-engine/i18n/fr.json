@@ -1,5 +1,10 @@
 {
   "strings": {
+    "Look": "Aspect",
+    "Look of the pages": "Aspect des pages",
+    "Grey": "Gris",
+    "Black and white": "Noir et blanc",
+    "Colour": "Couleur",
     "The result would be larger than a browser can hold at once. Choose fewer pages or a smaller size.": "Le résultat serait trop gros pour un navigateur. Choisissez moins de pages ou une taille plus petite.",
     "This needs more memory than the browser gave the tool. Reload the page, then try a smaller file or fewer pages.": "Il faut plus de mémoire que le navigateur n’en donne à l’outil. Rechargez la page, puis essayez avec un fichier plus petit ou moins de pages.",
     "Building your PDF…": "Création de votre PDF…",
