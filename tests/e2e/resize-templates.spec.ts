@@ -5,14 +5,14 @@
 // so the colour of the result shows which part was kept. On a phone the frame is in the phone editor, its size slider
 // in the slim line, and Save shows the ways to save (docs/DESIGN.md).
 import { expect, test, type FrameLocator } from '@playwright/test';
-import { chooseFiles, inspectImage, openTool, readPixels, saved, watchNetwork, watchProblems } from './helpers';
+import { chooseFiles, inspectImage, openTool, readPixels, saved, watchNetwork, watchProblems, phoneEditor } from './helpers';
 
 const RED = [230, 30, 30];
 const YELLOW = [240, 220, 30];
 
 /** Downloads the framed part: the page's Download, or, on a phone, one press on Save once its file is made. */
 async function download(frame: FrameLocator) {
-  if (await frame.locator('.pe').isVisible()) {
+  if (await phoneEditor(frame)) {
     await expect(frame.locator('.pe__save')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
     await frame.locator('.pe__save').click();
   } else await frame.getByRole('button', { name: 'Download', exact: true }).click();
@@ -102,7 +102,7 @@ test.describe('Resize Image, a size from the list', () => {
     expect(inspectImage(file.path)).toMatchObject({ width: 600, height: 600 });
 
     // Back to Custom: the list on a computer, the bar's first option on a phone.
-    if (await frame.locator('.pe').isVisible()) {
+    if (await phoneEditor(frame)) {
       await frame.locator('.studio__opt[data-opt="save-back"]').click();
       await frame.locator('.studio__opt[data-opt="custom"]').click();
     } else await frame.getByLabel('Choose a size').selectOption('custom');

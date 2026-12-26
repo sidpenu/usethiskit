@@ -4,10 +4,10 @@
 // the page's own rows, which keep up to date behind the editor.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
 import { readFileSync, statSync } from 'node:fs';
-import { chooseFiles, downloadAllPictures, downloadPicture, fixture, inspectImage, openTool, readZip, saved, typeNumber, unpack, watchNetwork, watchProblems } from './helpers';
+import { chooseFiles, downloadAllPictures, downloadPicture, fixture, inspectImage, openTool, readZip, saved, typeNumber, unpack, watchNetwork, watchProblems, phoneEditor } from './helpers';
 
 /** True once the phone editor shows (a phone, with pictures). */
-const onPhone = (frame: FrameLocator) => frame.locator('.pe').isVisible();
+const onPhone = (frame: FrameLocator) => phoneEditor(frame);
 /** The longest side, or the percent: typed in the page, or in the phone editor's slim line. */
 async function setNumber(frame: FrameLocator, label: string, value: number) {
   if (await onPhone(frame)) await typeNumber(frame.locator('#pe-number'), value);

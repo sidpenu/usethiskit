@@ -2,14 +2,14 @@
 // On a phone the same jobs are done through the phone editor (docs/DESIGN.md): Save shows Download, Share and All.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { chooseFiles, fixture, inspectImage, openTool, phoneSave, readZip, saved, watchNetwork, watchProblems } from './helpers';
+import { chooseFiles, fixture, inspectImage, openTool, phoneSave, readZip, saved, watchNetwork, watchProblems, phoneEditor } from './helpers';
 
 /** Text that the test photos hold, and that a cleaned copy must not. */
 const SECRETS = ['Acme', '2026:11:0', 'xmpmeta', 'GPSLatitude'];
 
 /** Downloads through the Save bar on a phone, or with the page's button on a computer. */
 async function download(page: Page, frame: FrameLocator, pageButton: () => Promise<void>, phoneOption: string) {
-  if (!(await frame.locator('.pe').isVisible())) return saved(page, pageButton);
+  if (!(await phoneEditor(frame))) return saved(page, pageButton);
   // One press on Save saves this photo; the rest of the Save bar (All) is used after it.
   const one = await phoneSave(page, frame);
   if (phoneOption === 'download') return one;
@@ -69,7 +69,7 @@ test.describe('Remove Photo Location', () => {
     await expect(frame.locator('.notice')).toContainText('"photo-tall.png" is not a JPG photo');
     await expect(frame.locator('.photorow.is-done')).toHaveCount(1);
     // Start again: the page's button, or Back on a phone.
-    if (await frame.locator('.pe').isVisible()) await frame.getByRole('button', { name: 'Close the editor' }).click();
+    if (await phoneEditor(frame)) await frame.getByRole('button', { name: 'Close the editor' }).click();
     else await frame.getByRole('button', { name: 'Start again' }).click();
     await expect(frame.locator('.drop')).toBeVisible();
     await expect(frame.locator('.photorow')).toHaveCount(0);

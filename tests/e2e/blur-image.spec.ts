@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import type { FrameLocator } from '@playwright/test';
-import { chooseFiles, drawBox, fixture, inspectImage, openTool, phoneSave, readPixels, saved, watchNetwork, watchProblems } from './helpers';
+import { chooseFiles, drawBox, fixture, inspectImage, openTool, phoneSave, readPixels, saved, watchNetwork, watchProblems, phoneEditor } from './helpers';
 
 /** The main button: "Hide this part" on a computer; on a phone, Save in the phone editor's top bar (docs/DESIGN.md). */
 const mainButton = (frame: FrameLocator, name: string) => frame.locator('.pe__save:visible').or(frame.getByRole('button', { name }));
@@ -38,7 +38,7 @@ test.describe('Blur Image', () => {
     await expect(frame.locator('.hidestatus')).toHaveText('1 part covered.');
     let file;
     // On a phone one press on Save saves the picture; on a computer the result card offers Download.
-    if (await frame.locator('.pe').isVisible()) file = await phoneSave(page, frame);
+    if (await phoneEditor(frame)) file = await phoneSave(page, frame);
     else {
       await hideParts(frame, 'Hide this part');
       await expect(frame.getByText('Your picture is ready')).toBeVisible();

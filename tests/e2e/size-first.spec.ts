@@ -3,7 +3,7 @@
 // size small and grey. While a size or a result is being worked out, a turning ring stands where it will appear,
 // not words such as "Working on 1 picture…". Screen readers still hear a short status.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
-import { chooseFiles, openTool, watchProblems } from './helpers';
+import { chooseFiles, openTool, watchProblems, phoneEditor } from './helpers';
 
 /**
  * Remembers, inside the tool's frame, every time a turning ring was drawn: a size line waiting or updating, or a
@@ -49,7 +49,7 @@ test.describe('Results show the size, and a ring while it is worked out', () => 
     const total = frame.locator('.pictotal .sizeline');
     await expectSize(total, { smaller: true });
     await expect(frame.locator('.pictotal [role="status"]')).toHaveText(/smaller, was/);
-    if (await frame.locator('.pe').isVisible()) {
+    if (await phoneEditor(frame)) {
       // On a phone the picture fills the editor, and the new size and the saving are at the slider's right.
       await expect(frame.locator('.pe__picture')).toBeVisible();
       await expect(frame.locator('.pe__slim .pe__result')).toHaveText(/^[\d.,]+\s?[KM]?B · −\d+%$/);
@@ -76,7 +76,7 @@ test.describe('Results show the size, and a ring while it is worked out', () => 
     const frame = await openTool(page, 'resize-image');
     await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
     await expect(frame.locator('.picrow')).toHaveCount(2);
-    if (await frame.locator('.pe').isVisible()) await frame.locator('.studio__opt[data-opt="percent"]').click();
+    if (await phoneEditor(frame)) await frame.locator('.studio__opt[data-opt="percent"]').click();
     else await frame.getByRole('button', { name: 'By percent' }).click();
     await expectSize(frame.locator('.pictotal .sizeline'), { smaller: true });
     await expect(frame.locator('.pictotal .sizeline__extra')).toHaveText('2 pictures');

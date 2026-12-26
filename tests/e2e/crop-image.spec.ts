@@ -5,11 +5,11 @@
 // through the phone editor (docs/DESIGN.md): the shapes are its bar, and Save makes the file and shows the ways to save.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { chooseFiles, fixture, inspectImage, openTool, phoneSave, readPixels, saved, watchNetwork, watchProblems } from './helpers';
+import { chooseFiles, fixture, inspectImage, openTool, phoneSave, readPixels, saved, watchNetwork, watchProblems, phoneEditor } from './helpers';
 
 const status = (frame: FrameLocator) => frame.locator('.cropstatus');
 /** True once the phone editor shows (a phone, with a picture). */
-const onPhone = (frame: FrameLocator) => frame.locator('.pe').isVisible();
+const onPhone = (frame: FrameLocator) => phoneEditor(frame);
 /** A shape: in the page's row of shapes on a computer, in the phone editor's bar on a phone. */
 const shape = (frame: FrameLocator, name: string) => frame.locator('.cropshapes:visible, .pe__opts:visible').getByRole('button', { name, exact: true });
 /** The main button: Crop picture on a computer, Save on a phone. */

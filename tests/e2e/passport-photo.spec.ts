@@ -4,7 +4,7 @@
 // (1200 by 1600 dots of coloured noise), so no dot of it is white.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { chooseFiles, inspectImage, openTool, phoneSave, readPixels, saved, watchNetwork, watchProblems } from './helpers';
+import { chooseFiles, inspectImage, openTool, phoneSave, readPixels, saved, watchNetwork, watchProblems, phoneEditor } from './helpers';
 
 const dots = (mm: number) => Math.round((mm / 25.4) * 600);
 
@@ -18,7 +18,7 @@ function brightness(px: ReturnType<typeof readPixels>, xMm: number, yMm: number)
 /** Downloads the photo or the print sheet: the page's buttons, or, on a phone, the phone editor's Save bar. */
 async function download(page: Page, frame: FrameLocator, name: 'Download photo' | 'Download print sheet') {
   // On a phone one press on Save saves the photo; the print sheet is then in the Save bar.
-  if ((await frame.locator('.pe').isVisible()) && !(await frame.locator('.studio__opt[data-opt="save-back"]').isVisible())) {
+  if ((await phoneEditor(frame)) && !(await frame.locator('.studio__opt[data-opt="save-back"]').isVisible())) {
     const photo = await phoneSave(page, frame);
     if (name === 'Download photo') return photo;
   }
@@ -26,7 +26,7 @@ async function download(page: Page, frame: FrameLocator, name: 'Download photo' 
 }
 /** Chooses a country: the list in the page, or, on a phone with a photo open, the list in the phone editor's slim line. */
 async function chooseCountry(frame: FrameLocator, id: string) {
-  if (await frame.locator('.pe').isVisible()) {
+  if (await phoneEditor(frame)) {
     const back = frame.locator('.studio__opt[data-opt="save-back"]');
     if (await back.isVisible()) await back.click();
     if (!(await frame.locator('.pe__slim #pass-country').isVisible())) await frame.locator('.studio__opt[data-opt="country"]').click();
