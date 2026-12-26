@@ -26,6 +26,12 @@
     "Crop Image: cut a picture to any shape or ratio": "画像切り抜き: 好きな形や比率でトリミング",
     "Crop a JPG, PNG or WebP picture with a frame you drag on it. Free, or held to 1:1, 4:5, 4:3, 16:9 and more. Nothing is uploaded.": "JPG、PNG、WebP の画像を、ドラッグできる枠で切り抜きます。自由な形のほか 1:1、4:5、16:9 などに固定できます。アップロードはありません。",
     "Drag a frame over the part of a picture you want to keep, free or held to a shape such as 1:1 or 16:9, and save just that part. Your picture never leaves this device.": "画像の残したい部分に枠をドラッグします。自由な形でも、1:1 や 16:9 などの固定した形でもかまいません。その部分だけを保存します。画像がこの端末の外に出ることはありません。",
-    "Free": "自由"
+    "Free": "自由",
+    "Crop": "切り抜き",
+    "Zoomed to {n}%. Show the whole picture": "{n}% に拡大中。画像全体を表示",
+    "Back": "戻る",
+    "Save": "保存",
+    "Download again": "もう一度保存",
+    "Preparing…": "準備中…"
   }
 }

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { croppedName, isWhole, kindOf, roomFor, SHAPES, sourcePart } from './shapes.ts';
-import { cropInside, dragCorner, startFrame } from '../image-studio/steps.ts';
+import { cropInside, dragCorner, startFrame } from '@usethiskit/tool-sdk/cropmath';
 
 test('the shapes: free first, each one once, upright and wide', () => {
   assert.equal(SHAPES[0].ratio, null);

@@ -15,6 +15,8 @@ export default defineTool({
   produces: [JPG, PNG, WEBP],
   needs: { wasm: false, assets: [] },
   status: 'ready',
+  // On a phone, once a picture is chosen, only the editor shows, edge to edge (shell.ts).
+  phoneEditor: true,
   related: ['resize-image', 'image-studio', 'passport-photo', 'compress-image'],
   license: 'AGPL-3.0-or-later',
   credits: [],

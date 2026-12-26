@@ -26,6 +26,12 @@
     "Crop Image: cut a picture to any shape or ratio": "Recortar imagen: corta una foto a cualquier forma",
     "Crop a JPG, PNG or WebP picture with a frame you drag on it. Free, or held to 1:1, 4:5, 4:3, 16:9 and more. Nothing is uploaded.": "Recorta una imagen JPG, PNG o WebP con un marco que arrastras sobre ella. Libre o fijo en 1:1, 4:5, 4:3, 16:9 y más. No se sube nada.",
     "Drag a frame over the part of a picture you want to keep, free or held to a shape such as 1:1 or 16:9, and save just that part. Your picture never leaves this device.": "Arrastra un marco sobre la parte de una imagen que quieres conservar, libre o con una forma fija como 1:1 o 16:9, y guarda solo esa parte. Tu imagen nunca sale de este dispositivo.",
-    "Free": "Libre"
+    "Free": "Libre",
+    "Crop": "Recortar",
+    "Zoomed to {n}%. Show the whole picture": "Ampliado al {n} %. Ver la imagen entera",
+    "Back": "Atrás",
+    "Save": "Guardar",
+    "Download again": "Descargar otra vez",
+    "Preparing…": "Preparando…"
   }
 }

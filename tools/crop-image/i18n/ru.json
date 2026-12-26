@@ -26,6 +26,12 @@
     "Crop Image: cut a picture to any shape or ratio": "Обрезать картинку: любая форма и соотношение сторон",
     "Crop a JPG, PNG or WebP picture with a frame you drag on it. Free, or held to 1:1, 4:5, 4:3, 16:9 and more. Nothing is uploaded.": "Обрежьте картинку JPG, PNG или WebP рамкой, которую двигаете прямо по ней. Свободно или по форме 1:1, 4:5, 4:3, 16:9 и другим. Ничего не загружается.",
     "Drag a frame over the part of a picture you want to keep, free or held to a shape such as 1:1 or 16:9, and save just that part. Your picture never leaves this device.": "Наведите рамку на часть картинки, которую нужно оставить, свободно или по форме вроде 1:1 или 16:9, и сохраните только эту часть. Ваша картинка не покидает это устройство.",
-    "Free": "Свободно"
+    "Free": "Свободно",
+    "Crop": "Обрезка",
+    "Zoomed to {n}%. Show the whole picture": "Масштаб {n} %. Показать картинку целиком",
+    "Back": "Назад",
+    "Save": "Сохранить",
+    "Download again": "Скачать снова",
+    "Preparing…": "Готовим…"
   }
 }

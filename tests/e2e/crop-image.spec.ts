@@ -1,15 +1,28 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Crop Image: a picture in, a frame on it, and only the part in the frame out. The frame is moved the three ways
 // a person can: by a corner, by choosing a shape, and with the keyboard. Saved JPG and PNG files are read back with
-// a separate program, and a PNG's dots are compared with the original's, one by one.
+// a separate program, and a PNG's dots are compared with the original's, one by one. On a phone the same is done
+// through the phone editor (docs/DESIGN.md): the shapes are its bar, and Save makes the file and shows the ways to save.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { chooseFiles, fixture, inspectImage, openTool, readPixels, saved, watchNetwork, watchProblems } from './helpers';
+import { chooseFiles, fixture, inspectImage, openTool, phoneSave, readPixels, saved, watchNetwork, watchProblems } from './helpers';
 
 const status = (frame: FrameLocator) => frame.locator('.cropstatus');
-const shape = (frame: FrameLocator, name: string) => frame.getByRole('group', { name: 'Shape of the frame' }).getByRole('button', { name, exact: true });
-const crop = (frame: FrameLocator) => frame.getByRole('button', { name: 'Crop picture' });
-const download = (page: Page, frame: FrameLocator) => saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
+/** True once the phone editor shows (a phone, with a picture). */
+const onPhone = (frame: FrameLocator) => frame.locator('.pe').isVisible();
+/** A shape: in the page's row of shapes on a computer, in the phone editor's bar on a phone. */
+const shape = (frame: FrameLocator, name: string) => frame.locator('.cropshapes:visible, .pe__opts:visible').getByRole('button', { name, exact: true });
+/** The main button: Crop picture on a computer, Save on a phone. */
+const crop = (frame: FrameLocator) => frame.locator('.cropactions .btn-primary:visible, .pe__save:visible');
+/** Makes the file and downloads it: Crop picture, then Download on the result; on a phone one press on Save. */
+async function cropAndSave(page: Page, frame: FrameLocator) {
+  if (await onPhone(frame)) return phoneSave(page, frame);
+  await crop(frame).click();
+  await expect(frame.getByText('Your cropped picture is ready')).toBeVisible();
+  return saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
+}
+/** What the made file is said to be: the result card on a computer, the Save bar's line on a phone. */
+const made = (frame: FrameLocator) => frame.locator('.result:visible, .pe__slim:visible');
 /** One dot of a saved picture, every value of it, as "r,g,b" or "r,g,b,a". */
 const at = (p: ReturnType<typeof readPixels>, x: number, y: number, values = 3) => [...p.data.subarray((y * p.width + x) * p.n, (y * p.width + x) * p.n + values)].join();
 const isWebp = (path: string) => {
@@ -58,9 +71,7 @@ test.describe('Crop Image', () => {
     await dragHandle(frame, 'nw', 0.25, 0.25);
     await dragHandle(frame, 'se', 0.75, 0.75);
     await expect(status(frame)).toHaveText('The part in the frame: 600 × 400.');
-    await crop(frame).click();
-    await expect(frame.getByText('Your cropped picture is ready')).toBeVisible();
-    const file = await download(page, frame);
+    const file = await cropAndSave(page, frame);
     expect(file.name).toBe('scene-cropped.png');
     const after = readPixels(file.path);
     const before = readPixels(fixture('scene.png'));
@@ -94,10 +105,11 @@ test.describe('Crop Image', () => {
     const text = (await status(frame).textContent()) ?? '';
     const [w, h] = text.match(/\d+/g)!.map(Number);
     expect(w, text).toBe(h);
-    await frame.getByRole('button', { name: 'Largest frame' }).click();
+    // Back to the largest frame: the button on a computer; on a phone the shape tapped again.
+    if (await onPhone(frame)) await shape(frame, '1:1').click();
+    else await frame.getByRole('button', { name: 'Largest frame' }).click();
     await expect(status(frame)).toHaveText('The part in the frame: 800 × 800.');
-    await crop(frame).click();
-    const file = await download(page, frame);
+    const file = await cropAndSave(page, frame);
     const after = readPixels(file.path);
     const before = readPixels(fixture('scene.png'));
     expect([after.width, after.height]).toEqual([800, 800]);
@@ -115,8 +127,7 @@ test.describe('Crop Image', () => {
     await expect(status(frame)).toHaveText('The part in the frame: 1143 × 762.');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowDown');
-    await crop(frame).click();
-    const file = await download(page, frame);
+    const file = await cropAndSave(page, frame);
     const after = readPixels(file.path);
     const before = readPixels(fixture('scene.png'));
     expect([after.width, after.height]).toEqual([1143, 762]);
@@ -131,9 +142,8 @@ test.describe('Crop Image', () => {
     // Stored 480 by 640 with a note that it is turned. Upright, it is 640 by 480, and a square of it is 480 by 480.
     await shape(frame, '1:1').click();
     await expect(status(frame)).toHaveText('The part in the frame: 480 × 480.');
-    await crop(frame).click();
-    await expect(frame.locator('.result')).toContainText('photo-phone-cropped.jpg');
-    const file = await download(page, frame);
+    const file = await cropAndSave(page, frame);
+    await expect(made(frame)).toContainText('photo-phone-cropped.jpg');
     expect(file.name).toBe('photo-phone-cropped.jpg');
     expect(inspectImage(file.path)).toMatchObject({ width: 480, height: 480, jpeg: true });
     const text = readFileSync(file.path).toString('latin1');
@@ -148,8 +158,7 @@ test.describe('Crop Image', () => {
     // 64 by 48: the left half see-through, the right half orange. The square in the middle starts 8 dots in.
     await shape(frame, '1:1').click();
     await expect(status(frame)).toHaveText('The part in the frame: 48 × 48.');
-    await crop(frame).click();
-    const file = await download(page, frame);
+    const file = await cropAndSave(page, frame);
     expect(inspectImage(file.path)).toMatchObject({ width: 48, height: 48, png: true });
     const after = readPixels(file.path);
     expect(after.n).toBe(4);
@@ -164,10 +173,9 @@ test.describe('Crop Image', () => {
     // 64 by 48, the left half blue and the right half yellow. The right half is kept.
     await dragHandle(frame, 'nw', 0.5, 0);
     await expect(status(frame)).toHaveText('The part in the frame: 32 × 48.');
-    await crop(frame).click();
-    await expect(frame.getByText('Your cropped picture is ready')).toBeVisible();
+    const phone = await onPhone(frame);
     const said = frame.getByText('This browser cannot write WebP, so the picture was saved as PNG.');
-    const file = await download(page, frame);
+    const file = await cropAndSave(page, frame);
     if (await writesWebp(page)) {
       expect(file.name).toBe('two-tone-cropped.webp');
       expect(isWebp(file.path)).toBe(true);
@@ -175,7 +183,9 @@ test.describe('Crop Image', () => {
     } else {
       expect(file.name).toBe('two-tone-cropped.png');
       expect(inspectImage(file.path)).toMatchObject({ width: 32, height: 48, png: true });
-      await expect(said).toBeVisible();
+      // A computer says so on the result; a phone shows the file's name, which ends in .png, in the Save bar.
+      if (phone) await expect(made(frame)).toContainText('two-tone-cropped.png');
+      else await expect(said).toBeVisible();
       // Only yellow is left.
       const after = readPixels(file.path);
       for (const [x, y] of [[0, 0], [16, 24], [31, 47]]) expect(at(after, x, y), `${x},${y}`).toBe('240,220,30');
@@ -187,19 +197,25 @@ test.describe('Crop Image', () => {
     await chooseFiles(frame, ['scene.png']);
     await expect(frame.locator('.cropbox__frame')).toBeVisible();
     await shape(frame, '16:9').click();
+    const phone = await onPhone(frame);
     await crop(frame).click();
-    await expect(frame.locator('.result')).toContainText('1200 × 675');
-    await frame.getByRole('button', { name: 'Change the crop' }).click();
+    await expect(made(frame)).toContainText('1200 × 675');
+    // Back to the frame: Change the crop on a computer, Back in the Save bar on a phone.
+    if (phone) await frame.locator('.studio__opt[data-opt="save-back"]').click();
+    else await frame.getByRole('button', { name: 'Change the crop' }).click();
     await expect(shape(frame, '16:9')).toHaveAttribute('aria-pressed', 'true');
     await expect(status(frame)).toHaveText('The part in the frame: 1200 × 675.');
-    // "Whole picture" is offered once a free frame has been made smaller, and puts it back.
+    // "Whole picture" is offered once a free frame has been made smaller, and puts it back. On a phone, Free tapped again.
     await shape(frame, 'Free').click();
     await expect(frame.getByRole('button', { name: 'Whole picture' })).toBeHidden();
     await dragHandle(frame, 'se', 0.5, 0.5);
     await expect(status(frame)).toHaveText('The part in the frame: 600 × 400.');
-    await frame.getByRole('button', { name: 'Whole picture' }).click();
+    if (phone) await shape(frame, 'Free').click();
+    else await frame.getByRole('button', { name: 'Whole picture' }).click();
     await expect(status(frame)).toContainText('whole picture');
-    await frame.getByRole('button', { name: 'Choose another picture' }).click();
+    // Another picture: Choose another picture on a computer, Back on a phone.
+    if (phone) await frame.getByRole('button', { name: 'Close the editor' }).click();
+    else await frame.getByRole('button', { name: 'Choose another picture' }).click();
     await expect(frame.locator('.drop')).toBeVisible();
     await chooseFiles(frame, ['photo-wide.jpg']);
     await expect(frame.locator('.cropbox__frame')).toBeVisible();
@@ -214,7 +230,8 @@ test.describe('Crop Image', () => {
     await expect(frame.locator('.drop')).toBeVisible();
   });
 
-  test('the layout: beside the picture on a computer; on a phone the picture first, the shapes in one row, one main button', async ({ page }) => {
+  test('the layout: beside the picture on a computer; on a phone the picture first, the shapes in one row, one main button', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'A phone has the phone editor: see the next test.');
     const frame = await openTool(page, 'crop-image');
     await chooseFiles(frame, ['photo-upright.jpg']);
     await expect(frame.locator('.cropbox__frame')).toBeVisible();
@@ -244,5 +261,48 @@ test.describe('Crop Image', () => {
       await expect(shapes.last()).toHaveAttribute('aria-pressed', 'true');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     }
+  });
+
+  test('on a phone: the phone editor over the whole screen, the frame on the picture, one bar of shapes, Save off until the frame is smaller', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'The phone layout.');
+    const problems = watchProblems(page);
+    const frame = await openTool(page, 'crop-image');
+    await chooseFiles(frame, ['photo-upright.jpg']);
+    await expect(frame.locator('.pe')).toBeVisible();
+    await expect(page.locator('html')).toHaveClass(/is-editing/);
+    await page.waitForTimeout(500);
+    const screen = page.viewportSize()!;
+    // The editor fills the screen: the bar on top, the bar of shapes at the bottom, the picture between.
+    const top = (await frame.locator('.pe__top').boundingBox())!;
+    const bars = (await frame.locator('.pe__bars').boundingBox())!;
+    expect(top.y).toBeLessThanOrEqual(4);
+    expect(bars.y + bars.height).toBeGreaterThanOrEqual(screen.height - 8);
+    await expect(frame.locator('.pe__name')).toHaveText('Crop');
+    const stage = (await frame.locator('.pe__view .cropstage').boundingBox())!;
+    expect(stage.y).toBeGreaterThanOrEqual(top.y + top.height - 1);
+    expect(stage.y + stage.height).toBeLessThanOrEqual(bars.y + 1);
+    expect(stage.height).toBeGreaterThan(screen.height * 0.45);
+    // One bar: Free and every shape, scrolling sideways; no slim line, no page buttons.
+    const labels = await frame.locator('.pe__opts .studio__optlabel').allTextContents();
+    expect(labels[0]).toBe('Free');
+    expect(labels).toContain('16:9');
+    await expect(frame.locator('.pe__slim')).toBeHidden();
+    await expect(frame.locator('.cropside')).toBeHidden();
+    // Save is off while the frame is around the whole picture, and on once it is smaller.
+    await expect(crop(frame)).toBeDisabled();
+    await shape(frame, '1:1').click();
+    await expect(crop(frame)).toBeEnabled();
+    await crop(frame).click();
+    // The Save bar: Back, Download (and Share where the device shares), with the file's name and size in the line.
+    await expect(frame.locator('.studio__opt[data-opt="download"]')).toBeVisible();
+    await expect(frame.locator('.pe__slim')).toContainText(/photo-upright-cropped\.jpg · \d+ × \d+ · [\d.]+ (KB|MB)/);
+    // Moving the frame goes back to the shapes.
+    await frame.locator('.studio__opt[data-opt="save-back"]').click();
+    await expect(shape(frame, '1:1')).toHaveAttribute('aria-pressed', 'true');
+    // Back closes the editor and the site comes back.
+    await frame.getByRole('button', { name: 'Close the editor' }).click();
+    await expect(frame.locator('.drop')).toBeVisible();
+    await expect(page.locator('html')).not.toHaveClass(/is-editing/);
+    expect(problems.list).toEqual([]);
   });
 });

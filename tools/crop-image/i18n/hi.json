@@ -26,6 +26,12 @@
     "Crop Image: cut a picture to any shape or ratio": "तस्वीर काटें (क्रॉप): किसी भी आकार या अनुपात में",
     "Crop a JPG, PNG or WebP picture with a frame you drag on it. Free, or held to 1:1, 4:5, 4:3, 16:9 and more. Nothing is uploaded.": "JPG, PNG या WebP तस्वीर को उस पर खींचे जाने वाले फ़्रेम से काटें। खुला, या 1:1, 4:5, 4:3, 16:9 और दूसरे आकारों में। कुछ भी अपलोड नहीं होता।",
     "Drag a frame over the part of a picture you want to keep, free or held to a shape such as 1:1 or 16:9, and save just that part. Your picture never leaves this device.": "तस्वीर के जिस हिस्से को रखना है उस पर फ़्रेम खींचें, खुला या 1:1 या 16:9 जैसे तय आकार में, और सिर्फ़ वही हिस्सा सहेजें। आपकी तस्वीर कभी इस डिवाइस से बाहर नहीं जाती।",
-    "Free": "खुला"
+    "Free": "खुला",
+    "Crop": "क्रॉप",
+    "Zoomed to {n}%. Show the whole picture": "{n}% तक ज़ूम किया गया। पूरी तस्वीर देखें",
+    "Back": "वापस",
+    "Save": "सहेजें",
+    "Download again": "फिर डाउनलोड",
+    "Preparing…": "तैयार हो रहा है…"
   }
 }

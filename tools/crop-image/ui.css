@@ -1,4 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
+@import '@usethiskit/tool-sdk/cropbox.css';
+@import '@usethiskit/tool-sdk/phoneeditor.css';
 /* Crop Image's screen. Shared pieces (drop, btn, notice, result) are in components.css. */
 
 .cropwork [hidden] { display: none; }
@@ -12,25 +14,6 @@
 .cropstage { position: relative; width: 100%; overflow: hidden; border-radius: 0.5rem; box-shadow: 0 0 0 1px var(--line); background: repeating-conic-gradient(#e5e7eb 0 25%, #fff 0 50%) 0 0 / 16px 16px; touch-action: none; user-select: none; -webkit-user-select: none; }
 .cropcanvas { display: block; width: 100%; height: auto; }
 
-/* The crop frame is Image Studio's (tools/image-studio/cropbox.ts). These are its looks, as in that tool's ui.css.
-   The part outside the frame is dimmed, so the part that will be kept stands out. */
-.cropbox { position: absolute; inset: 0; touch-action: none; }
-.cropbox__frame { position: absolute; box-sizing: border-box; border: 2px solid #fff; outline: 1px solid rgba(17, 24, 39, 0.6); box-shadow: 0 0 0 100vmax rgba(17, 24, 39, 0.5); cursor: move; touch-action: none; }
-.cropbox__frame:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.cropbox__third { position: absolute; background: rgba(255, 255, 255, 0.55); pointer-events: none; }
-.cropbox__third--v1, .cropbox__third--v2 { top: 0; bottom: 0; width: 1px; }
-.cropbox__third--v1 { left: 33.333%; }
-.cropbox__third--v2 { left: 66.667%; }
-.cropbox__third--h1, .cropbox__third--h2 { left: 0; right: 0; height: 1px; }
-.cropbox__third--h1 { top: 33.333%; }
-.cropbox__third--h2 { top: 66.667%; }
-.cropbox__handle { position: absolute; width: 1.25rem; height: 1.25rem; border: 3px solid #fff; border-radius: 0.25rem; background: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
-/* A larger place to press than the square that is seen. */
-.cropbox__handle::after { content: ''; position: absolute; inset: -0.75rem; }
-.cropbox__handle--nw { left: -3px; top: -3px; cursor: nwse-resize; }
-.cropbox__handle--ne { right: -3px; top: -3px; cursor: nesw-resize; }
-.cropbox__handle--sw { left: -3px; bottom: -3px; cursor: nesw-resize; }
-.cropbox__handle--se { right: -3px; bottom: -3px; cursor: nwse-resize; }
 
 /* The choices: the shapes, what the frame holds, and the one main button. */
 .cropside { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
@@ -76,4 +59,9 @@
   .cropstatus { flex: 1; min-width: 0; }
   .cropline .btn { flex: none; justify-content: center; min-width: var(--tap); min-height: var(--tap); padding-inline: 0; }
   .cropline .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* On a phone, in the phone editor (phoneeditor.css): the picture with its frame as large as the room allows. */
+@media (max-width: 63.99rem) {
+  .pe__view > .cropstage { box-shadow: none; }
 }
