@@ -1,5 +1,5 @@
 ---
-source: ca75d4157e11
+source: cab165f0c952
 updated: 2026-12-08
 steps:
   - title: Ouvrez vos images
@@ -13,7 +13,7 @@ goodToKnow:
   - L’image enregistrée est créée une seule fois, à partir de votre original en pleine taille, donc un JPG ne perd pas en qualité à force d’être enregistré.
   - L’image enregistrée ne contient aucune information cachée, comme le lieu et l’heure d’une photo, ou le téléphone qui l’a prise.
   - Les parties masquées sont remplacées dans l’image elle-même. Rien n’est posé par-dessus que quelqu’un pourrait retirer. Pour du texte et des chiffres, utilisez Masquer en noir.
-  - Dans Flouter et masquer, Trouver les visages place un ovale sur chaque visage trouvé, que vous pouvez déplacer, redimensionner ou retirer. Des visages peuvent lui échapper, alors vérifiez toute l’image. La première fois, le détecteur de visages est téléchargé depuis ce site, environ 15 Mo.
+  - Dans Flouter, Trouver les visages place un ovale sur chaque visage trouvé, que vous pouvez déplacer, redimensionner ou retirer. Des visages peuvent lui échapper, alors vérifiez toute l’image. La première fois, le détecteur de visages est téléchargé depuis ce site, environ 15 Mo.
   - Maintenez Original pour voir l’image telle qu’elle était. Tout recommencer annule tous les changements d’un coup, et peut lui-même être annulé.
   - Une image n’est jamais agrandie. Les images de plus de 16 millions de pixels environ sont modifiées et enregistrées un peu plus petites, et l’outil le signale.
   - Safari ne sait pas créer d’images WebP. Là, JPG et PNG sont proposés.

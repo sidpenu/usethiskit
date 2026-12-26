@@ -75,6 +75,9 @@ import drop from '@phosphor-icons/core/regular/drop.svg';
 import thermometer from '@phosphor-icons/core/regular/thermometer.svg';
 import magicWand from '@phosphor-icons/core/regular/magic-wand.svg';
 import dropHalf from '@phosphor-icons/core/regular/drop-half.svg';
+import dropHalfBottom from '@phosphor-icons/core/regular/drop-half-bottom.svg';
+import arrowsClockwise from '@phosphor-icons/core/regular/arrows-clockwise.svg';
+import arrowsOut from '@phosphor-icons/core/bold/arrows-out-bold.svg';
 import circle from '@phosphor-icons/core/regular/circle.svg';
 import square from '@phosphor-icons/core/regular/square.svg';
 import percent from '@phosphor-icons/core/regular/percent.svg';
@@ -160,6 +163,9 @@ export const ICONS = {
   'warmth': thermometer,
   'looks': magicWand,
   'blur': dropHalf,
+  'blur-soft': dropHalfBottom,
+  rotate: arrowsClockwise,
+  expand: arrowsOut,
   'oval': circle,
   'rectangle': square,
   'percent': percent,

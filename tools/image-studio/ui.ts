@@ -27,7 +27,7 @@ import { createStageZoom } from '@usethiskit/tool-sdk/stagezoom';
 import { createMenu, createOptionBar, type Entry } from '@usethiskit/tool-sdk/phonebars';
 import { currentAdjust, History, MAX_STRAIGHTEN, NO_ADJUST, putLast, sizeAfter, withAdjust, type Adjust, type HideBox, type HideStyle, type Step } from './steps.ts';
 
-type Tool = 'crop' | 'adjust' | 'hide' | 'resize' | 'compress' | 'convert' | 'save';
+type Tool = 'crop' | 'rotate' | 'adjust' | 'hide' | 'resize' | 'compress' | 'convert' | 'save';
 /** The three tools that end in a saved file share one panel, each with its own part first. */
 const SAVING: Tool[] = ['compress', 'convert', 'save'];
 type Mime = 'image/jpeg' | 'image/png' | 'image/webp';
@@ -40,16 +40,18 @@ const PREVIEW_SIDE = 1400;
 const EXT: Record<Mime, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 /** The rail of tools (computer) and the tiles under the picture (phone). Each one is something the studio really does. */
 const TOOLS: [Tool, string, Parameters<typeof icon>[0]][] = [
-  ['crop', msg('Crop & Rotate'), 'crop'],
+  ['crop', msg('Crop'), 'crop'],
+  ['rotate', msg('Rotate'), 'rotate'],
   ['adjust', msg('Adjust'), 'sliders'],
-  ['hide', msg('Blur & Hide'), 'hide'],
+  // Inside it is still "hide" (the kind of step it makes); people know the word blur.
+  ['hide', msg('Blur'), 'blur'],
   ['resize', msg('Resize'), 'resize'],
   ['compress', msg('Compress'), 'stack'],
   ['convert', msg('Convert'), 'convert'],
   ['save', msg('Save'), 'download'],
 ];
 /** On a phone the tools are one row of icons with short names. */
-const SHORT: Record<Tool, string> = { crop: msg('Crop'), adjust: msg('Adjust'), hide: msg('Hide'), resize: msg('Resize'), compress: msg('Compress'), convert: msg('Convert'), save: msg('Save') };
+const SHORT: Record<Tool, string> = { crop: msg('Crop'), rotate: msg('Rotate'), adjust: msg('Adjust'), hide: msg('Blur'), resize: msg('Resize'), compress: msg('Compress'), convert: msg('Convert'), save: msg('Save') };
 const RATIOS: [string, number | null][] = [[msg('Free'), null], ['1:1', 1], ['4:3', 4 / 3], ['3:2', 3 / 2], ['16:9', 16 / 9], ['9:16', 9 / 16]];
 const SLIDERS: [keyof Adjust, string][] = [['brightness', msg('Brightness')], ['contrast', msg('Contrast')], ['colour', msg('Colour')], ['warmth', msg('Warmth')]];
 /** Ready looks: each is only a setting of the four sliders. */
@@ -562,10 +564,13 @@ function openPictures() {
       wordsLine('leave', t('Changes you have not saved are lost. Your original pictures are not changed.'));
       line = true;
     } else if (tool === 'crop') {
-      const straighten = realInput('studio-straighten');
       entries = [
         { id: 'apply', label: t('Apply crop'), icon: 'check-small', run: () => press(t('Apply crop')) },
         ...RATIOS.map(([label, ratio]) => ({ id: `ratio-${label}`, label: t(label), shape: ratio ?? undefined, icon: ratio ? undefined : ('crop' as const), pressed: isOn(t(label)), run: () => press(t(label)) })),
+      ];
+    } else if (tool === 'rotate') {
+      const straighten = realInput('studio-straighten');
+      entries = [
         { id: 'left', label: t('Turn left'), icon: 'rotate-left', run: () => press(t('Turn left')) },
         { id: 'right', label: t('Turn right'), icon: 'rotate-right', run: () => press(t('Turn right')) },
         { id: 'mirror', label: t('Mirror'), icon: 'flip-h', run: () => press(t('Mirror')) },
@@ -604,7 +609,7 @@ function openPictures() {
       entries = [
         { id: 'faces', label: t('Faces'), aria: t('Find faces'), icon: 'faces', run: () => findFacesHere() },
         // Pixelate has a shorter word under its icon, which fits a phone's bar in every language.
-        ...STYLES.map(([value, label]) => ({ id: `style-${value}`, label: value === 'pixelate' ? t('Pixels') : t(label), icon: (value === 'black' ? 'black-box' : value === 'blur' ? 'blur' : 'pages') as Entry['icon'], pressed: isOn(t(label)), run: () => coverWith(label) })),
+        ...STYLES.map(([value, label]) => ({ id: `style-${value}`, label: value === 'pixelate' ? t('Pixels') : t(label), icon: (value === 'black' ? 'black-box' : value === 'blur' ? 'blur-soft' : 'pages') as Entry['icon'], pressed: isOn(t(label)), run: () => coverWith(label) })),
         { id: 'rectangle', label: t('Rectangle'), icon: 'rectangle', pressed: hideShape === 'box', run: () => press(t('Rectangle')) },
         { id: 'oval', label: t('Oval'), icon: 'oval', pressed: hideShape === 'oval', run: () => press(t('Oval')) },
         { id: 'add', label: t('Add'), aria: t('Add a box'), icon: 'plus', run: () => press(t('Add a box')) },
@@ -764,7 +769,8 @@ function openPictures() {
   function showDots() {
     const kinds = new Set(steps().map((x) => x.kind));
     const has: Partial<Record<Tool, boolean>> = {
-      crop: ['crop', 'turn', 'flip', 'straighten'].some((k) => kinds.has(k as Step['kind'])),
+      crop: kinds.has('crop'),
+      rotate: ['turn', 'flip', 'straighten'].some((k) => kinds.has(k as Step['kind'])),
       adjust: kinds.has('adjust') && JSON.stringify(currentAdjust(steps())) !== JSON.stringify(NO_ADJUST),
       hide: kinds.has('hide'),
       resize: kinds.has('resize'),
@@ -1077,7 +1083,7 @@ function openPictures() {
     panelTitle.textContent = t(TOOLS.find((x) => x[0] === tool)![1]);
     panelAction.replaceChildren();
     if (tool !== 'crop') template = null;
-    panelBody.replaceChildren(...(tool === 'crop' ? cropPanel() : tool === 'adjust' ? adjustPanel() : tool === 'hide' ? hidePanel() : tool === 'resize' ? resizePanel() : savePanel(tool)));
+    panelBody.replaceChildren(...(tool === 'crop' ? cropPanel() : tool === 'rotate' ? rotatePanel() : tool === 'adjust' ? adjustPanel() : tool === 'hide' ? hidePanel() : tool === 'resize' ? resizePanel() : savePanel(tool)));
     stage.dataset.tool = tool;
     editor.dataset.tool = tool;
     showPanel();
@@ -1107,6 +1113,15 @@ function openPictures() {
       h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === ratio && !template), onclick: () => { template = null; ratio = value; ratioButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(RATIOS[i][1] === ratio))); resetCrop(); } }, t(label)),
     );
     const apply = button(t('Apply crop'), { kind: 'primary', size: 'lg', icon: 'crop', onClick: () => keepCrop(true) });
+    sync = () => resetCrop();
+    return [
+      h('div', { class: 'studio__group' }, h('p', { class: 'studio__label', text: t('Shape') }), h('div', { class: 'segmented studio__wrap', role: 'group', 'aria-label': t('Shape of the frame') }, ...ratioButtons)),
+      cropNote,
+      apply,
+    ];
+  }
+
+  function rotatePanel(): HTMLElement[] {
     const turnLeft = button(t('Turn left'), { kind: 'secondary', icon: 'rotate-left', onClick: () => geometry({ kind: 'turn', quarters: 3 }) });
     const turnRight = button(t('Turn right'), { kind: 'secondary', icon: 'rotate-right', onClick: () => geometry({ kind: 'turn', quarters: 1 }) });
     const flipH = button(t('Mirror'), { kind: 'secondary', icon: 'flip-h', onClick: () => geometry({ kind: 'flip', axis: 'h' }) });
@@ -1128,12 +1143,8 @@ function openPictures() {
       const last = steps()[steps().length - 1];
       if (!live) straighten.value = String(last?.kind === 'straighten' ? last.degrees : 0);
       say();
-      resetCrop();
     };
     return [
-      h('div', { class: 'studio__group' }, h('p', { class: 'studio__label', text: t('Shape') }), h('div', { class: 'segmented studio__wrap', role: 'group', 'aria-label': t('Shape of the frame') }, ...ratioButtons)),
-      cropNote,
-      apply,
       h('div', { class: 'studio__group' }, h('p', { class: 'studio__label', text: t('Turn and flip') }), h('div', { class: 'studio__turns' }, turnLeft, turnRight, flipH, flipV)),
       h('div', { class: 'studio__group' }, h('div', { class: 'studio__labelrow' }, h('label', { class: 'studio__label', for: 'studio-straighten', text: t('Straighten') }), degrees), straighten),
     ];

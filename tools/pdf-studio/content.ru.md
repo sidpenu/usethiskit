@@ -1,5 +1,5 @@
 ---
-source: 6713ea1c6023
+source: 73c1ea6f669f
 updated: 2026-12-08
 steps:
   - title: Откройте PDF

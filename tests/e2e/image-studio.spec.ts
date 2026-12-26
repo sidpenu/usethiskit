@@ -19,7 +19,10 @@ async function tool(frame: FrameLocator, id: string) {
     await made;
     return;
   }
-  if ((await button.getAttribute('aria-pressed')) === 'true') return;
+  // Chosen already: on a computer its panel shows; on a phone only if its bar or line is open (a tap would close them).
+  if ((await button.getAttribute('aria-pressed')) === 'true') {
+    if (!(await frame.locator('.studio__savetop').isVisible()) || (await frame.locator('.studio__opts, .studio__slim').filter({ visible: true }).count()) > 0) return;
+  }
   await button.click();
 }
 
@@ -132,7 +135,7 @@ test.describe('Image Studio', () => {
   test('turn right, then mirror: every quarter lands where it should', async ({ page }) => {
     const frame = await openTool(page, 'image-studio');
     await chooseFiles(frame, ['quadrants-200.png']);
-    await tool(frame, 'crop');
+    await tool(frame, 'rotate');
     await frame.getByRole('button', { name: 'Turn right' }).click();
     await frame.getByRole('button', { name: 'Mirror' }).click();
     const p = readPixels((await savePng(page, frame)).path);
@@ -188,7 +191,7 @@ test.describe('Image Studio', () => {
     const undo = frame.getByRole('button', { name: 'Undo' });
     const redo = frame.getByRole('button', { name: 'Redo' });
     await expect(undo).toBeDisabled();
-    await tool(frame, 'crop');
+    await tool(frame, 'rotate');
     await frame.getByRole('button', { name: 'Turn right' }).click();
     await expect(frame.locator('.studio__size')).toHaveText('800 × 1200 dots');
     await undo.click();
@@ -208,7 +211,7 @@ test.describe('Image Studio', () => {
     await chooseFiles(frame, ['scene.png', 'photo-tall.png']);
     await expect(frame.locator('.studio__chip:not(.studio__chip--add)')).toHaveCount(2);
     // The first picture is turned. The second is left as it is.
-    await tool(frame, 'crop');
+    await tool(frame, 'rotate');
     await frame.getByRole('button', { name: 'Turn right' }).click();
     await expect(frame.locator('.studio__size')).toHaveText('800 × 1200 dots');
     await pick(frame, 'photo-tall.png');

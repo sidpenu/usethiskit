@@ -1,5 +1,5 @@
 ---
-source: ca75d4157e11
+source: cab165f0c952
 updated: 2026-12-08
 steps:
   - title: Abre tus imágenes
@@ -13,7 +13,7 @@ goodToKnow:
   - La imagen guardada se crea una sola vez, a partir de tu original a tamaño completo, así que un JPG no pierde calidad por guardarse una y otra vez.
   - La imagen guardada no lleva datos ocultos como el lugar y la hora de una foto, o el móvil con el que se hizo.
   - Las partes tapadas se sustituyen en la propia imagen. No se pone nada encima que alguien pueda quitar. Para texto y números, usa Tapar en negro.
-  - En Difuminar y tapar, Buscar caras pone un óvalo en cada cara que encuentra, que puedes mover, cambiar de tamaño o quitar. Puede pasar por alto caras, así que revisa toda la imagen. La primera vez, el buscador de caras se descarga desde este sitio, unos 15 MB.
+  - En Difuminar, Buscar caras pone un óvalo en cada cara que encuentra, que puedes mover, cambiar de tamaño o quitar. Puede pasar por alto caras, así que revisa toda la imagen. La primera vez, el buscador de caras se descarga desde este sitio, unos 15 MB.
   - Mantén pulsado Original para ver la imagen como era. Empezar de nuevo deshace todos los cambios a la vez, y también se puede deshacer.
   - Una imagen nunca se hace más grande. Las imágenes de más de unos 16 millones de píxeles se editan y se guardan un poco más pequeñas, y la herramienta lo avisa.
   - Safari no puede crear imágenes WebP. Allí se ofrecen JPG y PNG.

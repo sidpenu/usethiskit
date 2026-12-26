@@ -395,6 +395,17 @@ test.describe('accessibility checks', () => {
       await expect(frame.locator('.cropbox__frame')).toBeVisible();
       if (phone) await expect(frame.locator('.studio__opt[data-opt="ratio-4:3"]')).toHaveAttribute('aria-pressed', 'true');
     }],
+    ['Image Studio rotating, with Straighten open', 'image-studio', async (frame, phone) => {
+      await chooseFiles(frame, ['scene.png']);
+      if (phone) {
+        await studioTool(frame, 'rotate');
+        await frame.locator('.studio__opt[data-opt="straighten"]').click();
+        await expect(frame.locator('.studio__slim').getByRole('slider', { name: 'Straighten' })).toBeVisible();
+      } else {
+        await frame.locator('.studio__tool[data-tool="rotate"]').click();
+        await expect(frame.getByRole('slider', { name: 'Straighten' })).toBeVisible();
+      }
+    }],
     ['Image Studio adjusting', 'image-studio', async (frame, phone) => {
       await chooseFiles(frame, ['scene.png']);
       await studioTool(frame, 'adjust');
@@ -448,7 +459,7 @@ test.describe('accessibility checks', () => {
     ['Image Studio with the menu behind the three dots open', 'image-studio', async (frame) => {
       await chooseFiles(frame, ['scene.png', 'photo-tall.png']);
       // One change, so Start over is in the menu too.
-      await studioTool(frame, 'crop');
+      await studioTool(frame, 'rotate');
       await frame.locator('.studio__opt[data-opt="left"]').click();
       await frame.locator('.studio__menubtn').click();
       await expect(frame.getByRole('menuitem')).toHaveCount(3);
@@ -509,7 +520,7 @@ test.describe('accessibility checks', () => {
       await frame.getByLabel('Type the password again').fill('four');
       await expect(frame.locator('.st-finishhint')).toContainText('not the same');
     }],
-    ['PDF Studio, Shrink with its size', 'pdf-studio', async (frame) => {
+    ['PDF Studio, Compress with its size', 'pdf-studio', async (frame) => {
       await chooseFiles(frame, ['scan.pdf']);
       await pdfTool(frame, 'shrink');
       await frame.locator('#studio-m-level').fill('60');
@@ -889,7 +900,8 @@ test.describe('accessibility checks', () => {
       await measure(`Image Studio, ${what}`);
     };
     await studioState('crop', () => studioTool(frame, 'crop'));
-    await studioState('crop, straighten', () => frame.locator('.studio__opt[data-opt="straighten"]').click());
+    await studioState('rotate', () => studioTool(frame, 'rotate'));
+    await studioState('rotate, straighten', () => frame.locator('.studio__opt[data-opt="straighten"]').click());
     await studioState('adjust', () => studioTool(frame, 'adjust'));
     await studioState('adjust, a slider', () => frame.locator('.studio__opt[data-opt="warmth"]').click());
     await studioState('adjust, looks', () => frame.locator('.studio__opt[data-opt="looks"]').click());

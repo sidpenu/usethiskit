@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // PDF Studio on a phone (docs/DESIGN.md): once a PDF is open, the editor fills the screen, dark, with a bar on top (Back,
 // Undo, Redo, a menu, Export), the pages or the page being edited, at most one slim line, the open tool's options in a
-// second bar, and the row of tools at the bottom: Pages, Edit, Sign, Shrink, Lock, Clean. pdf-studio.spec.ts runs the shared
+// second bar, and the row of tools at the bottom: Pages, Edit, Sign, Compress, Lock, Clean. pdf-studio.spec.ts runs the shared
 // jobs on both layouts; this file tests what only the phone has.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
@@ -87,7 +87,7 @@ test.describe('PDF Studio on a phone', () => {
     await expect(tool(frame, 'pages')).toHaveAttribute('aria-pressed', 'true');
     await expect(opts(frame).locator('.studio__optlabel')).toHaveText(['Add', 'Blank', 'Select', 'Sort']);
     await expect(slim(frame)).toBeHidden();
-    await expect(frame.locator('.st-ptools .st-ptool span')).toHaveText(['Pages', 'Edit', 'Sign', 'Shrink', 'Lock', 'Clean']);
+    await expect(frame.locator('.st-ptools .st-ptool span')).toHaveText(['Pages', 'Edit', 'Sign', 'Compress', 'Lock', 'Clean']);
     for (const old of ['.st-top', '.st-rail', '.st-side', '.st-toolbar', '.st-hint']) await expect(frame.locator(old).first()).toBeHidden();
     // Three pages across, and the page under the editor does not scroll.
     const [a, b, c] = await Promise.all([1, 2, 3].map(async (n) => (await card(frame, n).boundingBox())!));
@@ -199,7 +199,7 @@ test.describe('PDF Studio on a phone', () => {
     await expect(zoomButton).toBeHidden();
   });
 
-  test('Shrink, Lock and Clean: each is one slim line, and the export is smaller, locked and cleaned', async ({ page }) => {
+  test('Compress, Lock and Clean: each is one slim line, and the export is smaller, locked and cleaned', async ({ page }) => {
     const frame = await openEditor(page, ['details.pdf', 'scan.pdf']);
     await tool(frame, 'shrink').click();
     await expect(opts(frame)).toBeHidden();

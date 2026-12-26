@@ -12,7 +12,7 @@ goodToKnow:
   - The saved picture is made once, from your original at full size, so a JPG does not lose quality from being saved again and again.
   - The saved picture carries no hidden details such as the place and time of a photo, or the phone it was taken with.
   - Covered parts are replaced in the picture itself. Nothing is laid on top that someone could lift off. For writing and numbers, use Black out.
-  - In Blur & Hide, Find faces puts an oval on each face it finds, which you can move, resize or remove. It can miss faces, so check the whole picture. The first time, the face finder is downloaded from this site, about 15 MB.
+  - In Blur, Find faces puts an oval on each face it finds, which you can move, resize or remove. It can miss faces, so check the whole picture. The first time, the face finder is downloaded from this site, about 15 MB.
   - Press and hold Original to see the picture as it was. Start over undoes every change at once, and can itself be undone.
   - A picture is never made larger. Pictures larger than about 16 million dots are edited and saved a little smaller, and the tool says so.
   - Safari cannot write WebP pictures. There, JPG and PNG are offered.

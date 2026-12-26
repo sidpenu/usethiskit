@@ -111,7 +111,7 @@ const PHONE_TOOLS: [PhoneTool, string, FrameIcon][] = [
   ['pages', msg('Pages'), 'pages'],
   ['edit', msg('Edit'), 'edit'],
   ['sign', msg('Sign'), 'signature'],
-  ['shrink', msg('Shrink'), 'stack'],
+  ['shrink', msg('Compress'), 'stack'],
   ['lock', msg('Lock'), 'lock-key'],
   ['clean', msg('Clean'), 'broom'],
 ];
@@ -211,7 +211,7 @@ export function mount(ctx: FrameContext): void {
   const zone = dropZone({
     title: t('Drop one or more PDFs here'),
     touchTitle: t('Choose your PDFs'),
-    hint: t('Arrange, edit, sign, shrink and lock your pages, then export once.'),
+    hint: t('Arrange, edit, sign, compress and lock your pages, then export once.'),
     buttonLabel: t('Choose PDF files'),
     icon: 'pdf',
     accepts: PDF_KINDS,
@@ -1568,7 +1568,7 @@ export function mount(ctx: FrameContext): void {
             slider.dispatchEvent(new Event('input'));
           });
           input.addEventListener('change', () => slider.dispatchEvent(new Event('change')));
-          return [h('label', { class: 'studio__slimlabel', for: 'studio-m-level', text: t('Shrink') }), input, h('span', { class: 'studio__slimvalue st-pvalue', role: 'status' })];
+          return [h('label', { class: 'studio__slimlabel', for: 'studio-m-level', text: t('Compress') }), input, h('span', { class: 'studio__slimvalue st-pvalue', role: 'status' })];
         },
         () => {
           const input = slim.querySelector<HTMLInputElement>('#studio-m-level')!;

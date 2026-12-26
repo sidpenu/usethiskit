@@ -130,7 +130,8 @@ test.describe('Image Studio on a phone', () => {
   test('each tool has its own bar, and the slim line only where an option needs one', async ({ page }) => {
     const frame = await openEditor(page);
     const expected: [string, string[], boolean][] = [
-      ['crop', ['Apply crop', 'Free', '1:1', 'Turn left', 'Turn right', 'Mirror'], false],
+      ['crop', ['Apply crop', 'Free', '1:1', '4:3'], false],
+      ['rotate', ['Turn left', 'Turn right', 'Mirror', 'Upside down', 'Straighten'], false],
       ['adjust', ['Brightness', 'Contrast', 'Colour', 'Warmth', 'Looks'], false],
       ['hide', ['Faces', 'Black out', 'Blur', 'Pixels', 'Rectangle', 'Oval'], false],
       ['resize', ['By size', 'By percent', 'More'], true],
@@ -141,6 +142,8 @@ test.describe('Image Studio on a phone', () => {
       await expect(opts(frame)).toBeVisible();
       const shown = await opts(frame).locator('.studio__optlabel').allInnerTexts();
       for (const label of labels) expect(shown, `${id}: ${label}`).toContain(label);
+      // Crop holds only the frame's shapes and Apply: turning is Rotate's.
+      if (id === 'crop') for (const gone of ['Turn left', 'Turn right', 'Mirror', 'Upside down', 'Straighten']) expect(shown, `crop: no ${gone}`).not.toContain(gone);
       if (line) await expect(slim(frame), `${id}: the slim line`).toBeVisible();
       else await expect(slim(frame), `${id}: no slim line`).toBeHidden();
       await toolButton(frame, id).click();
@@ -210,7 +213,7 @@ test.describe('Image Studio on a phone', () => {
 
   test('Start over is in the menu behind the three dots, and can be undone', async ({ page }) => {
     const frame = await openEditor(page);
-    await toolButton(frame, 'crop').click();
+    await toolButton(frame, 'rotate').click();
     await opt(frame, 'right').click();
     await expect(frame.locator('.studio__size')).toHaveText('800 × 1200 dots');
     await expect(frame.locator('.studio__startover')).toBeHidden();
@@ -228,21 +231,38 @@ test.describe('Image Studio on a phone', () => {
     await expect(frame.getByRole('menu')).toBeHidden();
   });
 
+  test('the row of tools: Rotate is its own tool after Crop, and the tool to cover parts is called Blur', async ({ page }) => {
+    const frame = await openEditor(page);
+    const ids = await frame.locator('.studio__tool:visible').evaluateAll((tools) => tools.map((t) => (t as HTMLElement).dataset.tool));
+    expect(ids.slice(0, 4)).toEqual(['crop', 'rotate', 'adjust', 'hide']);
+    for (const [id, name] of [['crop', 'Crop'], ['rotate', 'Rotate'], ['adjust', 'Adjust'], ['hide', 'Blur']]) await expect(toolButton(frame, id)).toContainText(name);
+    await expect(toolButton(frame, 'hide')).not.toContainText('Hide');
+    // Straighten keeps its slim line, in Rotate.
+    await toolButton(frame, 'rotate').click();
+    await opt(frame, 'straighten').click();
+    await expect(slim(frame).getByRole('slider', { name: 'Straighten' })).toBeVisible();
+    // Blur is the way to cover chosen at the start.
+    await toolButton(frame, 'hide').click();
+    await expect(opt(frame, 'style-blur')).toHaveAttribute('aria-pressed', 'true');
+  });
+
   test('a tool with a change in the picture shows a dot', async ({ page }) => {
     const frame = await openEditor(page);
     const dot = (id: string) => toolButton(frame, id).locator('.studio__dot');
-    await expect(dot('crop')).toBeHidden();
-    await toolButton(frame, 'crop').click();
+    await expect(dot('rotate')).toBeHidden();
+    await toolButton(frame, 'rotate').click();
     await frame.getByRole('button', { name: 'Turn right' }).click();
-    await expect(dot('crop')).toBeVisible();
+    await expect(dot('rotate')).toBeVisible();
+    // A turn is Rotate's change, not Crop's.
+    await expect(dot('crop')).toBeHidden();
     await expect(dot('adjust')).toBeHidden();
     await frame.getByRole('button', { name: 'Undo' }).click();
-    await expect(dot('crop')).toBeHidden();
+    await expect(dot('rotate')).toBeHidden();
   });
 
   test('Back asks before losing changes; Close leaves the editor and the site comes back', async ({ page }) => {
     const frame = await openEditor(page);
-    await toolButton(frame, 'crop').click();
+    await toolButton(frame, 'rotate').click();
     await frame.getByRole('button', { name: 'Turn right' }).click();
     await frame.getByRole('button', { name: 'Close the editor' }).click();
     await expect(slim(frame)).toContainText('Changes you have not saved are lost.');
@@ -297,7 +317,7 @@ test.describe('Image Studio on a phone', () => {
         setTimeout(() => write.apply(this, args), 2500);
       };
     });
-    await toolButton(frame, 'crop').click();
+    await toolButton(frame, 'rotate').click();
     await opt(frame, 'right').click();
     let downloads = 0;
     page.on('download', () => downloads++);
@@ -455,7 +475,7 @@ test.describe('Image Studio on a phone', () => {
     await expect(slim(frame)).toContainText(/\d+ × \d+/);
   });
 
-  test('Hide: on a small oval the corner handle and the red X sit outside the oval', async ({ page }) => {
+  test('Blur: on a small oval the resize handle and the red X sit on its curve, outside it and close to it', async ({ page }) => {
     const frame = await openEditor(page);
     await toolButton(frame, 'hide').click();
     await opt(frame, 'oval').click();
@@ -468,6 +488,46 @@ test.describe('Image Studio on a phone', () => {
     const inside = (r: { x: number; y: number; width: number; height: number }, p: { x: number; y: number }) => p.x > r.x && p.x < r.x + r.width && p.y > r.y && p.y < r.y + r.height;
     expect(inside((await oval.locator('.boxlayer__handle').boundingBox())!, edge(1, 1))).toBe(false);
     expect(inside((await frame.getByRole('button', { name: 'Remove this box' }).boundingBox())!, edge(1, -1))).toBe(false);
+    // Close, so they never look detached: the handle's top-left corner and the X's bottom-left corner are on the curve.
+    const handle = (await oval.locator('.boxlayer__handle').boundingBox())!;
+    const x = (await frame.getByRole('button', { name: 'Remove this box' }).boundingBox())!;
+    const near = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.hypot(p.x - q.x, p.y - q.y);
+    expect(near({ x: handle.x, y: handle.y }, edge(1, 1))).toBeLessThan(6);
+    expect(near({ x: x.x, y: x.y + x.height }, edge(1, -1))).toBeLessThan(6);
+  });
+
+  test('Blur: the resize handle shows four arrows and touches the box at its bottom-right corner', async ({ page }) => {
+    const frame = await openEditor(page);
+    await toolButton(frame, 'hide').click();
+    await opt(frame, 'add').click();
+    const box = frame.locator('.boxlayer__box').first();
+    const r = (await box.boundingBox())!;
+    const handle = box.locator('.boxlayer__handle');
+    await expect(handle.locator('svg')).toHaveCount(1);
+    const hb = (await handle.boundingBox())!;
+    expect(Math.abs(hb.x - (r.x + r.width))).toBeLessThan(4);
+    expect(Math.abs(hb.y - (r.y + r.height))).toBeLessThan(4);
+    expect(hb.width).toBeGreaterThanOrEqual(22);
+  });
+
+  test('Blur: only the chosen box shows its resize button and its X; a tap on another box chooses it', async ({ page }) => {
+    const frame = await openEditor(page);
+    await toolButton(frame, 'hide').click();
+    await opt(frame, 'add').click();
+    await opt(frame, 'add').click();
+    const boxes = frame.locator('.boxlayer__box');
+    await expect(boxes).toHaveCount(2);
+    // The box added last is the chosen one.
+    await expect(boxes.nth(1).locator('.boxlayer__handle')).toBeVisible();
+    await expect(boxes.nth(0).locator('.boxlayer__handle')).toBeHidden();
+    // The X of the box not chosen is not shown, so it is not offered to a screen reader either.
+    await expect(frame.getByRole('button', { name: 'Remove this box' })).toHaveCount(1);
+    await expect(boxes.nth(1).getByRole('button', { name: 'Remove this box' })).toBeVisible();
+    await expect(boxes.nth(0).locator('.boxlayer__remove')).toBeHidden();
+    // The second box starts a little lower, over most of the first: the first is tapped near its top left.
+    await boxes.nth(0).click({ position: { x: 12, y: 4 } });
+    await expect(boxes.nth(0).locator('.boxlayer__handle')).toBeVisible();
+    await expect(boxes.nth(1).locator('.boxlayer__handle')).toBeHidden();
   });
 
   test('every control takes a finger, and the editor passes the accessibility scan', async ({ page }) => {

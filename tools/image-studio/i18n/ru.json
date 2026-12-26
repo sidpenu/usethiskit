@@ -2,9 +2,7 @@
   "strings": {
     "This picture could not be read. Try another file.": "Не удалось прочитать эту картинку. Попробуйте другой файл.",
     "Choose Black out, Blur or Pixelate.": "Выберите «Закрасить», «Размыть» или «Пикселизировать».",
-    "Crop & Rotate": "Обрезка и поворот",
     "Adjust": "Настройка",
-    "Blur & Hide": "Размытие и скрытие",
     "Resize": "Размер",
     "Compress": "Сжать",
     "Convert": "Формат",
@@ -78,7 +76,6 @@
     "Crop, rotate, straighten, brighten, blur a part and resize one photo or several in one place, then save as JPG, PNG or WebP. Nothing is uploaded.": "Обрежьте, поверните, выровняйте, осветлите, размойте часть и измените размер фото, затем сохраните в JPG, PNG или WebP. Ничего не загружается.",
     "Open one picture or several, crop, turn, brighten, hide a part and resize, then save. Your pictures never leave this device.": "Откройте одну или несколько картинок, обрежьте, поверните, осветлите, скройте часть и измените размер, затем сохраните. Ваши картинки не покидают это устройство.",
     "Crop": "Обрезка",
-    "Hide": "Скрыть",
     "The picture before": "Предыдущая картинка",
     "The picture after": "Следующая картинка",
     "Close the editor": "Закрыть редактор",
@@ -103,7 +100,8 @@
     "dots": "точек",
     "Pixels": "Пиксели",
     "Download again": "Скачать снова",
-    "Preparing…": "Готовим…"
+    "Preparing…": "Готовим…",
+    "Rotate": "Поворот"
   },
   "plurals": {}
 }

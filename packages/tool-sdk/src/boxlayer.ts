@@ -76,10 +76,12 @@ export function createBoxLayer(options: BoxLayerOptions): BoxLayer {
     el.style.top = `${(b.y / H) * 100}%`;
     el.style.width = `${(b.w / W) * 100}%`;
     el.style.height = `${(b.h / H) * 100}%`;
-    // At the top or the right edge of the picture, the X moves inside the box, so it is never cut off.
-    const room = 20;
+    // At an edge of the picture, the X (top right) and the resize handle (bottom right) move inside the box, so they
+    // are never cut off. Each is drawn 24 px with its white ring.
+    const room = 28;
     el.classList.toggle('is-at-top', (b.y / H) * layer.offsetHeight < room);
     el.classList.toggle('is-at-right', ((W - b.x - b.w) / W) * layer.offsetWidth < room);
+    el.classList.toggle('is-at-bottom', ((H - b.y - b.h) / H) * layer.offsetHeight < room);
   }
 
   const markSelected = () => {
@@ -103,7 +105,8 @@ export function createBoxLayer(options: BoxLayerOptions): BoxLayer {
           options.onChange();
         },
       },
-      h('span', { class: 'boxlayer__handle', 'aria-hidden': 'true' }),
+      // The resize handle: the four arrows say a drag makes the box bigger or smaller.
+      h('span', { class: 'boxlayer__handle', 'aria-hidden': 'true' }, icon('expand', 14)),
       // Shown on the chosen box only. A tap on it removes that box, as Delete does; it never starts a drag.
       h('button', { class: 'boxlayer__remove', type: 'button', 'aria-label': t('Remove this box'), title: t('Remove this box'), onclick: () => remove(index) }, icon('x', 14)),
     );

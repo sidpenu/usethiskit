@@ -130,7 +130,7 @@ test.describe('Image Studio: Find faces', () => {
     // A mirror keeps the faces upright. (A face lying on its side is not looked for: the finder looks for upright faces.)
     const frame = await openTool(page, 'image-studio');
     await chooseFiles(frame, ['faces.png']);
-    await tool(frame, 'crop');
+    await tool(frame, 'rotate');
     await frame.getByRole('button', { name: 'Mirror' }).click();
     await tool(frame, 'hide');
     expect(await findFaces(frame)).toContain('Found 4 faces.');

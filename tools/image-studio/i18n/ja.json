@@ -2,9 +2,7 @@
   "strings": {
     "This picture could not be read. Try another file.": "この画像を読み込めませんでした。別のファイルでお試しください。",
     "Choose Black out, Blur or Pixelate.": "黒塗り、ぼかし、モザイクのどれかを選んでください。",
-    "Crop & Rotate": "切り抜きと回転",
     "Adjust": "色の調整",
-    "Blur & Hide": "ぼかしと隠す",
     "Resize": "サイズ変更",
     "Compress": "圧縮",
     "Convert": "形式の変換",
@@ -78,7 +76,6 @@
     "Crop, rotate, straighten, brighten, blur a part and resize one photo or several in one place, then save as JPG, PNG or WebP. Nothing is uploaded.": "写真の切り抜き、回転、傾き補正、明るさ調整、一部のぼかし、サイズ変更を1か所で。JPG・PNG・WebP で保存。アップロードなし。",
     "Open one picture or several, crop, turn, brighten, hide a part and resize, then save. Your pictures never leave this device.": "画像を1枚か何枚か開いて、切り抜き、回転、明るさの調整、一部を隠す、サイズ変更をして保存します。画像がこの端末から出ることはありません。",
     "Crop": "切り抜き",
-    "Hide": "隠す",
     "The picture before": "前の画像",
     "The picture after": "次の画像",
     "Close the editor": "エディターを閉じる",
@@ -103,7 +100,8 @@
     "dots": "ドット",
     "Pixels": "モザイク",
     "Download again": "もう一度保存",
-    "Preparing…": "準備中…"
+    "Preparing…": "準備中…",
+    "Rotate": "回転"
   },
   "plurals": {}
 }

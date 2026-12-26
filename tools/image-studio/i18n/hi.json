@@ -2,9 +2,7 @@
   "strings": {
     "This picture could not be read. Try another file.": "यह तस्वीर पढ़ी नहीं जा सकी। कोई दूसरी फ़ाइल आज़माएँ।",
     "Choose Black out, Blur or Pixelate.": "काला करें, धुँधला करें या पिक्सेल करें में से चुनें।",
-    "Crop & Rotate": "काटें और घुमाएँ",
     "Adjust": "रंग-रोशनी",
-    "Blur & Hide": "धुँधला करें और छिपाएँ",
     "Resize": "साइज़ बदलें",
     "Compress": "कंप्रेस करें",
     "Convert": "फ़ॉर्मैट बदलें",
@@ -78,7 +76,6 @@
     "Crop, rotate, straighten, brighten, blur a part and resize one photo or several in one place, then save as JPG, PNG or WebP. Nothing is uploaded.": "एक या कई फ़ोटो को एक ही जगह काटें, घुमाएँ, सीधा करें, रोशन करें, कोई हिस्सा धुँधला करें और साइज़ बदलें, फिर JPG, PNG या WebP में सहेजें। कुछ भी अपलोड नहीं होता।",
     "Open one picture or several, crop, turn, brighten, hide a part and resize, then save. Your pictures never leave this device.": "एक या कई तस्वीरें खोलें, काटें, घुमाएँ, रोशनी बढ़ाएँ, कोई हिस्सा छिपाएँ और साइज़ बदलें, फिर सहेजें। आपकी तस्वीरें इस डिवाइस से बाहर नहीं जातीं।",
     "Crop": "काटें",
-    "Hide": "छिपाएँ",
     "The picture before": "पिछली तस्वीर",
     "The picture after": "अगली तस्वीर",
     "Close the editor": "एडिटर बंद करें",
@@ -103,7 +100,8 @@
     "dots": "डॉट",
     "Pixels": "पिक्सेल",
     "Download again": "फिर डाउनलोड",
-    "Preparing…": "तैयार हो रहा है…"
+    "Preparing…": "तैयार हो रहा है…",
+    "Rotate": "घुमाएँ"
   },
   "plurals": {}
 }
