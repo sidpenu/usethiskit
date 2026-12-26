@@ -24,6 +24,8 @@ export interface Entry {
   picture?: HTMLElement;
   /** On, as a choice: set for entries that are one of several. Left out for plain actions. */
   pressed?: boolean;
+  /** The one thing to tap now: drawn bright (Download, when Save could not save inside the press). */
+  primary?: boolean;
   /** A change in the picture comes from this entry. */
   dot?: boolean;
   disabled?: boolean;
@@ -112,6 +114,7 @@ function update(button: HTMLButtonElement, entry: Entry) {
   else button.setAttribute('aria-pressed', String(entry.pressed));
   button.disabled = !!entry.disabled;
   button.classList.toggle('has-change', !!entry.dot);
+  button.classList.toggle('is-primary', !!entry.primary);
   const label = button.querySelector('.studio__optlabel')!;
   if (label.textContent !== entry.label) label.textContent = entry.label;
   if (entry.picture) {

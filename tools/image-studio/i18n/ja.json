@@ -102,7 +102,8 @@
     "All": "すべて",
     "dots": "ドット",
     "Pixels": "モザイク",
-    "Download again": "もう一度保存"
+    "Download again": "もう一度保存",
+    "Preparing…": "準備中…"
   },
   "plurals": {}
 }

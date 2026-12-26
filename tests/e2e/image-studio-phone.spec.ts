@@ -41,6 +41,12 @@ async function largePhoto(page: Page) {
   return { name: 'large.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(b64, 'base64') };
 }
 
+/** One press on Save, once the file it saves is made (Save carries data-ready then): it saves at once. */
+async function saveNow(page: Page, frame: FrameLocator) {
+  await expect(frame.locator('.studio__savetop')).toHaveAttribute('data-ready', 'true');
+  return saved(page, () => frame.locator('.studio__savetop').click());
+}
+
 /** Fingers on the picture, as fractions of it: each finger is a list of points. Events are made inside the page. */
 async function fingers(frame: FrameLocator, paths: [number, number][][]) {
   await frame.locator('.studio__stage').evaluate((stage, all) => {
@@ -269,7 +275,7 @@ test.describe('Image Studio on a phone', () => {
     const frame = await openEditor(page);
     const network = watchNetwork(page);
     // The picture is a PNG: one press saves it as a PNG, with the settings as they are.
-    const first = await saved(page, () => frame.locator('.studio__savetop').click());
+    const first = await saveNow(page, frame);
     expect(first.name).toBe('scene-edited.png');
     await expect(opts(frame)).toBeVisible();
     await expect(opt(frame, 'download')).toHaveText('Download again');
@@ -281,11 +287,39 @@ test.describe('Image Studio on a phone', () => {
     expect(network.requests).toEqual([]);
   });
 
+  test('pressed before the file is made, Save says Preparing, then offers a bright Download, and one more tap saves', async ({ page }) => {
+    const frame = await openEditor(page);
+    await expect(frame.locator('.studio__savetop')).toHaveAttribute('data-ready', 'true');
+    // The browser writes files slowly from now on, as a slow phone does.
+    await frame.locator('body').evaluate(() => {
+      const write = HTMLCanvasElement.prototype.toBlob;
+      HTMLCanvasElement.prototype.toBlob = function (this: HTMLCanvasElement, ...args: Parameters<HTMLCanvasElement['toBlob']>) {
+        setTimeout(() => write.apply(this, args), 2500);
+      };
+    });
+    await toolButton(frame, 'crop').click();
+    await opt(frame, 'right').click();
+    let downloads = 0;
+    page.on('download', () => downloads++);
+    await frame.locator('.studio__savetop').click();
+    await expect(slim(frame)).toContainText('Preparing…');
+    await expect(opt(frame, 'download')).toBeDisabled();
+    // Once made, Download is the bright one to tap. Nothing was saved behind the person's back.
+    await expect(opt(frame, 'download')).toBeEnabled({ timeout: 15_000 });
+    await expect(opt(frame, 'download')).toHaveClass(/is-primary/);
+    expect(downloads).toBe(0);
+    const file = await saved(page, () => opt(frame, 'download').click());
+    expect(file.name).toBe('scene-edited.png');
+    expect(inspectImage(file.path)).toMatchObject({ width: 800, height: 1200, png: true });
+    await expect(opt(frame, 'download')).toHaveText('Download again');
+    await expect(opt(frame, 'download')).not.toHaveClass(/is-primary/);
+  });
+
   test('after Compress, one press on Save saves the smaller JPG that Compress shows', async ({ page }) => {
     const frame = await openEditor(page);
     await toolButton(frame, 'compress').click();
     await expect(slim(frame).locator('.studio__slimvalue')).toContainText(/[KM]B/);
-    const file = await saved(page, () => frame.locator('.studio__savetop').click());
+    const file = await saveNow(page, frame);
     expect(file.name).toBe('scene-edited.jpg');
     expect(inspectImage(file.path)).toMatchObject({ width: 1200, height: 800, jpeg: true });
   });
@@ -293,7 +327,7 @@ test.describe('Image Studio on a phone', () => {
   test('Save at the top right shows the ways to save, and Download saves it', async ({ page }) => {
     const frame = await openEditor(page);
     const network = watchNetwork(page);
-    await saved(page, () => frame.locator('.studio__savetop').click());
+    await saveNow(page, frame);
     await expect(opts(frame)).toBeVisible();
     await expect(opt(frame, 'download')).toBeVisible();
     await opts(frame).getByRole('button', { name: 'PNG', exact: true }).click();
@@ -417,7 +451,7 @@ test.describe('Image Studio on a phone', () => {
     expect(Number((await frame.locator('.studio__size').innerText()).split(' ')[0])).toBeLessThan(5000);
     await expect(frame.locator('.studio__notes .notice')).toHaveCount(0);
     await expect(frame.locator('.studio__slim')).toBeHidden();
-    await saved(page, () => frame.locator('.studio__savetop').click());
+    await saveNow(page, frame);
     await expect(slim(frame)).toContainText(/\d+ × \d+/);
   });
 
@@ -503,7 +537,7 @@ test.describe('Image Studio in a narrow desktop window, with a mouse', () => {
     await expect(frame.locator('.studio__savetop')).toBeVisible();
     await frame.locator('.studio__tool[data-tool="compress"]').click();
     await expect(frame.locator('.studio__slim .studio__slimvalue')).toContainText(/[KM]B/);
-    const file = await saved(page, () => frame.locator('.studio__savetop').click());
+    const file = await saveNow(page, frame);
     expect(file.name).toBe('scene-edited.jpg');
     expect(inspectImage(file.path)).toMatchObject({ width: 1200, height: 800, jpeg: true });
   });

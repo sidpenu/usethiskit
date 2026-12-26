@@ -106,7 +106,7 @@ export function mount({ root, host, engine }: FrameContext): void {
   let drawing = false;
   let drawAgain = false;
   let saveRun = 0;
-  /** Save was pressed while the file was still being made: it is saved the moment it is ready. */
+  /** Save was pressed while the file was still being made: Download is offered, bright, the moment it is ready. */
   let saveWhenReady = false;
   /** On a phone, Save has saved this picture once: the Save bar offers to download it again. */
   let savedOnce = false;
@@ -659,12 +659,12 @@ function openPictures() {
       if (tool === 'save') {
         name = t('Save');
         entries = [
-          { id: 'download', label: savedOnce ? t('Download again') : t('Download'), icon: 'download', disabled: downloadButton.disabled, run: () => downloadButton.click() },
+          { id: 'download', label: savedOnce ? t('Download again') : t('Download'), icon: 'download', primary: saveWhenReady, disabled: downloadButton.disabled, run: () => { saveWhenReady = false; savedOnce = true; downloadButton.click(); } },
           ...(shareButton ? [{ id: 'share', label: t('Share'), icon: 'share' as const, disabled: shareButton.disabled, run: () => shareButton.click() }] : []),
           ...(items.length > 1 ? [{ id: 'all', label: t('All'), aria: t('Save all as one ZIP'), icon: 'zip' as const, disabled: allButton.disabled, run: () => allButton.click() }] : []),
           ...entries,
         ];
-        wordsLine(`save-${saveBytes.textContent}-${saveName.textContent}`, [saveBytes.textContent, saveLess.textContent, saveName.textContent].filter(Boolean).join(' · ') || t('Working…'));
+        wordsLine(`save-${saveBytes.textContent}-${saveName.textContent}`, [saveBytes.textContent, saveLess.textContent, saveName.textContent].filter(Boolean).join(' · ') || t('Preparing…'));
         line = true;
       }
     }
@@ -842,6 +842,7 @@ function openPictures() {
     live = null;
     rendered = null;
     encoded = null;
+    delete saveTop.dataset.ready;
     savedOnce = false;
     showStrip();
     const shrunk = item.full.width < item.original.width;
@@ -897,9 +898,22 @@ function openPictures() {
     rendered = null;
     encoded = null;
     savedOnce = false;
+    delete saveTop.dataset.ready;
     showDots();
     syncPanel();
     void draw();
+    if (phone()) prepareSoon();
+  }
+
+  /** On a phone: the file is made a moment after each change, so one press on Save saves it inside the press. */
+  let prepareTimer = 0;
+  function prepareSoon() {
+    clearTimeout(prepareTimer);
+    prepareTimer = setTimeout(() => {
+      if (!phone() || !current) return;
+      settleKind(tool);
+      void encode();
+    }, 700) as unknown as number;
   }
 
   async function draw() {
@@ -1249,6 +1263,8 @@ function openPictures() {
       startOverButton.disabled = steps().length === 0;
       rendered = null;
       encoded = null;
+      delete saveTop.dataset.ready;
+      if (phone()) prepareSoon();
       savedOnce = false;
       showDots();
       // The layer already shows the boxes. Only the buttons and the picture need to follow.
@@ -1356,14 +1372,18 @@ function openPictures() {
 
   /** The picture whose kind of file was last chosen: Save keeps that choice, so a phone's Compress then Save gives the smaller file. */
   let kindFor: Item | null = null;
-  function savePanel(kind: Tool): HTMLElement[] {
+  /** The kind of file a picture is saved as: its own the first time, then what was chosen for it. */
+  function settleKind(kind: Tool) {
     if (current && current !== kindFor) {
       kindFor = current;
       const own = mimeOf(current.file);
       saveMime = own === 'image/webp' && !canWebp ? 'image/png' : own;
-      // Compress: a PNG keeps every dot, so it has no quality to lower. A JPG is offered instead.
-      if (kind === 'compress' && saveMime === 'image/png') saveMime = 'image/jpeg';
     }
+    // Compress: a PNG keeps every dot, so it has no quality to lower. A JPG is offered instead.
+    if (kind === 'compress' && saveMime === 'image/png') saveMime = 'image/jpeg';
+  }
+  function savePanel(kind: Tool): HTMLElement[] {
+    settleKind(kind);
     const kinds: [Mime, string][] = [['image/jpeg', 'JPG'], ['image/png', 'PNG'], ...(canWebp ? [['image/webp', 'WebP'] as [Mime, string]] : [])];
     const kindButtons = kinds.map(([value, label]) => h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === saveMime), onclick: () => { saveMime = value; kindButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(kinds[i][0] === saveMime))); qualityRow.hidden = saveMime === 'image/png'; showSave(); void encode(); } }, label));
     const slider = h('input', { class: 'studio__slider', id: 'studio-quality', type: 'range', min: '40', max: '100', step: '1', value: String(quality) });
@@ -1449,7 +1469,8 @@ function openPictures() {
     const kindBefore = saveMime;
     const ready = encoded && encoded.key === key ? encoded : null;
     if (!(tool === 'save' && panelOpen && !editor.dataset.sheet)) choose('save');
-    // Saved inside the press when the file is ready and of the kind chosen; otherwise as soon as it is made.
+    // Saved inside the press when the file is ready and of the kind chosen. Otherwise it is not saved after the wait (a
+    // phone may not count that as the tap, and say nothing): the bar says "Preparing…", then offers a bright Download.
     if (ready && saveMime === kindBefore && (ready.mime === saveMime || !canWebp)) {
       host.save(ready.name, ready.bytes, ready.mime);
       savedOnce = true;
@@ -1458,7 +1479,8 @@ function openPictures() {
   }
 
   async function encode() {
-    if (!current || !SAVING.includes(tool)) return;
+    // On a phone the file is also made while another tool is open, ready for Save (prepareSoon).
+    if (!current || (!SAVING.includes(tool) && !phone())) return;
     const mine = ++saveRun;
     const item = current;
     const key = `${item.id}:${JSON.stringify(item.history.steps)}`;
@@ -1466,17 +1488,15 @@ function openPictures() {
     if (shareButton) shareButton.disabled = true;
     host.primary(null);
     showSaveInfo('', '', '', true);
+    renderPhone();
     try {
       if (!rendered || rendered.key !== key) rendered = { key, canvas: await renderFull(item, bitmap) };
       if (mine !== saveRun) return;
       const { bytes, mime } = await write(rendered.canvas, saveMime);
       if (mine !== saveRun) return;
       encoded = { key, bytes, mime, name: fileName(item, mime) };
-      if (saveWhenReady) {
-        saveWhenReady = false;
-        savedOnce = true;
-        host.save(encoded.name, encoded.bytes, encoded.mime);
-      }
+      // The file Save would save is made: a press now saves it at once.
+      saveTop.dataset.ready = 'true';
       const saving = savedPercent(item.file.size, bytes.length);
       showSaveInfo(formatBytes(bytes.length), saving ? t('{n}% smaller', { n: saving }) : '', `${encoded.name} · ${sizeText(rendered.canvas)}`);
       downloadButton.disabled = false;

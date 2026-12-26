@@ -30,6 +30,8 @@
   .studio__opt:hover { color: var(--ink); }
   .studio__opt[aria-pressed='true'] { background: var(--bg-soft); color: #8fb2ff; }
   .studio__opt:disabled { opacity: 0.4; cursor: default; }
+  /* The one thing to tap now. White on the site's blue is 5.2 : 1. */
+  .studio__opt.is-primary:not(:disabled) { background: var(--accent); color: #fff; }
   .studio__opt:focus-visible { outline: 3px solid #8fb2ff; outline-offset: -2px; }
   .studio__opticon { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; }
   .studio__glyph { font-size: 0.75rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }

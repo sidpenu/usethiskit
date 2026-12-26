@@ -19,6 +19,7 @@ async function tool(frame: FrameLocator, id: string) {
   if (id === 'save' && !(await button.isVisible())) {
     // On a phone one press on Save saves the file at once (and then shows the Save bar): that download is waited for,
     // so a later download in the test is the one it asks for.
+    await expect(frame.locator('.studio__savetop')).toHaveAttribute('data-ready', 'true');
     const made = frame.owner().page().waitForEvent('download');
     await frame.locator('.studio__savetop').click();
     await made;
