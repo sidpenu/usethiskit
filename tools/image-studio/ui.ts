@@ -357,6 +357,7 @@ export function mount({ root, host, engine }: FrameContext): void {
     strip.append(...fresh.map((i) => i.chip));
     zone.hidden = true;
     editor.hidden = false;
+    shownAt = performance.now();
     work.classList.add('is-editing');
     host.busy(true);
     showStrip();
@@ -1004,7 +1005,8 @@ function openPictures() {
       document.scrollingElement?.scrollTo(0, 0);
       return;
     }
-    editor.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    // At once, never smoothly: a smooth scroll moves the editor, and its buttons, while they are being pressed.
+    editor.scrollIntoView({ block: 'nearest', behavior: 'auto' });
   }
   function setRoom(px: number) {
     room = px;
@@ -1020,8 +1022,14 @@ function openPictures() {
    * Starts from the usual height, waits for the page to fit the frame to that (or for a moment, if the page holds
    * the frame's height), then gives the picture any space the frame has left. Only run when the width changes.
    */
+  /** When the editor appeared: while it settles in the first moments, it is not shown (see measureRoom). */
+  let shownAt = 0;
   function measureRoom() {
     const run = ++measuring;
+    // In the first moments after the editor appears its height is found (an estimate, then the room the page gives
+    // it), and the frame may grow wider as the page's scroll bar goes. The editor is not shown meanwhile, so its row of
+    // tools never moves under a finger or the mouse.
+    if (!isWide() && performance.now() - shownAt < 1500) editor.classList.add('is-measuring');
     tallest = usualTallest();
     editor.classList.remove('is-held');
     // Beside the picture, the editor starts short: if the page holds the frame taller than that (full screen), the
@@ -1029,7 +1037,10 @@ function openPictures() {
     const side = sideways();
     setRoom(side ? 280 : screenRoom());
     fitStage();
-    if (editor.hidden) return;
+    if (editor.hidden) {
+      editor.classList.remove('is-measuring');
+      return;
+    }
     let done = false;
     const settle = () => {
       if (done || run !== measuring) return;
@@ -1053,6 +1064,7 @@ function openPictures() {
           setRoom(screenRoom());
           fitStage();
         }
+        editor.classList.remove('is-measuring');
       });
     };
     addEventListener('resize', settle);

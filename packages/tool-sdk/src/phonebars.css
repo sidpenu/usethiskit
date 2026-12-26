@@ -4,6 +4,10 @@
    next one peeking in. The editor around them sets the dark colours (--ink, --ink-2, --bg-soft, --surface, --line-strong)
    and places them with `order`. Under 64rem only. */
 .studio__slim, .studio__opts, .studio__menu { display: none; }
+/* Every button of a phone editor takes the pointer itself, never its icon, word or dot: those may be redrawn while a
+   finger or the mouse is down, and a press whose element left the page is no click on WebKit. Image Studio's editor,
+   PDF Studio's bars, the picture tools' editor (phoneeditor.ts). */
+.studio__editor button > *, .st-ptop button > *, .st-pbars button > *, .pe button > * { pointer-events: none; }
 @media (max-width: 63.99rem) {
   .studio__menu { display: block; position: relative; }
   .studio__menubtn { color: var(--ink); }

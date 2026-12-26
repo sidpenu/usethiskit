@@ -249,6 +249,8 @@
 
   /* When the editor is brought into view in the normal page, the site's bars do not cover it. */
   .studio__editor { scroll-margin: 5rem 0 4.5rem; }
+  /* Finding its height in the first moments after it appears (ui.ts, measureRoom): not shown, so nothing moves under a finger. */
+  .studio__editor.is-measuring { visibility: hidden; }
   .studio__editor.is-held { scroll-margin: 0; }
 }
 @media (max-width: 63.99rem) and (prefers-reduced-motion: reduce) {

@@ -451,7 +451,9 @@ export async function mountTool(container: HTMLElement, spec: ToolSpec, options:
       case 'reveal': {
         // Only scroll when the top of the tool is out of sight. Never steal the scroll otherwise.
         const top = frame.getBoundingClientRect().top;
-        if (top < 0 || top > innerHeight * 0.6) container.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        // While a phone editor fills the screen, at once: a smooth scroll would move its buttons as they are pressed.
+        const still = root.classList.contains('is-editing') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (top < 0 || top > innerHeight * 0.6) container.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
         break;
       }
       case 'busy':

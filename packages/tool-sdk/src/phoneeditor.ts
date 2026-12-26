@@ -74,6 +74,7 @@ export function createPhoneEditor(options: PhoneEditorOptions) {
       if (on && !was) editor.fit();
       if (!on) {
         measuring = 0;
+        element.classList.remove('is-measuring');
         element.style.removeProperty('height');
       }
     },
@@ -84,6 +85,8 @@ export function createPhoneEditor(options: PhoneEditorOptions) {
     fit() {
       if (element.hidden) return;
       const run = ++measuring;
+      // Not shown while it measures, so its bars never move under a finger or the mouse.
+      element.classList.add('is-measuring');
       element.style.height = '420px';
       setTimeout(() => {
         if (run === measuring) settle();
@@ -142,6 +145,7 @@ export function createPhoneEditor(options: PhoneEditorOptions) {
   /** Takes the frame's height, less what the page holds besides the editor. */
   function settle() {
     measuring = 0;
+    element.classList.remove('is-measuring');
     if (element.hidden) return;
     const app = options.root.getBoundingClientRect().height;
     const own = element.getBoundingClientRect().height;
