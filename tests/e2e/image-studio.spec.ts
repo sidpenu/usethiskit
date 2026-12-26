@@ -151,6 +151,8 @@ test.describe('Image Studio', () => {
   test('adjusting changes the saved dots in the expected direction', async ({ page }) => {
     const frame = await openTool(page, 'image-studio');
     await chooseFiles(frame, ['scene.png']);
+    // The picture has finished opening: a look pressed before that has no picture to change.
+    await expect(frame.locator('.studio__size')).toHaveText('1200 × 800 dots');
     await tool(frame, 'adjust');
     await look(frame, 'Black and white');
     await expect(frame.getByLabel('Colour')).toHaveValue('-100');
