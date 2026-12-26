@@ -49,6 +49,16 @@
     "Remove location from a photo before you share it": "Quita la ubicación de una foto antes de compartirla",
     "See where and when a JPG photo says it was taken, and on which phone. Get a clean copy with all of it removed. The picture is not changed and never uploaded.": "Mira dónde y cuándo dice una foto JPG que se hizo, y con qué teléfono. Obtén una copia limpia sin nada de eso. La imagen no cambia y nunca se sube.",
     "A photo can say where you live. See what yours gives away, and get a clean copy to share. Your photos never leave this device.": "Una foto puede decir dónde vives. Mira lo que revela la tuya y obtén una copia limpia para compartir. Tus fotos nunca salen de este dispositivo.",
-    "Checked again: nothing left. The picture itself is untouched.": "Comprobado de nuevo: no queda nada. La imagen en sí no se ha tocado."
+    "Checked again: nothing left. The picture itself is untouched.": "Comprobado de nuevo: no queda nada. La imagen en sí no se ha tocado.",
+    "Place": "Lugar",
+    "Time": "Hora",
+    "Phone": "Teléfono",
+    "Other details": "Otros datos",
+    "Location": "Ubicación",
+    "Add photos": "Añadir fotos",
+    "Remove this photo": "Quitar esta foto",
+    "Removed: {what}": "Quitado: {what}",
+    "Download again": "Descargar otra vez",
+    "Preparing…": "Preparando…"
   }
 }

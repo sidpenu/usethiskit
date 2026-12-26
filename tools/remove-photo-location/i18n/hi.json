@@ -49,6 +49,16 @@
     "Remove location from a photo before you share it": "शेयर करने से पहले फ़ोटो से लोकेशन हटाएँ",
     "See where and when a JPG photo says it was taken, and on which phone. Get a clean copy with all of it removed. The picture is not changed and never uploaded.": "देखें कि JPG फ़ोटो कहाँ, कब और किस फ़ोन से ली गई बताती है। यह सब हटाकर साफ़ कॉपी पाएँ। तस्वीर नहीं बदलती और कभी अपलोड नहीं होती।",
     "A photo can say where you live. See what yours gives away, and get a clean copy to share. Your photos never leave this device.": "फ़ोटो बता सकती है कि आप कहाँ रहते हैं। देखें आपकी फ़ोटो क्या बताती है, और शेयर करने के लिए साफ़ कॉपी पाएँ। आपकी फ़ोटो इस डिवाइस से कभी बाहर नहीं जातीं।",
-    "Checked again: nothing left. The picture itself is untouched.": "फिर से जाँचा गया: कुछ नहीं बचा। तस्वीर अपने आप में अछूती है।"
+    "Checked again: nothing left. The picture itself is untouched.": "फिर से जाँचा गया: कुछ नहीं बचा। तस्वीर अपने आप में अछूती है।",
+    "Place": "जगह",
+    "Time": "समय",
+    "Phone": "फ़ोन",
+    "Other details": "दूसरी जानकारी",
+    "Location": "लोकेशन",
+    "Add photos": "फ़ोटो जोड़ें",
+    "Remove this photo": "यह फ़ोटो हटाएँ",
+    "Removed: {what}": "हटाया गया: {what}",
+    "Download again": "फिर डाउनलोड",
+    "Preparing…": "तैयार हो रहा है…"
   }
 }

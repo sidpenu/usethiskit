@@ -2,13 +2,16 @@
 // Passport Photo's screen. The person chooses a country and a photo, places a frame of that country's
 // shape over it, with a guide for the head, and saves the photo or a sheet of copies to print.
 // It sets the size a country asks for. It does not judge the photo and does not change the background:
-// the passport office decides. The browser opens and writes the pictures. The arithmetic is in layout.ts.
+// the passport office decides. The browser opens and writes the pictures. The arithmetic is in layout.ts. On a phone,
+// once a photo is chosen, the shared phone editor (phoneeditor.ts): the photo with its frame and head guide, one bar
+// (Country, Size, Rules), one slim line, and Save with the photo and the print sheet.
 
 import type { FrameContext } from '@usethiskit/tool-sdk/frame';
-import { acceptDrops, button, dropZone, h, icon, notice, sizeLine } from '@usethiskit/tool-sdk/ui';
+import { acceptDrops, button, dropZone, formatBytes, h, icon, notice, sizeLine } from '@usethiskit/tool-sdk/ui';
 import { createCropFrame } from '@usethiskit/tool-sdk/cropframe';
 import { outputSize } from '@usethiskit/tool-sdk/cropmath';
 import { t } from '@usethiskit/tool-sdk/i18n';
+import { createPhoneEditor, phoneWindow } from '@usethiskit/tool-sdk/phoneeditor';
 import manifest from './manifest.ts';
 import { COUNTRIES, type Country } from './countries.ts';
 import { guessHere } from './guess.ts';
@@ -27,6 +30,12 @@ export function mount({ root, host }: FrameContext): void {
   let sheet: Made | null = null;
   let run = 0;
   let timer = 0;
+  /** On a phone: what the slim line holds (the country list, the frame's size, the rules), and the Save bar. */
+  let sub: '' | 'country' | 'size' | 'rules' = '';
+  let saving = false;
+  /** Save saved the photo in its press, or is waiting for it to be made (then Photo is the bright one to tap). */
+  let savedOnce = false;
+  let awaiting = false;
 
   const problems = h('div', { class: 'picnotes' });
   const select = h(
@@ -91,20 +100,40 @@ export function mount({ root, host }: FrameContext): void {
     sheetPart,
     h('p', { class: 'lockline' }, icon('lock', 14), t('Stays on this device. Never uploaded.')),
   );
+  // ---------- the phone editor ----------
+  const pe = createPhoneEditor({
+    name: t('Passport'),
+    root,
+    onBack: () => (saving ? leaveSaving() : resetPhoto()),
+    // One press saves the photo when it is made; still being made, the bar says Preparing, then offers Photo, bright.
+    onSave: () => {
+      saving = true;
+      if (single) {
+        host.save(single.name, single.bytes, 'image/jpeg');
+        savedOnce = true;
+        awaiting = false;
+      } else awaiting = true;
+      renderPhone();
+    },
+    onChange: () => renderPhone(),
+  });
+  const chooser = h('div', { class: 'picchooser' }, h('label', { class: 'picklabel', for: 'pass-country', text: t('Country') }), select, guessNote);
   const view = h(
     'section',
     { class: 'work passwork', 'aria-label': t('Passport Photo') },
     problems,
     // The file box comes first, so its button is on a phone's first screen. The country can be changed before or after.
     zone,
-    h('div', { class: 'picchooser' }, h('label', { class: 'picklabel', for: 'pass-country', text: t('Country') }), select, guessNote),
+    chooser,
     facts,
     waiting,
     editor,
+    pe.element,
   );
   root.append(view);
   acceptDrops(view, manifest.accepts, (files, rejected) => addFiles(files, rejected));
   host.onFiles((files) => addFiles(files, []));
+  matchMedia('(min-width: 64rem)').addEventListener('change', () => show());
   host.primary(null);
   show();
   // Start with the country this device most likely belongs to: from its time zone, then its language,
@@ -123,6 +152,54 @@ export function mount({ root, host }: FrameContext): void {
     waiting.hidden = !!country;
     waiting.textContent = photo ? t('"{name}" is open. Choose a country above to place it.', { name: photo.file.name }) : t('Choose a country to begin.');
     host.busy(!!photo);
+    renderPhone();
+  }
+
+  // ---------- the phone editor: the photo, its bar and its line ----------
+  function leaveSaving() {
+    saving = false;
+    savedOnce = false;
+    awaiting = false;
+    renderPhone();
+  }
+
+  function renderPhone() {
+    const on = phoneWindow() && !!photo && !!country;
+    // The photo with its frame, the country list and the frame's size slider are in the editor on a phone.
+    if (on && crop.element.parentElement !== pe.view) pe.view.prepend(crop.element);
+    if (!on && crop.element.parentElement !== editor) editor.prepend(crop.element);
+    if (!(on && sub === 'country' && !saving) && select.parentElement !== chooser) chooser.insertBefore(select, guessNote);
+    if (!(on && sub === 'size' && !saving) && crop.sizeControl.parentElement !== editor) editor.insertBefore(crop.sizeControl, guideWords);
+    pe.show(on);
+    if (!on || !country) {
+      saving = false;
+      sub = '';
+      return;
+    }
+    // Save is on while the photo is made or being made: pressed early, the bar says Preparing.
+    pe.setSave(true, !!single);
+    if (saving) {
+      pe.bar([
+        { id: 'save-back', label: t('Back'), icon: 'back', run: leaveSaving },
+        { id: 'download', label: t('Photo'), aria: t('Download photo'), icon: 'download', primary: awaiting, disabled: !single, run: () => { if (single) host.save(single.name, single.bytes, 'image/jpeg'); savedOnce = true; awaiting = false; renderPhone(); } },
+        ...(country.print ? [{ id: 'sheet', label: t('Sheet'), aria: t('Download print sheet'), icon: 'images' as const, disabled: !sheet, run: () => sheet && host.save(sheet.name, sheet.bytes, 'image/jpeg') }] : []),
+        ...(host.canShare ? [{ id: 'share', label: t('Share'), icon: 'share' as const, disabled: !single, run: () => single && host.share(single.name, single.bytes, 'image/jpeg') }] : []),
+      ], t('Save'));
+      pe.words(single ? `${single.name} · ${formatBytes(single.bytes.length)}` : t('Preparing…'));
+      return;
+    }
+    pe.bar([
+      { id: 'country', label: t('Country'), icon: 'menu', pressed: sub === 'country', run: () => (sub = sub === 'country' ? '' : 'country') },
+      { id: 'size', label: t('Size'), aria: t('Frame size'), icon: 'zoom-in', pressed: sub === 'size', run: () => (sub = sub === 'size' ? '' : 'size') },
+      { id: 'rules', label: t('Rules'), aria: t('What {country} asks for', { country: t(country.name) }), icon: 'info', pressed: sub === 'rules', run: () => (sub = sub === 'rules' ? '' : 'rules') },
+    ], t('Passport Photo'));
+    const summary = facts.querySelector('.passfacts__summary')?.textContent ?? t(country.name);
+    if (sub === 'country') pe.line('country', () => [h('label', { class: 'studio__slimlabel', for: 'pass-country', text: t('Country') }), select]);
+    else if (sub === 'size') pe.line('size', () => [crop.sizeControl]);
+    else if (sub === 'rules') pe.words([...facts.querySelectorAll('p')].map((p) => p.textContent).join(' '));
+    // Advice that helps a decision (the part in the frame has too few dots), or the country and the photo's size.
+    else if (status.textContent) pe.words(status.textContent);
+    else pe.words(summary);
   }
 
   function setCountry(next: Country | null) {
@@ -254,6 +331,8 @@ export function mount({ root, host }: FrameContext): void {
 
   function resetPhoto() {
     run++;
+    saving = false;
+    sub = '';
     photo?.bitmap.close();
     photo = null;
     single = null;
@@ -271,6 +350,7 @@ export function mount({ root, host }: FrameContext): void {
     photoButton.disabled = true;
     sheetButton.disabled = true;
     host.primary(null);
+    renderPhone();
     if (!photo || !country) return;
     photoSize.waiting();
     status.textContent = '';
@@ -358,6 +438,7 @@ export function mount({ root, host }: FrameContext): void {
       photoButton.disabled = false;
       sheetButton.disabled = !sheet;
       host.primary({ label: t('Download photo'), enabled: true, run: () => single && host.save(single.name, single.bytes, 'image/jpeg'), element: photoButton });
+      renderPhone();
     } catch (error) {
       if (mine !== run) return;
       photoSize.clear();

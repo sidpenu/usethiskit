@@ -72,6 +72,12 @@
     "Sources: {site} and {other}, checked 7 December 2026.": "Источники: {site} и {other}, проверено 7 декабря 2026 года.",
     "{width} by {height}": "{width} на {height}",
     "{n} copies on {paper} photo paper, each {each}, touching each other and the edges of the paper, with thin light grey lines to cut along. Print it at actual size, without \"fit to page\" and without borderless enlarging, or the outer copies lose a little at their edges.": "Копий: {n} на фотобумаге {paper}, каждая {each}, вплотную друг к другу и к краям бумаги, с тонкими светло-серыми линиями для разрезания. Печатайте в натуральную величину, без «по размеру страницы» и без печати без полей с увеличением, иначе крайние копии немного потеряют по краям.",
-    "{n} copies on {paper} photo paper, each {each}, with thin light grey lines from edge to edge to cut along. Print it at full size, without \"fit to page\".": "Копий: {n} на фотобумаге {paper}, каждая {each}, с тонкими светло-серыми линиями от края до края для разрезания. Печатайте в натуральную величину, без «по размеру страницы»."
+    "{n} copies on {paper} photo paper, each {each}, with thin light grey lines from edge to edge to cut along. Print it at full size, without \"fit to page\".": "Копий: {n} на фотобумаге {paper}, каждая {each}, с тонкими светло-серыми линиями от края до края для разрезания. Печатайте в натуральную величину, без «по размеру страницы».",
+    "Passport": "Паспорт",
+    "Photo": "Фото",
+    "Sheet": "Лист",
+    "Rules": "Правила",
+    "What {country} asks for": "Что требует {country}",
+    "Preparing…": "Готовим…"
   }
 }

@@ -72,6 +72,12 @@
     "Sources: {site} and {other}, checked 7 December 2026.": "स्रोत: {site} और {other}, 7 दिसंबर 2026 को जाँचे गए।",
     "{width} by {height}": "{width} × {height}",
     "{n} copies on {paper} photo paper, each {each}, touching each other and the edges of the paper, with thin light grey lines to cut along. Print it at actual size, without \"fit to page\" and without borderless enlarging, or the outer copies lose a little at their edges.": "{paper} फ़ोटो पेपर पर {n} कॉपियाँ, हर एक {each}, एक-दूसरे से और पेपर के किनारों से सटी हुई, काटने के लिए पतली हल्की स्लेटी लाइनों के साथ। इसे असली साइज़ पर प्रिंट करें, \"fit to page\" और बिना बॉर्डर बड़ा किए बिना, वरना किनारे की कॉपियाँ थोड़ी कट जाती हैं।",
-    "{n} copies on {paper} photo paper, each {each}, with thin light grey lines from edge to edge to cut along. Print it at full size, without \"fit to page\".": "{paper} फ़ोटो पेपर पर {n} कॉपियाँ, हर एक {each}, काटने के लिए किनारे से किनारे तक पतली हल्की स्लेटी लाइनों के साथ। इसे पूरे साइज़ पर प्रिंट करें, \"fit to page\" के बिना।"
+    "{n} copies on {paper} photo paper, each {each}, with thin light grey lines from edge to edge to cut along. Print it at full size, without \"fit to page\".": "{paper} फ़ोटो पेपर पर {n} कॉपियाँ, हर एक {each}, काटने के लिए किनारे से किनारे तक पतली हल्की स्लेटी लाइनों के साथ। इसे पूरे साइज़ पर प्रिंट करें, \"fit to page\" के बिना।",
+    "Passport": "पासपोर्ट",
+    "Photo": "फ़ोटो",
+    "Sheet": "शीट",
+    "Rules": "नियम",
+    "What {country} asks for": "{country} क्या माँगता है",
+    "Preparing…": "तैयार हो रहा है…"
   }
 }

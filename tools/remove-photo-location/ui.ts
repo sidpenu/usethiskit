@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Remove Photo Location's screen. Photos are cleaned as soon as they are added, and each row
 // says what was found in that photo and that a second look found nothing left.
-// All processing happens in the worker (core.ts).
+// All processing happens in the worker (core.ts). On a phone, once a photo is chosen, the shared phone editor
+// (phoneeditor.ts): the photo, "2 of 5", one slim line that says what was removed, and Save.
 
 import type { FrameContext } from '@usethiskit/tool-sdk/frame';
-import { acceptDrops, button, cleanFileName, dropZone, fileInput, h, icon, iconButton, messageOf, notice, plural, sizeLine, spinner } from '@usethiskit/tool-sdk/ui';
+import { acceptDrops, button, cleanFileName, dropZone, fileInput, formatBytes, h, icon, iconButton, messageOf, notice, plural, sizeLine, spinner } from '@usethiskit/tool-sdk/ui';
 import { zipStore } from '@usethiskit/pdf-engine/zip';
-import { t } from '@usethiskit/tool-sdk/i18n';
+import { msg, t } from '@usethiskit/tool-sdk/i18n';
+import { createPhoneEditor, phoneWindow } from '@usethiskit/tool-sdk/phoneeditor';
 import manifest from './manifest.ts';
 import type { CleanResult, Finding } from './core.ts';
 
@@ -36,11 +38,20 @@ const labelOf = (label: string) => {
   return more ? t('{n} more hidden blocks', { n: Number(more[1]) }) : t(label);
 };
 const sentence = (f: Finding) => (f.detail ? t('{label}: {detail}', { label: labelOf(f.label), detail: t(f.detail) }) : labelOf(f.label));
+/** What was removed, in a word each, for the phone's slim line: the place, the time, the phone, and the rest. */
+const SHORT: [Finding['kind'][], string][] = [[['location'], msg('Place')], [['time'], msg('Time')], [['camera', 'owner'], msg('Phone')], [['software', 'thumbnail', 'notes', 'editing', 'caption', 'comment', 'extra'], msg('Other details')]];
 
 export function mount({ root, host, engine }: FrameContext): void {
   const photos: Photo[] = [];
   let nextId = 1;
   let working = 0;
+  /** On a phone: the photo shown, the Save bar, and the whole list of what was removed. */
+  let at = 0;
+  let saving = false;
+  /** Save saved this photo in its press, or is waiting for it to be cleaned (then Download is the bright one to tap). */
+  let savedOnce = false;
+  let awaiting = false;
+  let opened = false;
 
   const list = h('ul', { class: 'photolist', 'aria-label': t('Your photos') });
   const messages = h('div', { class: 'photomessages' });
@@ -70,13 +81,43 @@ export function mount({ root, host, engine }: FrameContext): void {
     h('div', { class: 'photoactions' }, allButton, addButton, againButton, addInput),
     h('p', { class: 'lockline' }, icon('lock', 14), t('Cleaned on your device. Nothing was uploaded.')),
   );
-  const view = h('section', { class: 'work photowork', 'aria-label': t('Remove Photo Location') }, zone, filled);
+  // ---------- the phone editor ----------
+  const pe = createPhoneEditor({
+    name: t('Location'),
+    root,
+    onBack: () => (saving ? leaveSaving() : reset()),
+    // One press saves this photo when it is cleaned; still being cleaned, the bar says Preparing, then offers Download.
+    onSave: () => {
+      const photo = photos[at];
+      saving = true;
+      if (photo?.result) {
+        host.save(photo.name, photo.result.bytes, MIME);
+        savedOnce = true;
+        awaiting = false;
+      } else awaiting = true;
+      renderPhone();
+    },
+    onChange: () => renderPhone(),
+    menu: [
+      { label: t('Add photos'), icon: 'plus', run: () => addInput.click() },
+      { label: t('Remove this photo'), icon: 'trash', run: () => photos[at] && remove(photos[at]), hidden: () => photos.length < 2 },
+      { label: t('Start again'), icon: 'start-over', run: () => reset() },
+    ],
+    pager: { prev: () => showAt(at - 1), next: () => showAt(at + 1) },
+  });
+  const phonePicture = h('img', { class: 'pe__picture', alt: '', decoding: 'async' });
+  pe.view.prepend(phonePicture);
+  const view = h('section', { class: 'work photowork', 'aria-label': t('Remove Photo Location') }, zone, filled, pe.element);
   root.append(view);
   acceptDrops(filled, manifest.accepts, addFiles);
+  matchMedia('(min-width: 64rem)').addEventListener('change', () => refresh());
   host.onFiles((files) => addFiles(files.filter((f) => /\.jpe?g$/i.test(f.name) || f.type === MIME), files.filter((f) => !(/\.jpe?g$/i.test(f.name) || f.type === MIME))));
   host.primary(null);
 
   function reset() {
+    at = 0;
+    saving = false;
+    opened = false;
     for (const p of photos) if (p.preview) URL.revokeObjectURL(p.preview);
     photos.length = 0;
     list.replaceChildren();
@@ -106,6 +147,71 @@ export function mount({ root, host, engine }: FrameContext): void {
             : t('{photos} said where they were taken.', { photos: plural(withLocation, 'photo') });
       summary.textContent = `${t('{photos} cleaned.', { photos: plural(done.length, 'photo') })} ${done.length === 1 ? (withLocation ? t('It said where it was taken.') : t('It held no location.')) : said}`;
     }
+    renderPhone();
+  }
+
+  // ---------- the phone editor: the photo and its line ----------
+  function showAt(n: number) {
+    at = Math.max(0, Math.min(photos.length - 1, n));
+    saving = false;
+    opened = false;
+    renderPhone();
+  }
+  function leaveSaving() {
+    saving = false;
+    savedOnce = false;
+    awaiting = false;
+    renderPhone();
+  }
+
+  function renderPhone() {
+    const on = phoneWindow() && photos.length > 0;
+    pe.show(on);
+    if (!on) {
+      saving = false;
+      return;
+    }
+    at = Math.max(0, Math.min(photos.length - 1, at));
+    const photo = photos[at];
+    const result = photo.result;
+    if (photo.preview && phonePicture.getAttribute('src') !== photo.preview) phonePicture.src = photo.preview;
+    if (!photo.preview) phonePicture.removeAttribute('src');
+    pe.pager(at, photos.length);
+    // Save is on while the photo is cleaned or being cleaned: pressed early, the bar says Preparing.
+    pe.setSave(!photo.error, !!result);
+    pe.bar([]);
+    if (saving) {
+      const done = photos.filter((p) => p.result);
+      pe.bar([
+        { id: 'save-back', label: t('Back'), icon: 'back', run: leaveSaving },
+        { id: 'download', label: savedOnce ? t('Download again') : t('Download'), icon: 'download', primary: awaiting, disabled: !result, run: () => { if (result) host.save(photo.name, result.bytes, MIME); savedOnce = true; awaiting = false; renderPhone(); } },
+        ...(host.canShare ? [{ id: 'share', label: t('Share'), icon: 'share' as const, disabled: !result, run: () => result && host.share(photo.name, result.bytes, MIME) }] : []),
+        ...(done.length > 1 ? [{ id: 'all', label: t('All'), aria: t('Save all as one ZIP'), icon: 'zip' as const, run: downloadAll }] : []),
+      ], t('Save'));
+      pe.words(result ? `${photo.name} · ${formatBytes(result.bytesAfter)}` : t('Preparing…'));
+      return;
+    }
+    if (photo.error) return pe.words(photo.error);
+    if (!result) return pe.words(t('Looking inside…'));
+    // Something could not be removed: said in full, always.
+    if (result.left.length) return pe.words(t('Something could not be removed: {what}. Do not treat this copy as clean.', { what: result.left.map(sentence).join('; ') }));
+    if (!result.found.length) return pe.words(t('Nothing hidden was found in this photo. It is safe as it is.'));
+    // What was removed, in a word each; a tap opens the whole list, and closes it again.
+    const words = SHORT.filter(([kinds]) => result.found.some((found) => kinds.includes(found.kind))).map(([, word]) => t(word));
+    const short = t('Removed: {what}', { what: words.join(', ') });
+    const full = `${t('Removed from this photo:')} ${result.found.map(sentence).join('; ')}. ${t('Checked again: nothing left. The picture itself is untouched.')}`;
+    pe.line(`found-${photo.id}`, () => {
+      const button = h('button', { class: 'facefind__brief pe__found', type: 'button', 'aria-expanded': 'false' });
+      button.addEventListener('click', () => {
+        opened = !opened;
+        renderPhone();
+      });
+      return [button];
+    }, () => {
+      const button = pe.slim.querySelector<HTMLButtonElement>('.pe__found')!;
+      button.setAttribute('aria-expanded', String(opened));
+      button.textContent = opened ? full : short;
+    });
   }
 
   function addFiles(files: File[], rejected: File[] = []) {
@@ -141,6 +247,7 @@ export function mount({ root, host, engine }: FrameContext): void {
     if (photo.preview) URL.revokeObjectURL(photo.preview);
     photos.splice(photos.indexOf(photo), 1);
     photo.row.remove();
+    at = Math.min(at, photos.length - 1);
     refresh();
   }
 

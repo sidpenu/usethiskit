@@ -24,3 +24,11 @@
 .passpaper__name { font-weight: 600; font-size: var(--fs-15); color: var(--ink); }
 .passpaper__count { color: var(--ink-2); font-size: var(--fs-14); }
 .passpaper__cut { fill: none; stroke: #c9ced6; stroke-width: 0.6; }
+
+/* On a phone, in the phone editor: the country list and the frame's size slider in the slim line. */
+@media (max-width: 63.99rem) {
+  .pe__slim > .pickselect { flex: 1 1 auto; min-width: 0; min-height: var(--tap); background: var(--bg-soft); color: var(--ink); border-color: var(--line-strong); }
+  .pe__slim > .cropframe__size { flex: 1 1 auto; display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+  .pe__slim > .cropframe__size .cropframe__label { color: var(--ink); font-size: var(--fs-14); font-weight: 700; white-space: nowrap; }
+  .pe__slim > .cropframe__size input { flex: 1 1 auto; min-width: 0; height: var(--tap); margin: 0; accent-color: #8fb2ff; }
+}

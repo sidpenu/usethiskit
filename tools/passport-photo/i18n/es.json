@@ -72,6 +72,12 @@
     "Sources: {site} and {other}, checked 7 December 2026.": "Fuentes: {site} y {other}, consultadas el 7 de diciembre de 2026.",
     "{width} by {height}": "{width} por {height}",
     "{n} copies on {paper} photo paper, each {each}, touching each other and the edges of the paper, with thin light grey lines to cut along. Print it at actual size, without \"fit to page\" and without borderless enlarging, or the outer copies lose a little at their edges.": "{n} copias en papel fotográfico de {paper}, cada una de {each}, pegadas entre sí y a los bordes del papel, con líneas finas gris claro para recortar. Imprímela a tamaño real, sin «ajustar a la página» y sin ampliar sin bordes, o las copias de fuera pierden un poco en los bordes.",
-    "{n} copies on {paper} photo paper, each {each}, with thin light grey lines from edge to edge to cut along. Print it at full size, without \"fit to page\".": "{n} copias en papel fotográfico de {paper}, cada una de {each}, con líneas finas gris claro de borde a borde para recortar. Imprímela a tamaño real, sin «ajustar a la página»."
+    "{n} copies on {paper} photo paper, each {each}, with thin light grey lines from edge to edge to cut along. Print it at full size, without \"fit to page\".": "{n} copias en papel fotográfico de {paper}, cada una de {each}, con líneas finas gris claro de borde a borde para recortar. Imprímela a tamaño real, sin «ajustar a la página».",
+    "Passport": "Pasaporte",
+    "Photo": "Foto",
+    "Sheet": "Hoja",
+    "Rules": "Normas",
+    "What {country} asks for": "Lo que pide {country}",
+    "Preparing…": "Preparando…"
   }
 }

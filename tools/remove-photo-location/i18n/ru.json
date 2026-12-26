@@ -49,6 +49,16 @@
     "Remove location from a photo before you share it": "Удалите геоданные из фото, прежде чем делиться им",
     "See where and when a JPG photo says it was taken, and on which phone. Get a clean copy with all of it removed. The picture is not changed and never uploaded.": "Узнайте, где, когда и каким телефоном, по словам файла, снято фото в JPG. Получите чистую копию без всего этого. Снимок не меняется и не загружается.",
     "A photo can say where you live. See what yours gives away, and get a clean copy to share. Your photos never leave this device.": "Фото может выдать, где вы живёте. Посмотрите, что выдаёт ваше, и получите чистую копию, чтобы поделиться. Ваши фото не покидают это устройство.",
-    "Checked again: nothing left. The picture itself is untouched.": "Проверено ещё раз: ничего не осталось. Само изображение не тронуто."
+    "Checked again: nothing left. The picture itself is untouched.": "Проверено ещё раз: ничего не осталось. Само изображение не тронуто.",
+    "Place": "Место",
+    "Time": "Время",
+    "Phone": "Телефон",
+    "Other details": "Другие сведения",
+    "Location": "Геометка",
+    "Add photos": "Добавить фото",
+    "Remove this photo": "Убрать это фото",
+    "Removed: {what}": "Убрано: {what}",
+    "Download again": "Скачать снова",
+    "Preparing…": "Готовим…"
   }
 }

@@ -72,6 +72,12 @@
     "Sources: {site} and {other}, checked 7 December 2026.": "出典：{site}、{other}（2026年12月7日確認）。",
     "{width} by {height}": "{width} × {height}",
     "{n} copies on {paper} photo paper, each {each}, touching each other and the edges of the paper, with thin light grey lines to cut along. Print it at actual size, without \"fit to page\" and without borderless enlarging, or the outer copies lose a little at their edges.": "{paper}の写真用紙に{n}枚、各{each}、写真どうしと用紙の端をすき間なく並べ、切り取り用の細い薄いグレーの線付き。「ページに合わせる」もフチなし拡大も使わず、実寸で印刷してください。そうしないと外側の写真の端が少し欠けます。",
-    "{n} copies on {paper} photo paper, each {each}, with thin light grey lines from edge to edge to cut along. Print it at full size, without \"fit to page\".": "{paper}の写真用紙に{n}枚、各{each}、端から端まで切り取り用の細い薄いグレーの線付き。「ページに合わせる」を使わず、実寸で印刷してください。"
+    "{n} copies on {paper} photo paper, each {each}, with thin light grey lines from edge to edge to cut along. Print it at full size, without \"fit to page\".": "{paper}の写真用紙に{n}枚、各{each}、端から端まで切り取り用の細い薄いグレーの線付き。「ページに合わせる」を使わず、実寸で印刷してください。",
+    "Passport": "パスポート",
+    "Photo": "写真",
+    "Sheet": "シート",
+    "Rules": "規定",
+    "What {country} asks for": "{country} の規定",
+    "Preparing…": "準備中…"
   }
 }

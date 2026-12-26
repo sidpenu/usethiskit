@@ -49,6 +49,16 @@
     "Remove location from a photo before you share it": "共有する前に写真の位置情報を削除",
     "See where and when a JPG photo says it was taken, and on which phone. Get a clean copy with all of it removed. The picture is not changed and never uploaded.": "JPG の撮影場所・日時・機種を確認し、それを消したコピーを作成。画像はそのまま、アップロードなし。",
     "A photo can say where you live. See what yours gives away, and get a clean copy to share. Your photos never leave this device.": "写真から住んでいる場所がわかることがあります。自分の写真が何を漏らしているかを確認し、共有用のきれいなコピーを作りましょう。写真はこの端末から出ません。",
-    "Checked again: nothing left. The picture itself is untouched.": "もう一度確認しました。何も残っていません。画像そのものは変わっていません。"
+    "Checked again: nothing left. The picture itself is untouched.": "もう一度確認しました。何も残っていません。画像そのものは変わっていません。",
+    "Place": "場所",
+    "Time": "日時",
+    "Phone": "機種",
+    "Other details": "その他の情報",
+    "Location": "位置情報",
+    "Add photos": "写真を追加",
+    "Remove this photo": "この写真を外す",
+    "Removed: {what}": "削除済み: {what}",
+    "Download again": "もう一度保存",
+    "Preparing…": "準備中…"
   }
 }
