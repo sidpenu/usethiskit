@@ -3,7 +3,7 @@
 // size small and grey. While a size or a result is being worked out, a turning ring stands where it will appear,
 // not words such as "Working on 1 picture…". Screen readers still hear a short status.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
-import { chooseFiles, openTool, watchProblems, phoneEditor } from './helpers';
+import { chooseFiles, inPhoneEditor, openTool, watchProblems, phoneEditor } from './helpers';
 
 /**
  * Remembers, inside the tool's frame, every time a turning ring was drawn: a size line waiting or updating, or a
@@ -143,17 +143,17 @@ test.describe('Results show the size, and a ring while it is worked out', () => 
       const frame = await openTool(page, id);
       await chooseFiles(frame, [...files]);
       if (id === 'blur-image' || id === 'redact-pdf') await frame.getByRole('button', { name: 'Add a box' }).click();
+      // A tool with a phone editor (docs/DESIGN.md) saves in one press on Save, and the result says so.
+      const onPhone = await inPhoneEditor(frame);
       if (id === 'protect-pdf') {
         // A phone has one field, shown as it is typed. A computer has two.
-        if (await frame.locator('#pp-password').isVisible()) await frame.locator('#pp-password').fill('four words in a row');
+        if (onPhone) await frame.locator('#pp-password').fill('four words in a row');
         else {
           await frame.getByLabel('Password', { exact: true }).fill('four words in a row');
           await frame.getByLabel('Type it again').fill('four words in a row');
         }
       }
-      // A tool with a phone editor (docs/DESIGN.md) saves in one press on Save, and the result says so.
       const phoneSave = frame.locator('.pp__save');
-      const onPhone = await phoneSave.isVisible();
       if (onPhone) {
         await expect(phoneSave).toHaveAttribute('data-ready', 'true');
         await phoneSave.click();
