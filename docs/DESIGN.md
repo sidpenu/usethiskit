@@ -91,6 +91,26 @@ Under 64rem wide, PDF Studio is the same kind of dark editor once a PDF is open 
 
 Every control takes taps of 44 px, words keep at least 4.5 : 1 against the dark ground, and no word under an icon is cut in any of the six languages. A computer keeps its layout. [pdf-studio-phone.spec.ts](../tests/e2e/pdf-studio-phone.spec.ts) checks the phone layout, and [docs/design/pdf-studio-phone](design/pdf-studio-phone/) has its screenshots.
 
+## The picture tools on a phone
+
+Under 64rem wide, the single-job picture tools (Crop Image, Resize Image, Compress Image, Convert Image, HEIC to JPG, Blur Image, Remove Photo Location and Passport Photo) open a dark editor that fills the screen once a picture is chosen (manifest `phoneEditor`), built once in [phoneeditor.ts](../packages/tool-sdk/src/phoneeditor.ts) from the studios' bars:
+
+- **A bar on top:** Back (closes the editor), the tool's short name, Undo where there is something to undo (Blur Image), three dots where the tool has rarely used things (add pictures, remove this picture, start again), and a bright Save.
+- **The picture as large as it can be.** Two fingers zoom and move it where a frame or boxes are on it, while one finger moves the frame or draws. With several pictures, "2 of 5" with the one before and after sits on the picture's corner.
+- **One bar of the tool's options at the bottom**, icon over one or two short words, scrolling sideways. There is no row of other tools: each does one job. **At most one slim line** above it, only where a number, a slider or a few words are needed.
+- **One press on Save saves** the file with the settings as they are. The file is made in the background a moment after each change, so the press usually saves it at once. Then the same bar shows the other ways to save: Download again, Share, All as a ZIP for several pictures, and the kinds of file where the tool offers them. The slim line says the file's name, size and dimensions. When the file is not made yet, nothing is saved after the wait, because a phone may not count that as the press. The line says "Preparing…", and then Download is drawn bright, so one more tap always saves. A desktop window narrower than 64rem gets the same editor, and it works with a mouse.
+- **Per tool:**
+  - **Crop Image:** Free and every shape. Save is off while the frame is around the whole picture. The same shape tapped again gives the largest frame again.
+  - **Resize Image:** Side, Percent, the ready sizes and More (the sizes for social media and screens). The line holds the number, its unit and the size it makes. A size from the list shows its frame on the picture, with the frame's size slider in the line.
+  - **Compress Image:** no bar. The line holds the slider, the new size and the saving. JPG and WebP are in the Save bar.
+  - **Convert Image and HEIC to JPG:** the kinds and Quality, which opens the quality slider in the line.
+  - **Blur Image:** Faces, Black out, Blur, Pixels, Rectangle, Oval, Add, Remove and Remove all, as Image Studio's Hide. The face finder's download and its short answer are in the line, and the warning about blurred writing shows there once.
+  - **Remove Photo Location:** no bar. The line says what was removed in a few words, and a tap opens the whole list.
+  - **Passport Photo:** Country (the list in the line), Size (the frame's size slider) and Rules (the country's rules in the line). Otherwise the line shows the country and the photo's size, and the head guide stays on the photo. Save has the photo and the print sheet.
+- The words that would explain each control on a computer are not shown. A very large picture is saved at the size a phone can draw, and only the Save bar's line says that size.
+
+A computer keeps each tool's own layout. Each tool's spec and [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts) check the phone layout, and [docs/design/image-tools-phone](design/image-tools-phone/) has its screenshots.
+
 ## The tool shelf
 
 One shelf of tools everywhere (`/apps/`, `/tools/`, the homepage, the family pages; [ToolShelf.astro](../apps/web/src/components/ToolShelf.astro)):

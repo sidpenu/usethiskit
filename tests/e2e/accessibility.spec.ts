@@ -173,24 +173,36 @@ test.describe('accessibility checks', () => {
       await frame.getByRole('button', { name: 'Move page 2 of file A', exact: true }).press('Enter');
       await expect(frame.getByText('Moving this page')).toBeVisible();
     }],
-    ['Remove Photo Location with two cleaned photos and a refused file', 'remove-photo-location', async (frame) => {
+    ['Remove Photo Location with two cleaned photos and a refused file', 'remove-photo-location', async (frame, phone) => {
       await chooseFiles(frame, ['photo-phone.jpg', 'photo-phone-2.jpg', 'photo-tall.png']);
       await expect(frame.locator('.photorow.is-done')).toHaveCount(2);
-      await expect(frame.locator('.notice')).toBeVisible();
+      // On a phone, the phone editor with the whole list of what was removed opened.
+      if (phone) {
+        await frame.locator('.pe__found').click();
+        await expect(frame.locator('.pe__found')).toHaveAttribute('aria-expanded', 'true');
+      } else await expect(frame.locator('.notice')).toBeVisible();
     }],
-    ['Blur Image with two boxes and the blur warning', 'blur-image', async (frame) => {
+    ['Blur Image with two boxes and the blur warning', 'blur-image', async (frame, phone) => {
       await chooseFiles(frame, ['secret-shot.png']);
       await frame.getByRole('button', { name: 'Add a box' }).click();
       await frame.getByRole('button', { name: 'Add a box' }).click();
+      // On a phone Blur is chosen at the start; Black out then Blur shows the warning in the slim line.
+      if (phone) await frame.getByRole('button', { name: 'Black out' }).click();
       await frame.getByRole('button', { name: 'Blur', exact: true }).click();
       await expect(frame.locator('.boxlayer__box')).toHaveCount(2);
-      await expect(frame.locator('.notice')).toBeVisible();
+      await expect(frame.locator(phone ? '.pe__slim' : '.notice')).toContainText('Blurred or pixelated writing');
     }],
-    ['Blur Image result', 'blur-image', async (frame) => {
+    ['Blur Image result', 'blur-image', async (frame, phone) => {
       await chooseFiles(frame, ['secret-shot.png']);
       await frame.getByRole('button', { name: 'Add a box' }).click();
-      await frame.getByRole('button', { name: 'Hide this part' }).click();
-      await expect(frame.getByText('Your picture is ready')).toBeVisible();
+      if (phone) {
+        // The Save bar, with the file's name and size in the line.
+        await frame.locator('.pe__save').click();
+        await expect(frame.locator('.studio__opt[data-opt="download"]')).toBeVisible();
+      } else {
+        await frame.getByRole('button', { name: 'Hide this part' }).click();
+        await expect(frame.getByText('Your picture is ready')).toBeVisible();
+      }
     }],
     ['Redact PDF with a box on the page', 'redact-pdf', async (frame) => {
       await chooseFiles(frame, ['alpha.pdf']);
@@ -312,39 +324,67 @@ test.describe('accessibility checks', () => {
       await frame.getByRole('button', { name: 'Example' }).click();
       await expect(frame.locator('#csv-status')).toContainText('2 rows');
     }],
-    ['Resize Image with two pictures', 'resize-image', async (frame) => {
+    // The single-job picture tools on a phone have the phone editor (docs/DESIGN.md): one bar of options, a slim line
+    // where a number or a slider is needed, and Save, which shows the ways to save. Each of those states is scanned.
+    ['Resize Image with two pictures', 'resize-image', async (frame, phone) => {
       await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
-      await frame.getByRole('button', { name: 'By percent' }).click();
+      if (phone) await frame.locator('.studio__opt[data-opt="percent"]').click();
+      else await frame.getByRole('button', { name: 'By percent' }).click();
       await expect(frame.locator('.pictotal .sizeline__extra')).toHaveText('2 pictures');
+      if (phone) await expect(frame.locator('#pe-number')).toBeVisible();
     }],
-    ['Compress Image with two pictures', 'compress-image', async (frame) => {
+    ['Resize Image, the sizes for social media and screens', 'resize-image', async (frame) => {
+      await chooseFiles(frame, ['photo-wide.jpg']);
+      await frame.locator('.studio__opt[data-opt="more"]').click();
+      await expect(frame.locator('.studio__opt[data-opt="more-back"]')).toBeVisible();
+    }, 'phone'],
+    ['Compress Image with two pictures', 'compress-image', async (frame, phone) => {
       await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
       await expect(frame.locator('.picrow img')).toHaveCount(2);
+      if (phone) await expect(frame.locator('#pe-step')).toBeVisible();
     }],
-    ['HEIC to JPG with two photos', 'heic-to-jpg', async (frame) => {
+    ['Compress Image, the Save bar with the kinds', 'compress-image', async (frame) => {
+      await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
+      await expect(frame.locator('.picrow img')).toHaveCount(2);
+      await frame.locator('.pe__save').click();
+      await expect(frame.locator('.studio__opt[data-opt="all"]')).toBeVisible();
+      await expect(frame.locator('.pe__slim')).toContainText(/[KM]B/);
+    }, 'phone'],
+    ['HEIC to JPG with two photos', 'heic-to-jpg', async (frame, phone) => {
       await chooseFiles(frame, ['IMG_4021.heic', 'IMG_4023.heic']);
       await expect(frame.locator('.picrow img')).toHaveCount(2);
+      // On a phone, with the quality slider open.
+      if (phone) await frame.locator('.studio__opt[data-opt="quality"]').click();
+      if (phone) await expect(frame.locator('#pe-step')).toBeVisible();
     }],
-    ['Convert Image with three pictures, saving as PNG', 'convert-image', async (frame) => {
+    ['Convert Image with three pictures, saving as PNG', 'convert-image', async (frame, phone) => {
       await chooseFiles(frame, ['photo-wide.jpg', 'see-through.png', 'IMG_4021.heic']);
       await expect(frame.locator('.picrow img')).toHaveCount(3);
-      await frame.getByRole('group', { name: 'Kind of picture to save' }).getByRole('button', { name: 'PNG', exact: true }).click();
-      await expect(frame.locator('.picrow').getByRole('button', { name: /\.png$/ })).toHaveCount(3);
+      if (phone) await frame.locator('.pe__opts').getByRole('button', { name: 'PNG', exact: true }).click();
+      else await frame.getByRole('group', { name: 'Kind of picture to save' }).getByRole('button', { name: 'PNG', exact: true }).click();
+      await expect(frame.locator('.picrow button[aria-label^="Download "][aria-label$=".png"]')).toHaveCount(3);
     }],
-    ['Crop Image with a square frame on a picture', 'crop-image', async (frame) => {
+    ['Crop Image with a square frame on a picture', 'crop-image', async (frame, phone) => {
       await chooseFiles(frame, ['scene.png']);
       await expect(frame.locator('.cropbox__frame')).toBeVisible();
-      await frame.getByRole('group', { name: 'Shape of the frame' }).getByRole('button', { name: '1:1', exact: true }).click();
+      await frame.locator('.cropshapes:visible, .pe__opts:visible').getByRole('button', { name: '1:1', exact: true }).click();
       await frame.locator('.cropbox__frame').focus();
       await frame.owner().page().keyboard.press('-');
-      await expect(frame.getByRole('button', { name: 'Largest frame' })).toBeVisible();
+      if (phone) await expect(frame.locator('.pe__save')).toBeEnabled();
+      else await expect(frame.getByRole('button', { name: 'Largest frame' })).toBeVisible();
     }],
-    ['Crop Image with the cropped picture ready', 'crop-image', async (frame) => {
+    ['Crop Image with the cropped picture ready', 'crop-image', async (frame, phone) => {
       await chooseFiles(frame, ['see-through.png']);
       await expect(frame.locator('.cropbox__frame')).toBeVisible();
-      await frame.getByRole('group', { name: 'Shape of the frame' }).getByRole('button', { name: '1:1', exact: true }).click();
-      await frame.getByRole('button', { name: 'Crop picture' }).click();
-      await expect(frame.locator('.cropdone__picture')).toBeVisible();
+      await frame.locator('.cropshapes:visible, .pe__opts:visible').getByRole('button', { name: '1:1', exact: true }).click();
+      if (phone) {
+        // The Save bar, with the file's name and size in the line.
+        await frame.locator('.pe__save').click();
+        await expect(frame.locator('.studio__opt[data-opt="download"]')).toBeVisible();
+      } else {
+        await frame.getByRole('button', { name: 'Crop picture' }).click();
+        await expect(frame.locator('.cropdone__picture')).toBeVisible();
+      }
     }],
     // Image Studio on a phone has its own editor (docs/DESIGN.md): the picked tool's options are a second bar, a slim line
     // holds the one slider or number, and Save is on the top bar. Each of those states is scanned on its own.
@@ -413,16 +453,33 @@ test.describe('accessibility checks', () => {
       await frame.locator('.studio__menubtn').click();
       await expect(frame.getByRole('menuitem')).toHaveCount(3);
     }, 'phone'],
-    ['Resize Image with a size from the list and its frame', 'resize-image', async (frame) => {
+    ['Resize Image with a size from the list and its frame', 'resize-image', async (frame, phone) => {
       await frame.getByLabel('Choose a size').selectOption('instagram-square');
       await chooseFiles(frame, ['quadrants.png']);
       await expect(frame.locator('.pictemplate .sizeline__extra')).toHaveText('1080 × 1080');
+      // On a phone the frame's size slider is the slim line.
+      if (phone) await expect(frame.locator('.pe__slim .cropframe__size')).toBeVisible();
     }],
     ['Passport Photo with a country, a photo and the head guide', 'passport-photo', async (frame) => {
       await frame.getByLabel('Country').selectOption('uk');
       await chooseFiles(frame, ['photo-upright.jpg']);
       await expect(frame.locator('.passeditor .sizeline__extra')).toHaveText(/^[0-9]+ × [0-9]+$/);
     }],
+    ['Passport Photo with the country list and then the rules in the slim line', 'passport-photo', async (frame) => {
+      await frame.getByLabel('Country').selectOption('uk');
+      await chooseFiles(frame, ['photo-upright.jpg']);
+      await frame.locator('.studio__opt[data-opt="country"]').click();
+      await expect(frame.locator('.pe__slim #pass-country')).toBeVisible();
+      await frame.locator('.studio__opt[data-opt="rules"]').click();
+      await expect(frame.locator('.pe__slim')).toContainText('The passport office decides');
+    }, 'phone'],
+    ['Passport Photo, the Save bar', 'passport-photo', async (frame) => {
+      await frame.getByLabel('Country').selectOption('uk');
+      await chooseFiles(frame, ['photo-upright.jpg']);
+      await expect(frame.locator('.pe__save')).toBeEnabled();
+      await frame.locator('.pe__save').click();
+      await expect(frame.locator('.studio__opt[data-opt="sheet"]')).toBeVisible();
+    }, 'phone'],
     // PDF Studio on a phone has its own editor (docs/DESIGN.md): the open tool's options are a second bar, a slim line holds
     // the one slider or field, and Export is on the top bar. Each of those states is scanned on its own.
     ['PDF Studio, pages with a selection', 'pdf-studio', async (frame, phone) => {
@@ -668,17 +725,25 @@ test.describe('accessibility checks', () => {
     await chooseFiles(frame, ['photo-wide.jpg']);
     await frame.getByRole('button', { name: 'A4' }).click();
     await measure('JPG to PDF, options');
+    // Remove Photo Location and Blur Image on a phone: their phone editor, in each state.
     frame = await openTool(page, 'remove-photo-location');
     await chooseFiles(frame, ['photo-phone.jpg', 'photo-phone-2.jpg']);
     await expect(frame.locator('.photorow.is-done')).toHaveCount(2);
     await measure('Remove Photo Location, cleaned');
+    await frame.locator('.pe__found').click();
+    await measure('Remove Photo Location, the whole list');
+    await frame.locator('.pe__save').click();
+    await measure('Remove Photo Location, the Save bar');
     frame = await openTool(page, 'blur-image');
     await chooseFiles(frame, ['secret-shot.png']);
     await frame.getByRole('button', { name: 'Add a box' }).click();
     await measure('Blur Image, one box');
-    await frame.getByRole('button', { name: 'Hide this part' }).click();
-    await expect(frame.getByText('Your picture is ready')).toBeVisible();
-    await measure('Blur Image, result');
+    await frame.getByRole('button', { name: 'Black out' }).click();
+    await frame.getByRole('button', { name: 'Blur', exact: true }).click();
+    await measure('Blur Image, the warning in the line');
+    await frame.locator('.pe__save').click();
+    await expect(frame.locator('.studio__opt[data-opt="download"]')).toBeVisible();
+    await measure('Blur Image, the Save bar');
     frame = await openTool(page, 'redact-pdf');
     await chooseFiles(frame, ['alpha.pdf']);
     await frame.getByRole('button', { name: 'Add a box' }).click();
@@ -773,38 +838,45 @@ test.describe('accessibility checks', () => {
     await frame.getByLabel('Password to check').fill('P@ssw0rd2024');
     await expect(frame.locator('.pwreasons')).toBeVisible();
     await measure('Password Generator, checking');
+    // The single-job picture tools on a phone: the phone editor's top bar, the picture's counter, the one bar and the
+    // slim line, in each state, and the Save bar.
+    const editorState = async (what: string, ready: () => Promise<unknown>) => {
+      await ready();
+      await expect(frame.locator('.pe')).toBeVisible();
+      await measure(what);
+    };
     frame = await openTool(page, 'resize-image');
     await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
-    await frame.getByRole('button', { name: 'By percent' }).click();
-    await expect(frame.locator('.pictotal .sizeline__extra')).toHaveText('2 pictures');
-    await measure('Resize Image');
+    await expect(frame.locator('.picrow')).toHaveCount(2);
+    await editorState('Resize Image, by size', async () => {});
+    await editorState('Resize Image, by percent', () => frame.locator('.studio__opt[data-opt="percent"]').click());
+    await editorState('Resize Image, more sizes', () => frame.locator('.studio__opt[data-opt="more"]').click());
+    await editorState('Resize Image, a size from the list', async () => {
+      await frame.locator('.studio__opt[data-opt="tpl-instagram-square"]').click();
+      await expect(frame.locator('.pe__slim .cropframe__size')).toBeVisible();
+    });
+    await editorState('Resize Image, a size from the list, the Save bar', () => frame.locator('.pe__save').click());
     frame = await openTool(page, 'compress-image');
     await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
     await expect(frame.locator('.picrow img')).toHaveCount(2);
-    await measure('Compress Image');
+    await editorState('Compress Image', async () => {});
+    await editorState('Compress Image, the Save bar', () => frame.locator('.pe__save').click());
+    await editorState('Compress Image, the menu', () => frame.locator('.studio__menubtn').click());
+    await page.keyboard.press('Escape');
     frame = await openTool(page, 'heic-to-jpg');
     await chooseFiles(frame, ['IMG_4021.heic', 'IMG_4023.heic']);
     await expect(frame.locator('.picrow img')).toHaveCount(2);
-    await measure('HEIC to JPG');
+    await editorState('HEIC to JPG', async () => {});
+    await editorState('HEIC to JPG, the quality slider', () => frame.locator('.studio__opt[data-opt="quality"]').click());
     frame = await openTool(page, 'convert-image');
     await chooseFiles(frame, ['photo-wide.jpg', 'see-through.png']);
     await expect(frame.locator('.picrow img')).toHaveCount(2);
-    await measure('Convert Image');
+    await editorState('Convert Image', async () => {});
+    await editorState('Convert Image, the Save bar', () => frame.locator('.pe__save').click());
     frame = await openTool(page, 'crop-image');
     await chooseFiles(frame, ['scene.png']);
-    await frame.getByRole('group', { name: 'Shape of the frame' }).getByRole('button', { name: '4:5', exact: true }).click();
-    await frame.locator('.cropbox__frame').focus();
-    await page.keyboard.press('-');
-    await expect(frame.getByRole('button', { name: 'Largest frame' })).toBeVisible();
-    await measure('Crop Image, a frame on the picture');
-    await frame.getByRole('button', { name: 'Crop picture' }).click();
-    await expect(frame.locator('.cropdone__picture')).toBeVisible();
-    await measure('Crop Image, the cropped picture');
-    frame = await openTool(page, 'resize-image');
-    await frame.getByLabel('Choose a size').selectOption('instagram-square');
-    await chooseFiles(frame, ['quadrants.png']);
-    await expect(frame.locator('.pictemplate .sizeline__extra')).toHaveText('1080 × 1080');
-    await measure('Resize Image, a size from the list');
+    await editorState('Crop Image, a frame on the picture', () => frame.locator('.pe__opts').getByRole('button', { name: '4:5', exact: true }).click());
+    await editorState('Crop Image, the Save bar', () => frame.locator('.pe__save').click());
     // Image Studio on a phone: the top bar and the row of tools, then each tool's bar and slim line, Save and the menu.
     frame = await openTool(page, 'image-studio');
     await chooseFiles(frame, ['scene.png', 'photo-tall.png']);
@@ -842,6 +914,12 @@ test.describe('accessibility checks', () => {
     await chooseFiles(frame, ['photo-upright.jpg']);
     await expect(frame.locator('.passeditor .sizeline__extra')).toHaveText(/^[0-9]+ × [0-9]+$/);
     await measure('Passport Photo');
+    await frame.locator('.studio__opt[data-opt="country"]').click();
+    await measure('Passport Photo, the country list');
+    await frame.locator('.studio__opt[data-opt="size"]').click();
+    await measure('Passport Photo, the frame size');
+    await frame.locator('.pe__save').click();
+    await measure('Passport Photo, the Save bar');
     expect(small).toEqual([]);
   });
 });
