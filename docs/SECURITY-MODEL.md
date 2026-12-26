@@ -38,7 +38,7 @@ Every message type in [protocol.ts](../packages/tool-sdk/src/protocol.ts) is a d
 | `share` | a name and a file | Open the device's share sheet with this file |
 | `copy` | text | Put this text on the clipboard |
 | `primary` | a label, two flags | The tool's main button, so the page can repeat it at the bottom of a phone screen |
-| `busy` | a flag | The tool holds the visitor's work: warn before leaving. For a tool marked `phoneEditor` (Image Studio), on a window under 64rem wide, the page also shows only the tool while the flag is on, and the browser's Back returns to the normal page. Layout only: nothing is stored or sent |
+| `busy` | a flag | The tool holds the visitor's work: warn before leaving. For a tool marked `phoneEditor` (the studios, the single-job picture tools and the PDF tools that open a file), on a window under 64rem wide, the page also shows only the tool while the flag is on, and the browser's Back returns to the normal page. Layout only: nothing is stored or sent |
 | `reveal` | nothing | The screen changed a lot: scroll the tool back into view, if its top is out of sight |
 | `asset-request` | a name | Fetch one of this tool's on-demand engine files now (see below) |
 
