@@ -39,6 +39,9 @@
     "A white box covers what is under it. The words underneath are still in the file. To remove them for good, use Redact PDF.": "Un recuadro blanco tapa lo que hay debajo. Las palabras de debajo siguen en el archivo. Para quitarlas de verdad, usa Censurar PDF.",
     "Edit PDF: add text, a picture or signature, white out parts": "Editar PDF: añade texto, una imagen o firma, tapa en blanco",
     "Type on any page of a PDF, place a picture or your signature, and cover parts with white. Good for forms you cannot type into. Nothing is uploaded.": "Escribe en cualquier página de un PDF, pon una imagen o tu firma y tapa partes en blanco. Útil para formularios en los que no se puede escribir. No se sube nada.",
-    "Type on a PDF, place a picture or your signature, and white out what should not show. Handy for forms that cannot be typed into. Your PDF never leaves this device.": "Escribe en un PDF, pon una imagen o tu firma y tapa en blanco lo que no debe verse. Útil para formularios en los que no se puede escribir. Tu PDF nunca sale de este dispositivo."
+    "Type on a PDF, place a picture or your signature, and white out what should not show. Handy for forms that cannot be typed into. Your PDF never leaves this device.": "Escribe en un PDF, pon una imagen o tu firma y tapa en blanco lo que no debe verse. Útil para formularios en los que no se puede escribir. Tu PDF nunca sale de este dispositivo.",
+    "Picture or signature": "Imagen o firma",
+    "White out": "Tapar en blanco",
+    "Edit": "Editar"
   }
 }

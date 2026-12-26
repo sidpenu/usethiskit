@@ -85,7 +85,8 @@ test.describe('Results show the size, and a ring while it is worked out', () => 
     expect(await rings(frame)).toEqual(expect.arrayContaining(['size:waiting']));
   });
 
-  test('Compress PDF: the size above the slider, the ring while the copy is made', async ({ page }) => {
+  test('Compress PDF: the size above the slider, the ring while the copy is made', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'On a phone the size is in the slim line beside the slider: pdf-form-tools-phone.spec.ts.');
     await watchRings(page);
     const frame = await openTool(page, 'compress-pdf');
     await chooseFiles(frame, ['scan.pdf']);
@@ -143,15 +144,29 @@ test.describe('Results show the size, and a ring while it is worked out', () => 
       await chooseFiles(frame, [...files]);
       if (id === 'blur-image' || id === 'redact-pdf') await frame.getByRole('button', { name: 'Add a box' }).click();
       if (id === 'protect-pdf') {
-        await frame.getByLabel('Password', { exact: true }).fill('four words in a row');
-        await frame.getByLabel('Type it again').fill('four words in a row');
+        // A phone has one field, shown as it is typed. A computer has two.
+        if (await frame.locator('#pp-password').isVisible()) await frame.locator('#pp-password').fill('four words in a row');
+        else {
+          await frame.getByLabel('Password', { exact: true }).fill('four words in a row');
+          await frame.getByLabel('Type it again').fill('four words in a row');
+        }
       }
-      await frame.getByRole('button', { name: go }).click();
-      await expect(frame.getByText(done)).toBeVisible();
+      // A tool with a phone editor (docs/DESIGN.md) saves in one press on Save, and the result says so.
+      const phoneSave = frame.locator('.pp__save');
+      const onPhone = await phoneSave.isVisible();
+      if (onPhone) {
+        await expect(phoneSave).toHaveAttribute('data-ready', 'true');
+        await phoneSave.click();
+        await expect(frame.locator('.result__title')).toBeVisible();
+      } else {
+        await frame.getByRole('button', { name: go }).click();
+        await expect(frame.getByText(done)).toBeVisible();
+      }
       await expectSize(frame.locator('.result .sizeline'), { smaller: false });
       // The size is not repeated in the line under the title.
       await expect(frame.locator('.result__meta')).not.toContainText(/[KM]B/);
-      if (id !== 'redact-pdf') expect(await rings(frame)).toEqual(expect.arrayContaining(['button']));
+      // On a phone the file was made ahead of the press, so no button waited with a ring.
+      if (id !== 'redact-pdf' && !onPhone) expect(await rings(frame)).toEqual(expect.arrayContaining(['button']));
     });
   }
 

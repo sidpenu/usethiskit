@@ -33,3 +33,9 @@
   .markchoice .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
   .markchoice .segmented__item { min-width: 0; padding-inline: var(--s-1); }
 }
+
+/* On a phone the words are the editor's slim line (phone-shell.ts). */
+@media (max-width: 63.99rem) {
+  .pp__bars .markwords { flex: 1 1 8rem; min-width: 0; border-color: var(--line-strong); background: var(--bg-soft); color: var(--ink); font-size: 16px; }
+  .pp__view > .markstage { max-width: none !important; }
+}

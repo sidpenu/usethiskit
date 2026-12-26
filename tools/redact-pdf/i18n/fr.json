@@ -17,6 +17,7 @@
     "Black out text in a PDF so that it is really gone, not just covered.": "Masquez en noir du texte dans un PDF pour qu’il disparaisse vraiment, pas seulement caché.",
     "Redact a PDF: remove text for good, not just cover it": "Caviarder un PDF : retirer le texte pour de bon",
     "Black out names and numbers in a PDF. The text under each box is removed from the file and checked, so copy and search cannot find it. Nothing is uploaded.": "Masquez en noir noms et numéros dans un PDF. Le texte sous chaque cadre est retiré du fichier et vérifié, introuvable par copie ou recherche. Rien n’est envoyé.",
-    "Cover what others should not read. The text under each box is taken out of the file itself, and the saved copy is checked. Your PDF never leaves this device.": "Masquez ce que d’autres ne doivent pas lire. Le texte sous chaque cadre est retiré du fichier lui-même, et la copie enregistrée est vérifiée. Votre PDF ne quitte jamais cet appareil."
+    "Cover what others should not read. The text under each box is taken out of the file itself, and the saved copy is checked. Your PDF never leaves this device.": "Masquez ce que d’autres ne doivent pas lire. Le texte sous chaque cadre est retiré du fichier lui-même, et la copie enregistrée est vérifiée. Votre PDF ne quitte jamais cet appareil.",
+    "Drag a finger across the part to black out.": "Faites glisser un doigt sur la partie à noircir."
   }
 }

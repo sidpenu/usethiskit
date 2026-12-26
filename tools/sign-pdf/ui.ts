@@ -8,6 +8,8 @@ import { acceptDrops, button, cleanFileName, dropZone, fileInput, formatBytes, h
 import { JPG, PNG, WEBP } from '@usethiskit/tool-sdk/manifest';
 import { createBoxLayer } from '@usethiskit/tool-sdk/boxlayer';
 import { oneFile } from '@usethiskit/pdf-engine/onefile';
+import type { Entry } from '@usethiskit/tool-sdk/phonebars';
+import { createPhoneShell } from '@usethiskit/pdf-engine/phone-shell';
 import type { EditItem, EditReport, Thumbnail } from '@usethiskit/pdf-engine';
 import { msg, t } from '@usethiskit/tool-sdk/i18n';
 import { createSignaturePad, HANDS, INKS, paintTyped, signatureFromPhoto, signatureFromStrokes, signatureFromTyped, type Hand, type Ink, type Signature } from '@usethiskit/tool-sdk/signature';
@@ -32,6 +34,7 @@ export function mount(ctx: FrameContext): void {
   let current = 0;
   let outName = 'signed.pdf';
   let fileName = '';
+  let fileSize = 0;
   let turn = 0;
   let way: Way = 'draw';
   let ink: Ink = 'black';
@@ -122,13 +125,26 @@ export function mount(ctx: FrameContext): void {
     const ready = way === 'draw' ? pad.strokes.length > 0 : way === 'type' ? paintTypedPreview() : false;
     useButton.disabled = !ready;
     backToPage.hidden = !signature;
-    host.primary(way === 'photo' ? null : { label: t('Use this signature'), enabled: ready, run: () => void useMade(), element: useButton });
+    if (phone.on()) phone.paint();
+    else host.primary(way === 'photo' ? null : { label: t('Use this signature'), enabled: ready, run: () => void useMade(), element: useButton });
   }
 
   async function keepSignature(made: Signature) {
     if (signature) URL.revokeObjectURL(signature.url);
     signature = made;
     await showPlacing();
+    // On a phone the new signature goes in the middle of the page at once: a finger moves it from there.
+    if (phone.on() && !layer.boxes.length) {
+      layer.add();
+      // The new box took the signature's shape from its top edge (keep): its middle goes back on the page's middle.
+      const page = views.get(current);
+      const box = layer.boxes[0];
+      if (page && box) {
+        box.y = Math.round((page.height - box.h) / 2);
+        layer.redraw();
+        keep();
+      }
+    }
   }
   async function useMade() {
     problems.replaceChildren();
@@ -211,6 +227,78 @@ export function mount(ctx: FrameContext): void {
   const view = h('section', { class: 'work editwork signwork', 'aria-label': t('Sign PDF') }, problems, zone, locked, maker, placer, working, done);
   root.append(view);
 
+  // On a phone the page is the screen from the start (phone-shell.ts, docs/DESIGN.md): the bar has Draw, Type, Photo
+  // and Every page. Draw and Type show the pad or the typed name over the page, with the inks, the kinds of letters,
+  // Clear and Use in the bar and the name as the slim line; Use puts the signature in the middle of the page. The pad,
+  // the name and the buttons are the computer's own, lent to the phone's bars.
+  let making: '' | 'draw' | 'type' = '';
+  const typedBox = typedPreview.parentElement as HTMLElement;
+  const typedLabel = h('label', { class: 'studio__slimlabel', for: 'sign-name', text: t('Your name') });
+  function startMaking(next: 'draw' | 'type') {
+    making = next;
+    setWay(next);
+    phone.lend(next === 'draw' ? pad.element : typedBox, phone.over);
+    pad.element.hidden = next !== 'draw';
+    typedBox.hidden = next !== 'type';
+    phone.cover(true);
+    if (next === 'draw') pad.paint();
+    else paintTypedPreview();
+    phone.paint();
+    if (next === 'type') typed.focus();
+  }
+  function stopMaking() {
+    making = '';
+    pad.element.hidden = false;
+    typedBox.hidden = false;
+    phone.cover(false);
+  }
+  const phone = createPhoneShell<EditReport>({
+    ctx,
+    editor: placer,
+    name: t('Sign'),
+    stage,
+    pager,
+    zoomCancel: (pointerId) => layer.element.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId })),
+    menu: [{ label: t('Choose another PDF'), icon: 'open', run: () => reset() }],
+    changed: () => spots.size > 0,
+    close: () => reset(),
+    entries: (): Entry[] => {
+      const back: Entry = { id: 'back', label: t('Back'), icon: 'back', run: () => stopMaking() };
+      const inks = INKS.map(([value, label]): Entry => ({ id: `ink-${value}`, label: t(label), icon: 'colour', pressed: ink === value, run: () => setInk(value) }));
+      if (making === 'draw') {
+        return [back, ...inks, { id: 'clear', label: t('Clear'), aria: t('Clear the drawing'), icon: 'clear', disabled: !pad.strokes.length, run: () => pad.clear() }, { id: 'use', label: t('Use'), aria: t('Use this signature'), icon: 'check-small', primary: pad.strokes.length > 0, disabled: !pad.strokes.length, run: () => void useMade() }];
+      }
+      if (making === 'type') {
+        phone.line('name', () => {
+          phone.lend(typed, phone.slim);
+          return [typedLabel, typed];
+        }, undefined, true);
+        const ready = !!typed.value.trim();
+        return [back, ...inks, ...HANDS.map(([value, label]): Entry => ({ id: `hand-${value}`, label: t(label), icon: 'text', pressed: hand === value, run: () => setHand(value) })), { id: 'use', label: t('Use'), aria: t('Use this signature'), icon: 'check-small', primary: ready, disabled: !ready, run: () => void useMade() }];
+      }
+      if (signature && !layer.boxes.length && !spots.size) phone.words('tap', t('Tap the page where your signature goes.'));
+      else if (spots.size) phone.words('on', status.textContent ?? '');
+      return [
+        { id: 'draw', label: t('Draw'), aria: t('Draw your signature'), icon: 'signature', run: () => startMaking('draw') },
+        { id: 'type', label: t('Type'), aria: t('Type your name as a signature'), icon: 'text', run: () => startMaking('type') },
+        { id: 'photo', label: t('Photo'), aria: t('Photo of your signature'), icon: 'image', run: () => photoInput.click() },
+        ...(pageCount > 1 ? [{ id: 'every', label: t('Every page'), aria: t('Put on every page'), icon: 'copy' as const, disabled: layer.boxes.length === 0, run: onEveryPage }] : []),
+        { id: 'add', label: t('Add'), aria: t('Add in the middle'), icon: 'plus', disabled: !signature, run: () => layer.add() },
+        { id: 'remove', label: t('Remove'), aria: t('Remove the chosen signature'), icon: 'trash', disabled: layer.selected < 0, run: () => layer.removeSelected() },
+      ];
+    },
+    save: {
+      key: () => JSON.stringify([signature?.url, [...spots]]),
+      missing: () => (!signature ? t('Make your signature first: Draw, Type or Photo.') : spots.size ? '' : t('Tap the page where your signature goes.')),
+      // The saved copy is opened again and checked each time it is made: a large file is made on the press.
+      cheap: () => fileSize < 8_000_000,
+      make: async () => engine.call<EditReport>('edit', { id: DOC, items: await signList() }),
+      file: (report) => ({ name: outName, bytes: report.bytes, mime: MIME }),
+      show: (report, saved) => showResult(report, saved),
+      fail: (error) => problems.replaceChildren(notice('error', messageOf(error))),
+    },
+  });
+
   function show(mode: 'empty' | 'locked' | 'make' | 'place' | 'working' | 'done') {
     zone.hidden = mode !== 'empty';
     locked.hidden = mode !== 'locked';
@@ -219,6 +307,7 @@ export function mount(ctx: FrameContext): void {
     working.hidden = mode !== 'working';
     done.hidden = mode !== 'done';
     host.busy(mode !== 'empty');
+    if (mode === 'place') phone.sync();
   }
 
   /** Forgets the PDF. The signature is kept, so the next PDF can be signed with the same one. */
@@ -231,6 +320,8 @@ export function mount(ctx: FrameContext): void {
     current = 0;
     layer.reset(1, 1);
     pageImg.removeAttribute('src');
+    if (making) stopMaking();
+    phone.reset();
   }
   function reset() {
     forget();
@@ -257,11 +348,13 @@ export function mount(ctx: FrameContext): void {
     onOpen: async (file, info) => {
       pageCount = info.pages;
       fileName = file.name;
+      fileSize = file.size;
       const dot = file.name.lastIndexOf('.');
       outName = cleanFileName(`${dot > 0 ? file.name.slice(0, dot) : file.name}-signed.pdf`, 'signed.pdf');
       name.textContent = file.name;
       (maker.querySelector('.signmaker__name') as HTMLElement).textContent = file.name;
-      if (signature) await showPlacing();
+      // A phone shows the page at once, and the signature is made from its bar.
+      if (signature || phone.wants()) await showPlacing();
       else showMaker();
     },
   });
@@ -278,8 +371,9 @@ export function mount(ctx: FrameContext): void {
   }
 
   async function showPlacing() {
-    if (!signature) return;
-    sample.src = signature.url;
+    if (!signature && !phone.wants()) return;
+    if (making) stopMaking();
+    if (signature) sample.src = signature.url;
     hint.textContent = t(host.touch ? msg('Tap the page where your signature should go. Drag it to move it, or its corner to change its size.') : msg('Click the page where your signature should go. Drag it to move it, or its corner to change its size.'));
     await showPage(current);
     show('place');
@@ -327,7 +421,8 @@ export function mount(ctx: FrameContext): void {
     removeButton.disabled = layer.selected < 0;
     everyButton.disabled = layer.boxes.length === 0;
     goButton.disabled = count === 0;
-    if (!placer.hidden) host.primary({ label: t('Save the signed PDF'), enabled: count > 0, run: produce, element: goButton });
+    if (phone.on()) phone.paint();
+    else if (!placer.hidden) host.primary({ label: t('Save the signed PDF'), enabled: count > 0, run: produce, element: goButton });
   }
 
   async function showPage(index: number) {
@@ -354,7 +449,20 @@ export function mount(ctx: FrameContext): void {
     stage.style.maxWidth = `min(100%, ${page.width}px, calc(44rem * ${(page.width / page.height).toFixed(4)}))`;
     const ratio = signature?.ratio ?? 1;
     layer.reset(page.width, page.height, (spots.get(index) ?? []).map((s) => ({ ...toDots(s, page!, ratio), kind: 'picture' })));
+    phone.shape(page.width, page.height);
     refresh();
+  }
+
+  /** The signature on every page it was put on, for the engine. */
+  async function signList(): Promise<EditItem[]> {
+    const list: EditItem[] = [];
+    if (!signature) return list;
+    for (const [page, list0] of spots) {
+      // A page that was never looked at ("Put on every page") is measured now, so the signature keeps its shape on it.
+      const size = views.get(page) ?? (await engine.call<{ width: number; height: number }>('pageSize', { id: DOC, page }));
+      for (const spot of list0) list.push({ page, kind: 'picture', picture: signature.bytes, ...onPage(spot, size, signature.ratio) });
+    }
+    return list.sort((a, b) => a.page - b.page);
   }
 
   async function produce() {
@@ -365,13 +473,7 @@ export function mount(ctx: FrameContext): void {
     working.replaceChildren(bar.element);
     show('working');
     try {
-      const list: EditItem[] = [];
-      for (const [page, list0] of spots) {
-        // A page that was never looked at ("Put on every page") is measured now, so the signature keeps its shape on it.
-        const size = views.get(page) ?? (await engine.call<{ width: number; height: number }>('pageSize', { id: DOC, page }));
-        for (const spot of list0) list.push({ page, kind: 'picture', picture: signature.bytes, ...onPage(spot, size, signature.ratio) });
-      }
-      list.sort((a, b) => a.page - b.page);
+      const list = await signList();
       showResult(await engine.call<EditReport>('edit', { id: DOC, items: list }, { onProgress: (f, note) => bar.set(f, note) }));
     } catch (error) {
       show('place');
@@ -380,10 +482,10 @@ export function mount(ctx: FrameContext): void {
     }
   }
 
-  function showResult(report: EditReport) {
+  function showResult(report: EditReport, saved = false) {
     const save = () => host.save(outName, report.bytes, MIME);
     const card = resultCard({
-      title: t('Your signed PDF is ready'),
+      title: saved ? t('Your signed PDF is saved') : t('Your signed PDF is ready'),
       meta: `${outName} · ${plural(pageCount, 'page')} · ${formatBytes(report.bytes.length)}`,
       canShare: host.canShare,
       onDownload: save,
@@ -391,6 +493,7 @@ export function mount(ctx: FrameContext): void {
       againLabel: t('Sign another PDF'),
       onAgain: reset,
     });
+    if (saved) card.downloadButton.querySelector('span')!.textContent = t('Download again');
     const back = button(t('Move the signature'), {
       kind: 'quiet',
       size: 'lg',
@@ -408,7 +511,7 @@ export function mount(ctx: FrameContext): void {
       h('p', { class: 'editdone__note', text: t('The signature is a picture on the page, as if you had signed a printed copy and scanned it. Everything else in the PDF is as it was.') }),
     );
     show('done');
-    host.primary({ label: t('Download'), enabled: true, run: save, element: card.downloadButton });
+    host.primary({ label: saved ? t('Download again') : t('Download'), enabled: true, run: save, element: card.downloadButton });
     host.reveal();
     card.downloadButton.focus();
   }

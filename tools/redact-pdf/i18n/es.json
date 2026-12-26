@@ -17,6 +17,7 @@
     "Only what you covered was removed. The same words on another page, in a bookmark or in the title of the file are still there.": "Solo se ha quitado lo que tapaste. Las mismas palabras en otra página, en un marcador o en el título del archivo siguen ahí.",
     "Redact a PDF: remove text for good, not just cover it": "Censurar un PDF: quita texto de verdad, no solo lo tapa",
     "Black out names and numbers in a PDF. The text under each box is removed from the file and checked, so copy and search cannot find it. Nothing is uploaded.": "Tapa en negro nombres y números en un PDF. El texto bajo cada recuadro se quita del archivo y se comprueba: ni copiar ni buscar lo encuentran. No se sube nada.",
-    "Cover what others should not read. The text under each box is taken out of the file itself, and the saved copy is checked. Your PDF never leaves this device.": "Tapa lo que otros no deben leer. El texto bajo cada recuadro se saca del propio archivo, y la copia guardada se comprueba. Tu PDF nunca sale de este dispositivo."
+    "Cover what others should not read. The text under each box is taken out of the file itself, and the saved copy is checked. Your PDF never leaves this device.": "Tapa lo que otros no deben leer. El texto bajo cada recuadro se saca del propio archivo, y la copia guardada se comprueba. Tu PDF nunca sale de este dispositivo.",
+    "Drag a finger across the part to black out.": "Arrastra un dedo sobre la parte que quieres tachar."
   }
 }

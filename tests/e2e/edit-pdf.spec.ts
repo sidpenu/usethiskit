@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// Edit PDF on a computer and on a phone. The page and what is put on it work the same on both; the controls around
+// the page differ (a phone has the dark editor with one bar, docs/DESIGN.md), so the tests press whichever the screen
+// shows, and Save is one press on a phone. pdf-page-tools-phone.spec.ts tests what only the phone has.
 import { expect, test, type FrameLocator } from '@playwright/test';
-import { chooseFiles, drawBox, inspectPdf, openTool, saved, watchNetwork, watchProblems } from './helpers';
+import { chooseFiles, drawBox, inPhoneEditor, inspectPdf, makeAndSave, openTool, watchNetwork, watchProblems } from './helpers';
 
 /** Taps the page at a point given in fractions of it, as a finger does: down and up in one place. */
 async function tap(frame: FrameLocator, fx: number, fy: number): Promise<void> {
@@ -21,7 +24,8 @@ test.describe('Edit PDF', () => {
     const network = watchNetwork(page);
     await chooseFiles(frame, ['alpha.pdf']);
     await ready(frame, 3);
-    await expect(frame.getByRole('button', { name: 'Save changes' })).toBeDisabled();
+    const phone = await inPhoneEditor(frame);
+    if (!phone) await expect(frame.getByRole('button', { name: 'Save changes' })).toBeDisabled();
     await expect(frame.locator('.edittext')).toBeHidden();
 
     await tap(frame, 0.15, 0.4);
@@ -39,18 +43,17 @@ test.describe('Edit PDF', () => {
     expect(overlap).toBeLessThan(spot.width * spot.height * 0.25);
     await frame.getByRole('button', { name: 'Large' }).click();
     await frame.getByRole('button', { name: 'Blue' }).click();
-    await expect(frame.locator('.editstatus')).toHaveText('1 item added on 1 page.');
+    if (!phone) await expect(frame.locator('.editstatus')).toHaveText('1 item added on 1 page.');
 
     await frame.getByRole('button', { name: 'Next page' }).click();
     await expect(frame.locator('.editpager__where')).toHaveText('Page 2 of 3');
     await tap(frame, 0.2, 0.6);
     await frame.getByLabel('Your text').fill('Second page note');
-    await expect(frame.locator('.editstatus')).toHaveText('2 items added on 2 pages.');
+    if (!phone) await expect(frame.locator('.editstatus')).toHaveText('2 items added on 2 pages.');
 
-    await frame.getByRole('button', { name: 'Save changes' }).click();
-    await expect(frame.getByText('Your PDF is ready')).toBeVisible();
+    const file = await makeAndSave(page, frame, 'Save changes');
+    await expect(frame.getByText(phone ? 'Your PDF is saved' : 'Your PDF is ready')).toBeVisible();
     await expect(frame.locator('.editdone')).toContainText('Added to 2 pages: 2 texts.');
-    const file = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
     expect(file.name).toBe('alpha-edited.pdf');
     const report = inspectPdf(file.path);
     expect(report.pages[0].text).toBe('ALPHA page 1 Asha Rao 12 Hill Road');
@@ -69,10 +72,9 @@ test.describe('Edit PDF', () => {
     await frame.getByRole('button', { name: 'White box' }).click();
     await drawBox(frame, 0.05, 0.05, 0.6, 0.12);
     await expect(frame.locator('.boxlayer__box.is-white')).toHaveCount(1);
-    await frame.getByRole('button', { name: 'Save changes' }).click();
+    const file = await makeAndSave(page, frame, 'Save changes');
     await expect(frame.locator('.editdone')).toContainText('Added to 1 page: 1 white box.');
     await expect(frame.locator('.editdone')).toContainText('The words underneath are still in the file. To remove them for good, use Redact PDF.');
-    const file = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
     // Exactly as the tool says: covered, not removed.
     expect(inspectPdf(file.path).pages[0].text).toBe('ALPHA page 1');
   });
@@ -90,10 +92,9 @@ test.describe('Edit PDF', () => {
     await frame.getByRole('button', { name: 'Text', exact: true }).click();
     await tap(frame, 0.1, 0.8);
     await frame.getByLabel('Your text').fill('नमस्ते');
-    await frame.getByRole('button', { name: 'Save changes' }).click();
+    const file = await makeAndSave(page, frame, 'Save changes');
     await expect(frame.locator('.editdone')).toContainText('Added to 1 page: 1 text, 1 picture.');
     await expect(frame.locator('.editdone')).toContainText('1 text was added as a picture of the words');
-    const file = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
     const report = inspectPdf(file.path);
     expect(report.pages[0].text).toBe('ALPHA page 1');
     // The page had no pictures. Now it has the photo and the picture of the words.
@@ -106,6 +107,15 @@ test.describe('Edit PDF', () => {
     await ready(frame, 3);
     await frame.getByRole('button', { name: 'Add in the middle' }).click();
     await expect(frame.locator('.boxlayer__box.is-text')).toHaveCount(1);
+    if (await inPhoneEditor(frame)) {
+      // On a phone Save says in the slim line what is missing, and saves nothing.
+      await frame.locator('.pp__save').click();
+      await expect(frame.locator('.pp__bars .studio__slim')).toHaveText('The text boxes are still empty. Type something in them, or remove them.');
+      await frame.getByRole('button', { name: 'Remove the chosen item' }).click();
+      await expect(frame.locator('.boxlayer__box')).toHaveCount(0);
+      await expect(frame.locator('.pp__bars .studio__slim')).toHaveText('Nothing is added yet.');
+      return;
+    }
     await frame.getByRole('button', { name: 'Save changes' }).click();
     await expect(frame.locator('.notice')).toContainText('The text boxes are still empty');
     await frame.getByRole('button', { name: 'Remove the chosen item' }).click();

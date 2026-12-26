@@ -6,6 +6,8 @@
 import type { FrameContext } from '@usethiskit/tool-sdk/frame';
 import { acceptDrops, button, cleanFileName, dropZone, formatBytes, h, icon, messageOf, notice, plural, progressBar, resultCard } from '@usethiskit/tool-sdk/ui';
 import { oneFile } from '@usethiskit/pdf-engine/onefile';
+import type { Entry } from '@usethiskit/tool-sdk/phonebars';
+import { createPhoneShell } from '@usethiskit/pdf-engine/phone-shell';
 import { canDrawAsText } from '@usethiskit/pdf-engine/edit-text';
 import type { Thumbnail, WatermarkOptions, WatermarkReport } from '@usethiskit/pdf-engine';
 import type { WatermarkAngle, WatermarkColour, WatermarkPosition, WatermarkSize, WatermarkStrength } from '@usethiskit/pdf-engine/watermark-place';
@@ -30,6 +32,7 @@ export function mount(ctx: FrameContext): void {
   let current = 0;
   let outName = 'watermarked.pdf';
   let fileName = '';
+  let fileSize = 0;
   /** Counts the files opened, so that a picture made for an earlier file is never shown for a later one. */
   let turn = 0;
   /** Counts the previews asked for, so that only the newest is shown. */
@@ -124,6 +127,58 @@ export function mount(ctx: FrameContext): void {
   const view = h('section', { class: 'work editwork markwork', 'aria-label': t('Watermark PDF') }, problems, zone, locked, editor, working, done);
   root.append(view);
 
+  // On a phone the editor is a dark screen: the page with the watermark in the middle, the words as the slim line,
+  // and one bar with Place, Slant, Size, Colour and Strength, each of which opens its choices in the bar, Back first
+  // (phone-shell.ts, docs/DESIGN.md). A choice presses the computer's own button, so both layouts do the same thing.
+  type Sub = '' | 'words' | 'position' | 'angle' | 'size' | 'colour' | 'strength';
+  let sub: Sub = '';
+  const SUBS: [Exclude<Sub, '' | 'words'>, string, Entry['icon'], readonly (readonly [string, string, string?])[]][] = [
+    ['position', msg('Place'), 'place', POSITIONS],
+    ['angle', msg('Slant'), 'straighten', ANGLES],
+    ['size', msg('Size'), 'resize', SIZES],
+    ['colour', msg('Colour'), 'colour', COLOURS],
+    ['strength', msg('Strength'), 'contrast', STRENGTHS],
+  ];
+  /** Presses the computer's button for a choice, by the name of its group and the words on it. */
+  const pressChoice = (group: string, words: string) => [...editor.querySelectorAll<HTMLButtonElement>(`[role="group"][aria-label="${CSS.escape(t(group))}"] button`)].find((b) => b.textContent === t(words))?.click();
+  const phoneLabel = h('label', { class: 'studio__slimlabel', for: 'mark-words', text: t('Words') });
+  const phone = createPhoneShell<WatermarkReport>({
+    ctx,
+    editor,
+    name: t('Watermark'),
+    stage,
+    pager,
+    zoomCancel: () => {},
+    menu: [{ label: t('Choose another PDF'), icon: 'open', run: () => reset() }],
+    changed: () => !!text(),
+    close: () => reset(),
+    entries: (): Entry[] => {
+      phone.line('words', () => {
+        phone.lend(words, phone.slim);
+        return [phoneLabel, words];
+      }, undefined, true);
+      const back: Entry = { id: 'back', label: t('Back'), icon: 'back', run: () => { sub = ''; } };
+      if (sub === 'words') return [back, ...IDEAS.map((idea): Entry => ({ id: `idea-${idea.toLowerCase()}`, label: t(idea), aria: t('Use the word "{word}"', { word: t(idea) }), icon: 'text', run: () => { words.value = t(idea); later(0); refresh(); } }))];
+      const open = SUBS.find((s) => s[0] === sub);
+      if (open) return [back, ...open[3].map(([value, label]): Entry => ({ id: `${open[0]}-${value}`, label: t(label), icon: open[2], pressed: look[open[0]] === value, run: () => pressChoice(open[1], label) }))];
+      return [
+        ...SUBS.map(([id, label, glyph]): Entry => ({ id, label: t(label), icon: glyph, run: () => { sub = id; } })),
+        { id: 'words', label: t('Ideas'), aria: t('Ideas for the words'), icon: 'text', run: () => { sub = 'words'; } },
+      ];
+    },
+    save: {
+      key: () => JSON.stringify([text(), look]),
+      missing: () => (text() ? '' : t('Type the words for the watermark.')),
+      // The saved copy is opened again and checked each time it is made: a large file is made on the press.
+      cheap: () => fileSize < 8_000_000,
+      make: async () => engine.call<WatermarkReport>('watermark', { id: DOC, options: await options() }),
+      file: (report) => ({ name: outName, bytes: report.bytes, mime: MIME }),
+      show: (report, saved) => showResult(report, saved),
+      fail: (error) => problems.replaceChildren(notice('error', messageOf(error))),
+      attend: () => words.focus(),
+    },
+  });
+
   function show(mode: 'empty' | 'locked' | 'edit' | 'working' | 'done') {
     zone.hidden = mode !== 'empty';
     locked.hidden = mode !== 'locked';
@@ -131,6 +186,7 @@ export function mount(ctx: FrameContext): void {
     working.hidden = mode !== 'working';
     done.hidden = mode !== 'done';
     host.busy(mode !== 'empty');
+    if (mode === 'edit') phone.sync();
   }
 
   function forget() {
@@ -142,6 +198,8 @@ export function mount(ctx: FrameContext): void {
     pageCount = 0;
     current = 0;
     pageImg.removeAttribute('src');
+    sub = '';
+    phone.reset();
   }
   function reset() {
     forget();
@@ -168,6 +226,7 @@ export function mount(ctx: FrameContext): void {
     onOpen: async (file, info) => {
       pageCount = info.pages;
       fileName = file.name;
+      fileSize = file.size;
       const dot = file.name.lastIndexOf('.');
       outName = cleanFileName(`${dot > 0 ? file.name.slice(0, dot) : file.name}-watermarked.pdf`, 'watermarked.pdf');
       name.textContent = file.name;
@@ -231,6 +290,7 @@ export function mount(ctx: FrameContext): void {
       pageImg.height = picture.height;
       pageImg.alt = value ? t('Page {n} of {name} with the watermark "{words}"', { n: current + 1, name: fileName, words: value }) : t('Page {n} of {name}', { n: current + 1, name: fileName });
       stage.style.maxWidth = `min(100%, ${picture.width}px, calc(44rem * ${(picture.width / picture.height).toFixed(4)}))`;
+      stage.style.setProperty('--ratio', (picture.width / picture.height).toFixed(4));
       problems.replaceChildren();
     } catch (error) {
       if (mine === asked && file === turn) problems.replaceChildren(notice('error', messageOf(error)));
@@ -242,6 +302,7 @@ export function mount(ctx: FrameContext): void {
   async function showPage(index: number) {
     if (index < 0 || index >= pageCount) return;
     current = index;
+    phone.zoom?.reset();
     refresh();
     await draw();
   }
@@ -254,7 +315,8 @@ export function mount(ctx: FrameContext): void {
     nextButton.disabled = current >= pageCount - 1;
     status.textContent = !value ? t('Type the words, and they appear on the page below.') : pageCount === 1 ? t('This is how the page will look.') : t('All {pages} get the same watermark.', { pages: plural(pageCount, 'page') });
     goButton.disabled = !value;
-    if (!editor.hidden) host.primary({ label: t('Add the watermark'), enabled: !!value, run: produce, element: goButton });
+    if (phone.on()) phone.paint();
+    else if (!editor.hidden) host.primary({ label: t('Add the watermark'), enabled: !!value, run: produce, element: goButton });
   }
 
   async function produce() {
@@ -273,10 +335,10 @@ export function mount(ctx: FrameContext): void {
     }
   }
 
-  function showResult(report: WatermarkReport) {
+  function showResult(report: WatermarkReport, saved = false) {
     const save = () => host.save(outName, report.bytes, MIME);
     const card = resultCard({
-      title: t('Your watermarked PDF is ready'),
+      title: saved ? t('Your watermarked PDF is saved') : t('Your watermarked PDF is ready'),
       meta: `${outName} · ${plural(report.pages, 'page')} · ${formatBytes(report.bytes.length)}`,
       canShare: host.canShare,
       onDownload: save,
@@ -284,6 +346,7 @@ export function mount(ctx: FrameContext): void {
       againLabel: t('Choose another PDF'),
       onAgain: reset,
     });
+    if (saved) card.downloadButton.querySelector('span')!.textContent = t('Download again');
     const back = button(t('Change the watermark'), {
       kind: 'quiet',
       size: 'lg',
@@ -306,7 +369,7 @@ export function mount(ctx: FrameContext): void {
       }),
     );
     show('done');
-    host.primary({ label: t('Download'), enabled: true, run: save, element: card.downloadButton });
+    host.primary({ label: saved ? t('Download again') : t('Download'), enabled: true, run: save, element: card.downloadButton });
     host.reveal();
     card.downloadButton.focus();
   }

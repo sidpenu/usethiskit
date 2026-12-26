@@ -44,6 +44,15 @@
     "Add in the middle": "बीच में जोड़ें",
     "Remove": "हटाएँ",
     "\"{name}\" is not a picture this tool takes. Use a JPG, PNG or WebP.": "\"{name}\" ऐसी तस्वीर नहीं है जो यह टूल लेता है। JPG, PNG या WebP इस्तेमाल करें।",
-    "The saved copy was opened again and checked.": "सेव हुई कॉपी को फिर से खोलकर जाँचा गया।"
+    "The saved copy was opened again and checked.": "सेव हुई कॉपी को फिर से खोलकर जाँचा गया।",
+    "Sign": "हस्ताक्षर करें",
+    "Use": "इस्तेमाल करें",
+    "Tap the page where your signature goes.": "पेज पर वहाँ टैप करें जहाँ आपके हस्ताक्षर होने चाहिए।",
+    "Draw your signature": "अपने हस्ताक्षर बनाएँ",
+    "Type your name as a signature": "अपना नाम हस्ताक्षर के रूप में लिखें",
+    "Photo of your signature": "आपके हस्ताक्षर की फ़ोटो",
+    "Every page": "हर पेज",
+    "Make your signature first: Draw, Type or Photo.": "पहले अपने हस्ताक्षर बनाएँ: बनाएँ, लिखें या फ़ोटो।",
+    "Your signed PDF is saved": "आपकी हस्ताक्षर वाली PDF सहेज ली गई"
   }
 }

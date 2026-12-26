@@ -11,6 +11,7 @@
     "./pages": "./src/pages.ts",
     "./fixtures": "./src/fixtures.ts",
     "./workspace": "./src/workspace.ts",
+    "./phone-shell": "./src/phone-shell.ts",
     "./onefile": "./src/onefile.ts",
     "./compress-steps": "./src/compress-steps.ts",
     "./edit-text": "./src/edit-text.ts",

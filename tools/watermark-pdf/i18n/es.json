@@ -38,6 +38,12 @@
     "Large": "Grande",
     "Red": "Rojo",
     "Blue": "Azul",
-    "The saved copy was opened again and checked.": "La copia guardada se volvió a abrir y se comprobó."
+    "The saved copy was opened again and checked.": "La copia guardada se volvió a abrir y se comprobó.",
+    "Words": "Texto",
+    "Watermark": "Marca de agua",
+    "Ideas": "Ideas",
+    "Ideas for the words": "Ideas para el texto",
+    "Type the words for the watermark.": "Escribe el texto de la marca de agua.",
+    "Your watermarked PDF is saved": "Tu PDF con marca de agua está guardado"
   }
 }

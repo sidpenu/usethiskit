@@ -38,6 +38,12 @@
     "Large": "Grand",
     "Red": "Rouge",
     "Blue": "Bleu",
-    "The saved copy was opened again and checked.": "La copie enregistrée a été rouverte et vérifiée."
+    "The saved copy was opened again and checked.": "La copie enregistrée a été rouverte et vérifiée.",
+    "Words": "Texte",
+    "Watermark": "Filigrane",
+    "Ideas": "Idées",
+    "Ideas for the words": "Idées pour le texte",
+    "Type the words for the watermark.": "Saisissez le texte du filigrane.",
+    "Your watermarked PDF is saved": "Votre PDF avec filigrane est enregistré"
   }
 }

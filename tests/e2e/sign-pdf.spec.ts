@@ -50,6 +50,7 @@ async function drawnInBlue(frame: FrameLocator, file = 'alpha.pdf'): Promise<voi
 }
 
 test.describe('Sign PDF', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-page-tools-phone.spec.ts.');
   test('a drawn signature, tapped onto the page, is in the saved PDF at that spot and in its own shape; nothing is sent or stored', async ({ page, context }) => {
     const problems = watchProblems(page);
     const frame = await openTool(page, 'sign-pdf');

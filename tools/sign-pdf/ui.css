@@ -28,3 +28,10 @@
 
 /* Buttons and the pager are laid out with "display", which would otherwise win over "hidden". */
 .signwork .btn[hidden], .signwork .editpager[hidden] { display: none; }
+
+/* On a phone the pad or the typed name is over the page while the signature is made, and the name is the slim line. */
+@media (max-width: 63.99rem) {
+  .pp__over > .signpad { width: 100%; }
+  .pp__over > .signpad[hidden] { display: none; }
+  .pp__bars .signname { flex: 1 1 8rem; min-width: 0; border-color: var(--line-strong); background: var(--bg-soft); color: var(--ink); font-size: 16px; }
+}

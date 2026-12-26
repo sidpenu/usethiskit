@@ -271,7 +271,8 @@
     "Move them here, before picture {n}": "Переместить сюда, перед картинкой {n}",
     "Move them here, before {page}": "Переместить сюда, перед: {page}",
     "Tap a page to turn it.": "Нажмите на страницу, чтобы повернуть её.",
-    "Tap Add or Blank to put new pages in.": "Нажмите «Добавить» или «Пустая», чтобы вставить новые страницы."
+    "Tap Add or Blank to put new pages in.": "Нажмите «Добавить» или «Пустая», чтобы вставить новые страницы.",
+    "Zoomed to {n}%. Show the whole page": "Масштаб {n} %. Показать страницу целиком"
   },
   "plurals": {
     "file": {

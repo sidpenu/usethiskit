@@ -38,6 +38,12 @@
     "Large": "大",
     "Red": "赤",
     "Blue": "青",
-    "The saved copy was opened again and checked.": "保存したコピーを開き直して確認しました。"
+    "The saved copy was opened again and checked.": "保存したコピーを開き直して確認しました。",
+    "Words": "文字",
+    "Watermark": "透かし",
+    "Ideas": "候補",
+    "Ideas for the words": "文字の候補",
+    "Type the words for the watermark.": "透かしの文字を入力してください。",
+    "Your watermarked PDF is saved": "透かしを入れた PDF を保存しました"
   }
 }

@@ -260,7 +260,7 @@ button.pagecard__main:hover { border-color: var(--ink-3); }
 .pp { display: none; }
 @media (max-width: 63.99rem) {
   .work.pdfwork.is-phone { gap: 0; padding: 0; border: 0; border-radius: 0.75rem; background: #0d0f14; box-shadow: none; }
-  .pp {
+  .pp, .work > .ppage {
     --surface: #1a1e27;
     --bg-soft: #232835;
     --ink: #f4f5f7;
@@ -282,6 +282,7 @@ button.pagecard__main:hover { border-color: var(--ink-3); }
     background: #0d0f14;
     color: var(--ink);
   }
+  .work > .ppage[hidden] { display: none; }
   .pp > input[type='file'] { display: none; }
 
   /* Nothing glides while the editor is drawn: a bar that is still moving is not where the finger lands. */
@@ -295,7 +296,7 @@ button.pagecard__main:hover { border-color: var(--ink-3); }
   .pp__name { min-width: 0; overflow: hidden; color: var(--ink); font-size: var(--fs-16); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
   .pp__gap { flex: 1 1 auto; }
   /* White on the site's blue is 5.2 : 1. */
-  .pp .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pp .btn-primary, .ppage .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .pp__save { flex: none; min-height: var(--tap); margin-left: 0.25rem; padding-inline: 1rem; border-radius: 999px; }
   .pp__save:disabled { opacity: 1; background: var(--bg-soft); border-color: var(--bg-soft); color: var(--ink); }
 
@@ -306,8 +307,8 @@ button.pagecard__main:hover { border-color: var(--ink-3); }
   .pp__notes .pwrow { margin: 0; padding: 0.5rem 0.75rem; }
   .pp__notes .pwrow > .tile { display: none; }
   .pp__notes .pwrow__input { max-width: none; background: var(--bg-soft); color: var(--ink); border-color: var(--line-strong); }
-  .pp .btn-secondary { background: var(--bg-soft); border-color: var(--line-strong); color: var(--ink); }
-  .pp .btn-quiet { color: var(--ink); }
+  .pp .btn-secondary, .ppage .btn-secondary { background: var(--bg-soft); border-color: var(--line-strong); color: var(--ink); }
+  .pp .btn-quiet, .ppage .btn-quiet { color: var(--ink); }
 
   /* The middle: the files, or the pages three across, scrolling. */
   .pp__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem 0.5rem 1rem; }
@@ -351,4 +352,36 @@ button.pagecard__main:hover { border-color: var(--ink-3); }
   .pp__problem { flex: 0 0 100%; color: var(--bad); font-size: var(--fs-13); font-weight: 600; }
   .pp__problem:empty { display: none; }
   .pp__bars .studio__slimnumber { flex: none; font-size: 16px; }
+}
+
+/* ---------- A phone: the editor of a tool with a screen of its own (phone-shell.ts) ----------
+   The tool's editor becomes the dark screen: the same bar on top and bars at the bottom as above, and in the middle
+   the tool's page, as large as the room allows. The tool's other controls are still there, out of sight: the bars
+   work them. */
+@media (max-width: 63.99rem) {
+  .work:has(> .ppage:not([hidden])) { gap: 0; padding: 0; border: 0; border-radius: 0.75rem; background: #0d0f14; box-shadow: none; }
+  .work > .ppage { gap: 0; padding: 0; }
+  .ppage > :not(.pp__top):not(.pp__mid):not(.pp__bars) { display: none !important; }
+  .pp__mid { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .pp__mid[inert] { opacity: 0.6; }
+  .pp__view { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0.5rem 0.5rem 3.5rem; container-type: size; }
+  /* Two classes: a tool's own style for its page (width: 100%), loaded later, must not win over the room's size. */
+  .pp__mid > .pp__view > * { flex: none; width: min(100cqw, 100cqh * var(--ratio, 0.707)); max-width: none !important; transform-origin: 0 0; box-shadow: none; }
+  /* Which page, on the page's corner: Previous, "Page 3 of 12", Next. */
+  .pp__mid > .pp__pager { position: absolute; right: 0.5rem; bottom: 0.5rem; z-index: 3; gap: 0; padding: 0; border-radius: 999px; background: rgba(35, 40, 53, 0.94); }
+  .pp__mid > .pp__pager[hidden] { display: none; }
+  .pp__mid > .pp__pager .btn { width: var(--tap); min-width: var(--tap); min-height: var(--tap); padding: 0; justify-content: center; border-radius: 50%; background: transparent; border-color: transparent; color: var(--ink); }
+  .pp__mid > .pp__pager .btn:disabled { opacity: 0.35; }
+  .pp__mid > .pp__pager .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pp__mid > .pp__pager > span { min-width: 0; padding: 0 0.25rem; color: var(--ink); font-size: var(--fs-14); white-space: nowrap; }
+  /* How far the page is zoomed: a tap shows the whole page again. */
+  .pp__mid > .studio__zoomfit { position: absolute; left: 0.5rem; bottom: 0.5rem; z-index: 3; display: inline-grid; place-items: center; min-width: var(--tap); height: var(--tap); padding: 0 0.75rem; border: 0; border-radius: 999px; background: rgba(35, 40, 53, 0.94); color: var(--ink); font: inherit; font-size: var(--fs-14); font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .pp__mid > .studio__zoomfit[hidden] { display: none; }
+  /* Something over the page while it is made (a pad to sign on): the page and its pager step aside. */
+  .pp__over { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; align-content: center; gap: 0.5rem; padding: 1rem 0.5rem; }
+  .pp__over[hidden] { display: none; }
+  .pp__mid.is-covered > .pp__view, .pp__mid.is-covered > .pp__pager, .pp__mid.is-covered > .studio__zoomfit { visibility: hidden; }
+  /* A control of the tool, lent to the slim line. */
+  .pp__bars .segmented { background: var(--bg-soft); }
+  .ppage .segmented__item[aria-pressed='true'] { background: #3b4456; color: #fff; box-shadow: none; }
 }

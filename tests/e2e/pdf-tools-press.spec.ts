@@ -36,6 +36,11 @@ const CASES: Case[] = [
   { id: 'pdf-to-jpg', files: ['alpha.pdf'], button: (f) => opt(f, 'png'), did: (_f, b, note) => pressed(b, note) },
   { id: 'scan-to-pdf', files: ['page-1.png'], button: (f) => opt(f, 'paper'), did: (f, _b, note) => shown(opt(f, 'back'), note) },
   { id: 'jpg-to-pdf', files: ['photo-wide.jpg'], button: (f) => opt(f, 'paper'), did: (f, _b, note) => shown(opt(f, 'back'), note) },
+  // The tools that show one page (phone-shell.ts).
+  { id: 'edit-pdf', files: ['alpha.pdf'], button: (f) => word(f, 'White out'), did: (_f, b, note) => pressed(b, note) },
+  { id: 'redact-pdf', files: ['alpha.pdf'], button: (f) => opt(f, 'oval'), did: (_f, b, note) => pressed(b, note) },
+  { id: 'sign-pdf', files: ['alpha.pdf'], button: (f) => opt(f, 'type'), did: (f, _b, note) => shown(opt(f, 'back'), note) },
+  { id: 'watermark-pdf', files: ['alpha.pdf'], button: (f) => word(f, 'Colour'), did: (f, _b, note) => shown(word(f, 'Red'), note) },
 ];
 
 test.describe('The PDF tools on a phone: the bars take every press, as soon as they show', () => {

@@ -124,6 +124,16 @@ Under 64rem wide, a PDF tool that shows files or pages is the same kind of dark 
 
 Every control takes taps of 44 px, words keep at least 4.5 : 1 against the dark ground, and no word under an icon is cut in any of the six languages. [pdf-tools-phone.spec.ts](../tests/e2e/pdf-tools-phone.spec.ts) checks the phone layout and every job through it.
 
+**The tools that work on one page at a time** (Edit PDF, Redact PDF, Sign PDF, Watermark PDF) get the same editor from [phone-shell.ts](../packages/pdf-engine/src/phone-shell.ts): the tool's own editor becomes the dark screen, its page moves to the middle, and the bars work the tool's own controls, which stay out of sight. The menu has Choose another PDF.
+
+- **The page is as large as the room allows**, with "Page 3 of 12" and the page before and after on its corner. Two fingers zoom and move the page, while one finger still places and moves what is on it; a small button shows how far it is zoomed and takes it back.
+- **Edit PDF:** Text, Picture, White out (what a tap on the page adds), Add (in the middle), Remove and Clear. While a text is chosen, its size and colour are the slim line.
+- **Redact PDF:** Rectangle, Oval, Add, Remove and Clear. The slim line counts what is covered. The result, after Save, says that the covered parts were removed from the file and checked.
+- **Sign PDF** shows the page at once. The bar has Draw, Type, Photo, Every page, Add and Remove. Draw and Type show the pad or the typed name over the page, with the inks, the two kinds of letters, Clear and Use in the bar and the name as the slim line; Use puts the signature in the middle of the page, where a finger moves it. Photo takes a photo of a signature on paper.
+- **Watermark PDF:** the words are the slim line, and the page in the middle is the engine's own picture of the result. The bar has Place, Slant, Size, Colour and Strength, each of which opens its choices in the bar, Back first, and Ideas for the three ready words.
+
+[pdf-page-tools-phone.spec.ts](../tests/e2e/pdf-page-tools-phone.spec.ts) checks these four.
+
 ## The tool shelf
 
 One shelf of tools everywhere (`/apps/`, `/tools/`, the homepage, the family pages; [ToolShelf.astro](../apps/web/src/components/ToolShelf.astro)):

@@ -17,6 +17,7 @@
     "Black out text in a PDF so that it is really gone, not just covered.": "PDF の文字を黒塗りし、隠すだけでなく本当に消します。",
     "Redact a PDF: remove text for good, not just cover it": "PDF 墨消し：隠すだけでなく文字を完全に削除",
     "Black out names and numbers in a PDF. The text under each box is removed from the file and checked, so copy and search cannot find it. Nothing is uploaded.": "PDF の名前や番号を黒塗り。枠の下の文字はファイルから削除して確認するので、コピーも検索もできません。アップロードなし。",
-    "Cover what others should not read. The text under each box is taken out of the file itself, and the saved copy is checked. Your PDF never leaves this device.": "人に読ませたくない部分を隠します。枠の下の文字はファイルそのものから取り除き、保存したコピーも確認します。PDF はこの端末から出ません。"
+    "Cover what others should not read. The text under each box is taken out of the file itself, and the saved copy is checked. Your PDF never leaves this device.": "人に読ませたくない部分を隠します。枠の下の文字はファイルそのものから取り除き、保存したコピーも確認します。PDF はこの端末から出ません。",
+    "Drag a finger across the part to black out.": "黒く塗りたい部分を指でなぞります。"
   }
 }

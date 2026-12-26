@@ -6,6 +6,8 @@
 import type { FrameContext } from '@usethiskit/tool-sdk/frame';
 import { acceptDrops, button, cleanFileName, dropZone, h, icon, messageOf, notice, plural, progressBar, resultCard } from '@usethiskit/tool-sdk/ui';
 import { createBoxLayer, type Box } from '@usethiskit/tool-sdk/boxlayer';
+import type { Entry } from '@usethiskit/tool-sdk/phonebars';
+import { createPhoneShell } from '@usethiskit/pdf-engine/phone-shell';
 import type { PdfInfo, RedactMark, RedactReport, Thumbnail } from '@usethiskit/pdf-engine';
 import { t } from '@usethiskit/tool-sdk/i18n';
 import manifest from './manifest.ts';
@@ -39,9 +41,11 @@ export function mount({ root, host, engine }: FrameContext): void {
 
   let shape: 'box' | 'oval' = 'box';
   const layer = createBoxLayer({ onChange: keep, onEmpty: () => addButton.focus(), noun: t('Covered part'), shape: () => shape });
-  const shapeButtons = (['box', 'oval'] as const).map((value) =>
-    h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === shape), onclick: () => { shape = value; shapeButtons.forEach((b, i) => b.setAttribute('aria-pressed', String((['box', 'oval'] as const)[i] === shape))); } }, value === 'box' ? t('Rectangle') : t('Oval')),
-  );
+  const setShape = (value: 'box' | 'oval') => {
+    shape = value;
+    shapeButtons.forEach((b, i) => b.setAttribute('aria-pressed', String((['box', 'oval'] as const)[i] === shape)));
+  };
+  const shapeButtons: HTMLElement[] = (['box', 'oval'] as const).map((value) => h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === shape), onclick: () => setShape(value) }, value === 'box' ? t('Rectangle') : t('Oval')));
   layer.element.classList.add('boxlayer-solid');
   const picture = h('img', { class: 'redactpage', alt: '', decoding: 'async' });
   const stage = h('div', { class: 'redactstage' }, picture, layer.element);
@@ -51,7 +55,8 @@ export function mount({ root, host, engine }: FrameContext): void {
   const problems = h('div', { class: 'redactnotes' });
 
   const prevButton = button(t('Previous'), { kind: 'secondary', size: 'sm', icon: 'back', ariaLabel: t('Previous page'), onClick: () => showPage(current - 1) });
-  const nextButton = button(t('Next'), { kind: 'secondary', size: 'sm', ariaLabel: t('Next page'), onClick: () => showPage(current + 1) });
+  const nextButton = button(t('Next'), { kind: 'secondary', size: 'sm', icon: 'forward', ariaLabel: t('Next page'), onClick: () => showPage(current + 1) });
+  const pager = h('div', { class: 'redactpager' }, prevButton, where, nextButton);
   const addButton = button(t('Add a box'), { kind: 'secondary', size: 'sm', icon: 'plus', onClick: () => layer.add() });
   const removeButton = button(t('Remove box'), { kind: 'quiet', size: 'sm', icon: 'trash', onClick: () => layer.removeSelected() });
   const clearButton = button(t('Remove all on this page'), { kind: 'quiet', size: 'sm', icon: 'clear', onClick: () => layer.clear() });
@@ -76,7 +81,7 @@ export function mount({ root, host, engine }: FrameContext): void {
     name,
     h('div', { class: 'toolbar' }, h('div', { class: 'segmented', role: 'group', 'aria-label': t('Shape of the next box') }, ...shapeButtons), h('span', { class: 'toolbar__gap' }), addButton, removeButton, clearButton),
     h('p', { class: 'redacthint', text: host.touch ? t('Drag a finger across the page to cover a part, as wide or as tall as you need. Drag a box to move it.') : t('Drag across the page to cover a part, as wide or as tall as you need. Drag a box to move it, or its corner to resize it.') }),
-    h('div', { class: 'redactpager' }, prevButton, where, nextButton),
+    pager,
     stage,
     status,
     h('div', { class: 'redactactions' }, goButton, otherButton),
@@ -90,6 +95,40 @@ export function mount({ root, host, engine }: FrameContext): void {
   host.onFiles((files) => loadFile(files[0]));
   host.primary(null);
 
+  // On a phone the editor is a dark screen with the page in the middle and one bar of options (phone-shell.ts,
+  // docs/DESIGN.md). The bar works the controls above; one press on Save makes and saves the redacted copy.
+  const phone = createPhoneShell<RedactReport>({
+    ctx: { root, host, engine },
+    editor,
+    name: t('Redact'),
+    stage,
+    pager,
+    zoomCancel: (pointerId) => layer.element.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId })),
+    menu: [{ label: t('Choose another PDF'), icon: 'open', run: () => reset() }],
+    changed: () => marks.size > 0,
+    close: () => reset(),
+    entries: (): Entry[] => {
+      if (marks.size) phone.words('covered', status.textContent ?? '');
+      return [
+        { id: 'box', label: t('Rectangle'), icon: 'rectangle', pressed: shape === 'box', run: () => setShape('box') },
+        { id: 'oval', label: t('Oval'), icon: 'oval', pressed: shape === 'oval', run: () => setShape('oval') },
+        { id: 'add', label: t('Add'), aria: t('Add a box'), icon: 'plus', run: () => layer.add() },
+        { id: 'remove', label: t('Remove'), aria: t('Remove box'), icon: 'trash', disabled: layer.selected < 0, run: () => layer.removeSelected() },
+        { id: 'clear', label: t('Clear'), aria: t('Remove all on this page'), icon: 'clear', disabled: layer.boxes.length === 0, run: () => layer.clear() },
+      ];
+    },
+    save: {
+      key: () => JSON.stringify([...marks].map(([page, boxes]) => [page, boxes.map((b) => [b.x, b.y, b.w, b.h, b.shape])])),
+      missing: () => (marks.size ? '' : t('Drag a finger across the part to black out.')),
+      // The redacted copy is opened again and checked each time it is made: a large file is made on the press.
+      cheap: () => (source?.size ?? 0) < 8_000_000,
+      make: () => engine.call<RedactReport>('redact', { id: DOC, marks: markList() }),
+      file: (report) => ({ name: outName, bytes: report.bytes, mime: MIME }),
+      show: (report, saved) => showResult(report, saved),
+      fail: (error) => problems.replaceChildren(notice('error', messageOf(error))),
+    },
+  });
+
   function show(mode: 'empty' | 'locked' | 'edit' | 'working' | 'done') {
     zone.hidden = mode !== 'empty';
     locked.hidden = mode !== 'locked';
@@ -97,6 +136,7 @@ export function mount({ root, host, engine }: FrameContext): void {
     working.hidden = mode !== 'working';
     done.hidden = mode !== 'done';
     host.busy(mode !== 'empty');
+    if (mode === 'edit') phone.sync();
   }
 
   function forget() {
@@ -108,6 +148,7 @@ export function mount({ root, host, engine }: FrameContext): void {
     current = 0;
     layer.reset(1, 1);
     picture.removeAttribute('src');
+    phone.reset();
   }
 
   function reset() {
@@ -202,7 +243,8 @@ export function mount({ root, host, engine }: FrameContext): void {
     clearButton.disabled = layer.boxes.length === 0;
     goButton.disabled = parts === 0;
     goButton.querySelector('span')!.textContent = parts > 1 ? t('Redact {n} parts', { n: parts }) : t('Redact this part');
-    host.primary({ label: goButton.textContent ?? t('Redact'), enabled: parts > 0, run: produce, element: goButton });
+    if (phone.on()) phone.paint();
+    else host.primary({ label: goButton.textContent ?? t('Redact'), enabled: parts > 0, run: produce, element: goButton });
   }
 
   async function showPage(index: number) {
@@ -230,16 +272,23 @@ export function mount({ root, host, engine }: FrameContext): void {
     // Shown no wider than its own dots, and not much taller than a screen, so the page around it can still be scrolled.
     stage.style.maxWidth = `min(100%, ${page.width}px, calc(44rem * ${(page.width / page.height).toFixed(4)}))`;
     layer.reset(page.width, page.height, marks.get(index) ?? []);
+    phone.shape(page.width, page.height);
     refresh();
   }
 
-  async function produce() {
+  /** The covered parts of every page, as parts of the page. */
+  function markList(): RedactMark[] {
     const list: RedactMark[] = [];
     for (const [page, boxes] of marks) {
       const size = views.get(page);
       if (!size) continue;
       for (const b of boxes) list.push({ page, x: b.x / size.width, y: b.y / size.height, w: b.w / size.width, h: b.h / size.height, oval: b.shape === 'oval' });
     }
+    return list;
+  }
+
+  async function produce() {
+    const list = markList();
     if (!list.length) return;
     host.primary(null);
     problems.replaceChildren();
@@ -256,10 +305,10 @@ export function mount({ root, host, engine }: FrameContext): void {
     }
   }
 
-  function showResult(report: RedactReport) {
+  function showResult(report: RedactReport, saved = false) {
     const save = () => host.save(outName, report.bytes, MIME);
     const card = resultCard({
-      title: t('Your PDF is ready'),
+      title: saved ? t('Your PDF is saved') : t('Your PDF is ready'),
       meta: `${outName} · ${plural(pageCount, 'page')}`,
       size: { after: report.bytes.length },
       canShare: host.canShare,
@@ -268,6 +317,7 @@ export function mount({ root, host, engine }: FrameContext): void {
       againLabel: t('Choose another PDF'),
       onAgain: reset,
     });
+    if (saved) card.downloadButton.querySelector('span')!.textContent = t('Download again');
     const back = button(t('Change the boxes'), { kind: 'quiet', size: 'lg', icon: 'back', onClick: () => { show('edit'); refresh(); host.reveal(); } });
     card.element.querySelector('.result__actions')!.append(back);
     const also = [report.notes ? plural(report.notes, 'note') : '', report.links ? plural(report.links, 'link') : '', report.fields ? plural(report.fields, 'form box', 'form boxes') : ''].filter(Boolean);
@@ -284,7 +334,7 @@ export function mount({ root, host, engine }: FrameContext): void {
       h('p', { class: 'redactdone__note', text: t('Only what you covered was removed. The same words on another page, in a bookmark or in the title of the file are still there.') }),
     );
     show('done');
-    host.primary({ label: t('Download'), enabled: true, run: save, element: card.downloadButton });
+    host.primary({ label: saved ? t('Download again') : t('Download'), enabled: true, run: save, element: card.downloadButton });
     host.reveal();
     card.downloadButton.focus();
   }

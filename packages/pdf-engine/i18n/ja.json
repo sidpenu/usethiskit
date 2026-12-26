@@ -271,7 +271,8 @@
     "Move them here, before picture {n}": "ここへ移動（画像 {n} の前）",
     "Move them here, before {page}": "ここへ移動（{page} の前）",
     "Tap a page to turn it.": "ページをタップすると回転します。",
-    "Tap Add or Blank to put new pages in.": "「追加」か「白紙」をタップして新しいページを入れます。"
+    "Tap Add or Blank to put new pages in.": "「追加」か「白紙」をタップして新しいページを入れます。",
+    "Zoomed to {n}%. Show the whole page": "{n}% に拡大中。ページ全体を表示"
   },
   "plurals": {
     "file": {

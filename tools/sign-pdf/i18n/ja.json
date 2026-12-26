@@ -44,6 +44,15 @@
     "Add in the middle": "中央に追加",
     "Remove": "削除",
     "\"{name}\" is not a picture this tool takes. Use a JPG, PNG or WebP.": "「{name}」はこのツールで使える画像ではありません。JPG、PNG、WebP をお使いください。",
-    "The saved copy was opened again and checked.": "保存したコピーを開き直して確認しました。"
+    "The saved copy was opened again and checked.": "保存したコピーを開き直して確認しました。",
+    "Sign": "署名",
+    "Use": "使う",
+    "Tap the page where your signature goes.": "署名を入れたい場所をタップします。",
+    "Draw your signature": "署名を手書きする",
+    "Type your name as a signature": "名前を入力して署名にする",
+    "Photo of your signature": "署名の写真",
+    "Every page": "全ページ",
+    "Make your signature first: Draw, Type or Photo.": "まず署名を作ります。手書き、入力、写真のどれかを選んでください。",
+    "Your signed PDF is saved": "署名した PDF を保存しました"
   }
 }

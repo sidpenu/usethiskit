@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Screenshots of the single-job PDF tools' phone editor (packages/pdf-engine/src/workspace.ts, docs/DESIGN.md) at
-// iPhone and Android screen sizes: each page-grid tool with a file open, the states of its bar and slim line, the
+// iPhone and Android screen sizes: each page-grid tool and each one-page tool (Edit, Redact, Sign, Watermark) with a file open, the states of its bar and slim line, the
 // result after Save, and two tools in Russian for the longest words. The PDFs are printed here by the browser: a
 // report of six pages with headings, paragraphs and a table, and two short letters for Merge PDF. The pictures for
 // Scan to PDF and JPG to PDF are the test fixtures (node tests/make-fixtures.mjs).
@@ -71,7 +71,7 @@ try {
       await page.waitForTimeout(700);
       await page.screenshot({ path: join(outDir, `${size.name}-${state}.png`) });
     };
-    const option = (id) => frame.locator(`.pp .studio__opt[data-opt="${id}"]`);
+    const option = (id) => frame.locator(`.pp__bars .studio__opt[data-opt="${id}"]`);
     const card = (n) => frame.locator('.pp-card .pagecard__main').nth(n - 1);
     const open = async (path, files) => {
       await page.goto(`${origin}${path}`);
@@ -144,6 +144,66 @@ try {
     await frame.locator('.pp__save').click();
     await frame.locator('.result').waitFor();
     await shot('18-saved');
+
+    // The one-page tools: the page in the middle, the pager on its corner.
+    const openPage = async (path) => {
+      await page.goto(`${origin}${path}`);
+      await frame.locator('.drop').first().waitFor();
+      await frame.locator('input[type=file]').first().setInputFiles([report]);
+      await frame.locator('.pp__view img[src]').waitFor();
+      await page.waitForTimeout(1200);
+    };
+    const onPage = (fx, fy, tx, ty) =>
+      frame.locator('.boxlayer').evaluate((layer, [ax, ay, bx, by]) => {
+        const rect = layer.getBoundingClientRect();
+        const fire = (type, x, y) => layer.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, clientX: rect.left + rect.width * x, clientY: rect.top + rect.height * y }));
+        fire('pointerdown', ax, ay);
+        if (bx !== undefined) {
+          fire('pointermove', (ax + bx) / 2, (ay + by) / 2);
+          fire('pointermove', bx, by);
+        }
+        fire('pointerup', bx ?? ax, by ?? ay);
+      }, [fx, fy, tx, ty]);
+
+    await openPage('/edit-pdf/');
+    await onPage(0.12, 0.42);
+    await page.keyboard.type('Checked by Asha, 12 March');
+    await shot('21-edit-text');
+
+    await openPage('/redact-pdf/');
+    await onPage(0.08, 0.2, 0.7, 0.26);
+    await shot('22-redact');
+    await ready();
+    await frame.locator('.pp__save').click();
+    await frame.locator('.result').waitFor();
+    await shot('23-redact-saved');
+
+    await openPage('/sign-pdf/');
+    await shot('24-sign');
+    await option('draw').click();
+    await option('ink-blue').click();
+    await frame.locator('.signpad__canvas').evaluate((pad) => {
+      const rect = pad.getBoundingClientRect();
+      const fire = (type, x, y) => pad.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'touch', isPrimary: true, button: 0, clientX: rect.left + rect.width * x, clientY: rect.top + rect.height * y }));
+      fire('pointerdown', 0.12, 0.7);
+      for (let i = 1; i <= 40; i++) fire('pointermove', 0.12 + i * 0.019, 0.5 + Math.sin(i / 2.2) * 0.3 * (1 - i / 60));
+      fire('pointerup', 0.88, 0.55);
+    });
+    await shot('25-sign-draw');
+    await option('use').click();
+    await shot('26-sign-placed');
+
+    await openPage('/watermark-pdf/');
+    await frame.locator('#mark-words').fill('COPY');
+    await option('colour').click();
+    await option('colour-red').click();
+    await page.waitForTimeout(1200);
+    await shot('27-watermark-colours');
+    await option('back').click();
+    await shot('28-watermark');
+
+    await openPage('/ru/watermark-pdf/');
+    await shot('29-ru-watermark');
 
     await open('/ru/split-pdf/', [report]);
     await card(2).click();

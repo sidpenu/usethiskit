@@ -44,6 +44,15 @@
     "Add in the middle": "Добавить в центр",
     "Remove": "Убрать",
     "\"{name}\" is not a picture this tool takes. Use a JPG, PNG or WebP.": "«{name}» — не та картинка, которую принимает инструмент. Используйте JPG, PNG или WebP.",
-    "The saved copy was opened again and checked.": "Сохранённую копию снова открыли и проверили."
+    "The saved copy was opened again and checked.": "Сохранённую копию снова открыли и проверили.",
+    "Sign": "Подписать",
+    "Use": "Готово",
+    "Tap the page where your signature goes.": "Нажмите на страницу там, где должна стоять подпись.",
+    "Draw your signature": "Нарисовать подпись",
+    "Type your name as a signature": "Ввести имя как подпись",
+    "Photo of your signature": "Фото подписи",
+    "Every page": "На все",
+    "Make your signature first: Draw, Type or Photo.": "Сначала сделайте подпись: «Нарисовать», «Ввести» или «Фото».",
+    "Your signed PDF is saved": "Подписанный PDF сохранён"
   }
 }

@@ -44,3 +44,9 @@
 
 .editdone__note { max-width: 38rem; color: var(--ink-2); font-size: var(--fs-14); text-align: center; }
 .editdone__note strong { color: var(--ok); }
+
+/* On a phone the size and the colour of the chosen text are the editor's slim line (phone-shell.ts). */
+@media (max-width: 63.99rem) {
+  .studio__slim > .edittext { flex: 1 1 auto; }
+  .studio__slim .edittext__row { flex-wrap: nowrap; justify-content: center; gap: 0.75rem; }
+}

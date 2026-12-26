@@ -6,6 +6,8 @@ import type { FrameContext } from '@usethiskit/tool-sdk/frame';
 import { acceptDrops, button, cleanFileName, dropZone, fileInput, formatBytes, h, icon, messageOf, notice, plural, progressBar, resultCard } from '@usethiskit/tool-sdk/ui';
 import { JPG, PNG, WEBP } from '@usethiskit/tool-sdk/manifest';
 import { createBoxLayer, type Box } from '@usethiskit/tool-sdk/boxlayer';
+import type { Entry } from '@usethiskit/tool-sdk/phonebars';
+import { createPhoneShell } from '@usethiskit/pdf-engine/phone-shell';
 import { oneFile } from '@usethiskit/pdf-engine/onefile';
 import { canDrawAsText } from '@usethiskit/pdf-engine/edit-text';
 import { dressTextBox, fitTextBox } from '@usethiskit/pdf-engine/text-box';
@@ -52,6 +54,7 @@ export function mount(ctx: FrameContext): void {
   let current = 0;
   let outName = 'edited.pdf';
   let fileName = '';
+  let fileSize = 0;
   let turn = 0;
   let kind: Kind = 'text';
   let lastText: TextData = { text: '', size: 14, colour: 'black' };
@@ -98,6 +101,7 @@ export function mount(ctx: FrameContext): void {
   const prevButton = button(t('Previous'), { kind: 'secondary', size: 'sm', icon: 'back', ariaLabel: t('Previous page'), onClick: () => showPage(current - 1) });
   const nextButton = button(t('Next'), { kind: 'secondary', size: 'sm', icon: 'forward', ariaLabel: t('Next page'), onClick: () => showPage(current + 1) });
   const goButton = button(t('Save changes'), { kind: 'primary', size: 'lg', icon: 'check-small', onClick: produce });
+  const pager = h('div', { class: 'editpager' }, prevButton, where, nextButton);
 
   // The words of the chosen text box are typed on the page, in this box. How they look is chosen under the page.
   const words = h('textarea', { rows: '1', spellcheck: 'true', autocapitalize: 'sentences', 'aria-label': t('Your text'), wrap: 'off' });
@@ -143,7 +147,7 @@ export function mount(ctx: FrameContext): void {
     // view while the words are typed, and the site's floating Save button never covers a control.
     h('div', { class: 'segmented editkinds', role: 'group', 'aria-label': t('What to add') }, ...kindButtons),
     hint,
-    h('div', { class: 'editpager' }, prevButton, where, nextButton),
+    pager,
     h('div', { class: 'toolbar edititems' }, addButton, removeButton, clearButton, pictureInput),
     textPanel,
     stage,
@@ -154,6 +158,45 @@ export function mount(ctx: FrameContext): void {
   const view = h('section', { class: 'work editwork', 'aria-label': t('Edit PDF') }, problems, zone, locked, editor, working, done);
   root.append(view);
 
+  // On a phone the editor is a dark screen with the page in the middle and one bar of options (phone-shell.ts,
+  // docs/DESIGN.md). The bar works the controls above; the size and colour of a chosen text are the slim line.
+  const PHONE_KINDS: [Kind, string, string, Entry['icon']][] = [['text', msg('Text'), msg('Text'), 'text'], ['picture', msg('Picture'), msg('Picture or signature'), 'image'], ['white', msg('White out'), msg('White box'), 'white-box']];
+  const phone = createPhoneShell<EditReport>({
+    ctx,
+    editor,
+    name: t('Edit'),
+    stage,
+    pager,
+    zoomCancel: (pointerId) => layer.element.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId })),
+    menu: [{ label: t('Choose another PDF'), icon: 'open', run: () => reset() }],
+    changed: () => items.size > 0,
+    close: () => reset(),
+    entries: (): Entry[] => {
+      if (chosenText()) {
+        phone.line('text', () => {
+          phone.lend(textPanel, phone.slim);
+          return [textPanel];
+        });
+      }
+      return [
+        ...PHONE_KINDS.map(([value, label, aria, glyph]): Entry => ({ id: `kind-${value}`, label: t(label), aria: t(aria), icon: glyph, pressed: kind === value, run: () => setKind(value, true) })),
+        { id: 'add', label: t('Add'), aria: t('Add in the middle'), icon: 'plus', disabled: !views.get(current), run: addInMiddle },
+        { id: 'remove', label: t('Remove'), aria: t('Remove the chosen item'), icon: 'trash', disabled: layer.selected < 0, run: () => layer.removeSelected() },
+        { id: 'clear', label: t('Clear'), aria: t('Remove all on this page'), icon: 'clear', disabled: layer.boxes.length === 0, run: () => layer.clear() },
+      ];
+    },
+    save: {
+      key: () => JSON.stringify([...items].map(([page, boxes]) => [page, boxes.map((b) => [b.x, b.y, b.w, b.h, b.kind, b.kind === 'picture' ? (b.data as PictureData).url : b.data])])),
+      missing: () => (!items.size ? t('Nothing is added yet.') : hasWords() ? '' : t('The text boxes are still empty. Type something in them, or remove them.')),
+      // The saved copy is opened again and checked each time it is made: a large file is made on the press.
+      cheap: () => fileSize < 8_000_000,
+      make: async () => engine.call<EditReport>('edit', { id: DOC, items: await editList() }),
+      file: (report) => ({ name: outName, bytes: report.bytes, mime: MIME }),
+      show: (report, saved) => showResult(report, saved),
+      fail: (error) => problems.replaceChildren(notice('error', messageOf(error))),
+    },
+  });
+
   function show(mode: 'empty' | 'locked' | 'edit' | 'working' | 'done') {
     zone.hidden = mode !== 'empty';
     locked.hidden = mode !== 'locked';
@@ -161,6 +204,7 @@ export function mount(ctx: FrameContext): void {
     working.hidden = mode !== 'working';
     done.hidden = mode !== 'done';
     host.busy(mode !== 'empty');
+    if (mode === 'edit') phone.sync();
   }
 
   function forget() {
@@ -174,6 +218,7 @@ export function mount(ctx: FrameContext): void {
     current = 0;
     layer.reset(1, 1);
     pageImg.removeAttribute('src');
+    phone.reset();
   }
   function reset() {
     forget();
@@ -200,6 +245,7 @@ export function mount(ctx: FrameContext): void {
     onOpen: async (file, info) => {
       pageCount = info.pages;
       fileName = file.name;
+      fileSize = file.size;
       const dot = file.name.lastIndexOf('.');
       outName = cleanFileName(`${dot > 0 ? file.name.slice(0, dot) : file.name}-edited.pdf`, 'edited.pdf');
       name.textContent = file.name;
@@ -345,7 +391,8 @@ export function mount(ctx: FrameContext): void {
       sizeButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(SIZES[i][0] === data.size)));
       colourButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(COLOURS[i][0] === data.colour)));
     }
-    host.primary({ label: t('Save changes'), enabled: count > 0, run: produce, element: goButton });
+    if (phone.on()) phone.paint();
+    else host.primary({ label: t('Save changes'), enabled: count > 0, run: produce, element: goButton });
   }
 
   async function showPage(index: number) {
@@ -371,6 +418,7 @@ export function mount(ctx: FrameContext): void {
     pageImg.alt = fileName ? t('Page {n} of {name}', { n: index + 1, name: fileName }) : t('Page {n} of the PDF', { n: index + 1 });
     stage.style.maxWidth = `min(100%, ${page.width}px, calc(44rem * ${(page.width / page.height).toFixed(4)}))`;
     layer.reset(page.width, page.height, items.get(index) ?? []);
+    phone.shape(page.width, page.height);
     refresh();
   }
 
@@ -395,7 +443,11 @@ export function mount(ctx: FrameContext): void {
     return { bytes: new Uint8Array(await blob.arrayBuffer()), width: canvas.width / scale, height: canvas.height / scale };
   }
 
-  async function produce() {
+  /** True when something that will be saved is on a page: a picture, a white box, or a text with words in it. */
+  const hasWords = () => [...items.values()].some((boxes) => boxes.some((b) => b.kind !== 'text' || (b.data as TextData).text.trim()));
+
+  /** Everything that was added, as parts of its page, for the engine. */
+  async function editList(): Promise<EditItem[]> {
     const list: EditItem[] = [];
     for (const [page, boxes] of items) {
       const size = views.get(page);
@@ -416,6 +468,11 @@ export function mount(ctx: FrameContext): void {
         }
       }
     }
+    return list;
+  }
+
+  async function produce() {
+    const list = await editList();
     if (!list.length) {
       problems.replaceChildren(notice('warn', t('The text boxes are still empty. Type something in them, or remove them.')));
       return;
@@ -434,10 +491,10 @@ export function mount(ctx: FrameContext): void {
     }
   }
 
-  function showResult(report: EditReport) {
+  function showResult(report: EditReport, saved = false) {
     const save = () => host.save(outName, report.bytes, MIME);
     const card = resultCard({
-      title: t('Your PDF is ready'),
+      title: saved ? t('Your PDF is saved') : t('Your PDF is ready'),
       meta: `${outName} · ${plural(pageCount, 'page')} · ${formatBytes(report.bytes.length)}`,
       canShare: host.canShare,
       onDownload: save,
@@ -445,6 +502,7 @@ export function mount(ctx: FrameContext): void {
       againLabel: t('Choose another PDF'),
       onAgain: reset,
     });
+    if (saved) card.downloadButton.querySelector('span')!.textContent = t('Download again');
     const back = button(t('Change what was added'), {
       kind: 'quiet',
       size: 'lg',
@@ -465,7 +523,7 @@ export function mount(ctx: FrameContext): void {
     if (report.whites) notes.push(h('p', { class: 'editdone__note', text: t('A white box covers what is under it. The words underneath are still in the file. To remove them for good, use Redact PDF.') }));
     done.replaceChildren(card.element, ...notes);
     show('done');
-    host.primary({ label: t('Download'), enabled: true, run: save, element: card.downloadButton });
+    host.primary({ label: saved ? t('Download again') : t('Download'), enabled: true, run: save, element: card.downloadButton });
     host.reveal();
     card.downloadButton.focus();
   }

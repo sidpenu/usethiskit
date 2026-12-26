@@ -1,7 +1,7 @@
 {
   "strings": {
     "Redact PDF": "Скрыть текст в PDF",
-    "Redact": "Удалить под рамками",
+    "Redact": "Скрыть",
     "Cover names, numbers and addresses. They are removed from the file, not just hidden.": "Закройте имена, номера и адреса. Они удаляются из файла, а не просто прячутся.",
     "Drag a finger across the page to cover a part, as wide or as tall as you need. Drag a box to move it.": "Проведите пальцем по странице, чтобы закрыть часть нужной ширины и высоты. Тяните рамку, чтобы переместить её.",
     "Drag across the page to cover a part, as wide or as tall as you need. Drag a box to move it, or its corner to resize it.": "Проведите по странице, чтобы закрыть часть нужной ширины и высоты. Тяните рамку, чтобы переместить, или её угол, чтобы изменить размер.",
@@ -17,6 +17,7 @@
     "Black out text in a PDF so that it is really gone, not just covered.": "Закрасьте текст в PDF так, чтобы он действительно исчез, а не был просто закрыт.",
     "Redact a PDF: remove text for good, not just cover it": "Скрыть текст в PDF: удалить навсегда, а не закрыть",
     "Black out names and numbers in a PDF. The text under each box is removed from the file and checked, so copy and search cannot find it. Nothing is uploaded.": "Закрасьте имена и номера в PDF. Текст под каждой рамкой удаляется из файла и проверяется, его не найти поиском и не скопировать. Ничего не загружается.",
-    "Cover what others should not read. The text under each box is taken out of the file itself, and the saved copy is checked. Your PDF never leaves this device.": "Закройте то, что другим читать не нужно. Текст под каждой рамкой удаляется из самого файла, а сохранённая копия проверяется. PDF не покидает это устройство."
+    "Cover what others should not read. The text under each box is taken out of the file itself, and the saved copy is checked. Your PDF never leaves this device.": "Закройте то, что другим читать не нужно. Текст под каждой рамкой удаляется из самого файла, а сохранённая копия проверяется. PDF не покидает это устройство.",
+    "Drag a finger across the part to black out.": "Проведите пальцем по части, которую нужно закрасить."
   }
 }

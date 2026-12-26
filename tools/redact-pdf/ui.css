@@ -11,6 +11,8 @@
 .redacthint { color: var(--ink-2); font-size: var(--fs-14); }
 .redactstatus { color: var(--ink); font-size: var(--fs-15); font-weight: 600; }
 .redactpager { display: flex; align-items: center; justify-content: center; gap: var(--s-3); }
+/* Next has its arrow after the word. */
+.redactpager .btn:last-child svg { order: 1; }
 .redactpager__where { min-width: 7rem; color: var(--ink); font-size: var(--fs-14); font-weight: 600; text-align: center; }
 .redactactions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 

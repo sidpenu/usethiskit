@@ -38,6 +38,12 @@
     "Large": "Крупный",
     "Red": "Красный",
     "Blue": "Синий",
-    "The saved copy was opened again and checked.": "Сохранённую копию снова открыли и проверили."
+    "The saved copy was opened again and checked.": "Сохранённую копию снова открыли и проверили.",
+    "Words": "Слова",
+    "Watermark": "Водяной знак",
+    "Ideas": "Идеи",
+    "Ideas for the words": "Идеи для слов",
+    "Type the words for the watermark.": "Введите слова для водяного знака.",
+    "Your watermarked PDF is saved": "PDF с водяным знаком сохранён"
   }
 }

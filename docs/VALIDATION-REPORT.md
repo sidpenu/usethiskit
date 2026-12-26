@@ -7,6 +7,7 @@ This report says what was run, what it found, and what was **not** tested. Every
 ## The short version
 
 - **The PDF tools that show files or pages got a phone editor on 26 December 2026** (Merge, Split, Organize, Delete Pages, Add Pages, Rotate, PDF to JPG, Scan to PDF, JPG to PDF), on the branch `claude/pdf-tools-phone`. It has a section of its own below.
+- **Edit, Redact, Sign and Watermark got the same phone editor on 26 December 2026**, and a press on its bars can no longer be lost. Both have sections of their own below.
 - **Crop Image was added on 25 December 2026**, on the branch `claude/crop-image` cut from main at `d4f3b9a`, and has a section of its own below.
 - **PDF to Text was added on 25 December 2026**, the sixth tool built on `claude/more-tools`, and has a section of its own below.
 - **Watermark PDF was added on 25 December 2026**, the fifth tool built on `claude/more-tools`, and has a section of its own below.
@@ -62,6 +63,54 @@ Nine tools share one screen ([workspace.ts](../packages/pdf-engine/src/workspace
 **Not tested.** No real phone: both "phones" are desktop browsers set to a phone's screen and touch. The whole browser suite was not run for this change. No PDF larger than 80 pages was opened in the phone editor.
 
 Screenshots are in [docs/design/pdf-tools-phone](design/pdf-tools-phone/) (states 01 to 20).
+
+### The follow-up: a press on the bars always lands
+
+A press made the moment the editor showed could be lost: the editor was drawn, then resized when the phone's window settled, and a button moved from under the finger. The editor now stays out of sight until the window's height has been still for 200 ms ([phone-height.ts](../packages/pdf-engine/src/phone-height.ts)), nothing in it scrolls smoothly, and what is drawn inside a bar button never takes the press from the button.
+
+| Check | Result |
+|---|---|
+| `pnpm build:test` | exit 0 |
+| [pdf-tools-press.spec.ts](../tests/e2e/pdf-tools-press.spec.ts), the nine tools, on WebKit in a 900 × 700 window and on the iPhone target | 18 of 18 passed: 360 fresh loads, a bar button pressed as soon as it showed, every press took effect within 3 s |
+| [pdf-tools-phone.spec.ts](../tests/e2e/pdf-tools-phone.spec.ts) with eleven more tests, on the two phone targets | 70 passed, 2 skipped on purpose, 2 failed: a new test pressed a Delete button that Split's Arrange bar does not have. The test was rewritten and passed on both phones |
+| The Scan to PDF scans and the 44 px tests in [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts), on the two phone targets | 18 passed, 2 skipped on purpose |
+
+The eleven tests cover what the computer's tests covered and the phone's did not: files that cannot be used or are damaged, work with the server off, a sideways photo, a file that is not a picture, a page moved and saved, the keyboard alone, a document of 78 pages, and previews drawn only near the screen.
+
+## The one-page PDF tools on a phone (26 December 2026, branch `claude/pdf-tools-phone`)
+
+Edit, Redact, Sign and Watermark use the same dark editor through one shared shell ([phone-shell.ts](../packages/pdf-engine/src/phone-shell.ts)): the page fills the middle, a pager sits on its corner, and each tool's choices are one bar with at most one slim line. No new dependency and no new door. A computer keeps its layout.
+
+**What was run**, on the owner's PC, at the commit that holds this change and the follow-up:
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | exit 0 |
+| `pnpm test` | 351 of 351 passed. [keep.test.ts](../packages/pdf-engine/src/keep.test.ts) is untouched |
+| `pnpm build:test` and `pnpm build` | exit 0 |
+| `node scripts/i18n-check.mjs --strict` | exit 0, nothing missing |
+| `node packages/tool-sdk/src/notices.mjs --check` | the notices match the inventory |
+| [pdf-page-tools-phone.spec.ts](../tests/e2e/pdf-page-tools-phone.spec.ts), on the two phone targets | First run: 19 passed, 5 failed, the three findings below. After the fixes: 24 passed, 2 skipped on purpose |
+| pdf-tools-press.spec.ts, thirteen tools, on WebKit and the iPhone target | 26 of 26 passed (520 presses). The four tools of this change again after the last fix: 8 of 8 (160 presses) |
+| The specs of Edit, Redact, Sign and Watermark, on the five targets | 112 passed, 48 skipped on purpose |
+| [text-box.spec.ts](../tests/e2e/text-box.spec.ts), [size-first.spec.ts](../tests/e2e/size-first.spec.ts) and the two phone specs with them, on the five targets | 263 passed, 204 skipped on purpose, 8 failed on the phones: a helper asked whether the editor was showing while it was still out of sight. The helper now waits; the specs it failed in pass (the row above) |
+| accessibility.spec.ts, all of it, on the two phone targets | 276 passed, 12 skipped on purpose |
+| accessibility.spec.ts on Chromium, Firefox and WebKit | 319 passed, 106 skipped on purpose. 7 Firefox scans lost their page and passed when tried again ([testing](TESTING.md#known-limits-of-the-test-set-up-in-firefox)) |
+| [full-screen](../tests/e2e/full-screen.spec.ts), [sealed-frame](../tests/e2e/sealed-frame.spec.ts), [first-screen](../tests/e2e/first-screen.spec.ts), [screens](../tests/e2e/screens.spec.ts), [tool-edges](../tests/e2e/tool-edges.spec.ts) and [site](../tests/e2e/site.spec.ts), on the five targets | 262 passed, 107 skipped on purpose, 1 failed: a site test on the iPhone target, for the helper's reason |
+| [languages](../tests/e2e/languages.spec.ts) and [offline](../tests/e2e/offline.spec.ts), on the five targets | All 110 tests ran and 1 failed: an offline test on the Android target, for the helper's reason. The run stopped before it printed its totals |
+| site and offline again on the two phone targets, with the helper | 40 of 40 passed |
+
+**Found by the tests and fixed.**
+
+- **Edit's page ran under the top bar on the iPhone target.** Edit's own style for its page was loaded later and won over the editor's size for it. The editor's rule is now the stronger one.
+- **A new signature sat a little above the middle of the page.** It is now placed in the middle.
+- **The Russian name in Redact's top bar was cut.** "Redact" is now "Скрыть" in Russian, on the computer's button too.
+
+**What differs from a computer.** Split's Arrange bar on a phone has no Delete: a page that is not wanted is left unpicked.
+
+**Not tested.** No real phone. The whole browser suite was not run. The follow-up commit was not run on its own after three test files were corrected in it; they ran with this change on top.
+
+Screenshots are in [docs/design/pdf-tools-phone](design/pdf-tools-phone/) (states 21 to 29), from the real build of this commit.
 
 ## Crop Image (25 December 2026, branch `claude/crop-image`)
 

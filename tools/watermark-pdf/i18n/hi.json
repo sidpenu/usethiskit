@@ -38,6 +38,12 @@
     "Large": "बड़ा",
     "Red": "लाल",
     "Blue": "नीला",
-    "The saved copy was opened again and checked.": "सेव हुई कॉपी को फिर से खोलकर जाँचा गया।"
+    "The saved copy was opened again and checked.": "सेव हुई कॉपी को फिर से खोलकर जाँचा गया।",
+    "Words": "शब्द",
+    "Watermark": "वॉटरमार्क",
+    "Ideas": "सुझाव",
+    "Ideas for the words": "शब्दों के सुझाव",
+    "Type the words for the watermark.": "वॉटरमार्क के शब्द लिखें।",
+    "Your watermarked PDF is saved": "आपकी वॉटरमार्क वाली PDF सहेज ली गई"
   }
 }

@@ -271,7 +271,8 @@
     "Move them here, before picture {n}": "इन्हें यहाँ रखें, तस्वीर {n} से पहले",
     "Move them here, before {page}": "इन्हें यहाँ रखें, {page} से पहले",
     "Tap a page to turn it.": "पेज घुमाने के लिए उस पर टैप करें।",
-    "Tap Add or Blank to put new pages in.": "नए पेज डालने के लिए जोड़ें या ख़ाली पर टैप करें।"
+    "Tap Add or Blank to put new pages in.": "नए पेज डालने के लिए जोड़ें या ख़ाली पर टैप करें।",
+    "Zoomed to {n}%. Show the whole page": "{n}% तक ज़ूम किया गया। पूरा पेज देखें"
   },
   "plurals": {
     "file": {

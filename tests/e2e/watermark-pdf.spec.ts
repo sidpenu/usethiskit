@@ -43,6 +43,7 @@ async function save(page: import('@playwright/test').Page, frame: FrameLocator) 
 }
 
 test.describe('Watermark PDF', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-page-tools-phone.spec.ts.');
   test('words typed once are on every page of the saved PDF, slanted across the middle, as real text; nothing is sent', async ({ page }) => {
     const problems = watchProblems(page);
     const frame = await openTool(page, 'watermark-pdf');

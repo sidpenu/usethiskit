@@ -65,8 +65,14 @@ async function scanFromInsideThePage(page: Page): Promise<string[]> {
   }
 }
 
-/** An option in the bar of a PDF tool's phone editor (packages/pdf-engine/src/workspace.ts). */
-const ppOpt = (frame: FrameLocator, id: string) => frame.locator(`.pp .studio__opt[data-opt="${id}"]`);
+/** An option in the bar of a PDF tool's phone editor (packages/pdf-engine/src/workspace.ts and phone-shell.ts). */
+const ppOpt = (frame: FrameLocator, id: string) => frame.locator(`.pp__bars .studio__opt[data-opt="${id}"]`);
+/** One press on Save in a PDF tool's phone editor: the file was made ahead of the press, and the result says it is saved. */
+async function ppSave(frame: FrameLocator, said: string) {
+  await expect(frame.locator('.pp__save')).toHaveAttribute('data-ready', 'true');
+  await frame.locator('.pp__save').click();
+  await expect(frame.getByText(said)).toBeVisible();
+}
 
 async function check(page: Page, what: string) {
   const scan = () => new AxeBuilder({ page }).withTags(RULES).analyze();
@@ -306,9 +312,10 @@ test.describe('accessibility checks', () => {
       await frame.getByRole('button', { name: 'Add a box' }).click();
       await expect(frame.locator('.boxlayer__box')).toHaveCount(1);
     }],
-    ['Redact PDF result', 'redact-pdf', async (frame) => {
+    ['Redact PDF result', 'redact-pdf', async (frame, phone) => {
       await chooseFiles(frame, ['alpha.pdf']);
       await frame.getByRole('button', { name: 'Add a box' }).click();
+      if (phone) return ppSave(frame, 'Your PDF is saved');
       await frame.getByRole('button', { name: 'Redact this part' }).click();
       await expect(frame.getByText('Your PDF is ready')).toBeVisible();
     }],
@@ -331,28 +338,39 @@ test.describe('accessibility checks', () => {
       await frame.getByLabel('Type it again').fill('four words');
       await expect(frame.locator('.lockstate')).toContainText('not the same');
     }],
-    ['Sign PDF, drawing the signature', 'sign-pdf', async (frame) => {
+    // On a phone Sign PDF shows the page at once: Draw and Type in its bar show the pad or the typed name over the page,
+    // and Use puts the signature in the middle of the page.
+    ['Sign PDF, drawing the signature', 'sign-pdf', async (frame, phone) => {
       await chooseFiles(frame, ['alpha.pdf']);
+      if (phone) {
+        await ppOpt(frame, 'draw').click();
+        await expect(frame.locator('.pp__over .signpad__canvas')).toBeVisible();
+        return;
+      }
       await expect(frame.getByRole('heading', { name: 'Make your signature' })).toBeVisible();
     }],
-    ['Sign PDF, typing the signature', 'sign-pdf', async (frame) => {
+    ['Sign PDF, typing the signature', 'sign-pdf', async (frame, phone) => {
       await chooseFiles(frame, ['alpha.pdf']);
-      await frame.getByRole('button', { name: 'Type', exact: true }).click();
+      await (phone ? ppOpt(frame, 'type') : frame.getByRole('button', { name: 'Type', exact: true })).click();
       await frame.getByLabel('Your name').fill('Alex Morgan');
     }],
-    ['Sign PDF with the signature on the page', 'sign-pdf', async (frame) => {
+    ['Sign PDF with the signature on the page', 'sign-pdf', async (frame, phone) => {
       await chooseFiles(frame, ['alpha.pdf']);
-      await frame.getByRole('button', { name: 'Type', exact: true }).click();
+      await (phone ? ppOpt(frame, 'type') : frame.getByRole('button', { name: 'Type', exact: true })).click();
       await frame.getByLabel('Your name').fill('Alex Morgan');
       await frame.getByRole('button', { name: 'Use this signature' }).click();
-      await frame.getByRole('button', { name: 'Add in the middle' }).click();
+      if (!phone) await frame.getByRole('button', { name: 'Add in the middle' }).click();
       await expect(frame.locator('.boxlayer__box.is-signature')).toHaveCount(1);
     }],
-    ['Sign PDF result', 'sign-pdf', async (frame) => {
+    ['Sign PDF result', 'sign-pdf', async (frame, phone) => {
       await chooseFiles(frame, ['alpha.pdf']);
-      await frame.getByRole('button', { name: 'Type', exact: true }).click();
+      await (phone ? ppOpt(frame, 'type') : frame.getByRole('button', { name: 'Type', exact: true })).click();
       await frame.getByLabel('Your name').fill('Alex Morgan');
       await frame.getByRole('button', { name: 'Use this signature' }).click();
+      if (phone) {
+        await expect(frame.locator('.boxlayer__box.is-signature')).toHaveCount(1);
+        return ppSave(frame, 'Your signed PDF is saved');
+      }
       await frame.getByRole('button', { name: 'Add in the middle' }).click();
       await frame.getByRole('button', { name: 'Save the signed PDF' }).click();
       await expect(frame.getByText('Your signed PDF is ready')).toBeVisible();
@@ -372,12 +390,28 @@ test.describe('accessibility checks', () => {
     }],
     ['Watermark PDF with words on the page', 'watermark-pdf', async (frame) => {
       await chooseFiles(frame, ['alpha.pdf']);
-      await frame.getByLabel('Words for the watermark').fill('Copy for Alex Morgan');
+      await frame.locator('#mark-words').fill('Copy for Alex Morgan');
       await expect(frame.locator('.editpage')).toHaveAttribute('alt', /with the watermark/);
     }],
-    ['Watermark PDF result', 'watermark-pdf', async (frame) => {
+    ['Watermark PDF on a phone, the places in the bar', 'watermark-pdf', async (frame) => {
       await chooseFiles(frame, ['alpha.pdf']);
-      await frame.getByLabel('Words for the watermark').fill('Draft');
+      await frame.locator('#mark-words').fill('Draft');
+      await ppOpt(frame, 'position').click();
+      await ppOpt(frame, 'position-top').click();
+      await expect(ppOpt(frame, 'position-top')).toHaveAttribute('aria-pressed', 'true');
+    }, 'phone'],
+    ['Redact PDF on a phone, the question on Back and the menu', 'redact-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await ppOpt(frame, 'add').click();
+      await frame.getByRole('button', { name: 'Close the editor' }).click();
+      await expect(ppOpt(frame, 'keep')).toBeVisible();
+      await frame.locator('.studio__menubtn').click();
+      await expect(frame.getByRole('menuitem')).toHaveCount(1);
+    }, 'phone'],
+    ['Watermark PDF result', 'watermark-pdf', async (frame, phone) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.locator('#mark-words').fill('Draft');
+      if (phone) return ppSave(frame, 'Your watermarked PDF is saved');
       await frame.getByRole('button', { name: 'Add the watermark' }).click();
       await expect(frame.getByText('Your watermarked PDF is ready')).toBeVisible();
     }],
@@ -706,11 +740,12 @@ test.describe('accessibility checks', () => {
       await frame.getByLabel('Your text').fill('Asha Rao');
       await expect(frame.locator('.boxlayer__box')).toHaveCount(2);
     }],
-    ['Edit PDF result', 'edit-pdf', async (frame) => {
+    ['Edit PDF result', 'edit-pdf', async (frame, phone) => {
       await chooseFiles(frame, ['alpha.pdf']);
       await expect(frame.locator('.editpager__where')).toHaveText('Page 1 of 3');
       await frame.getByRole('button', { name: 'Add in the middle' }).click();
       await frame.getByLabel('Your text').fill('Asha Rao');
+      if (phone) return ppSave(frame, 'Your PDF is saved');
       await frame.getByRole('button', { name: 'Save changes' }).click();
       await expect(frame.getByText('Your PDF is ready')).toBeVisible();
     }],
@@ -917,20 +952,45 @@ test.describe('accessibility checks', () => {
     await chooseFiles(frame, ['alpha.pdf']);
     await frame.getByRole('button', { name: 'Add a box' }).click();
     await measure('Redact PDF, one box');
-    await frame.getByRole('button', { name: 'Redact this part' }).click();
-    await expect(frame.getByText('Your PDF is ready')).toBeVisible();
+    await frame.getByRole('button', { name: 'Close the editor' }).click();
+    await expect(ppOpt(frame, 'keep')).toBeVisible();
+    await measure('Redact PDF, the question on Back');
+    await ppOpt(frame, 'keep').click();
+    await ppSave(frame, 'Your PDF is saved');
     await measure('Redact PDF, result');
+    // Sign PDF on a phone: the page with its bar, the pad over the page, the typed name as the slim line, the signature placed.
+    frame = await openTool(page, 'sign-pdf');
+    await chooseFiles(frame, ['alpha.pdf']);
+    await expect(ppOpt(frame, 'draw')).toBeVisible();
+    await measure('Sign PDF, the page');
+    await ppOpt(frame, 'draw').click();
+    await expect(frame.locator('.pp__over .signpad__canvas')).toBeVisible();
+    await measure('Sign PDF, drawing');
+    await ppOpt(frame, 'back').click();
+    await ppOpt(frame, 'type').click();
+    await frame.getByLabel('Your name').fill('Alex Morgan');
+    await measure('Sign PDF, typing');
+    await ppOpt(frame, 'use').click();
+    await expect(frame.locator('.boxlayer__box.is-signature')).toHaveCount(1);
+    await measure('Sign PDF, the signature on the page');
     frame = await openTool(page, 'watermark-pdf');
     await chooseFiles(frame, ['alpha.pdf']);
-    await frame.getByLabel('Words for the watermark').fill('Copy for Alex Morgan');
+    await frame.locator('#mark-words').fill('Copy for Alex Morgan');
     await expect(frame.locator('.editpage')).toHaveAttribute('alt', /with the watermark/);
-    await measure('Watermark PDF, words and settings');
+    await measure('Watermark PDF, words and the bar');
+    await ppOpt(frame, 'colour').click();
+    await measure('Watermark PDF, the colours');
+    await ppOpt(frame, 'back').click();
+    await ppOpt(frame, 'words').click();
+    await measure('Watermark PDF, ideas for the words');
     frame = await openTool(page, 'edit-pdf');
     await chooseFiles(frame, ['alpha.pdf']);
     await expect(frame.locator('.editpager__where')).toHaveText('Page 1 of 3');
     await frame.getByRole('button', { name: 'Add in the middle' }).click();
     await frame.getByLabel('Your text').fill('Asha Rao');
-    await measure('Edit PDF, text panel');
+    await measure('Edit PDF, a text with its size and colour as the slim line');
+    await ppOpt(frame, 'kind-white').click();
+    await measure('Edit PDF, white out');
     expect(small).toEqual([]);
   });
 

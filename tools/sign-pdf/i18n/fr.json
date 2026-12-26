@@ -44,6 +44,15 @@
     "Add in the middle": "Ajouter au milieu",
     "Remove": "Retirer",
     "\"{name}\" is not a picture this tool takes. Use a JPG, PNG or WebP.": "« {name} » n’est pas une image que cet outil accepte. Utilisez un JPG, PNG ou WebP.",
-    "The saved copy was opened again and checked.": "La copie enregistrée a été rouverte et vérifiée."
+    "The saved copy was opened again and checked.": "La copie enregistrée a été rouverte et vérifiée.",
+    "Sign": "Signer",
+    "Use": "Utiliser",
+    "Tap the page where your signature goes.": "Touchez la page là où va votre signature.",
+    "Draw your signature": "Dessinez votre signature",
+    "Type your name as a signature": "Saisissez votre nom comme signature",
+    "Photo of your signature": "Photo de votre signature",
+    "Every page": "Partout",
+    "Make your signature first: Draw, Type or Photo.": "Faites d’abord votre signature : Dessiner, Saisir ou Photo.",
+    "Your signed PDF is saved": "Votre PDF signé est enregistré"
   }
 }
