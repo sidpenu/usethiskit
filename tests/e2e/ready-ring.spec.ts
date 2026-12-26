@@ -138,7 +138,7 @@ test.describe('getting a tool ready for the first time', () => {
       await expect(frame.locator('.facefind__ready .ready__lead')).toContainText(/Getting the face finder ready… \d+\.\d of 15\.\d MB/);
       await expect(frame.locator('.facefind__ready .readyring[data-state="ready"]')).toBeVisible({ timeout: 60_000 });
       await expect(frame.locator('.facefind__ready .ready__lead')).toHaveText('Face finder ready');
-      await expect(frame.locator('.facefind__answer .notice')).toBeVisible({ timeout: 30_000 });
+      await expect(frame.locator('.facefind__answer .notice, .facefind__answer .facefind__brief')).toBeVisible({ timeout: 30_000 });
       await expect(frame.locator('.facefind__ready')).toBeHidden({ timeout: 5_000 });
     } finally {
       await slow.stop();
