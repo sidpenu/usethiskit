@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
+@import '@usethiskit/tool-sdk/phoneeditor.css';
 /* Blur Image's screen. Shared pieces (drop, toolbar, segmented, btn, notice, result) are in components.css. */
 @import '@usethiskit/face-finder/ui.css';
 

@@ -9,6 +9,11 @@ import { join } from 'node:path';
 import { FACE_PICTURES } from '../faces-fixture.mjs';
 import { chooseFiles, fixture, offlineCopy, offlineReady, openTool, readPixels, saved, startSite, watchProblems } from './helpers';
 
+/** The main button: "Hide this part" on a computer; on a phone, Save in the phone editor's top bar (docs/DESIGN.md). */
+const mainButton = (frame: FrameLocator, name: string) => frame.locator('.pe__save:visible').or(frame.getByRole('button', { name }));
+/** Covers the parts: the main button, which on a phone makes the file and shows the Save bar with Download. */
+const hideParts = (frame: FrameLocator, name: string) => mainButton(frame, name).click();
+
 const isOnDemand = (path: string) => path.startsWith('/_ondemand/');
 /** Finding takes a moment, longer the first time: the finder is downloaded and started. */
 const FINDING = { timeout: 90_000 };
@@ -56,8 +61,13 @@ function requests(page: Page): string[] {
 
 async function findFaces(frame: FrameLocator): Promise<string> {
   await frame.getByRole('button', { name: 'Find faces' }).click();
-  const answer = frame.locator('.facefind__answer .notice');
+  // On a phone the answer is a few words in the phone editor's slim line, which open to the whole of it when tapped.
+  const answer = frame.locator('.facefind__answer .notice, .facefind__answer .facefind__brief');
   await expect(answer).toBeVisible(FINDING);
+  if ((await answer.getAttribute('aria-expanded')) === 'false') {
+    await answer.click();
+    await expect(answer).toHaveAttribute('aria-expanded', 'true');
+  }
   return (await answer.textContent()) ?? '';
 }
 
@@ -89,7 +99,7 @@ test.describe('Blur Image: Find faces', () => {
 
     await frame.getByRole('button', { name: 'Black out' }).click();
     // The saved picture: the middle of each face, its eyes and its mouth are black; the background far from any face is untouched.
-    await frame.getByRole('button', { name: 'Hide these 4 parts' }).click();
+    await hideParts(frame, 'Hide these 4 parts');
     const file = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
     const before = readPixels(fixture('faces.png'));
     const after = readPixels(file.path);
@@ -115,7 +125,7 @@ test.describe('Blur Image: Find faces', () => {
     const words = await findFaces(frame);
     expect(words).toMatch(/^No faces were found\. That does not mean there are none\. (Tap|Click) each face in the picture to cover it with an oval\.$/);
     await expect(frame.locator('.boxlayer__box')).toHaveCount(0);
-    await expect(frame.getByRole('button', { name: 'Oval' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(frame.getByRole('button', { name: 'Oval', exact: true })).toHaveAttribute('aria-pressed', 'true');
     // A tap without a drag, made with events inside the page (the test tool cannot drag inside the sealed frame in Firefox).
     await frame.locator('.boxlayer').evaluate((layer) => {
       const rect = layer.getBoundingClientRect();
@@ -130,7 +140,7 @@ test.describe('Blur Image: Find faces', () => {
     const frame = await openTool(page, 'blur-image');
     await chooseFiles(frame, ['faces.png']);
     expect(await findFaces(frame)).toContain('Found 4 faces.');
-    await frame.locator('.facefind__answer .notice').evaluate((n) => n.remove());
+    await frame.locator('.facefind__answer > *').evaluate((n) => n.remove());
     const again = await findFaces(frame);
     expect(again).toContain('Found 4 faces. They were already covered.');
     await expect(frame.locator('.boxlayer__box')).toHaveCount(4);
@@ -144,8 +154,9 @@ test.describe('Blur Image: Find faces and the offline copy', () => {
     const site = await startSite();
     try {
       const frame = await openTool(page, 'blur-image', site.origin);
-      await chooseFiles(frame, ['faces.png']);
+      // The offline copy is waited for first: on a phone the editor covers the page's note once a picture is open.
       await offlineReady(page);
+      await chooseFiles(frame, ['faces.png']);
       expect(site.asked.filter(isOnDemand), 'the offline copy did not fetch the finder in advance').toEqual([]);
       expect((await offlineCopy(page)).filter((line) => line.includes('/_ondemand/')), 'nor keep it').toEqual([]);
 
@@ -173,8 +184,9 @@ test.describe('Blur Image: Find faces and the offline copy', () => {
     });
     try {
       const frame = await openTool(page, 'blur-image', site.origin);
-      await chooseFiles(frame, ['faces.png']);
+      // The offline copy is waited for first: on a phone the editor covers the page's note once a picture is open.
       await offlineReady(page);
+      await chooseFiles(frame, ['faces.png']);
       expect(await findFaces(frame)).toContain('Found 4 faces.');
       await expect.poll(async () => (await offlineCopy(page)).filter((line) => line.includes('/_ondemand/')).length, { timeout: 30_000 }).toBe(3);
       const first = await page.evaluate(() => document.documentElement.dataset.offlineVersion);
@@ -216,8 +228,9 @@ test.describe('Blur Image: Find faces and the offline copy', () => {
     });
     try {
       const frame = await openTool(page, 'blur-image', site.origin);
-      await chooseFiles(frame, ['faces.png']);
+      // The offline copy is waited for first: on a phone the editor covers the page's note once a picture is open.
       await offlineReady(page);
+      await chooseFiles(frame, ['faces.png']);
       const words = await findFaces(frame);
       expect(words).toBe('This part of the tool did not arrive as it was built. Reload the page and try again.');
       await expect(frame.locator('.boxlayer__box')).toHaveCount(0);

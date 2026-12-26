@@ -42,7 +42,14 @@
     "1 part was replaced in the picture itself. What was under it is not in this copy. Hidden details such as the place and time of a photo are not in it either.": "Se ha sustituido 1 parte en la propia imagen. Lo que había debajo no está en esta copia. Tampoco están los datos ocultos, como el lugar y la hora de una foto.",
     "{parts} were replaced in the picture itself. What was under them is not in this copy. Hidden details such as the place and time of a photo are not in it either.": "Se han sustituido {parts} en la propia imagen. Lo que había debajo no está en esta copia. Tampoco están los datos ocultos, como el lugar y la hora de una foto.",
     "The picture with the covered parts": "La imagen con las partes tapadas",
-    "Download": "Descargar"
+    "Download": "Descargar",
+    "Zoomed to {n}%. Show the whole picture": "Ampliado al {n} %. Ver la imagen entera",
+    "Faces": "Caras",
+    "Pixels": "Píxeles",
+    "Add": "Añadir",
+    "Remove": "Quitar",
+    "Download again": "Descargar otra vez",
+    "Preparing…": "Preparando…"
   },
   "plurals": {
     "part": {

@@ -32,7 +32,14 @@
     "The browser could not write the picture. Try a smaller one.": "ブラウザーが画像を作れませんでした。もっと小さな画像でお試しください。",
     "1 part was replaced in the picture itself. What was under it is not in this copy. Hidden details such as the place and time of a photo are not in it either.": "1 か所を画像そのもので置き換えました。その下にあったものは、このコピーには入っていません。写真の撮影場所や日時などの隠れた情報も入っていません。",
     "{parts} were replaced in the picture itself. What was under them is not in this copy. Hidden details such as the place and time of a photo are not in it either.": "{parts}を画像そのもので置き換えました。その下にあったものは、このコピーには入っていません。写真の撮影場所や日時などの隠れた情報も入っていません。",
-    "The picture with the covered parts": "隠した部分を含む画像"
+    "The picture with the covered parts": "隠した部分を含む画像",
+    "Zoomed to {n}%. Show the whole picture": "{n}% に拡大中。画像全体を表示",
+    "Faces": "顔",
+    "Pixels": "モザイク",
+    "Add": "追加",
+    "Remove": "削除",
+    "Download again": "もう一度保存",
+    "Preparing…": "準備中…"
   },
   "plurals": {}
 }

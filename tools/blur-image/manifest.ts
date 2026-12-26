@@ -23,6 +23,8 @@ export default defineTool({
     ],
   },
   status: 'ready',
+  // On a phone, once a picture is chosen, only the editor shows, edge to edge (shell.ts).
+  phoneEditor: true,
   related: ['image-studio', 'remove-photo-location', 'jpg-to-pdf'],
   license: 'AGPL-3.0-or-later',
   credits: [

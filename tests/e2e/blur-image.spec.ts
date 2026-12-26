@@ -2,7 +2,12 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import type { FrameLocator } from '@playwright/test';
-import { chooseFiles, drawBox, fixture, inspectImage, openTool, readPixels, saved, watchNetwork, watchProblems } from './helpers';
+import { chooseFiles, drawBox, fixture, inspectImage, openTool, phoneSave, readPixels, saved, watchNetwork, watchProblems } from './helpers';
+
+/** The main button: "Hide this part" on a computer; on a phone, Save in the phone editor's top bar (docs/DESIGN.md). */
+const mainButton = (frame: FrameLocator, name: string) => frame.locator('.pe__save:visible').or(frame.getByRole('button', { name }));
+/** Covers the parts: the main button, which on a phone makes the file and shows the Save bar with Download. */
+const hideParts = (frame: FrameLocator, name: string) => mainButton(frame, name).click();
 
 /** "Add a box" covers this part of the 400 by 300 test picture. */
 const BOX = { x: 120, y: 120, w: 160, h: 60 };
@@ -28,14 +33,18 @@ test.describe('Blur Image', () => {
     await expect(frame.getByRole('button', { name: 'Blur', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await frame.getByRole('button', { name: 'Black out' }).click();
     await expect(frame.locator('.hidestatus')).toContainText('Nothing is covered yet');
-    await expect(frame.getByRole('button', { name: 'Hide this part' })).toBeDisabled();
+    await expect(mainButton(frame, 'Hide this part')).toBeDisabled();
     await frame.getByRole('button', { name: 'Add a box' }).click();
     await expect(frame.locator('.hidestatus')).toHaveText('1 part covered.');
-    await frame.getByRole('button', { name: 'Hide this part' }).click();
-    await expect(frame.getByText('Your picture is ready')).toBeVisible();
-    await expect(frame.locator('.hidedone__note')).toContainText('1 part was replaced in the picture itself');
-
-    const file = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
+    let file;
+    // On a phone one press on Save saves the picture; on a computer the result card offers Download.
+    if (await frame.locator('.pe').isVisible()) file = await phoneSave(page, frame);
+    else {
+      await hideParts(frame, 'Hide this part');
+      await expect(frame.getByText('Your picture is ready')).toBeVisible();
+      await expect(frame.locator('.hidedone__note')).toContainText('1 part was replaced in the picture itself');
+      file = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
+    }
     expect(file.name).toBe('secret-shot-hidden.png');
     const before = readPixels(fixture('secret-shot.png'));
     const after = readPixels(file.path);
@@ -60,7 +69,7 @@ test.describe('Blur Image', () => {
     await frame.getByRole('button', { name: 'Add a box' }).click();
     await frame.getByRole('button', { name: 'Pixelate' }).click();
     await expect(frame.locator('.notice')).toContainText('For writing and numbers, use Black out');
-    await frame.getByRole('button', { name: 'Hide this part' }).click();
+    await hideParts(frame, 'Hide this part');
     const file = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
     const after = readPixels(file.path);
     const dot = (x: number, y: number) => [...after.data.subarray((y * 400 + x) * after.n, (y * 400 + x) * after.n + 3)].join();
@@ -73,7 +82,7 @@ test.describe('Blur Image', () => {
     await chooseFiles(frame, ['photo-phone.jpg']);
     await frame.getByRole('button', { name: 'Add a box' }).click();
     await frame.getByRole('button', { name: 'Blur', exact: true }).click();
-    await frame.getByRole('button', { name: 'Hide this part' }).click();
+    await hideParts(frame, 'Hide this part');
     const file = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
     expect(file.name).toBe('photo-phone-hidden.jpg');
     // The test photo is stored 480 by 640 with a note that it is turned. Upright, it is 640 by 480.
@@ -94,7 +103,7 @@ test.describe('Blur Image', () => {
     for (let i = 0; i < 30; i++) await box.press('ArrowLeft');
     for (let i = 0; i < 30; i++) await box.press('ArrowUp');
     for (let i = 0; i < 10; i++) await box.press('Shift+ArrowLeft');
-    await frame.getByRole('button', { name: 'Hide this part' }).click();
+    await hideParts(frame, 'Hide this part');
     const file = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
     const after = readPixels(file.path);
     const moved = { x: 0, y: 0, w: 120, h: 60 };
@@ -146,7 +155,7 @@ test.describe('Blur Image', () => {
     rect = await settled();
     await page.mouse.click(...at(0.85, 0.12));
     await expect(frame.locator('.boxlayer__box')).toHaveCount(1);
-    await frame.getByRole('button', { name: 'Hide this part' }).click();
+    await hideParts(frame, 'Hide this part');
     const file = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
     const after = readPixels(file.path);
     const dot = (x: number, y: number) => [...after.data.subarray((y * 400 + x) * after.n, (y * 400 + x) * after.n + 3)].join();
@@ -168,7 +177,7 @@ test.describe('Blur Image', () => {
     // From (100, 60) to (300, 240) in the 400 by 300 picture.
     await drawBox(frame, 0.25, 0.2, 0.75, 0.8);
     await expect(frame.locator('.boxlayer__box.is-oval')).toHaveCount(1);
-    await frame.getByRole('button', { name: 'Hide this part' }).click();
+    await hideParts(frame, 'Hide this part');
     const file = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
     const before = readPixels(fixture('secret-shot.png'));
     const after = readPixels(file.path);
@@ -201,7 +210,7 @@ test.describe('Blur Image', () => {
     await tap(frame, 0.3, 0.4);
     await expect(frame.locator('.boxlayer__box.is-oval')).toHaveCount(1);
     await expect(frame.locator('.hidestatus')).toHaveText('1 part covered.');
-    await frame.getByRole('button', { name: 'Hide this part' }).click();
+    await hideParts(frame, 'Hide this part');
     const file = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
     const after = readPixels(file.path);
     const at = (x: number, y: number) => [...after.data.subarray((y * 400 + x) * after.n, (y * 400 + x) * after.n + 3)].join();

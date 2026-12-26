@@ -32,7 +32,14 @@
     "The browser could not write the picture. Try a smaller one.": "Le navigateur n’a pas pu créer l’image. Essayez-en une plus petite.",
     "1 part was replaced in the picture itself. What was under it is not in this copy. Hidden details such as the place and time of a photo are not in it either.": "1 partie a été remplacée dans l’image elle-même. Ce qui était dessous n’est pas dans cette copie. Les informations cachées, comme le lieu et l’heure d’une photo, n’y sont pas non plus.",
     "{parts} were replaced in the picture itself. What was under them is not in this copy. Hidden details such as the place and time of a photo are not in it either.": "{parts} ont été remplacées dans l’image elle-même. Ce qui était dessous n’est pas dans cette copie. Les informations cachées, comme le lieu et l’heure d’une photo, n’y sont pas non plus.",
-    "The picture with the covered parts": "L’image avec les parties masquées"
+    "The picture with the covered parts": "L’image avec les parties masquées",
+    "Zoomed to {n}%. Show the whole picture": "Zoom à {n} %. Voir toute l’image",
+    "Faces": "Visages",
+    "Pixels": "Pixels",
+    "Add": "Ajouter",
+    "Remove": "Retirer",
+    "Download again": "Télécharger encore",
+    "Preparing…": "Préparation…"
   },
   "plurals": {}
 }
