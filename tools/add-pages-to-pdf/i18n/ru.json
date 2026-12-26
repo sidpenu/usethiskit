@@ -8,6 +8,7 @@
     "Add pages to a PDF: insert pages where you want them": "Добавить страницы в PDF: вставить в нужное место",
     "Insert pages from another PDF, or a blank page, at any point in your document. It happens on your own device, and your files are never uploaded.": "Вставляйте страницы из другого PDF или пустую страницу в любое место документа. Всё происходит на вашем устройстве, файлы не загружаются.",
     "Add pages to a PDF": "Добавить страницы в PDF",
-    "Open a PDF, press + where the new pages belong, and choose another PDF or a blank page. Your files stay on this device.": "Откройте PDF, нажмите + там, где должны быть новые страницы, и выберите другой PDF или пустую страницу. Файлы остаются на этом устройстве."
+    "Open a PDF, press + where the new pages belong, and choose another PDF or a blank page. Your files stay on this device.": "Откройте PDF, нажмите + там, где должны быть новые страницы, и выберите другой PDF или пустую страницу. Файлы остаются на этом устройстве.",
+    "Add pages": "Добавление"
   }
 }

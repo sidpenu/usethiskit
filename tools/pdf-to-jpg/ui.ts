@@ -8,6 +8,7 @@ export function mount(ctx: FrameContext): void {
   mountPdfTool(ctx, {
     mode: 'to-images',
     name: t('PDF to JPG'),
+    short: t('To JPG'),
     dropTitle: t('Drop a PDF here'),
     touchTitle: t('Choose a PDF'),
     dropHint: t('Each page you select becomes one picture.'),

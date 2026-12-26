@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { chooseFiles, inspectPdf, openTool, saved, watchNetwork, watchProblems } from './helpers';
 
 test.describe('Merge PDF', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-tools-phone.spec.ts.');
   test('joins files in the order chosen, and names the result', async ({ page }) => {
     const problems = watchProblems(page);
     const frame = await openTool(page, 'merge-pdf');

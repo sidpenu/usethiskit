@@ -3,7 +3,7 @@
 // The tool takes the whole window with one slim bar on top: Back, the tool's name, Exit full screen.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { chooseFiles, inspectPdf, openTool, saved, TOOLS, watchNetwork, watchProblems } from './helpers';
+import { chooseFiles, inspectPdf, makeAndSave, openTool, TOOLS, watchNetwork, watchProblems } from './helpers';
 
 const KEY = 'usethiskit-full';
 const isFull = (page: Page) => page.evaluate(() => document.documentElement.classList.contains('is-full'));
@@ -145,9 +145,7 @@ test.describe('Full screen for tool pages', () => {
     await chooseFiles(frame, ['alpha.pdf', 'bravo.pdf']);
     await expect(frame.locator('.filerow')).toHaveCount(2);
     const network = watchNetwork(page);
-    await frame.getByRole('button', { name: 'Merge 2 files' }).click();
-    await expect(frame.getByText('Your PDF is ready')).toBeVisible();
-    const file = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
+    const file = await makeAndSave(page, frame, 'Merge 2 files');
     expect(inspectPdf(file.path).pages.map((p) => p.text)).toEqual(['ALPHA page 1', 'ALPHA page 2', 'ALPHA page 3', 'BRAVO page 1', 'BRAVO page 2']);
     expect(network.requests).toEqual([]);
     // Still in full screen after the work: the frame's height reports still apply.

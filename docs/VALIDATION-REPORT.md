@@ -6,6 +6,7 @@ This report says what was run, what it found, and what was **not** tested. Every
 
 ## The short version
 
+- **The PDF tools that show files or pages got a phone editor on 26 December 2026** (Merge, Split, Organize, Delete Pages, Add Pages, Rotate, PDF to JPG, Scan to PDF, JPG to PDF), on the branch `claude/pdf-tools-phone`. It has a section of its own below.
 - **Crop Image was added on 25 December 2026**, on the branch `claude/crop-image` cut from main at `d4f3b9a`, and has a section of its own below.
 - **PDF to Text was added on 25 December 2026**, the sixth tool built on `claude/more-tools`, and has a section of its own below.
 - **Watermark PDF was added on 25 December 2026**, the fifth tool built on `claude/more-tools`, and has a section of its own below.
@@ -20,6 +21,47 @@ This report says what was run, what it found, and what was **not** tested. Every
 - **Nothing a tool opens can be sent anywhere.** A deliberately hostile tool tried 58 ways out on each of the five targets. Nothing arrived.
 - **The tests found real faults**, which were fixed. The worst: the first version of the PDF engine silently dropped highlights, comments, links and filled-in form contents. They are listed below.
 - **Nothing was tested on a real phone.** Every "iPhone" and "Android" result is a desktop browser set to a phone's screen size and touch input. This is the largest gap, and only the owner can close it.
+
+## The page-grid PDF tools on a phone (26 December 2026, branch `claude/pdf-tools-phone`)
+
+Nine tools share one screen ([workspace.ts](../packages/pdf-engine/src/workspace.ts)). Under 64rem wide, once a file is open, that screen now draws a dark editor that fills the phone: Back, the tool's name, a menu and Save on top; the files or the pages; at most one slim line; one bar of options ([DESIGN.md](DESIGN.md#the-single-job-pdf-tools-on-a-phone)). The bars are the studios' ([phonebars.ts](../packages/tool-sdk/src/phonebars.ts)); the full screen follows the existing `busy` message. No new dependency and no new door. A computer keeps its layout, and the same lists and settings are worked on both.
+
+**Decisions.**
+
+- **One press on Save saves.** The file is made 0.7 s after each change, so the press itself hands it to the browser. Pressed before that, Save says "Preparing…" and the result offers Download; nothing is saved after a wait.
+- **A large job is not made after every tap:** more than 8 pictures, PDF to JPG beyond 8 pages at the Good size (2 at Print), or more than 300 pages. Those are made on the press.
+- **After a one-press save the page comes back**, with the result card saying "Your PDF is saved", Download again and Share. The editor does not stay over a file that is already saved.
+- **Arrange.** Where a tap marks or turns a page (Delete Pages, Split, PDF to JPG, Rotate), Arrange in the bar switches to picking, so pages can be moved and turned there too.
+- **A page's number is under its button, not in it**, so what a screen reader says ("page 1 of file A") never differs from words on the button.
+
+**What was run**, on the owner's PC, at the commit that holds this change alone:
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | exit 0 |
+| `pnpm test` | 351 of 351 passed. [keep.test.ts](../packages/pdf-engine/src/keep.test.ts) is untouched |
+| `pnpm build:test` | exit 0 |
+| `pnpm build` | exit 0, run with the two later groups of tools on top of this commit, for the screenshots |
+| `node scripts/i18n-check.mjs --strict` | exit 0, nothing missing |
+| `node packages/tool-sdk/src/notices.mjs --check` | the notices match the inventory |
+| [pdf-tools-phone.spec.ts](../tests/e2e/pdf-tools-phone.spec.ts), the nine tools' own specs, [page-buttons.spec.ts](../tests/e2e/page-buttons.spec.ts) and [screens.spec.ts](../tests/e2e/screens.spec.ts), on the five targets | 190 passed, 170 skipped on purpose (the computer's layout on the two phones, the phone layout on the three computers) |
+| [site](../tests/e2e/site.spec.ts), [full-screen](../tests/e2e/full-screen.spec.ts), [tool-edges](../tests/e2e/tool-edges.spec.ts), [sealed-frame](../tests/e2e/sealed-frame.spec.ts), [languages](../tests/e2e/languages.spec.ts) and [offline](../tests/e2e/offline.spec.ts), on the five targets | 288 passed, 6 skipped on purpose, 1 failed once: a language test on the iPhone target saw the offline worker's own check for a newer version. It opens no file and passed 3 of 3 when repeated alone |
+| [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts), all of it, on the two phone targets | 270 passed, 12 skipped on purpose |
+| accessibility.spec.ts on the five targets, before the fixes listed below | Chromium and WebKit: all passed. Firefox: 12 scans lost their page and passed when tried again ([testing](TESTING.md#known-limits-of-the-test-set-up-in-firefox)). The two phones: the findings below |
+
+**What the new tests do.** On the two phone targets, every job of each tool is done through the bar and the saved file is read back by a separate program: files merged in a new order under a typed name; pages picked, typed as ranges, split one by one and every few pages into a ZIP; pages moved, turned, deleted and mixed from two files, with a blank page; pages removed by tap and by number, and never all of them; pages added before a picked page; pages turned right and left, all at once, and the turns undone; pages saved as JPG and PNG at two sizes; pictures and scans made into a PDF in each look and on A4. They also check that the editor fills the screen with nothing of the computer's layout drawn, that Save says what is missing when there is nothing to save, that a file not yet made is prepared and then offered for download without being saved behind the visitor's back, Back with and without a change, the menu, the keyboard in the bar, and that no word in the bars is cut in any of the six languages.
+
+**Found by the tests and fixed.**
+
+- **The editor stayed 420 px tall on the Android target**, four runs in five: the frame grows when the page hides its own bars, and Chromium told the frame so 1.5 s late. The editor now takes its height again five times in the two seconds after it is shown.
+- **A label in the slim line was cut in Russian** ("Страниц в каждом файле"). The number in Split's "Every N" line no longer has a label of its own; the pressed option says what it is for.
+- **The accessibility scan refused the page buttons:** the visible "A1" was not part of the spoken name "page 1 of file A". The number moved under the button.
+- **The phone test of tap sizes** opens every tool in every state and was near its time limit. It is now seven tests, one for each family of tools.
+- Two offline tests and one site test read something on the page that the editor covers while a file is open; they now close the editor first, or wait for the pages.
+
+**Not tested.** No real phone: both "phones" are desktop browsers set to a phone's screen and touch. The whole browser suite was not run for this change. No PDF larger than 80 pages was opened in the phone editor.
+
+Screenshots are in [docs/design/pdf-tools-phone](design/pdf-tools-phone/) (states 01 to 20).
 
 ## Crop Image (25 December 2026, branch `claude/crop-image`)
 

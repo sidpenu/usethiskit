@@ -8,6 +8,7 @@ export function mount(ctx: FrameContext): void {
   mountPdfTool(ctx, {
     mode: 'rotate',
     name: t('Rotate PDF'),
+    short: t('Rotate'),
     dropTitle: t('Drop a PDF here'),
     touchTitle: t('Choose a PDF to rotate'),
     dropHint: t('Tap any page to turn it a quarter turn.'),

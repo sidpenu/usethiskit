@@ -111,6 +111,19 @@ Under 64rem wide, the single-job picture tools (Crop Image, Resize Image, Compre
 
 A computer keeps each tool's own layout. Each tool's spec and [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts) check the phone layout, and [docs/design/image-tools-phone](design/image-tools-phone/) has its screenshots.
 
+## The single-job PDF tools on a phone
+
+Under 64rem wide, a PDF tool that shows files or pages is the same kind of dark editor once a file is open (manifest `phoneEditor`), built once in the shared PDF screen ([workspace.ts](../packages/pdf-engine/src/workspace.ts)) with the studios' bars. A computer keeps the layout it had.
+
+- **The bar on top:** Back (closes the editor; it asks first in the bar when something was changed), the tool's name in a word or two, three dots for what is rarely used (File name, Use another PDF, Start again), and a bright Save.
+- **One press on Save saves the file.** A moment after each change the file is made, so the press itself saves it; the result then says "Your PDF is saved" with Download again and Share, and the page is back. Pressed before the file is made, Save says "Preparing…" and the result offers Download: nothing is saved after a wait, because a phone may not count that as the tap. A job too large to make after every tap (many pictures, or pages drawn for print) is always made on the press. With nothing to save, Save says in the slim line what is missing.
+- **The files or the pages fill the screen**, the pages three across, scrolling inside the editor. There are no headings and no paragraphs.
+- **One bar of options at the bottom**, icon over one or two short words, scrolling sideways with the next one peeking in. **At most one slim line above it**, only for a count ("3 pages picked", with a cross that clears them), a field (the page numbers, the pages in each file, the file name) or a few words that are needed now (where the picked pages go, what is missing).
+- **A tap on a page** does the tool's own job: it picks the page in Organize, Add Pages, JPG to PDF and Scan to PDF; marks it in Delete Pages, Split and PDF to JPG; turns it in Rotate. Picked pages are turned, deleted and moved from the bar; Move shows arrows between the pages. Where a tap marks or turns, **Arrange** in the bar switches to picking, so pages can be moved and turned there too, and Done switches back.
+- **Per tool:** Merge has Add, Sort, Up, Down and Remove, the last three for the picked file. Split has Pick, Each page and Every N (its number is the slim line), Ranges, All and Arrange. Organize has Turn, Delete, Move, Add, Blank and All. Add Pages has Add and Blank, which put pages before the picked page or at the end, then Turn, Delete, Move and All. Delete Pages has All, Ranges and Arrange. Rotate has Left and Right (which way a tap turns), All left, All right, Undo and Arrange. PDF to JPG has JPG, PNG, the three sizes, All, Ranges and Arrange. JPG to PDF and Scan to PDF have Add, the three looks (Scan only), Sort, Turn, Delete, Move, Paper (which swaps the bar for the paper sizes and edges, Back first) and All.
+
+Every control takes taps of 44 px, words keep at least 4.5 : 1 against the dark ground, and no word under an icon is cut in any of the six languages. [pdf-tools-phone.spec.ts](../tests/e2e/pdf-tools-phone.spec.ts) checks the phone layout and every job through it.
+
 ## The tool shelf
 
 One shelf of tools everywhere (`/apps/`, `/tools/`, the homepage, the family pages; [ToolShelf.astro](../apps/web/src/components/ToolShelf.astro)):

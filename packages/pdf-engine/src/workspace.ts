@@ -8,6 +8,7 @@ import type { FrameIcon } from '@usethiskit/tool-sdk/icons';
 import { JPG, PDF, PNG, WEBP, type FileKind } from '@usethiskit/tool-sdk/manifest';
 import { acceptDrops, button, cleanFileName, dropZone, fileInput, formatBytes, h, icon, iconButton, messageOf, notice, plural, progressBar, replaceExtension } from '@usethiskit/tool-sdk/ui';
 import { formatNumber, msg, t } from '@usethiskit/tool-sdk/i18n';
+import { createMenu, createOptionBar, type Entry } from '@usethiskit/tool-sdk/phonebars';
 import type { NamedBytes } from './api.ts';
 import type { FinishOptions, FinishReport, PagePick, PdfInfo, Thumbnail, Turn } from './index.ts';
 import { pictureSetting } from './compress-steps.ts';
@@ -20,6 +21,8 @@ export interface PdfToolConfig {
   mode: PdfMode;
   /** The tool's name, read out by screen readers. */
   name: string;
+  /** The tool's name in one word, for the bar on top of the phone editor (docs/DESIGN.md). */
+  short?: string;
   /** Empty-state title on a computer. */
   dropTitle: string;
   /** Empty-state title on a phone, where nothing can be dragged. */
@@ -58,6 +61,14 @@ interface PageItem {
   marked: boolean;
   /** A blank page copies its size from this page. */
   like?: { doc: string; page: number };
+}
+/** What a tool made: one PDF, or several files that are also offered as one ZIP. */
+type Made = { kind: 'one'; name: string; bytes: Uint8Array; pages: number; note?: HTMLElement } | { kind: 'many'; list: NamedBytes[]; mime: string; zipName: string };
+/** The one file a press on Save saves: the PDF, the only picture, or the ZIP of them all. */
+interface Ready {
+  name: string;
+  bytes: Uint8Array;
+  mime: string;
 }
 interface Locked {
   file: File;
@@ -150,7 +161,11 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
   const marking = mode === 'delete' || mode === 'extract' || mode === 'to-images';
   const view = h('section', { class: `work pdfwork pdfwork-${mode}`, 'aria-label': config.name });
   root.append(view);
-  const show = (...children: (Node | null | undefined | false)[]) => view.replaceChildren(...(children.filter(Boolean) as Node[]));
+  const show = (...children: (Node | null | undefined | false)[]) => {
+    // The dark editor of a phone is one of the things shown here; everything else is the usual light screen.
+    view.classList.toggle('is-phone', children.includes(pShell));
+    view.replaceChildren(...(children.filter(Boolean) as Node[]));
+  };
   const focusLater = (selector: string) => view.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
 
   let files: FileItem[] = [];
@@ -344,6 +359,7 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
     insertAt = null;
     pendingAt = null;
     lastTapped = -1;
+    resetPhone();
     if (!pictures) engine.call('reset').catch(() => {});
   }
 
@@ -428,6 +444,60 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
   }
 
   // ---------- doing the work ----------
+  /** Makes what the tool makes from the pages as they are now. Nothing on the screen changes. */
+  async function makeResult(say: (fraction: number, note: string) => void): Promise<Made> {
+    const list = chosen();
+    if (pictures) {
+      const as = look;
+      const buffers: ArrayBuffer[] = [];
+      for (const [i, p] of list.entries()) {
+        say(0.03 + 0.4 * (i / list.length), t('Reading picture {n} of {count}…', { n: i + 1, count: list.length }));
+        buffers.push(await pictureBytes(fileOf(p.file)!.source!, as));
+      }
+      say(0.45, t('Getting the PDF engine ready…'));
+      await whenEngine;
+      const out = await engine.call<{ bytes: Uint8Array; pages: number }>(
+        'fromImages',
+        { images: buffers, options: { paper, margin: paper === 'image' ? 0 : margin, turns: list.map((p) => p.turn) } },
+        { onProgress: (f, note) => say(0.45 + 0.55 * f, note), transfer: buffers },
+      );
+      return { kind: 'one', name: finalName(), bytes: out.bytes, pages: out.pages };
+    }
+    if (mode === 'to-images') {
+      const file = files[0];
+      const format = imageFormat;
+      const out = await engine.call<{ files: NamedBytes[] }>('render', { id: file.id, pages: list.map((p) => p.index), turns: list.map((p) => p.turn), options: { dpi: imageDpi, format, quality: 88 }, baseName: baseName(file.name) }, { onProgress: say });
+      return { kind: 'many', list: out.files, mime: format === 'png' ? 'image/png' : 'image/jpeg', zipName: `${baseName(file.name)}-pictures.zip` };
+    }
+    if (mode === 'extract' && make !== 'one') {
+      const file = files[0];
+      const base = baseName(file.name);
+      const parts = make === 'each' ? list.map((p) => [p]) : chunk(list, everyN);
+      const groups = parts.map((part, i) => {
+        const span = describeRanges(part.map((p) => p.index)).replace(/, /g, '_');
+        const name = make === 'each' ? `${base}-page-${padded(part[0].index + 1, file.pages)}.pdf` : `${base}-part-${padded(i + 1, parts.length)}${span.length <= 24 ? `-pages-${span}` : ''}.pdf`;
+        return { name, picks: part.map(pick) };
+      });
+      const out = await engine.call<{ files: NamedBytes[] }>('split', { groups }, { onProgress: say });
+      return { kind: 'many', list: out.files, mime: 'application/pdf', zipName: `${base}-split.zip` };
+    }
+    say(0.1, t('Building your PDF…'));
+    const name = finalName();
+    const out = await engine.call<{ bytes: Uint8Array; pages: number }>('assemble', { picks: list.map(pick) }, { onProgress: config.finish ? (f, note) => say(f * 0.4, note) : say });
+    const wanted: FinishOptions = { clean: finish.clean || undefined, smaller: finish.smaller ? finish.level / 25 : undefined, password: finish.lock ? finish.password : undefined };
+    if (config.finish && (wanted.clean || wanted.smaller !== undefined || wanted.password)) {
+      const done = await engine.call<FinishReport>('finish', { bytes: out.bytes, options: wanted }, { onProgress: (f, note) => say(0.4 + f * 0.6, note), transfer: [out.bytes.buffer as ArrayBuffer] });
+      return { kind: 'one', name, bytes: done.bytes, pages: out.pages, note: finishNote(done) };
+    }
+    return { kind: 'one', name, bytes: out.bytes, pages: out.pages };
+  }
+
+  /** Shows what was made, ready to download. `saved` is true when the press on Save has already saved it. */
+  function present(made: Made, saved = false, ready?: Ready) {
+    if (made.kind === 'one') showOne(made.name, made.bytes, made.pages, made.note, saved);
+    else showMany(made.list, made.mime, made.zipName, ready, saved);
+  }
+
   async function run() {
     const state = primaryState();
     if (!state.enabled || busy) return;
@@ -439,47 +509,8 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
     const bar = progressBar();
     show(bar.element);
     host.reveal();
-    const onProgress = (f: number, note: string) => bar.set(f, note);
     try {
-      const list = chosen();
-      if (pictures) {
-        const buffers: ArrayBuffer[] = [];
-        for (const [i, p] of list.entries()) {
-          bar.set(0.03 + 0.4 * (i / list.length), t('Reading picture {n} of {count}…', { n: i + 1, count: list.length }));
-          buffers.push(await pictureBytes(fileOf(p.file)!.source!, look));
-        }
-        bar.set(0.45, t('Getting the PDF engine ready…'));
-        await whenEngine;
-        const out = await engine.call<{ bytes: Uint8Array; pages: number }>(
-          'fromImages',
-          { images: buffers, options: { paper, margin: paper === 'image' ? 0 : margin, turns: list.map((p) => p.turn) } },
-          { onProgress: (f, note) => bar.set(0.45 + 0.55 * f, note), transfer: buffers },
-        );
-        showOne(finalName(), out.bytes, out.pages);
-      } else if (mode === 'to-images') {
-        const file = files[0];
-        const out = await engine.call<{ files: NamedBytes[] }>('render', { id: file.id, pages: list.map((p) => p.index), turns: list.map((p) => p.turn), options: { dpi: imageDpi, format: imageFormat, quality: 88 }, baseName: baseName(file.name) }, { onProgress });
-        showMany(out.files, imageFormat === 'png' ? 'image/png' : 'image/jpeg', `${baseName(file.name)}-pictures.zip`);
-      } else if (mode === 'extract' && make !== 'one') {
-        const file = files[0];
-        const base = baseName(file.name);
-        const parts = make === 'each' ? list.map((p) => [p]) : chunk(list, everyN);
-        const groups = parts.map((part, i) => {
-          const span = describeRanges(part.map((p) => p.index)).replace(/, /g, '_');
-          const name = make === 'each' ? `${base}-page-${padded(part[0].index + 1, file.pages)}.pdf` : `${base}-part-${padded(i + 1, parts.length)}${span.length <= 24 ? `-pages-${span}` : ''}.pdf`;
-          return { name, picks: part.map(pick) };
-        });
-        const out = await engine.call<{ files: NamedBytes[] }>('split', { groups }, { onProgress });
-        showMany(out.files, 'application/pdf', `${base}-split.zip`);
-      } else {
-        bar.set(0.1, t('Building your PDF…'));
-        const out = await engine.call<{ bytes: Uint8Array; pages: number }>('assemble', { picks: list.map(pick) }, { onProgress: config.finish ? (f, note) => bar.set(f * 0.4, note) : onProgress });
-        const wanted: FinishOptions = { clean: finish.clean || undefined, smaller: finish.smaller ? finish.level / 25 : undefined, password: finish.lock ? finish.password : undefined };
-        if (config.finish && (wanted.clean || wanted.smaller !== undefined || wanted.password)) {
-          const done = await engine.call<FinishReport>('finish', { bytes: out.bytes, options: wanted }, { onProgress: (f, note) => bar.set(0.4 + f * 0.6, note), transfer: [out.bytes.buffer as ArrayBuffer] });
-          showOne(finalName(), done.bytes, out.pages, finishNote(done));
-        } else showOne(finalName(), out.bytes, out.pages);
-      }
+      present(await makeResult((f, note) => bar.set(f, note)));
     } catch (error) {
       problems = [messageOf(error)];
       busy = false;
@@ -519,15 +550,17 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
     primary.focus({ preventScroll: true });
   }
 
-  function showOne(name: string, bytes: Uint8Array, pageCount: number, note?: HTMLElement) {
+  function showOne(name: string, bytes: Uint8Array, pageCount: number, note?: HTMLElement, saved = false) {
     const save = () => {
       host.save(name, bytes, 'application/pdf');
       host.busy(false);
     };
-    const download = button(t('Download'), { kind: 'primary', size: 'lg', icon: 'download', onClick: save });
+    const download = button(saved ? t('Download again') : t('Download'), { kind: 'primary', size: 'lg', icon: 'download', onClick: save });
     const share = host.canShare ? button(t('Share'), { kind: 'secondary', size: 'lg', icon: 'share', onClick: () => { host.share(name, bytes, 'application/pdf'); host.busy(false); } }) : null;
-    resultView(t('Your PDF is ready'), `${name} · ${plural(pageCount, 'page')} · ${formatBytes(bytes.length)}`, download, [share], note);
-    host.primary({ label: t('Download'), enabled: true, run: save, element: download });
+    resultView(saved ? t('Your PDF is saved') : t('Your PDF is ready'), `${name} · ${plural(pageCount, 'page')} · ${formatBytes(bytes.length)}`, download, [share], note);
+    host.primary({ label: saved ? t('Download again') : t('Download'), enabled: true, run: save, element: download });
+    // Saved already: nothing is lost by leaving, and a phone shows the page again.
+    if (saved) host.busy(false);
   }
 
   // ---------- PDF Studio: the last steps ----------
@@ -730,18 +763,20 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
     );
   }
 
-  function showMany(list: NamedBytes[], mime: string, zipName: string) {
+  function showMany(list: NamedBytes[], mime: string, zipName: string, ready?: Ready, saved = false) {
     const total = list.reduce((sum, f) => sum + f.bytes.length, 0);
     const one = list.length === 1;
     const saveAll = async () => {
-      if (one) host.save(list[0].name, list[0].bytes, mime);
+      // On a phone the ZIP is made before the press, so the press itself saves it.
+      if (ready) host.save(ready.name, ready.bytes, ready.mime);
+      else if (one) host.save(list[0].name, list[0].bytes, mime);
       else {
         const zip = await engine.call<{ bytes: Uint8Array }>('zip', { files: list });
         host.save(zipName, zip.bytes, 'application/zip');
       }
       host.busy(false);
     };
-    const all = button(one ? t('Download') : t('Download all {n} as ZIP', { n: list.length }), { kind: 'primary', size: 'lg', icon: 'download', onClick: saveAll });
+    const all = button(saved ? t('Download again') : one ? t('Download') : t('Download all {n} as ZIP', { n: list.length }), { kind: 'primary', size: 'lg', icon: 'download', onClick: saveAll });
     const share = one && host.canShare ? button(t('Share'), { kind: 'secondary', size: 'lg', icon: 'share', onClick: () => host.share(list[0].name, list[0].bytes, mime) }) : null;
     const SHOWN = 60;
     const rows = one
@@ -764,7 +799,8 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
     const pdfs = mime === 'application/pdf';
     const title = one ? (pdfs ? t('Your PDF is ready') : t('Your picture is ready')) : pdfs ? t('Your {n} PDFs are ready', { n: list.length }) : t('Your {n} pictures are ready', { n: list.length });
     resultView(title, one ? `${list[0].name} · ${formatBytes(total)}` : `${plural(list.length, 'file')} · ${formatBytes(total)}`, all, [share], rows);
-    host.primary({ label: one ? t('Download') : t('Download all as ZIP'), enabled: true, run: saveAll, element: all });
+    host.primary({ label: saved ? t('Download again') : one ? t('Download') : t('Download all as ZIP'), enabled: true, run: saveAll, element: all });
+    if (saved) host.busy(false);
   }
 
   function startAgain() {
@@ -832,6 +868,11 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
       });
       show(...noticeList(), ...passwordRows(), zone);
       host.primary(null);
+      return;
+    }
+    // A phone has its own editor for the open files (below).
+    if (phone()) {
+      renderPhone();
       return;
     }
     const state = primaryState();
@@ -906,6 +947,31 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
     );
   }
 
+  function sortByName() {
+    files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    pages = files.flatMap((f) => pages.filter((p) => p.file === f.id));
+    render();
+  }
+  function turnAll(by: number) {
+    for (const p of pages) p.turn = nextTurn(p.turn, by);
+    render();
+  }
+  /** Marks the pages whose numbers were typed ("1-3, 7"). False when the words are not page numbers of this PDF. */
+  function markRanges(text: string): boolean {
+    const found = parseRanges(text, pages.length);
+    if (!found) return false;
+    const want = new Set(found);
+    pages.forEach((p, i) => (p.marked = want.has(i)));
+    return true;
+  }
+  /** What a page is called when it is read out: its number, and its file when several are open. */
+  function pageName(p: PageItem, position: number): string {
+    if (pictures) return t('picture {n}, {name}', { n: position + 1, name: fileOf(p.file)?.name ?? '' });
+    if (p.index < 0) return t('the blank page');
+    const at = files.findIndex((f) => f.id === p.file);
+    return files.length > 1 ? t('page {n} of file {letter}', { n: p.index + 1, letter: letter(Math.max(0, at)) }) : t('page {n}', { n: p.index + 1 });
+  }
+
   function toolbarButtons(more: HTMLInputElement): (HTMLElement | null)[] {
     const out: (HTMLElement | null)[] = [];
     const sortable = (mode === 'merge' || pictures) && files.length > 2;
@@ -915,19 +981,11 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
           kind: 'secondary',
           size: 'sm',
           icon: 'sort',
-          onClick: () => {
-            files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
-            pages = files.flatMap((f) => pages.filter((p) => p.file === f.id));
-            render();
-          },
+          onClick: sortByName,
         }),
       );
     }
     if (mode === 'rotate' || mode === 'organize') {
-      const turnAll = (by: number) => {
-        for (const p of pages) p.turn = nextTurn(p.turn, by);
-        render();
-      };
       if (mode === 'rotate') out.push(button(t('Turn all left'), { kind: 'secondary', size: 'sm', icon: 'rotate-left', onClick: () => turnAll(270) }));
       out.push(button(t('Turn all right'), { kind: 'secondary', size: 'sm', icon: 'rotate-right', onClick: () => turnAll(90) }));
       if (mode === 'rotate' && pages.some((p) => p.turn !== 0)) out.push(button(t('Undo turns'), { kind: 'quiet', size: 'sm', icon: 'undo', onClick: () => { for (const p of pages) p.turn = 0; render(); } }));
@@ -968,15 +1026,12 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
     const help = h('p', { class: 'pdfoptions__help', id: 'range-help', text: helpText });
     const apply = () => {
       if (!input.value.trim()) return;
-      const picked = parseRanges(input.value, pages.length);
-      if (!picked) {
+      if (!markRanges(input.value)) {
         help.textContent = pages.length === 1 ? t('This PDF has one page.') : t('Use page numbers from 1 to {n}, for example 1-3, 7.', { n: pages.length });
         help.classList.add('is-bad');
         input.setAttribute('aria-invalid', 'true');
         return;
       }
-      const want = new Set(picked);
-      pages.forEach((p, i) => (p.marked = want.has(i)));
       render();
       focusLater('#range');
     };
@@ -1156,14 +1211,7 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
     const slots = editing && (movingIndex >= 0 || mode === 'insert');
     const grid = h('ol', { class: `pagegrid${slots ? ' has-slots' : ''}${movingIndex >= 0 ? ' is-placing' : ''}` });
     const several = files.length > 1 && !pictures;
-    const nameOf = (p: PageItem, position: number) =>
-      pictures
-        ? t('picture {n}, {name}', { n: position + 1, name: fileOf(p.file)?.name ?? '' })
-        : p.index < 0
-          ? t('the blank page')
-          : several
-            ? t('page {n} of file {letter}', { n: p.index + 1, letter: letter(fileIndex.get(p.file) ?? 0) })
-            : t('page {n}', { n: p.index + 1 });
+    const nameOf = pageName;
 
     const placeMoving = (position: number) => {
       const from = pages.findIndex((p) => p.key === moving);
@@ -1416,9 +1464,592 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
     }
   }
 
+  // ---------- a phone: a dark editor that fills the screen (docs/DESIGN.md) ----------
+  // Under 64rem, once a file is open: a bar on top (Back, the tool's name, a menu, a bright Save), the files or the
+  // pages filling the screen, at most one slim line, and one bar of options, icon over one word (phonebars.ts). The
+  // page shows only the tool meanwhile (manifest.ts, phoneEditor). It works the same lists and settings as the
+  // computer's screen above; only what is drawn differs.
+  const narrow = matchMedia('(max-width: 63.99rem)');
+  const phone = () => narrow.matches;
+  /** Pages picked to be turned, deleted or moved. */
+  const picked = new Set<number>();
+  /** Merge PDF: the file picked to be moved or removed. */
+  let pickedFile = '';
+  /** In a tool where a tap marks or turns a page: taps pick pages instead, to move, turn or delete them. */
+  let arrange = false;
+  /** The picked pages are being moved: arrows show where they can go. */
+  let placing = false;
+  /** Rotate PDF: which way a tap turns a page. */
+  let turnBy: 90 | 270 = 90;
+  /** What the slim line is for, when the person asked for a field. */
+  let line: '' | 'ranges' | 'name' = '';
+  /** A bar in place of the tool's own: the paper sizes, or the question on Back. */
+  let sub: '' | 'paper' | 'leave' = '';
+  /** Save was pressed with nothing to save: the slim line says what is missing. */
+  let nudge = false;
+  /** Save was pressed before the file was made. */
+  let preparing = false;
+  /** The pages and settings as they were when the file was opened: Back asks only when they differ. */
+  let baseKey = '';
+  /** The file made ahead of the press on Save, and what it was made from. */
+  let prepared: { key: string; made: Made; file: Ready } | null = null;
+  let job: { key: string; promise: Promise<void> } | null = null;
+  let prepareTimer = 0;
+
+  const pickMode = () => mode !== 'merge' && ((!marking && mode !== 'rotate') || arrange);
+  const singleResult = () => !(mode === 'to-images' || (mode === 'extract' && make !== 'one'));
+  const stateKey = () => JSON.stringify([pages.map((p) => [p.file, p.index, p.turn, p.marked ? 1 : 0]), make, everyN, imageFormat, imageDpi, paper, margin, look, nameEdited ? outName : '']);
+
+  function resetPhone() {
+    picked.clear();
+    pickedFile = '';
+    arrange = false;
+    placing = false;
+    turnBy = 90;
+    line = '';
+    sub = '';
+    nudge = false;
+    baseKey = '';
+    prepared = null;
+    clearTimeout(prepareTimer);
+  }
+
+  const pMore = fileInput(kinds, multi, (list, rejected) => addFiles(list, rejected));
+  const pBack = iconButton('back', t('Close the editor'), () => leave(), 20);
+  const pName = h('p', { class: 'pp__name', text: config.short ?? config.name });
+  const pMenu = createMenu(t('More'), [
+    { label: t('File name'), icon: 'text', run: () => openLine('name'), hidden: () => !singleResult() },
+    { label: t('Use another PDF'), icon: 'open', run: () => pMore.click(), hidden: () => multi },
+    { label: t('Start again'), icon: 'start-over', run: () => startAgain() },
+  ]);
+  // One press saves the file (the owner's rule): it is made a moment after each change, ready for the press.
+  const pSave = button(t('Save'), { kind: 'primary', size: 'sm', icon: 'download', onClick: () => void phoneSave() });
+  pSave.classList.add('pp__save');
+  const pNotes = h('div', { class: 'pp__notes' });
+  const pBody = h('div', { class: 'pp__body' });
+  const pSlim = h('div', { class: 'studio__slim', hidden: true });
+  const pOpts = createOptionBar(config.name, () => paintPhone());
+  const pBars = h('div', { class: 'pp__bars' }, pSlim, pOpts.element);
+  const pShell = h('div', { class: 'pp' }, h('div', { class: 'pp__top' }, pBack, pName, h('span', { class: 'pp__gap' }), pMenu.element, pSave), pNotes, pBody, pBars, pMore);
+
+  function renderPhone() {
+    for (const key of [...picked]) if (!pages.some((p) => p.key === key)) picked.delete(key);
+    if (!picked.size || !pickMode()) placing = false;
+    if (pickedFile && !fileOf(pickedFile)) pickedFile = '';
+    if (!baseKey) baseKey = stateKey();
+    pNotes.replaceChildren(...noticeList(), ...passwordRows());
+    pBody.replaceChildren(mode === 'merge' ? phoneFiles() : phoneGrid());
+    if (pShell.parentElement !== view) show(pShell);
+    paintPhone();
+    fitSoon();
+    prepareSoon();
+  }
+
+  /** The editor is as tall as the frame's window, so the pages scroll inside it and the bars stay in reach. */
+  function fitPhone() {
+    if (pShell.parentElement !== view) return;
+    const app = root.getBoundingClientRect().height;
+    const own = pShell.getBoundingClientRect().height;
+    // The frame reports its content 4 px taller than it is (frame.ts): the editor leaves those 4 px.
+    pShell.style.height = `${Math.max(420, Math.floor(own + innerHeight - app - 4))}px`;
+  }
+  /**
+   * The frame grows when the page hides its own bars for the editor, and a browser may tell the frame so late or not
+   * at all (Chromium was seen to wait 1.5 s). So the height is taken now and a few more times in the next second.
+   */
+  function fitSoon() {
+    fitPhone();
+    for (const ms of [60, 200, 500, 1000, 2000]) setTimeout(fitPhone, ms);
+  }
+  addEventListener('resize', () => fitPhone());
+  narrow.addEventListener('change', () => {
+    if (!busy && !done) render();
+  });
+
+  // ----- the slim line: made once for each key, brought up to date every time -----
+  let slimKey = '';
+  function slimLine(key: string, build: () => (HTMLElement | string)[], update: () => void = () => {}) {
+    if (slimKey !== key) {
+      slimKey = key;
+      pSlim.replaceChildren(...build());
+    }
+    pSlim.hidden = false;
+    update();
+  }
+  const slimWords = (key: string, text: string, after?: () => HTMLElement) => slimLine(`${key}:${text}`, () => [h('p', { class: 'studio__slimtext', role: 'status', text }), ...(after ? [after()] : [])]);
+  /** "3 pages picked", with a cross that clears them. */
+  const slimCount = (key: string, text: string, clear: () => void) => slimLine(`${key}:${text}`, () => [h('p', { class: 'studio__slimtext pp__count', role: 'status', text }), iconButton('x', t('Clear the selection'), clear, 20)]);
+  function openLine(next: 'ranges' | 'name') {
+    line = line === next ? '' : next;
+    sub = '';
+    nudge = false;
+    paintPhone();
+    if (line) pSlim.querySelector<HTMLInputElement>('input')?.focus();
+  }
+
+  const markedCount = () => pages.filter((p) => p.marked).length;
+  function clearMarks() {
+    for (const p of pages) p.marked = false;
+    render();
+  }
+  function clearPicked() {
+    picked.clear();
+    render();
+  }
+
+  /** The bar of options and the slim line, for the tool and what is picked. Called after every change. */
+  function paintPhone() {
+    if (pShell.parentElement !== view) return;
+    const state = primaryState();
+    pSave.disabled = preparing;
+    pSave.querySelector('span')!.textContent = preparing ? t('Preparing…') : t('Save');
+    pBody.inert = pBars.inert = preparing;
+    host.primary({ label: state.label, enabled: state.enabled && !preparing, run: () => void phoneSave(), element: pSave });
+
+    const n = picked.size;
+    const what = pictures ? 'picture' : 'page';
+    const all = pages.length > 0 && (pickMode() ? n === pages.length : pages.every((p) => p.marked));
+    const allEntry: Entry = {
+      id: 'all',
+      label: t('All'),
+      aria: all ? t('Clear selection') : t('Select all'),
+      icon: 'select-all',
+      pressed: all,
+      run: () => {
+        if (pickMode()) {
+          if (all) picked.clear();
+          else for (const p of pages) picked.add(p.key);
+        } else for (const p of pages) p.marked = !all;
+        nudge = false;
+        render();
+      },
+    };
+    const turnEntry: Entry = { id: 'turn', label: t('Turn'), aria: t('Turn right'), icon: 'rotate-right', disabled: !n, run: () => turnPicked(90) };
+    const deleteEntry: Entry = { id: 'delete', label: t('Delete'), icon: 'trash', disabled: !n, run: deletePicked };
+    const moveEntry: Entry = { id: 'move', label: t('Move'), icon: 'move', disabled: !n || n === pages.length, run: () => { placing = true; render(); } };
+    const rangesEntry: Entry = { id: 'ranges', label: t('Ranges'), aria: t('Ranges: type the page numbers'), icon: 'text', pressed: line === 'ranges', run: () => openLine('ranges') };
+    const arrangeEntry: Entry = { id: 'arrange', label: t('Arrange'), aria: t('Arrange: move and turn pages'), icon: 'move', run: () => { arrange = true; line = ''; render(); } };
+    const doneEntry: Entry = { id: 'done', label: t('Done'), icon: 'check-small', run: () => { arrange = false; picked.clear(); render(); } };
+
+    let entries: Entry[] = [];
+    let said = false;
+    if (sub === 'leave') {
+      entries = [
+        { id: 'close', label: t('Close'), icon: 'x', run: () => startAgain() },
+        { id: 'keep', label: t('Keep editing'), icon: 'check-small', run: () => { sub = ''; } },
+      ];
+      slimWords('leave', t('Changes you have not saved are lost. Your original files are not changed.'));
+      said = true;
+    } else if (placing) {
+      entries = [{ id: 'cancel', label: t('Cancel'), icon: 'x', run: () => { placing = false; render(); } }];
+      slimWords('placing', pictures ? t('Tap the arrow where the pictures should go.') : t('Tap the arrow where the pages should go.'));
+      said = true;
+    } else if (sub === 'paper') {
+      const back: Entry = { id: 'back', label: t('Back'), icon: 'back', run: () => { sub = ''; } };
+      const papers: ['image' | 'a4' | 'letter', string, string][] = [['image', msg('Picture'), msg('Same as picture')], ['a4', 'A4', 'A4'], ['letter', msg('Letter'), msg('US Letter')]];
+      const edges: [number, string, string][] = [[0, msg('No edge'), msg('No white edge')], [24, msg('Small edge'), msg('Small white edge')], [54, msg('Wide edge'), msg('Wide white edge')]];
+      entries = [
+        back,
+        ...papers.map(([value, label, aria]): Entry => ({ id: `paper-${value}`, label: t(label), aria: t(aria), icon: value === 'image' ? 'image' : 'blank', pressed: paper === value, run: () => { paper = value; changed(); } })),
+        ...(paper === 'image' ? [] : edges.map(([value, label, aria]): Entry => ({ id: `edge-${value}`, label: t(label), aria: t(aria), icon: 'white-box', pressed: margin === value, run: () => { margin = value; changed(); } }))),
+      ];
+    } else if (mode === 'merge') {
+      const at = files.findIndex((f) => f.id === pickedFile);
+      entries = [
+        { id: 'add', label: t('Add'), aria: t('Add files'), icon: 'add-file', run: () => pMore.click() },
+        { id: 'sort', label: t('Sort'), aria: t('Sort by name'), icon: 'sort', disabled: files.length < 2, run: sortByName },
+        { id: 'up', label: t('Up'), aria: t('Move the picked file up'), icon: 'arrow-up', disabled: at <= 0, run: () => moveFile(-1) },
+        { id: 'down', label: t('Down'), aria: t('Move the picked file down'), icon: 'arrow-down', disabled: at < 0 || at === files.length - 1, run: () => moveFile(1) },
+        { id: 'remove', label: t('Remove'), aria: t('Remove the picked file'), icon: 'trash', disabled: at < 0, run: removeFile },
+      ];
+    } else if (pickMode() && marking) {
+      // Arrange, in a tool where a tap marks a page: the marks are kept, and Done goes back to them.
+      entries = [doneEntry, turnEntry, moveEntry, allEntry];
+    } else if (pickMode() && mode === 'rotate') {
+      entries = [doneEntry, moveEntry, deleteEntry, allEntry];
+    } else if (mode === 'organize') {
+      entries = [
+        turnEntry,
+        deleteEntry,
+        moveEntry,
+        { id: 'add', label: t('Add'), aria: t('Add files'), icon: 'add-file', run: () => addAt(null) },
+        { id: 'blank', label: t('Blank'), aria: t('Add blank page'), icon: 'blank', run: () => addBlank(afterPicked()) },
+        allEntry,
+      ];
+    } else if (mode === 'insert') {
+      entries = [
+        { id: 'add', label: t('Add'), aria: n ? t('Add PDF pages before the picked page') : t('Add PDF pages at the end'), icon: 'add-file', run: () => addAt(beforePicked()) },
+        { id: 'blank', label: t('Blank'), aria: n ? t('Add a blank page before the picked page') : t('Add a blank page at the end'), icon: 'blank', run: () => addBlank(beforePicked() ?? pages.length) },
+        turnEntry,
+        deleteEntry,
+        moveEntry,
+        allEntry,
+      ];
+    } else if (pictures) {
+      const looks: [ScanLook, string, string, FrameIcon][] = [['grey', msg('Grey'), msg('Grey'), 'contrast'], ['ink', msg('B&W'), msg('Black and white'), 'black-box'], ['photo', msg('Colour'), msg('Colour'), 'colour']];
+      entries = [
+        { id: 'add', label: t('Add'), aria: t('Add pictures'), icon: 'plus', run: () => addAt(null) },
+        ...(config.scanLook ? looks.map(([value, label, aria, glyph]): Entry => ({ id: `look-${value}`, label: t(label), aria: t(aria), icon: glyph, pressed: look === value, run: () => { look = value; render(); } })) : []),
+        { id: 'sort', label: t('Sort'), aria: t('Sort by name'), icon: 'sort', disabled: files.length < 2, run: sortByName },
+        turnEntry,
+        deleteEntry,
+        moveEntry,
+        { id: 'paper', label: t('Paper'), aria: t('Paper: the page size'), icon: 'blank', dot: paper !== 'image', run: () => { sub = 'paper'; } },
+        allEntry,
+      ];
+    } else if (mode === 'delete') {
+      entries = [allEntry, rangesEntry, arrangeEntry];
+    } else if (mode === 'extract') {
+      const makes: ['one' | 'each' | 'every', string, string, FrameIcon][] = [['one', msg('Pick'), msg('One PDF of the pages you pick'), 'extract'], ['each', msg('Each page'), msg('One PDF per page'), 'pages'], ['every', msg('Every N'), msg('Split every few pages'), 'scissors']];
+      entries = [...makes.map(([value, label, aria, glyph]): Entry => ({ id: `make-${value}`, label: t(label), aria: t(aria), icon: glyph, pressed: make === value, run: () => { make = value; line = ''; changed(); } })), rangesEntry, allEntry, arrangeEntry];
+    } else if (mode === 'rotate') {
+      entries = [
+        { id: 'left', label: t('Left'), aria: t('Left: a tap turns a page left'), icon: 'rotate-left', pressed: turnBy === 270, run: () => { turnBy = 270; } },
+        { id: 'right', label: t('Right'), aria: t('Right: a tap turns a page right'), icon: 'rotate-right', pressed: turnBy === 90, run: () => { turnBy = 90; } },
+        { id: 'all-left', label: t('All left'), aria: t('Turn all left'), icon: 'rotate-left', run: () => turnAll(270) },
+        { id: 'all-right', label: t('All right'), aria: t('Turn all right'), icon: 'rotate-right', run: () => turnAll(90) },
+        { id: 'undo', label: t('Undo'), aria: t('Undo turns'), icon: 'undo', disabled: !pages.some((p) => p.turn !== 0), run: () => { for (const p of pages) p.turn = 0; render(); } },
+        arrangeEntry,
+      ];
+    } else if (mode === 'to-images') {
+      const sizes: [number, string, string][] = [[96, msg('Small'), msg('Small pictures')], [150, msg('Good'), msg('Good pictures')], [300, msg('Print'), msg('Pictures for print')]];
+      entries = [
+        { id: 'jpg', label: 'JPG', icon: 'jpg', pressed: imageFormat === 'jpeg', run: () => { imageFormat = 'jpeg'; changed(); } },
+        { id: 'png', label: 'PNG', icon: 'png', pressed: imageFormat === 'png', run: () => { imageFormat = 'png'; changed(); } },
+        ...sizes.map(([value, label, aria]): Entry => ({ id: `size-${value}`, label: t(label), aria: t(aria), icon: value === 96 ? 'zoom-out' : value === 150 ? 'image' : 'zoom-in', pressed: imageDpi === value, run: () => { imageDpi = value; changed(); } })),
+        allEntry,
+        rangesEntry,
+        arrangeEntry,
+      ];
+    }
+
+    // The slim line: at most one, and only for a field, a count or a few words that are needed now.
+    if (said) {
+      /* the question on Back, or where the pages go */
+    } else if (preparing) slimWords('preparing', t('Preparing…'));
+    else if (line === 'name' && singleResult()) nameLine();
+    else if (nudge && !state.enabled && state.hint) slimWords('nudge', mode === 'rotate' ? t('Tap a page to turn it.') : mode === 'insert' ? t('Tap Add or Blank to put new pages in.') : state.hint);
+    else if (line === 'ranges' && marking && !arrange) rangesLine();
+    else if (pickMode() && n) slimCount('picked', mode === 'insert' ? `${t('{pages} picked', { pages: plural(n, what) })} · ${t('new pages go before it')}` : t('{pages} picked', { pages: plural(n, what) }), clearPicked);
+    else if (mode === 'extract' && make === 'every' && !arrange) everyLine();
+    else if (marking && !arrange && markedCount()) slimCount('marked', mode === 'delete' ? t('{pages} to remove', { pages: plural(markedCount(), 'page') }) : t('{pages} picked', { pages: plural(markedCount(), 'page') }), clearMarks);
+    else if (mode === 'rotate' && !arrange && pages.some((p) => p.turn !== 0)) slimWords('turned', t('{pages} turned.', { pages: plural(pages.filter((p) => p.turn !== 0).length, 'page') }));
+    else {
+      pSlim.hidden = true;
+      slimKey = '';
+    }
+    pOpts.set(entries, sub === 'leave' ? t('Close the editor?') : config.name);
+    pOpts.element.hidden = !entries.length;
+    pSave.dataset.ready = String(!!prepared && prepared.key === stateKey());
+  }
+
+  /** After a setting changed: the bar shows it, and the file is made again for Save. */
+  function changed() {
+    nudge = false;
+    paintPhone();
+    prepareSoon();
+  }
+
+  function nameLine() {
+    slimLine('name', () => {
+      const input = h('input', { class: 'pp__field', id: 'pp-name', autocomplete: 'off', spellcheck: 'false', enterKeyHint: 'done' });
+      input.value = nameEdited ? outName : defaultName();
+      input.addEventListener('input', () => {
+        outName = input.value;
+        nameEdited = true;
+        prepareSoon();
+      });
+      return [h('label', { class: 'studio__slimlabel', for: 'pp-name', text: t('File name') }), input];
+    });
+  }
+
+  function rangesLine() {
+    slimLine('ranges', () => {
+      const input = h('input', { class: 'pp__field', id: 'pp-ranges', placeholder: t('For example 1-3, 7'), autocomplete: 'off', spellcheck: 'false', inputMode: 'text', enterKeyHint: 'done', 'aria-describedby': 'pp-ranges-problem' });
+      const marked = pages.map((p, i) => (p.marked ? i : -1)).filter((i) => i >= 0);
+      if (marked.length && marked.length < pages.length) input.value = describeRanges(marked);
+      const problem = h('p', { class: 'pp__problem', id: 'pp-ranges-problem', role: 'status' });
+      const apply = () => {
+        if (!input.value.trim()) return;
+        if (!markRanges(input.value)) {
+          problem.textContent = pages.length === 1 ? t('This PDF has one page.') : t('Use page numbers from 1 to {n}, for example 1-3, 7.', { n: pages.length });
+          input.setAttribute('aria-invalid', 'true');
+          return;
+        }
+        problem.textContent = '';
+        input.removeAttribute('aria-invalid');
+        render();
+      };
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') apply();
+      });
+      return [h('label', { class: 'studio__slimlabel', for: 'pp-ranges', text: mode === 'delete' ? t('Pages to remove') : t('Pages') }), input, button(t('Select'), { kind: 'secondary', size: 'sm', onClick: apply }), problem];
+    });
+  }
+
+  function everyLine() {
+    slimLine('every', () => {
+      const count = h('input', { class: 'pdfnumber studio__slimnumber', id: 'pp-every', type: 'number', min: '1', max: String(Math.max(1, pages.length)), step: '1', inputMode: 'numeric', 'aria-label': t('Pages in each file') });
+      count.value = String(everyN);
+      const unitOf = (k: number) => plural(k, 'page').replace(formatNumber(k), '').trim();
+      const unit = h('span', { class: 'studio__slimunit', text: unitOf(everyN) });
+      const makes = h('span', { class: 'studio__slimvalue', role: 'status', text: primaryState().label });
+      count.addEventListener('input', () => {
+        const typed = Math.floor(Number(count.value));
+        if (!Number.isFinite(typed) || typed < 1) return;
+        everyN = Math.min(Math.max(1, pages.length), typed);
+        unit.textContent = unitOf(everyN);
+        makes.textContent = primaryState().label;
+        prepareSoon();
+      });
+      count.addEventListener('focus', () => count.select());
+      count.addEventListener('blur', () => {
+        count.value = String(everyN);
+      });
+      return [count, unit, makes];
+    }, () => {
+      const makes = pSlim.querySelector('.studio__slimvalue');
+      if (makes) makes.textContent = primaryState().label;
+    });
+  }
+
+  // ----- what the bar does -----
+  /** Where new pages go: before the first picked page, or null for the end. */
+  function beforePicked(): number | null {
+    const at = pages.findIndex((p) => picked.has(p.key));
+    return at < 0 ? null : at;
+  }
+  /** After the last picked page, or at the end. */
+  function afterPicked(): number {
+    let at = -1;
+    pages.forEach((p, i) => {
+      if (picked.has(p.key)) at = i;
+    });
+    return at < 0 ? pages.length : at + 1;
+  }
+  function addAt(position: number | null) {
+    pendingAt = position;
+    pMore.click();
+  }
+  function turnPicked(by: number) {
+    for (const p of pages) if (picked.has(p.key) && p.index >= 0) p.turn = nextTurn(p.turn, by);
+    render();
+  }
+  function deletePicked() {
+    pages = pages.filter((p) => !picked.has(p.key));
+    picked.clear();
+    dropUnusedFiles();
+    if (!pages.length) startAgain();
+    else render();
+  }
+  /** Puts the picked pages, in their order, before the page at this position. */
+  function placePicked(position: number) {
+    const moved = pages.filter((p) => picked.has(p.key));
+    const before = pages.slice(0, position).filter((p) => !picked.has(p.key)).length;
+    const rest = pages.filter((p) => !picked.has(p.key));
+    rest.splice(before, 0, ...moved);
+    pages = rest;
+    placing = false;
+    render();
+    focusLater(`.pp-card[data-key="${moved[0]?.key}"] .pagecard__main`);
+  }
+  function moveFile(by: number) {
+    const i = files.findIndex((f) => f.id === pickedFile);
+    const j = i + by;
+    if (i < 0 || j < 0 || j >= files.length) return;
+    [files[i], files[j]] = [files[j], files[i]];
+    pages = files.flatMap((f) => pages.filter((p) => p.file === f.id));
+    render();
+  }
+  function removeFile() {
+    pages = pages.filter((p) => p.file !== pickedFile);
+    pickedFile = '';
+    dropUnusedFiles();
+    if (!files.length) startAgain();
+    else render();
+  }
+
+  /** Back: closes the editor. When something was changed, it asks first, in the bar. */
+  function leave() {
+    if (stateKey() === baseKey) return startAgain();
+    sub = 'leave';
+    paintPhone();
+  }
+
+  // ----- Save: one press saves -----
+  /** True when the file can be made after every change without the phone slowing down. */
+  function cheap(): boolean {
+    const n = chosen().length;
+    if (pictures) return n <= 8;
+    if (mode === 'to-images') return n * (imageDpi / 150) ** 2 <= 8;
+    return pages.length <= 300;
+  }
+  async function readyFile(made: Made): Promise<Ready> {
+    if (made.kind === 'one') return { name: made.name, bytes: made.bytes, mime: 'application/pdf' };
+    if (made.list.length === 1) return { name: made.list[0].name, bytes: made.list[0].bytes, mime: made.mime };
+    const zip = await engine.call<{ bytes: Uint8Array }>('zip', { files: made.list });
+    return { name: made.zipName, bytes: zip.bytes, mime: 'application/zip' };
+  }
+  /** Makes the file for the pages and settings as they are, unless it is made or being made already. */
+  function prepare(): Promise<void> {
+    const key = stateKey();
+    if (prepared?.key === key) return Promise.resolve();
+    if (job?.key === key) return job.promise;
+    const earlier = job?.promise;
+    const promise = (async () => {
+      if (earlier) await earlier.catch(() => {});
+      const made = await makeResult(() => {});
+      const file = await readyFile(made);
+      if (stateKey() !== key) return;
+      prepared = { key, made, file };
+      pSave.dataset.ready = 'true';
+    })();
+    const mine = { key, promise };
+    job = mine;
+    void promise.catch(() => {}).then(() => {
+      if (job === mine) job = null;
+    });
+    return promise;
+  }
+  /** A moment after each change the file is made, so that a press on Save saves it inside the press. */
+  function prepareSoon() {
+    clearTimeout(prepareTimer);
+    if (pShell.parentElement !== view) return;
+    const key = stateKey();
+    if (prepared && prepared.key !== key) prepared = null;
+    pSave.dataset.ready = String(!!prepared);
+    if (prepared || preparing || !primaryState().enabled || !cheap()) return;
+    prepareTimer = setTimeout(() => void prepare().catch(() => {}), 700) as unknown as number;
+  }
+  /**
+   * Save. Made already: it is saved inside this press, and the result says so. Not made yet: the bar says
+   * "Preparing…", and the result then offers a bright Download. It is never saved after a wait, because a phone may
+   * not count that as the tap and say nothing.
+   */
+  async function phoneSave() {
+    if (preparing || busy) return;
+    if (!primaryState().enabled) {
+      nudge = true;
+      sub = '';
+      line = '';
+      paintPhone();
+      return;
+    }
+    const ready = prepared && prepared.key === stateKey() ? prepared : null;
+    if (ready) {
+      host.save(ready.file.name, ready.file.bytes, ready.file.mime);
+      present(ready.made, true, ready.file);
+      return;
+    }
+    preparing = true;
+    clearTimeout(prepareTimer);
+    paintPhone();
+    try {
+      await prepare();
+    } catch (error) {
+      preparing = false;
+      problems = [messageOf(error)];
+      render();
+      return;
+    }
+    preparing = false;
+    const made = prepared && prepared.key === stateKey() ? prepared : null;
+    if (made) present(made.made, false, made.file);
+    else render();
+  }
+
+  // ----- merge: one row for each file; a tap picks it -----
+  function phoneFiles(): HTMLElement {
+    return h(
+      'ol',
+      { class: 'pp-files', 'aria-label': t('Files, in the order they will be joined') },
+      ...files.map((f, i) => {
+        const on = f.id === pickedFile;
+        const row = h(
+          'button',
+          { class: 'pp-file', type: 'button', 'aria-pressed': String(on), dataset: { file: f.id } },
+          h('span', { class: 'pp-file__order', text: String(i + 1) }),
+          icon('pdf', 22),
+          h('span', { class: 'filerow__name pp-file__name', text: f.name }),
+          h('span', { class: 'filerow__meta pp-file__meta', text: `${plural(f.pages, 'page')} · ${formatBytes(f.size)}` }),
+        );
+        row.addEventListener('click', () => {
+          pickedFile = on ? '' : f.id;
+          nudge = false;
+          render();
+          focusLater(`.pp-file[data-file="${f.id}"]`);
+        });
+        return h('li', { class: 'filerow pp-filerow' }, row);
+      }),
+    );
+  }
+
+  // ----- every other tool: the pages, three across; a tap picks, marks or turns one -----
+  function phoneGrid(): HTMLElement {
+    const picking = pickMode();
+    const grid = h('ol', { class: `pagegrid pp-grid${placing ? ' has-slots is-placing' : ''}` });
+    const several = files.length > 1 && !pictures;
+    pages.forEach((p, position) => {
+      const name = pageName(p, position);
+      const img = h('img', { class: 'pagecard__img', alt: '', hidden: true, dataset: { turn: String(p.turn) } });
+      img.draggable = false;
+      const cached = thumbs.get(thumbKey(p));
+      if (cached) {
+        img.src = cached;
+        img.hidden = false;
+      }
+      const face = h('span', { class: 'pagecard__face' }, p.index < 0 ? h('span', { class: 'pagecard__blank', text: t('Blank') }) : img);
+      const badge = h('span', { class: 'pagecard__badge' });
+      const labelText = pictures ? String(position + 1) : p.index < 0 ? t('Blank') : several ? `${letter(files.findIndex((f) => f.id === p.file))}${p.index + 1}` : String(p.index + 1);
+      // The number is under the button, not in it: what is read out is the page's full name.
+      const main = h('button', { class: 'pagecard__main', type: 'button' }, face, badge);
+      const card = h('li', { class: 'pagecard pp-card', dataset: { key: String(p.key) } }, main, h('span', { class: 'pagecard__label', 'aria-hidden': 'true', text: labelText }));
+      const update = () => {
+        const on = picking ? picked.has(p.key) : marking && p.marked;
+        card.classList.toggle('is-picked', picking && on);
+        card.classList.toggle('is-marked', !picking && on);
+        card.classList.toggle('is-turned', p.turn !== 0 && !(!picking && on));
+        img.dataset.turn = String(p.turn);
+        badge.replaceChildren(on ? icon(!picking && mode === 'delete' ? 'trash' : 'check-small', 14) : p.turn !== 0 ? icon('rotate-right', 14) : '');
+        if (!picking && mode === 'rotate') {
+          main.removeAttribute('aria-pressed');
+          main.setAttribute('aria-label', t('{page}, turned {n} degrees. Press to turn it.', { page: name, n: p.turn }));
+        } else {
+          main.setAttribute('aria-pressed', String(on));
+          main.setAttribute('aria-label', !picking && mode === 'delete' && on ? t('{page}, will be removed', { page: name }) : name);
+        }
+      };
+      update();
+      main.addEventListener('click', () => {
+        if (placing) return;
+        if (picking) {
+          if (picked.has(p.key)) picked.delete(p.key);
+          else picked.add(p.key);
+        } else if (mode === 'rotate') p.turn = nextTurn(p.turn, turnBy);
+        else p.marked = !p.marked;
+        nudge = false;
+        // Only this card and the bars change: the other pages stay as they are drawn.
+        update();
+        paintPhone();
+        prepareSoon();
+      });
+      if (placing && !picked.has(p.key)) {
+        const text = pictures ? t('Move them here, before picture {n}', { n: position + 1 }) : t('Move them here, before {page}', { page: name });
+        card.prepend(h('button', { class: 'pagecard__slot', type: 'button', 'aria-label': text, title: text, dataset: { slot: String(position) }, onclick: () => placePicked(position) }, icon('place', 14)));
+      }
+      grid.append(card);
+      if (p.index >= 0 && !cached) seen.observe(card);
+    });
+    if (placing) grid.append(h('li', { class: 'pagecard pagecard-end' }, h('button', { class: 'pagecard__endslot', type: 'button', onclick: () => placePicked(pages.length) }, icon('place', 18), h('span', { text: t('Move to the end') }))));
+    return grid;
+  }
+
   view.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || busy) return;
-    if (moving) cancelMove();
+    if (placing) {
+      placing = false;
+      render();
+    } else if (moving) cancelMove();
     else if (insertAt !== null) {
       insertAt = null;
       render();

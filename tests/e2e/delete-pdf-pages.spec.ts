@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { chooseFiles, inspectPdf, openTool, saved } from './helpers';
 
 test.describe('Delete PDF Pages', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-tools-phone.spec.ts.');
   test('removes tapped and typed pages, and keeps the rest in order', async ({ page }) => {
     const frame = await openTool(page, 'delete-pdf-pages');
     await chooseFiles(frame, ['long.pdf']);

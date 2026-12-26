@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { chooseFiles, inspectPdf, openTool, pageLabels, saved, watchProblems } from './helpers';
 
 test.describe('Organize PDF', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-tools-phone.spec.ts.');
   test('moves, turns and removes pages, then saves them that way', async ({ page }) => {
     const problems = watchProblems(page);
     const frame = await openTool(page, 'organize-pdf');

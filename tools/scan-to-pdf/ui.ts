@@ -10,6 +10,7 @@ export function mount(ctx: FrameContext): void {
     mode: 'from-images',
     scanLook: 'grey',
     name: t('Scan to PDF'),
+    short: t('Scan'),
     dropTitle: t('Drop photos of your pages here'),
     touchTitle: t('Take or choose photos of your pages'),
     dropHint: t('One photo for each page, in any order. You can sort and turn them before the PDF is made.'),

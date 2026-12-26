@@ -8,6 +8,7 @@ export function mount(ctx: FrameContext): void {
   mountPdfTool(ctx, {
     mode: 'insert',
     name: t('Add Pages to PDF'),
+    short: t('Add pages'),
     dropTitle: t('Drop the PDF you want to add pages to'),
     touchTitle: t('Choose the PDF to add pages to'),
     dropHint: t('Next, you choose where the new pages go.'),

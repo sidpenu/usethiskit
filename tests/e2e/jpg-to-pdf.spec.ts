@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { chooseFiles, inspectPdf, openTool, pageLabels, saved, watchNetwork } from './helpers';
 
 test.describe('JPG to PDF', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-tools-phone.spec.ts.');
   test('makes one page per picture, each the size of its picture', async ({ page }) => {
     const frame = await openTool(page, 'jpg-to-pdf');
     await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png', 'photo-sideways.jpg']);

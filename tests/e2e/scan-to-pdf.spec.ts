@@ -16,6 +16,7 @@ async function make(frame: FrameLocator, count: number): Promise<void> {
 }
 
 test.describe('Scan to PDF', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-tools-phone.spec.ts.');
   test('three photos become one grey PDF, a page for each in the order shown, and nothing is sent anywhere', async ({ page }) => {
     const problems = watchProblems(page);
     const frame = await openTool(page, 'scan-to-pdf');

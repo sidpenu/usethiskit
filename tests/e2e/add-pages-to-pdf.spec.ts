@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { chooseFiles, inspectPdf, openTool, pageLabels, saved } from './helpers';
 
 test.describe('Add Pages to PDF', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-tools-phone.spec.ts.');
   test('puts pages from another PDF, and a blank page, where they were asked for', async ({ page }) => {
     const frame = await openTool(page, 'add-pages-to-pdf');
     await chooseFiles(frame, ['alpha.pdf']);

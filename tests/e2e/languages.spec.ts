@@ -3,7 +3,7 @@
 // Russian and Japanese are under /es/, /fr/, /hi/, /ru/ and /ja/. No person has checked any of them yet, so their
 // pages stay out of search engines.
 import { expect, test, type Page } from '@playwright/test';
-import { chooseFiles, fixture, inspectPdf, saved, watchNetwork, watchProblems } from './helpers';
+import { chooseFiles, fixture, inspectPdf, makeAndSave, watchNetwork, watchProblems } from './helpers';
 
 /** What each language says in the places these tests look. Taken from its dictionaries. */
 const LANGS = [
@@ -199,9 +199,9 @@ test.describe('Languages', () => {
       await chooseFiles(frame, ['alpha.pdf', 'bravo.pdf']);
       await expect(frame.locator('.filerow')).toHaveCount(2);
       await expect(frame.locator('.filerow__meta').first()).toContainText(lang.threePages);
-      await frame.getByRole('button', { name: lang.mergeTwo }).click();
-      await expect(frame.getByText(lang.ready)).toBeVisible();
-      const file = await saved(page, () => frame.getByRole('button', { name: lang.download, exact: true }).click());
+      // On a phone one press on Save saves. On a computer: the main button, the result, then Download.
+      const file = await makeAndSave(page, frame, lang.mergeTwo, lang.download);
+      await expect(frame.locator('.result__title')).toBeVisible();
       expect(inspectPdf(file.path).pages.map((p) => p.text)).toEqual(['ALPHA page 1', 'ALPHA page 2', 'ALPHA page 3', 'BRAVO page 1', 'BRAVO page 2']);
       expect(network.requests).toEqual([]);
       expect(problems.list).toEqual([]);

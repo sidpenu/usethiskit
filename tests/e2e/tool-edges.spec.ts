@@ -3,7 +3,7 @@
 // the tool's content starts about 20 px from the window's edge, the title keeps the page's margin, nothing scrolls
 // sideways, and a tool still works from start to end at that width.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
-import { chooseFiles, inspectPdf, openTool, saved } from './helpers';
+import { chooseFiles, inspectPdf, makeAndSave, openTool } from './helpers';
 
 /** Where the tool's own content starts, from the window's left and right edges, through the coloured box and the white card. */
 async function sideSpace(page: Page, frame: FrameLocator) {
@@ -38,8 +38,8 @@ test.describe('The tool runs nearly edge to edge in a narrow window', () => {
 
     await chooseFiles(frame, ['alpha.pdf', 'bravo.pdf']);
     await expect(frame.locator('.filerow')).toHaveCount(2);
-    await frame.getByRole('button', { name: 'Merge 2 files' }).click();
-    const file = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
+    // 650 px is under 64rem: the tool is the phone editor here, and one press on Save saves.
+    const file = await makeAndSave(page, frame, 'Merge 2 files');
     expect(inspectPdf(file.path).pageCount).toBe(5);
   });
 

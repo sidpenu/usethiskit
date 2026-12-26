@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { chooseFiles, inspectPdf, openTool, readZip, saved, unpack } from './helpers';
 
 test.describe('Split PDF', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-tools-phone.spec.ts.');
   test('pulls the chosen pages out into one new PDF', async ({ page }) => {
     const frame = await openTool(page, 'split-pdf');
     await chooseFiles(frame, ['long.pdf']);

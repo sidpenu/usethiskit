@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { chooseFiles, inspectPdf, openTool, saved } from './helpers';
 
 test.describe('Rotate PDF', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-tools-phone.spec.ts.');
   test('turns one page, then all of them, and saves the turns', async ({ page }) => {
     const frame = await openTool(page, 'rotate-pdf');
     await chooseFiles(frame, ['alpha.pdf']);

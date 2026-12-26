@@ -4,7 +4,8 @@
 import { expect, test } from '@playwright/test';
 import { chooseFiles, inspectPdf, openTool, pageLabels, saved } from './helpers';
 
-test('with a long document, the main button follows at the bottom of the screen', async ({ page }) => {
+test('with a long document, the main button follows at the bottom of the screen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'On a phone the tool is an editor with Save always on top: pdf-tools-phone.spec.ts.');
   const frame = await openTool(page, 'delete-pdf-pages');
   await chooseFiles(frame, ['big.pdf']);
   await expect(frame.locator('.pagecard')).toHaveCount(80);

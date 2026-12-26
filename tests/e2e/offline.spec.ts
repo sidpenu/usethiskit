@@ -6,7 +6,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PAGES, chooseFiles, edit, fixture, inspectPdf, offlineCopy, offlineReady, openTool, saved, startSite } from './helpers';
+import { chooseFiles, edit, fixture, inspectPdf, makeAndSave, offlineCopy, offlineReady, openTool, PAGES, startSite } from './helpers';
 
 /**
  * The PDF engine: the one large file, which must be downloaded once only. The same folder also holds
@@ -60,9 +60,7 @@ test.describe('The offline copy', () => {
       const frame = await openTool(page, 'merge-pdf', site.origin);
       await chooseFiles(frame, ['alpha.pdf', 'bravo.pdf']);
       await expect(frame.locator('.filerow')).toHaveCount(2);
-      await frame.getByRole('button', { name: 'Merge 2 files' }).click();
-      await expect(frame.getByText('Your PDF is ready')).toBeVisible();
-      const file = await saved(page, () => frame.getByRole('button', { name: 'Download' }).click());
+      const file = await makeAndSave(page, frame, 'Merge 2 files');
       expect(inspectPdf(file.path).pages.map((p) => p.text)).toEqual(['ALPHA page 1', 'ALPHA page 2', 'ALPHA page 3', 'BRAVO page 1', 'BRAVO page 2']);
 
       // A file chosen on the homepage still reaches the tool that was picked.
@@ -110,8 +108,7 @@ test.describe('The offline copy', () => {
       await expect(page.locator('.toolframe.is-ready')).toBeVisible();
       const frame = page.frameLocator('iframe.toolframe__frame');
       await chooseFiles(frame, ['alpha.pdf', 'bravo.pdf']);
-      await frame.getByRole('button', { name: 'Unir 2 archivos' }).click();
-      const file = await saved(page, () => frame.getByRole('button', { name: 'Descargar' }).click());
+      const file = await makeAndSave(page, frame, 'Unir 2 archivos', 'Descargar');
       expect(inspectPdf(file.path).pages.map((p) => p.text)).toEqual(['ALPHA page 1', 'ALPHA page 2', 'ALPHA page 3', 'BRAVO page 1', 'BRAVO page 2']);
     } finally {
       await site.remove();
@@ -212,6 +209,8 @@ test.describe('The offline copy', () => {
       const frame = await openTool(page, 'merge-pdf', site.origin);
       await chooseFiles(frame, ['alpha.pdf']);
       await expect(frame.locator('.filerow')).toHaveCount(1);
+      // On a phone the tool's editor fills the screen while a file is open: it is closed, so the page's note shows.
+      if (await frame.locator('.pp').isVisible()) await frame.getByRole('button', { name: 'Close the editor' }).click();
       await offlineReady(page);
       expect(site.asked.filter(isEngine).length, 'the copy took the engine from the browser, which already had it').toBe(1);
     } finally {
@@ -242,6 +241,8 @@ test.describe('The offline copy', () => {
       const frame = await openTool(page, 'merge-pdf', site.origin);
       await chooseFiles(frame, ['alpha.pdf']);
       await expect(frame.locator('.filerow')).toHaveCount(1);
+      // On a phone the tool's editor fills the screen while a file is open: it is closed, so the page's note shows.
+      if (await frame.locator('.pp').isVisible()) await frame.getByRole('button', { name: 'Close the editor' }).click();
       await offlineReady(page);
       expect(site.asked.filter(isEngine).length, 'the page fetched the engine, and the copy took it from the page').toBe(1);
     } finally {

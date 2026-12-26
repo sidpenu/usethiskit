@@ -8,6 +8,7 @@ export function mount(ctx: FrameContext): void {
   mountPdfTool(ctx, {
     mode: 'merge',
     name: t('Merge PDF'),
+    short: t('Merge'),
     dropTitle: t('Drop PDF files here'),
     touchTitle: t('Choose the PDFs to join'),
     dropHint: t('Add two or more. You can change their order before merging.'),

@@ -91,8 +91,10 @@ test.describe('Site', () => {
     await page.locator('[data-drop-list] .choice', { hasText: 'Split PDF' }).click();
     await expect(page).toHaveURL(/\/split-pdf\/$/);
     const frame = page.frameLocator('iframe.toolframe__frame');
-    await expect(frame.locator('.pdfbar__name')).toHaveText('alpha.pdf');
+    // A computer names the file above its pages. A phone shows the pages in its editor.
     await expect(frame.locator('.pagecard')).toHaveCount(3);
+    if (await frame.locator('.pp').isVisible()) await expect(frame.locator('.pp__name')).toHaveText('Split');
+    else await expect(frame.locator('.pdfbar__name')).toHaveText('alpha.pdf');
   });
 
   test('a JPG photo chosen on the homepage is offered every tool that takes it', async ({ page }) => {

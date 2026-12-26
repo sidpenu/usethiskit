@@ -6,6 +6,7 @@ import { chooseFiles, inspectImage, inspectPdf, openTool, pageLabels, readZip, s
 const PAGE_TOOLS = ['organize-pdf', 'delete-pdf-pages', 'split-pdf', 'rotate-pdf', 'add-pages-to-pdf', 'pdf-to-jpg'];
 
 test.describe('The page buttons', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-tools-phone.spec.ts.');
   test('are on every page, in every tool that shows pages', async ({ page }) => {
     for (const id of PAGE_TOOLS) {
       const frame = await openTool(page, id);

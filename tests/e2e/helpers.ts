@@ -197,6 +197,20 @@ export async function saved(page: Page, press: () => Promise<unknown>): Promise<
 }
 
 /**
+ * Makes a PDF tool's result and downloads it. On a computer: the tool's main button, then Download. In the phone
+ * editor (docs/DESIGN.md): one press on Save, once the file has been made ahead of the press.
+ */
+export async function makeAndSave(page: Page, frame: FrameLocator, main: string | RegExp, download: string | RegExp = 'Download'): Promise<{ path: string; name: string; download: Download }> {
+  const save = frame.locator('.pp__save');
+  if (await save.isVisible()) {
+    await expect(save).toHaveAttribute('data-ready', 'true');
+    return saved(page, () => save.click());
+  }
+  await frame.getByRole('button', { name: main }).click();
+  return saved(page, () => frame.getByRole('button', { name: download, exact: true }).click());
+}
+
+/**
  * Records every request the page makes from now on. Tools must work without
  * any: the files stay on the device. blob: and data: addresses are local.
  */

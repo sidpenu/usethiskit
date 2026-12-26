@@ -8,6 +8,7 @@ export function mount(ctx: FrameContext): void {
   mountPdfTool(ctx, {
     mode: 'delete',
     name: t('Delete PDF Pages'),
+    short: t('Delete pages'),
     dropTitle: t('Drop a PDF here'),
     touchTitle: t('Choose a PDF'),
     dropHint: t('You will see every page and tap the ones to remove.'),

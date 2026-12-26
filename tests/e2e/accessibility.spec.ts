@@ -65,6 +65,9 @@ async function scanFromInsideThePage(page: Page): Promise<string[]> {
   }
 }
 
+/** An option in the bar of a PDF tool's phone editor (packages/pdf-engine/src/workspace.ts). */
+const ppOpt = (frame: FrameLocator, id: string) => frame.locator(`.pp .studio__opt[data-opt="${id}"]`);
+
 async function check(page: Page, what: string) {
   const scan = () => new AxeBuilder({ page }).withTags(RULES).analyze();
   // In Firefox the checker sometimes loses its connection to the tool frame while it starts
@@ -157,22 +160,110 @@ test.describe('accessibility checks', () => {
 
   // One test per screen, each on a fresh page.
   // A screen gets told whether it runs on a phone, where some tools have a layout of their own. A fourth entry, 'phone',
-  // marks a screen that only phones have.
-  const screens: [string, string, (frame: FrameLocator, phone: boolean) => Promise<void>, 'phone'?][] = [
+  // marks a screen that only phones have, and 'computer' one that only computers have.
+  const screens: [string, string, (frame: FrameLocator, phone: boolean) => Promise<void>, ('phone' | 'computer')?][] = [
     ['Merge PDF with files and a password prompt', 'merge-pdf', async (frame) => {
       await chooseFiles(frame, ['alpha.pdf', 'bravo.pdf', 'locked.pdf']);
       await expect(frame.locator('.pwrow')).toBeVisible();
     }],
-    ['Merge PDF result', 'merge-pdf', async (frame) => {
+    ['Merge PDF result', 'merge-pdf', async (frame, phone) => {
       await chooseFiles(frame, ['alpha.pdf', 'bravo.pdf']);
+      if (phone) {
+        // One press on Save saves the file that was made ahead of the press.
+        await expect(frame.locator('.pp__save')).toHaveAttribute('data-ready', 'true');
+        await frame.locator('.pp__save').click();
+        await expect(frame.getByText('Your PDF is saved')).toBeVisible();
+        return;
+      }
       await frame.getByRole('button', { name: 'Merge 2 files' }).click();
       await expect(frame.getByText('Your PDF is ready')).toBeVisible();
     }],
-    ['Organize PDF while moving a page', 'organize-pdf', async (frame) => {
+    ['Organize PDF while moving a page', 'organize-pdf', async (frame, phone) => {
       await chooseFiles(frame, ['alpha.pdf', 'bravo.pdf']);
+      if (phone) {
+        await frame.locator('.pp-card .pagecard__main').nth(1).click();
+        await ppOpt(frame, 'move').click();
+        await expect(frame.locator('.pagecard__slot').first()).toBeVisible();
+        return;
+      }
       await frame.getByRole('button', { name: 'Move page 2 of file A', exact: true }).press('Enter');
       await expect(frame.getByText('Moving this page')).toBeVisible();
     }],
+    // The single-job PDF tools on a phone are a dark editor (docs/DESIGN.md): the bar of options, and at most one slim line.
+    ['Merge PDF on a phone, with a file picked', 'merge-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf', 'bravo.pdf', 'charlie.pdf']);
+      await frame.locator('.pp-file').nth(1).click();
+      await expect(ppOpt(frame, 'up')).toBeEnabled();
+    }, 'phone'],
+    ['Organize PDF on a phone, two pages picked', 'organize-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.locator('.pp-card .pagecard__main').nth(0).click();
+      await frame.locator('.pp-card .pagecard__main').nth(2).click();
+      await expect(frame.locator('.studio__slim')).toContainText('2 pages picked');
+    }, 'phone'],
+    ['Add Pages to PDF on a phone, a page picked and a blank page added', 'add-pages-to-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.locator('.pp-card .pagecard__main').nth(1).click();
+      await ppOpt(frame, 'blank').click();
+      await expect(frame.locator('.pp-card')).toHaveCount(4);
+    }, 'phone'],
+    ['Delete PDF Pages on a phone, two pages to remove', 'delete-pdf-pages', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.locator('.pp-card .pagecard__main').nth(0).click();
+      await frame.locator('.pp-card .pagecard__main').nth(1).click();
+      await expect(frame.locator('.studio__slim')).toContainText('2 pages to remove');
+    }, 'phone'],
+    ['Delete PDF Pages on a phone, the ranges field with page numbers that do not exist', 'delete-pdf-pages', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await ppOpt(frame, 'ranges').click();
+      await frame.getByLabel('Pages to remove').fill('2, 9');
+      await frame.getByRole('button', { name: 'Select', exact: true }).click();
+      await expect(frame.locator('.pp__problem')).toContainText('from 1 to 3');
+    }, 'phone'],
+    ['Split PDF on a phone, every two pages', 'split-pdf', async (frame) => {
+      await chooseFiles(frame, ['long.pdf']);
+      await ppOpt(frame, 'make-every').click();
+      await expect(frame.getByLabel('Pages in each file')).toBeVisible();
+    }, 'phone'],
+    ['Split PDF on a phone, arranging the pages', 'split-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await ppOpt(frame, 'arrange').click();
+      await frame.locator('.pp-card .pagecard__main').nth(2).click();
+      await expect(ppOpt(frame, 'done')).toBeVisible();
+    }, 'phone'],
+    ['Rotate PDF on a phone, a page turned', 'rotate-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.locator('.pp-card .pagecard__main').first().click();
+      await expect(frame.locator('.studio__slim')).toContainText('1 page turned');
+    }, 'phone'],
+    ['PDF to JPG on a phone, PNG and small', 'pdf-to-jpg', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await ppOpt(frame, 'png').click();
+      await ppOpt(frame, 'size-96').click();
+      await expect(frame.locator('.studio__slim')).toContainText('3 pages picked');
+    }, 'phone'],
+    ['Scan to PDF on a phone, black and white', 'scan-to-pdf', async (frame) => {
+      await chooseFiles(frame, ['page-1.png', 'page-2.png']);
+      await ppOpt(frame, 'look-ink').click();
+      await expect(ppOpt(frame, 'look-ink')).toHaveAttribute('aria-pressed', 'true');
+    }, 'phone'],
+    ['JPG to PDF on a phone, the paper sizes', 'jpg-to-pdf', async (frame) => {
+      await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
+      await ppOpt(frame, 'paper').click();
+      await ppOpt(frame, 'paper-a4').click();
+      await expect(ppOpt(frame, 'edge-24')).toBeVisible();
+    }, 'phone'],
+    ['Rotate PDF on a phone, the menu, the file name and the question on Back', 'rotate-pdf', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await frame.locator('.pp-card .pagecard__main').first().click();
+      await frame.locator('.studio__menubtn').click();
+      await frame.getByRole('menuitem', { name: 'File name' }).click();
+      await expect(frame.getByLabel('File name')).toBeVisible();
+      await frame.getByRole('button', { name: 'Close the editor' }).click();
+      await expect(ppOpt(frame, 'keep')).toBeVisible();
+      await frame.locator('.studio__menubtn').click();
+      await expect(frame.getByRole('menuitem')).toHaveCount(3);
+    }, 'phone'],
     ['Remove Photo Location with two cleaned photos and a refused file', 'remove-photo-location', async (frame, phone) => {
       await chooseFiles(frame, ['photo-phone.jpg', 'photo-phone-2.jpg', 'photo-tall.png']);
       await expect(frame.locator('.photorow.is-done')).toHaveCount(2);
@@ -621,21 +712,28 @@ test.describe('accessibility checks', () => {
       await chooseFiles(frame, ['alpha.pdf']);
       await frame.getByRole('button', { name: 'Add pages here, before page 2' }).click();
       await expect(frame.locator('.pagecard-insert')).toBeVisible();
-    }],
+    }, 'computer'],
     ['Delete PDF Pages with a marked page and a wrong page number', 'delete-pdf-pages', async (frame) => {
       await chooseFiles(frame, ['long.pdf']);
       await frame.locator('.pagecard__main').nth(1).click();
       await frame.getByLabel('Pages to remove').fill('99');
       await frame.getByLabel('Pages to remove').press('Enter');
       await expect(frame.locator('#range-help.is-bad')).toBeVisible();
-    }],
+    }, 'computer'],
     ['Split PDF options', 'split-pdf', async (frame) => {
       await chooseFiles(frame, ['alpha.pdf']);
       await frame.getByRole('button', { name: 'Split every…' }).click();
       await expect(frame.getByLabel('Pages in each file')).toBeVisible();
-    }],
-    ['Split PDF result list', 'split-pdf', async (frame) => {
+    }, 'computer'],
+    ['Split PDF result list', 'split-pdf', async (frame, phone) => {
       await chooseFiles(frame, ['alpha.pdf']);
+      if (phone) {
+        await ppOpt(frame, 'make-each').click();
+        await expect(frame.locator('.pp__save')).toHaveAttribute('data-ready', 'true');
+        await frame.locator('.pp__save').click();
+        await expect(frame.getByText('Your 3 PDFs are ready')).toBeVisible();
+        return;
+      }
       await frame.getByRole('button', { name: 'One PDF per page' }).click();
       await frame.getByRole('button', { name: 'Split into 3 files' }).click();
       await expect(frame.getByText('Your 3 PDFs are ready')).toBeVisible();
@@ -649,12 +747,12 @@ test.describe('accessibility checks', () => {
       await frame.getByRole('button', { name: 'A4' }).click();
       await frame.getByRole('group', { name: 'Look of the pages' }).getByRole('button', { name: 'Black and white', exact: true }).click();
       await expect(frame.locator('.pagecard__img:not([hidden])')).toHaveCount(2);
-    }],
+    }, 'computer'],
     ['JPG to PDF with pictures', 'jpg-to-pdf', async (frame) => {
       await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
       await frame.getByRole('button', { name: 'A4' }).click();
       await expect(frame.getByRole('group', { name: 'White edge' })).toBeVisible();
-    }],
+    }, 'computer'],
     ['PDF to JPG with pages', 'pdf-to-jpg', async (frame) => {
       await chooseFiles(frame, ['alpha.pdf']);
       await expect(frame.locator('.pagecard.is-marked')).toHaveCount(3);
@@ -667,6 +765,7 @@ test.describe('accessibility checks', () => {
   for (const [name, id, prepare, only] of screens) {
     test(`in use: ${name}`, async ({ page, isMobile }) => {
       test.skip(only === 'phone' && !isMobile, 'A screen only phones have.');
+      test.skip(only === 'computer' && isMobile, 'A screen only computers have. A phone has the editor, which is scanned on its own.');
       const frame = await openTool(page, id);
       await prepare(frame, isMobile);
       await check(page, name);
@@ -691,8 +790,9 @@ test.describe('accessibility checks', () => {
     expect(download.suggestedFilename()).toBe('alpha-pages-removed.pdf');
   });
 
-  test('on a phone, everything that can be tapped is at least 44 px tall', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'Touch target sizes matter on touch screens.');
+  // On a phone, everything that can be tapped is at least 44 px tall. One test for each family of tools: together they
+  // open every tool in every state of its phone screen, which is too much for one test's time.
+  const tapSizes = (page: Page) => {
     const small: string[] = [];
     const measure = async (what: string) => {
       const frame = page.frameLocator('iframe.toolframe__frame');
@@ -715,46 +815,94 @@ test.describe('accessibility checks', () => {
       for (const b of found) small.push(`${what}: "${b.label}" is ${b.w} x ${b.h}`);
       return frame;
     };
-    let frame = await openTool(page, 'merge-pdf');
+    return { small, measure };
+  };
+
+  test('on a phone, everything that can be tapped is at least 44 px tall: the PDF tools that show files or pages', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Touch target sizes matter on touch screens.');
+    const { small, measure } = tapSizes(page);
+    let frame: FrameLocator;
+    frame = await openTool(page, 'merge-pdf');
     await measure('Merge PDF, empty');
-    await chooseFiles(frame, ['alpha.pdf', 'bravo.pdf', 'charlie.pdf']);
+    // The page-grid PDF tools are a dark editor on a phone: each state of its bars is measured.
+    await chooseFiles(frame, ['alpha.pdf', 'bravo.pdf', 'charlie.pdf', 'locked.pdf']);
     await expect(frame.locator('.filerow')).toHaveCount(3);
-    await measure('Merge PDF, files');
+    await expect(frame.locator('.pwrow')).toBeVisible();
+    await measure('Merge PDF, files and a password to type');
+    await frame.getByRole('button', { name: 'Skip' }).click();
+    await frame.locator('.pp-file').nth(1).click();
+    await measure('Merge PDF, a file picked');
+    await frame.locator('.studio__menubtn').click();
+    await measure('Merge PDF, the menu');
+    await page.keyboard.press('Escape');
+    await ppOpt(frame, 'down').click();
+    await frame.getByRole('button', { name: 'Close the editor' }).click();
+    await expect(ppOpt(frame, 'keep')).toBeVisible();
+    await measure('Merge PDF, the question on Back');
     frame = await openTool(page, 'organize-pdf');
     await chooseFiles(frame, ['alpha.pdf']);
-    await frame.getByRole('button', { name: 'Move page 2', exact: true }).press('Enter');
+    await measure('Organize PDF, pages');
+    await frame.locator('.pp-card .pagecard__main').nth(1).click();
+    await measure('Organize PDF, a page picked');
+    await ppOpt(frame, 'move').click();
+    await expect(frame.locator('.pagecard__slot').first()).toBeVisible();
     await measure('Organize PDF, moving');
+    frame = await openTool(page, 'add-pages-to-pdf');
+    await chooseFiles(frame, ['alpha.pdf']);
+    await frame.locator('.pp-card .pagecard__main').nth(1).click();
+    await ppOpt(frame, 'blank').click();
+    await measure('Add Pages to PDF, a blank page added');
+    frame = await openTool(page, 'delete-pdf-pages');
+    await chooseFiles(frame, ['alpha.pdf']);
+    await frame.locator('.pp-card .pagecard__main').nth(1).click();
+    await measure('Delete PDF Pages, a page to remove');
+    await ppOpt(frame, 'ranges').click();
+    await frame.getByLabel('Pages to remove').fill('2, 9');
+    await frame.getByRole('button', { name: 'Select', exact: true }).click();
+    await measure('Delete PDF Pages, the ranges field and its problem');
+    await ppOpt(frame, 'arrange').click();
+    await frame.locator('.pp-card .pagecard__main').nth(0).click();
+    await measure('Delete PDF Pages, arranging');
     frame = await openTool(page, 'split-pdf');
     await chooseFiles(frame, ['alpha.pdf']);
-    await frame.getByRole('button', { name: 'Split every…' }).click();
-    await measure('Split PDF, options');
+    await measure('Split PDF, pages');
+    await ppOpt(frame, 'make-every').click();
+    await expect(frame.getByLabel('Pages in each file')).toBeVisible();
+    await measure('Split PDF, every few pages');
+    frame = await openTool(page, 'rotate-pdf');
+    await chooseFiles(frame, ['alpha.pdf']);
+    await frame.locator('.pp-card .pagecard__main').first().click();
+    await measure('Rotate PDF, a page turned');
+    await frame.locator('.studio__menubtn').click();
+    await frame.getByRole('menuitem', { name: 'File name' }).click();
+    await expect(frame.getByLabel('File name')).toBeVisible();
+    await measure('Rotate PDF, the file name');
+    frame = await openTool(page, 'pdf-to-jpg');
+    await chooseFiles(frame, ['alpha.pdf']);
+    await ppOpt(frame, 'png').click();
+    await measure('PDF to JPG, pages and kinds');
     frame = await openTool(page, 'scan-to-pdf');
     await chooseFiles(frame, ['page-1.png', 'page-2.png']);
-    await expect(frame.getByRole('group', { name: 'Look of the pages' })).toBeVisible();
+    await expect(ppOpt(frame, 'look-grey')).toHaveAttribute('aria-pressed', 'true');
     await measure('Scan to PDF, pages');
     frame = await openTool(page, 'jpg-to-pdf');
     await chooseFiles(frame, ['photo-wide.jpg']);
-    await frame.getByRole('button', { name: 'A4' }).click();
-    await measure('JPG to PDF, options');
-    // Remove Photo Location and Blur Image on a phone: their phone editor, in each state.
-    frame = await openTool(page, 'remove-photo-location');
-    await chooseFiles(frame, ['photo-phone.jpg', 'photo-phone-2.jpg']);
-    await expect(frame.locator('.photorow.is-done')).toHaveCount(2);
-    await measure('Remove Photo Location, cleaned');
-    await frame.locator('.pe__found').click();
-    await measure('Remove Photo Location, the whole list');
-    await frame.locator('.pe__save').click();
-    await measure('Remove Photo Location, the Save bar');
-    frame = await openTool(page, 'blur-image');
-    await chooseFiles(frame, ['secret-shot.png']);
-    await frame.getByRole('button', { name: 'Add a box' }).click();
-    await measure('Blur Image, one box');
-    await frame.getByRole('button', { name: 'Black out' }).click();
-    await frame.getByRole('button', { name: 'Blur', exact: true }).click();
-    await measure('Blur Image, the warning in the line');
-    await frame.locator('.pe__save').click();
-    await expect(frame.locator('.studio__opt[data-opt="download"]')).toBeVisible();
-    await measure('Blur Image, the Save bar');
+    await ppOpt(frame, 'paper').click();
+    await ppOpt(frame, 'paper-a4').click();
+    await expect(ppOpt(frame, 'edge-24')).toBeVisible();
+    await measure('JPG to PDF, the paper sizes');
+    await ppOpt(frame, 'back').click();
+    await expect(frame.locator('.pp__save')).toHaveAttribute('data-ready', 'true');
+    await frame.locator('.pp__save').click();
+    await expect(frame.getByText('Your PDF is saved')).toBeVisible();
+    await measure('JPG to PDF, saved');
+    expect(small).toEqual([]);
+  });
+
+  test('on a phone, everything that can be tapped is at least 44 px tall: the PDF tools that work on one page', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Touch target sizes matter on touch screens.');
+    const { small, measure } = tapSizes(page);
+    let frame: FrameLocator;
     frame = await openTool(page, 'redact-pdf');
     await chooseFiles(frame, ['alpha.pdf']);
     await frame.getByRole('button', { name: 'Add a box' }).click();
@@ -762,6 +910,24 @@ test.describe('accessibility checks', () => {
     await frame.getByRole('button', { name: 'Redact this part' }).click();
     await expect(frame.getByText('Your PDF is ready')).toBeVisible();
     await measure('Redact PDF, result');
+    frame = await openTool(page, 'watermark-pdf');
+    await chooseFiles(frame, ['alpha.pdf']);
+    await frame.getByLabel('Words for the watermark').fill('Copy for Alex Morgan');
+    await expect(frame.locator('.editpage')).toHaveAttribute('alt', /with the watermark/);
+    await measure('Watermark PDF, words and settings');
+    frame = await openTool(page, 'edit-pdf');
+    await chooseFiles(frame, ['alpha.pdf']);
+    await expect(frame.locator('.editpager__where')).toHaveText('Page 1 of 3');
+    await frame.getByRole('button', { name: 'Add in the middle' }).click();
+    await frame.getByLabel('Your text').fill('Asha Rao');
+    await measure('Edit PDF, text panel');
+    expect(small).toEqual([]);
+  });
+
+  test('on a phone, everything that can be tapped is at least 44 px tall: the PDF tools with one setting', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Touch target sizes matter on touch screens.');
+    const { small, measure } = tapSizes(page);
+    let frame: FrameLocator;
     frame = await openTool(page, 'remove-pdf-metadata');
     await chooseFiles(frame, ['details.pdf']);
     await expect(frame.locator('.metalist')).toBeVisible();
@@ -776,11 +942,6 @@ test.describe('accessibility checks', () => {
     await measure('PDF to Text, words and a note about a picture page');
     await frame.getByRole('button', { name: 'One page at a time' }).click();
     await measure('PDF to Text, one page at a time');
-    frame = await openTool(page, 'watermark-pdf');
-    await chooseFiles(frame, ['alpha.pdf']);
-    await frame.getByLabel('Words for the watermark').fill('Copy for Alex Morgan');
-    await expect(frame.locator('.editpage')).toHaveAttribute('alt', /with the watermark/);
-    await measure('Watermark PDF, words and settings');
     frame = await openTool(page, 'unlock-pdf');
     await chooseFiles(frame, ['locked.pdf']);
     await expect(frame.locator('.pwrow__input')).toBeVisible();
@@ -793,12 +954,13 @@ test.describe('accessibility checks', () => {
     await chooseFiles(frame, ['scan.pdf']);
     await expect(frame.locator('.smallresult .sizeline__saved')).toContainText('% smaller');
     await measure('Compress PDF, slider');
-    frame = await openTool(page, 'edit-pdf');
-    await chooseFiles(frame, ['alpha.pdf']);
-    await expect(frame.locator('.editpager__where')).toHaveText('Page 1 of 3');
-    await frame.getByRole('button', { name: 'Add in the middle' }).click();
-    await frame.getByLabel('Your text').fill('Asha Rao');
-    await measure('Edit PDF, text panel');
+    expect(small).toEqual([]);
+  });
+
+  test('on a phone, everything that can be tapped is at least 44 px tall: PDF Studio', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Touch target sizes matter on touch screens.');
+    const { small, measure } = tapSizes(page);
+    let frame: FrameLocator;
     // PDF Studio on a phone: the top bar and the row of tools, then each tool's bar and slim line, the pager, Export and the menu.
     frame = await openTool(page, 'pdf-studio');
     await chooseFiles(frame, ['alpha.pdf']);
@@ -837,6 +999,13 @@ test.describe('accessibility checks', () => {
     await expect(frame.getByRole('menuitem').first()).toBeVisible();
     await measure('PDF Studio, the menu');
     await page.keyboard.press('Escape');
+    expect(small).toEqual([]);
+  });
+
+  test('on a phone, everything that can be tapped is at least 44 px tall: the data tools', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Touch target sizes matter on touch screens.');
+    const { small, measure } = tapSizes(page);
+    let frame: FrameLocator;
     frame = await openTool(page, 'json-formatter');
     await measure('JSON Formatter');
     frame = await openTool(page, 'csv-to-json');
@@ -849,6 +1018,13 @@ test.describe('accessibility checks', () => {
     await frame.getByLabel('Password to check').fill('P@ssw0rd2024');
     await expect(frame.locator('.pwreasons')).toBeVisible();
     await measure('Password Generator, checking');
+    expect(small).toEqual([]);
+  });
+
+  test('on a phone, everything that can be tapped is at least 44 px tall: the picture tools', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Touch target sizes matter on touch screens.');
+    const { small, measure } = tapSizes(page);
+    let frame: FrameLocator;
     // The single-job picture tools on a phone: the phone editor's top bar, the picture's counter, the one bar and the
     // slim line, in each state, and the Save bar.
     const editorState = async (what: string, ready: () => Promise<unknown>) => {
@@ -856,6 +1032,25 @@ test.describe('accessibility checks', () => {
       await expect(frame.locator('.pe')).toBeVisible();
       await measure(what);
     };
+    // Remove Photo Location and Blur Image on a phone: their phone editor, in each state.
+    frame = await openTool(page, 'remove-photo-location');
+    await chooseFiles(frame, ['photo-phone.jpg', 'photo-phone-2.jpg']);
+    await expect(frame.locator('.photorow.is-done')).toHaveCount(2);
+    await measure('Remove Photo Location, cleaned');
+    await frame.locator('.pe__found').click();
+    await measure('Remove Photo Location, the whole list');
+    await frame.locator('.pe__save').click();
+    await measure('Remove Photo Location, the Save bar');
+    frame = await openTool(page, 'blur-image');
+    await chooseFiles(frame, ['secret-shot.png']);
+    await frame.getByRole('button', { name: 'Add a box' }).click();
+    await measure('Blur Image, one box');
+    await frame.getByRole('button', { name: 'Black out' }).click();
+    await frame.getByRole('button', { name: 'Blur', exact: true }).click();
+    await measure('Blur Image, the warning in the line');
+    await frame.locator('.pe__save').click();
+    await expect(frame.locator('.studio__opt[data-opt="download"]')).toBeVisible();
+    await measure('Blur Image, the Save bar');
     frame = await openTool(page, 'resize-image');
     await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
     await expect(frame.locator('.picrow')).toHaveCount(2);
@@ -888,6 +1083,24 @@ test.describe('accessibility checks', () => {
     await chooseFiles(frame, ['scene.png']);
     await editorState('Crop Image, a frame on the picture', () => frame.locator('.pe__opts').getByRole('button', { name: '4:5', exact: true }).click());
     await editorState('Crop Image, the Save bar', () => frame.locator('.pe__save').click());
+    frame = await openTool(page, 'passport-photo');
+    await frame.getByLabel('Country').selectOption('uk');
+    await chooseFiles(frame, ['photo-upright.jpg']);
+    await expect(frame.locator('.passeditor .sizeline__extra')).toHaveText(/^[0-9]+ × [0-9]+$/);
+    await measure('Passport Photo');
+    await frame.locator('.studio__opt[data-opt="country"]').click();
+    await measure('Passport Photo, the country list');
+    await frame.locator('.studio__opt[data-opt="size"]').click();
+    await measure('Passport Photo, the frame size');
+    await frame.locator('.pe__save').click();
+    await measure('Passport Photo, the Save bar');
+    expect(small).toEqual([]);
+  });
+
+  test('on a phone, everything that can be tapped is at least 44 px tall: Image Studio', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Touch target sizes matter on touch screens.');
+    const { small, measure } = tapSizes(page);
+    let frame: FrameLocator;
     // Image Studio on a phone: the top bar and the row of tools, then each tool's bar and slim line, Save and the menu.
     frame = await openTool(page, 'image-studio');
     await chooseFiles(frame, ['scene.png', 'photo-tall.png']);
@@ -921,17 +1134,6 @@ test.describe('accessibility checks', () => {
     await expect(frame.getByRole('menuitem').first()).toBeVisible();
     await measure('Image Studio, the menu');
     await page.keyboard.press('Escape');
-    frame = await openTool(page, 'passport-photo');
-    await frame.getByLabel('Country').selectOption('uk');
-    await chooseFiles(frame, ['photo-upright.jpg']);
-    await expect(frame.locator('.passeditor .sizeline__extra')).toHaveText(/^[0-9]+ × [0-9]+$/);
-    await measure('Passport Photo');
-    await frame.locator('.studio__opt[data-opt="country"]').click();
-    await measure('Passport Photo, the country list');
-    await frame.locator('.studio__opt[data-opt="size"]').click();
-    await measure('Passport Photo, the frame size');
-    await frame.locator('.pe__save').click();
-    await measure('Passport Photo, the Save bar');
     expect(small).toEqual([]);
   });
 });

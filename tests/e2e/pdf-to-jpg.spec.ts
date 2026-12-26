@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { chooseFiles, inspectImage, openTool, readZip, saved, unpack } from './helpers';
 
 test.describe('PDF to JPG', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-tools-phone.spec.ts.');
   test('saves every page as a JPG, packed in one ZIP', async ({ page }, testInfo) => {
     const frame = await openTool(page, 'pdf-to-jpg');
     await chooseFiles(frame, ['alpha.pdf']);

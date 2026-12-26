@@ -6,6 +6,7 @@
     "Delete pages from a PDF, without uploading it": "Borrar páginas de un PDF sin subirlo a internet",
     "Remove pages from a PDF on your own device. Tap the pages or type their numbers, then save. Removed pages are truly gone from the new file.": "Quita páginas de un PDF en tu dispositivo. Toca las páginas o escribe sus números y guarda. Las páginas quitadas desaparecen de verdad del archivo nuevo.",
     "Delete PDF pages": "Borrar páginas de un PDF",
-    "Tap the pages you want to remove and save a new PDF without them. The file never leaves this device.": "Toca las páginas que quieres quitar y guarda un PDF nuevo sin ellas. El archivo nunca sale de este dispositivo."
+    "Tap the pages you want to remove and save a new PDF without them. The file never leaves this device.": "Toca las páginas que quieres quitar y guarda un PDF nuevo sin ellas. El archivo nunca sale de este dispositivo.",
+    "Delete pages": "Quitar páginas"
   }
 }

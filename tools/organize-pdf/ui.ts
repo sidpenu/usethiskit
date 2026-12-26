@@ -8,6 +8,7 @@ export function mount(ctx: FrameContext): void {
   mountPdfTool(ctx, {
     mode: 'organize',
     name: t('Organize PDF'),
+    short: t('Organize'),
     dropTitle: t('Drop a PDF here'),
     touchTitle: t('Choose a PDF to organize'),
     dropHint: t('Every page appears as a small picture you can move, turn or remove.'),
