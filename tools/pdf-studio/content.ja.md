@@ -1,5 +1,5 @@
 ---
-source: 921a9bf23dca
+source: 6713ea1c6023
 updated: 2026-12-08
 steps:
   - title: PDF を開く

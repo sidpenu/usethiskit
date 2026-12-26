@@ -1,5 +1,5 @@
 ---
-source: 921a9bf23dca
+source: 6713ea1c6023
 updated: 2026-12-08
 steps:
   - title: Ouvrez vos PDF
@@ -9,7 +9,7 @@ steps:
   - title: Réglez le fichier, puis exportez une fois
     text: Compressez avec le curseur, retirez les infos cachées ou verrouillez le fichier par mot de passe. Regardez l’aperçu, puis appuyez sur Exporter le PDF. Tout ce que vous avez choisi est fait en un seul enregistrement.
 goodToKnow:
-  - Sur un ordinateur, les outils sont à gauche, les pages au milieu et les réglages du fichier entier à droite. Sur un téléphone, les pages remplissent l’écran et les outils sont alignés en bas : Pages, Modifier, Signer, Réduire, Verrouiller et Nettoyer.
+  - 'Sur un ordinateur, les outils sont à gauche, les pages au milieu et les réglages du fichier entier à droite. Sur un téléphone, les pages remplissent l’écran et les outils sont alignés en bas : Pages, Modifier, Signer, Réduire, Verrouiller et Nettoyer.'
   - Annuler et Rétablir marchent pour chaque changement de pages, comme pivoter, déplacer, copier, supprimer et ajouter des pages.
   - Sur un ordinateur, glissez les pages pour changer leur ordre. Au clavier, choisissez des pages et appuyez sur Alt et une flèche. Sur un téléphone, choisissez des pages, appuyez sur Déplacer, puis sur l’endroit voulu.
   - Les modifications appartiennent à la page où elles ont été faites. Une page copiée avec Dupliquer garde ses propres modifications.
