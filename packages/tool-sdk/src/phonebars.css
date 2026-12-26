@@ -27,6 +27,9 @@
   .studio__opts[hidden] { display: none; }
   .studio__opts::-webkit-scrollbar { display: none; }
   .studio__opt { position: relative; flex: none; display: grid; grid-template-rows: 1.75rem auto; justify-items: center; align-content: start; gap: 0.125rem; min-width: 3.75rem; max-width: 6.5rem; min-height: 3.5rem; padding: 0.25rem 0.25rem; border: 0; border-radius: 0.75rem; background: transparent; color: var(--ink-2); font: inherit; cursor: pointer; scroll-snap-align: start; }
+  /* A tap lands on the button itself, never on its picture or word: those may be redrawn while the finger is down,
+     and a tap whose element left the page is no click on WebKit. */
+  .studio__opt > * { pointer-events: none; }
   .studio__opt:hover { color: var(--ink); }
   .studio__opt[aria-pressed='true'] { background: var(--bg-soft); color: #8fb2ff; }
   .studio__opt:disabled { opacity: 0.4; cursor: default; }

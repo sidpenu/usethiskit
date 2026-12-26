@@ -531,9 +531,15 @@ function openPictures() {
 
   /** The current picture, small, with a look's colours, for the Looks bar. Close to the look; the picture itself shows it exactly. */
   const LOOK_FILTERS = ['none', 'grayscale(1) contrast(1.1)', 'brightness(1.2) contrast(1.1)', 'sepia(0.35) saturate(1.2)', 'saturate(0.85) hue-rotate(12deg) brightness(1.03)', 'saturate(1.5) contrast(1.15)'];
+  /** The looks' small pictures, kept while the picture is the same (see pictureOf). */
+  const lookPictures: HTMLImageElement[] = [];
   function lookPicture(n: number): HTMLElement {
-    const img = h('img', { class: 'studio__lookpic', alt: '', src: current?.thumb.toDataURL('image/jpeg', 0.8) ?? '' });
+    const src = current?.thumb.toDataURL('image/jpeg', 0.8) ?? '';
+    const kept = lookPictures[n];
+    if (kept?.getAttribute('src') === src) return kept;
+    const img = h('img', { class: 'studio__lookpic', alt: '', src });
     img.style.filter = LOOK_FILTERS[n] ?? 'none';
+    lookPictures[n] = img;
     return img;
   }
 
@@ -755,8 +761,15 @@ function openPictures() {
   }
 
   /** A picture's small copy, for the pictures' bar. */
+  /** The same picture element while the picture is the same, so a redraw of the bar never swaps it under a finger. */
+  const pictures = new WeakMap<Item, HTMLImageElement>();
   function pictureOf(item: Item): HTMLElement {
-    return h('img', { class: 'studio__lookpic', alt: '', src: item.thumb.toDataURL('image/jpeg', 0.8) });
+    const src = item.thumb.toDataURL('image/jpeg', 0.8);
+    const kept = pictures.get(item);
+    if (kept?.getAttribute('src') === src) return kept;
+    const img = h('img', { class: 'studio__lookpic', alt: '', src });
+    pictures.set(item, img);
+    return img;
   }
 
   // Turning a phone or widening a window across 64rem: the right layout for the width.

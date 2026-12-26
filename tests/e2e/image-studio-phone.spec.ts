@@ -368,7 +368,14 @@ test.describe('Image Studio on a phone', () => {
     await expect(frame.locator('.studio__count')).toHaveText('1 of 3');
     await frame.locator('.studio__count').click();
     await expect(opts(frame)).toHaveAttribute('aria-label', 'Your pictures');
-    await frame.getByRole('button', { name: 'Edit photo-wide.jpg' }).click();
+    const pick = frame.getByRole('button', { name: 'Edit photo-wide.jpg' });
+    // The bar is drawn again while it shows (the file is made in the background): a picture stays the same element,
+    // and a finger on it lands on its button, so a tap during a redraw is never lost.
+    const picture = await pick.locator('img').elementHandle();
+    await page.waitForTimeout(1200);
+    expect(await pick.locator('img').evaluate((img, before) => img === before, picture)).toBe(true);
+    expect(await pick.evaluate((b) => { const r = b.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 3) === b; })).toBe(true);
+    await pick.click();
     await expect(frame.locator('.studio__count')).toHaveText('3 of 3');
     await expect(opts(frame)).toBeHidden();
   });
@@ -595,7 +602,10 @@ test.describe('Image Studio in a narrow desktop window, with a mouse', () => {
     const frame = await openTool(page, 'image-studio');
     await chooseFiles(frame, ['scene.png']);
     await expect(frame.locator('.studio__savetop')).toBeVisible();
+    // The picture has finished opening, so the editor's layout has settled before the click.
+    await expect(frame.locator('.studio__size')).toHaveText('1200 × 800 dots');
     await frame.locator('.studio__tool[data-tool="compress"]').click();
+    await expect(frame.locator('.studio__tool[data-tool="compress"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(frame.locator('.studio__slim .studio__slimvalue')).toContainText(/[KM]B/);
     const file = await saveNow(page, frame);
     expect(file.name).toBe('scene-edited.jpg');
