@@ -12,7 +12,7 @@ No accounts. No tracking. No file uploads.
 
 **Meet UseThisKit: everyday tools, without giving up your privacy.**
 
-https://github.com/user-attachments/assets/6ea9c11b-cba8-4605-be3d-bfc55341ddf1
+https://github.com/user-attachments/assets/26332047-0623-40c4-a7de-b857f574e58e
 
 Available in English, Spanish, French, Hindi, Russian and Japanese. Improvements to the translations are welcome.
 
