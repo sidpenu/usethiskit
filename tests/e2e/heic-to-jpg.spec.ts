@@ -3,7 +3,7 @@
 // (tools/heic-to-jpg/fixture.ts): four coloured quarters, one stored upright and one stored on its side.
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync, statSync } from 'node:fs';
-import { chooseFiles, fixture, inspectImage, openTool, readPixels, readZip, saved, unpack, watchNetwork, watchProblems } from './helpers';
+import { anyQualitySlider, chooseFiles, downloadAllPictures, downloadPicture, fixture, inspectImage, openTool, pickKind, qualitySlider, readPixels, readZip, saved, unpack, watchNetwork, watchProblems } from './helpers';
 
 /** Waits until the page has received the HEIC decoder, which it asks for as soon as the tool opens. */
 async function decoderArrived(page: Page): Promise<void> {
@@ -40,9 +40,9 @@ test.describe('HEIC to JPG', () => {
     await expect(row.locator('img')).toHaveCount(1);
     // A JPG is larger than the HEIC it came from. That is expected, and no "saving" is claimed.
     await expect(frame.locator('.sizeline__saved:visible')).toHaveCount(0);
-    await expect(frame.getByLabel('Quality')).toHaveValue('10');
+    await expect(await qualitySlider(frame)).toHaveValue('10');
 
-    const file = await saved(page, () => row.getByRole('button', { name: 'Download phone-upright.jpg' }).click());
+    const file = await downloadPicture(page, frame, 'phone-upright.jpg');
     expect(file.name).toBe('phone-upright.jpg');
     expect(inspectImage(file.path)).toMatchObject({ width: 64, height: 48, jpeg: true });
     expectUpright(file.path, 24);
@@ -59,7 +59,7 @@ test.describe('HEIC to JPG', () => {
     await chooseFiles(frame, ['phone-turned.heic']);
     const row = frame.locator('.picrow');
     await expect(row.locator('.sizeline__extra')).toHaveText('48 × 64');
-    const file = await saved(page, () => row.getByRole('button', { name: /^Download/ }).click());
+    const file = await downloadPicture(page, frame, 'phone-turned.jpg');
     expect(file.name).toBe('phone-turned.jpg');
     expect(inspectImage(file.path)).toMatchObject({ width: 48, height: 64, jpeg: true });
     expectUpright(file.path, 24);
@@ -69,17 +69,17 @@ test.describe('HEIC to JPG', () => {
     const frame = await openTool(page, 'heic-to-jpg');
     await chooseFiles(frame, ['phone-turned.heic']);
     const row = frame.locator('.picrow');
-    await expect(row.getByRole('button', { name: 'Download phone-turned.jpg' })).toBeVisible();
-    await frame.getByRole('button', { name: 'PNG', exact: true }).click();
-    await expect(frame.getByLabel('Quality')).toBeHidden();
+    await expect(frame.locator('.picrow button[aria-label="Download phone-turned.jpg"]')).toBeAttached();
+    await pickKind(frame, 'PNG');
+    await expect(anyQualitySlider(frame)).toBeHidden();
     await expect(frame.locator('.picsettings')).toContainText('A PNG stores every dot exactly');
-    const file = await saved(page, () => row.getByRole('button', { name: 'Download phone-turned.png' }).click());
+    const file = await downloadPicture(page, frame, 'phone-turned.png');
     expect(inspectImage(file.path)).toMatchObject({ width: 48, height: 64, png: true });
     // Nothing is lost on the way into a PNG, so the colours are the ones the photo holds.
     expectUpright(file.path, 12);
-    await frame.getByRole('button', { name: 'JPG', exact: true }).click();
-    await expect(frame.getByLabel('Quality')).toBeVisible();
-    await expect(row.getByRole('button', { name: 'Download phone-turned.jpg' })).toBeVisible();
+    await pickKind(frame, 'JPG');
+    await expect(await qualitySlider(frame)).toBeVisible();
+    await expect(frame.locator('.picrow button[aria-label="Download phone-turned.jpg"]')).toBeAttached();
   });
 
   test('the quality slider trades quality for size, at the same number of dots', async ({ page }) => {
@@ -87,21 +87,23 @@ test.describe('HEIC to JPG', () => {
     // A drawn landscape of 960 by 640 dots: enough going on in it for the quality to show in the file's size.
     await chooseFiles(frame, ['IMG_4021.heic']);
     await expect(frame.locator('.pictotal .sizeline__extra')).toHaveText('960 × 640');
-    const button = frame.locator('.picrow').getByRole('button', { name: 'Download IMG_4021.jpg' });
-    const slider = frame.getByLabel('Quality');
-    const first = statSync((await saved(page, () => button.click())).path).size;
+    const download = () => downloadPicture(page, frame, 'IMG_4021.jpg');
+    const first = statSync((await download()).path).size;
+    // The slider is taken after saving: on a phone the Save bar has its own line.
+    const slider = await qualitySlider(frame);
     await slider.fill('0');
     await expect(slider).toHaveAttribute('aria-valuetext', /Best quality/);
     let best = 0;
     // The picture is made again a moment after the slider moves, so the saved file is looked at until it has changed.
     await expect(async () => {
-      best = statSync((await saved(page, () => button.click())).path).size;
+      await (await qualitySlider(frame)).fill('0');
+      best = statSync((await download()).path).size;
       expect(best).toBeGreaterThan(first);
     }).toPass();
-    await slider.fill('100');
+    await (await qualitySlider(frame)).fill('100');
     await expect(frame.locator('#pic-step-text')).toContainText('Smallest file');
     await expect(async () => {
-      const smallest = await saved(page, () => button.click());
+      const smallest = await download();
       expect(statSync(smallest.path).size).toBeLessThan(first);
       expect(inspectImage(smallest.path)).toMatchObject({ width: 960, height: 640, jpeg: true });
     }).toPass();
@@ -112,7 +114,7 @@ test.describe('HEIC to JPG', () => {
     // Stored as 852 by 640 with the note to turn it: shown, it is 640 wide and 852 high.
     await chooseFiles(frame, ['IMG_4023.heic']);
     await expect(frame.locator('.pictotal .sizeline__extra')).toHaveText('640 × 852');
-    const file = await saved(page, () => frame.locator('.picrow').getByRole('button', { name: 'Download IMG_4023.jpg' }).click());
+    const file = await downloadPicture(page, frame, 'IMG_4023.jpg');
     expect(inspectImage(file.path)).toMatchObject({ width: 640, height: 852, jpeg: true });
     // Sky at the top, sea at the bottom: the top row is lighter blue than the bottom row is dark.
     const { width, height, n, data } = readPixels(file.path);
@@ -129,7 +131,7 @@ test.describe('HEIC to JPG', () => {
     await chooseFiles(frame, ['phone-upright.heic', 'phone-turned.heic']);
     await expect(frame.locator('.picrow')).toHaveCount(2);
     await expect(frame.locator('.pictotal .sizeline__extra')).toHaveText('2 pictures');
-    const zip = await saved(page, () => frame.getByRole('button', { name: 'Download all' }).click());
+    const zip = await downloadAllPictures(page, frame);
     expect(zip.name).toBe('converted-photos.zip');
     const entries = readZip(zip.path);
     expect(entries.map((e) => e.name)).toEqual(['phone-upright.jpg', 'phone-turned.jpg']);
@@ -149,10 +151,10 @@ test.describe('HEIC to JPG', () => {
     // A JPG that only has a HEIC name gets in, is looked at, and is not converted.
     await chooseFiles(frame, ['not-really.heic', 'phone-upright.heic']);
     const fake = frame.locator('.picrow', { hasText: 'not-really.heic' });
-    await expect(fake.getByRole('alert')).toContainText('already a JPG');
+    await expect(fake.locator('.picrow__problem')).toContainText('already a JPG');
     await expect(fake.getByRole('button', { name: /^Download/ })).toHaveCount(0);
     // The real photo beside it is converted all the same.
-    await expect(frame.locator('.picrow', { hasText: 'phone-upright.heic' }).getByRole('button', { name: 'Download phone-upright.jpg' })).toBeVisible();
+    await expect(frame.locator('.picrow', { hasText: 'phone-upright.heic' }).locator('button[aria-label="Download phone-upright.jpg"]')).toBeAttached();
   });
 
   test('it keeps working with the connection off, once the tool has opened', async ({ page, context }) => {
@@ -161,7 +163,7 @@ test.describe('HEIC to JPG', () => {
     await context.setOffline(true);
     await chooseFiles(frame, ['phone-turned.heic']);
     const row = frame.locator('.picrow');
-    const file = await saved(page, () => row.getByRole('button', { name: 'Download phone-turned.jpg' }).click());
+    const file = await downloadPicture(page, frame, 'phone-turned.jpg');
     expect(inspectImage(file.path)).toMatchObject({ width: 48, height: 64, jpeg: true });
     await context.setOffline(false);
   });

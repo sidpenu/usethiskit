@@ -4,6 +4,7 @@
    docs/DESIGN.md). Shared pieces (drop, btn, segmented, notice, box layer) are in components.css. */
 @import '@usethiskit/tool-sdk/imagetool.css';
 @import '@usethiskit/tool-sdk/phonebars.css';
+@import '@usethiskit/tool-sdk/cropbox.css';
 @import '@usethiskit/face-finder/ui.css';
 
 .studio > [hidden], .studio [hidden] { display: none !important; }
@@ -30,26 +31,6 @@
 .studio__stage.is-comparing::after { content: attr(data-original); position: absolute; left: var(--s-2); top: var(--s-2); padding: 0.2rem 0.6rem; border-radius: 999px; background: rgba(17, 24, 39, 0.75); color: #fff; font-size: var(--fs-13); font-weight: 700; }
 .studio__size { color: var(--ink-2); font-size: var(--fs-13); font-variant-numeric: tabular-nums; }
 
-/* The crop frame. The part outside it is dimmed, so the part that will be kept stands out. */
-.cropbox { position: absolute; inset: 0; touch-action: none; }
-.cropbox__frame { position: absolute; box-sizing: border-box; border: 2px solid #fff; outline: 1px solid rgba(17, 24, 39, 0.6); box-shadow: 0 0 0 100vmax rgba(17, 24, 39, 0.5); cursor: move; touch-action: none; }
-.cropbox__frame:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.cropbox__third { position: absolute; background: rgba(255, 255, 255, 0.55); pointer-events: none; }
-.cropbox__third--v1, .cropbox__third--v2 { top: 0; bottom: 0; width: 1px; }
-.cropbox__third--v1 { left: 33.333%; }
-.cropbox__third--v2 { left: 66.667%; }
-.cropbox__third--h1, .cropbox__third--h2 { left: 0; right: 0; height: 1px; }
-.cropbox__third--h1 { top: 33.333%; }
-.cropbox__third--h2 { top: 66.667%; }
-.cropbox__handle { position: absolute; width: 1.25rem; height: 1.25rem; border: 3px solid #fff; border-radius: 0.25rem; background: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
-/* The part a finger can catch is larger than the part that is drawn. */
-.cropbox__handle::after { content: ''; position: absolute; inset: -0.75rem; }
-/* Inside the corners, so a frame as large as the picture still shows all four. */
-.cropbox__handle--nw { left: -3px; top: -3px; cursor: nwse-resize; }
-.cropbox__handle--ne { right: -3px; top: -3px; cursor: nesw-resize; }
-.cropbox__handle--sw { left: -3px; bottom: -3px; cursor: nesw-resize; }
-.cropbox__handle--se { right: -3px; bottom: -3px; cursor: nwse-resize; }
-.studio__stage .cropbox { overflow: visible; }
 
 /* The strip of open pictures. */
 .studio__strip { display: flex; gap: var(--s-2); margin: 0; padding: 0 0 var(--s-1); overflow-x: auto; list-style: none; }
@@ -280,22 +261,6 @@
   .studio__right, .studio__editor.is-open .studio__right { display: none !important; }
   .studio__bar > .studio__startover, .studio__bar > .btn-quiet { display: none; }
 
-  /* Find faces in the slim line: the download as it goes, then the answer in a few words, which opens to the whole of it. */
-  .studio__slim .facefind { flex: 1 1 auto; display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
-  .studio__slim .facefind__row { display: none; }
-  /* The first words go once the finder shows its own progress or its answer. */
-  .studio__slim:has(.facefind__ready:not([hidden]), .facefind__working:not([hidden]) .progress, .facefind__answer > *) .studio__facesstart { display: none; }
-  .studio__slim .facefind__ready { gap: 0.5rem; }
-  .studio__slim .facefind__ready .readyring { width: 2rem; height: 2rem; }
-  .studio__slim .facefind__readywords { font-size: var(--fs-13); }
-  /* One line: the size as it comes in. The longer sentence stays for screen readers. */
-  .studio__slim .ready__detail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .studio__slim .facefind__working { flex: 1 1 auto; min-width: 0; }
-  .studio__slim .facefind .progress { padding: 0; }
-  .studio__slim .facefind__answer { flex: 1 1 auto; min-width: 0; }
-  .studio__slim .facefind__answer .notice { padding: 0.25rem 0.5rem; font-size: var(--fs-13); }
-  .facefind__brief { display: block; width: 100%; min-height: var(--tap); padding: 0.25rem 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-13); line-height: 1.3; text-align: left; cursor: pointer; }
-  .facefind__brief[aria-expanded='false'] { text-decoration: underline dotted; text-underline-offset: 3px; }
 
   .studio__lookpic { width: 1.75rem; height: 1.75rem; border-radius: 0.375rem; object-fit: cover; }
 

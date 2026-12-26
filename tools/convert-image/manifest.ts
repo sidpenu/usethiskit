@@ -20,6 +20,8 @@ export default defineTool({
     assets: [{ name: 'heic-decoder', package: 'libheif-js', file: 'libheif-wasm/libheif.wasm', onDemand: true }],
   },
   status: 'ready',
+  // On a phone, once a picture is chosen, only the editor shows, edge to edge (shell.ts).
+  phoneEditor: true,
   related: ['heic-to-jpg', 'compress-image', 'resize-image', 'image-studio'],
   license: 'AGPL-3.0-or-later',
   credits: [

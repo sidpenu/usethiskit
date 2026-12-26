@@ -2,12 +2,21 @@
 // Resize Image with a size from the list: a frame of that shape over one picture, and the part in the
 // frame saved at exactly that size, or smaller when it has fewer dots. The test picture is 3000 by 3000
 // dots in four plain colours (red top left, green top right, blue bottom left, yellow bottom right),
-// so the colour of the result shows which part was kept.
+// so the colour of the result shows which part was kept. On a phone the frame is in the phone editor, its size slider
+// in the slim line, and Save shows the ways to save (docs/DESIGN.md).
 import { expect, test, type FrameLocator } from '@playwright/test';
 import { chooseFiles, inspectImage, openTool, readPixels, saved, watchNetwork, watchProblems } from './helpers';
 
 const RED = [230, 30, 30];
 const YELLOW = [240, 220, 30];
+
+/** Downloads the framed part: the page's Download, or, on a phone, one press on Save once its file is made. */
+async function download(frame: FrameLocator) {
+  if (await frame.locator('.pe').isVisible()) {
+    await expect(frame.locator('.pe__save')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
+    await frame.locator('.pe__save').click();
+  } else await frame.getByRole('button', { name: 'Download', exact: true }).click();
+}
 
 /** Expects every listed dot of a saved picture to be close to one colour. */
 function expectColour(path: string, colour: number[], points: [number, number][]) {
@@ -54,7 +63,7 @@ test.describe('Resize Image, a size from the list', () => {
     }
     // A frame of 1200 by 1200 dots in the top left corner: all red.
     await expect(size).toHaveText('1080 × 1080');
-    const file = await saved(page, () => frame.getByRole('button', { name: 'Download', exact: true }).click());
+    const file = await saved(page, () => download(frame));
     expect(file.name).toBe('quadrants-instagram-square-1080x1080.png');
     expect(inspectImage(file.path)).toMatchObject({ width: 1080, height: 1080, png: true });
     expectColour(file.path, RED, [[0, 0], [1079, 0], [0, 1079], [540, 540], [1079, 1079]]);
@@ -73,7 +82,7 @@ test.describe('Resize Image, a size from the list', () => {
     await frame.getByLabel('Frame size').fill('50');
     await dragFrame(frame, 1, 1);
     await expect(size).toHaveText('1280 × 720');
-    const file = await saved(page, () => frame.getByRole('button', { name: 'Download', exact: true }).click());
+    const file = await saved(page, () => download(frame));
     expect(file.name).toBe('quadrants-hd-1280x720.png');
     expect(inspectImage(file.path)).toMatchObject({ width: 1280, height: 720 });
     expectColour(file.path, YELLOW, [[0, 0], [1279, 0], [0, 719], [640, 360], [1279, 719]]);
@@ -88,11 +97,15 @@ test.describe('Resize Image, a size from the list', () => {
     await expect(size).toHaveText('1080 × 1080');
     await frame.getByLabel('Frame size').fill('20');
     await expect(status).toHaveText('The part in the frame has 600 × 600 dots, fewer than the 1080 × 1080 this size asks for. It will be saved at 600 × 600, because a picture is never made larger.');
-    const file = await saved(page, () => frame.getByRole('button', { name: 'Download', exact: true }).click());
+    const file = await saved(page, () => download(frame));
     expect(file.name).toBe('quadrants-instagram-square-600x600.png');
     expect(inspectImage(file.path)).toMatchObject({ width: 600, height: 600 });
 
-    await frame.getByLabel('Choose a size').selectOption('custom');
+    // Back to Custom: the list on a computer, the bar's first option on a phone.
+    if (await frame.locator('.pe').isVisible()) {
+      await frame.locator('.studio__opt[data-opt="save-back"]').click();
+      await frame.locator('.studio__opt[data-opt="custom"]').click();
+    } else await frame.getByLabel('Choose a size').selectOption('custom');
     await expect(frame.locator('.picrow', { hasText: 'quadrants.png' })).toContainText('3000 × 3000');
     await expect(frame.locator('.cropframe')).toBeHidden();
   });

@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Convert Image: JPG, PNG, WebP and HEIC pictures in, and each saved as the kind chosen, at its full size.
 // Saved JPG and PNG files are read back with a separate program. A saved WebP is checked by its first
-// bytes and then given back to the tool, which must open it at the same size.
+// bytes and then given back to the tool, which must open it at the same size. On a phone the same is done through the
+// phone editor (docs/DESIGN.md), with the helpers of helpers.ts.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
 import { copyFileSync, readFileSync } from 'node:fs';
-import { chooseFiles, fixture, inspectImage, openTool, readPixels, readZip, saved, unpack, watchNetwork, watchProblems } from './helpers';
+import { anyQualitySlider, kindButton, chooseFiles, downloadAllPictures, downloadPicture, fixture, inspectImage, openTool, pickKind, qualitySlider, readPixels, readZip, saved, startAgainPictures, unpack, watchNetwork, watchProblems } from './helpers';
 
-const kind = (frame: FrameLocator, word: 'JPG' | 'PNG' | 'WebP') => frame.getByRole('group', { name: 'Kind of picture to save' }).getByRole('button', { name: word, exact: true });
-const download = (frame: FrameLocator, name: string) => frame.locator('.picrow').getByRole('button', { name: `Download ${name}`, exact: true });
 const isWebp = (path: string) => {
   const head = readFileSync(path).subarray(0, 12).toString('latin1');
   return head.startsWith('RIFF') && head.endsWith('WEBP');
@@ -31,13 +30,13 @@ test.describe('Convert Image', () => {
     await chooseFiles(frame, ['photo-wide.jpg']);
     const row = frame.locator('.picrow');
     await expect(row).toContainText('photo-wide.jpg');
-    await expect(kind(frame, 'JPG')).toHaveAttribute('aria-pressed', 'true');
+    await expect(kindButton(frame, 'JPG')).toHaveAttribute('aria-pressed', 'true');
     await expect(frame.locator('.pictotal .sizeline__extra')).toHaveText('640 × 400');
-    await kind(frame, 'PNG').click();
+    await pickKind(frame, 'PNG');
     // A PNG has no quality to choose: the slider steps aside.
-    await expect(frame.getByLabel('Quality')).toBeHidden();
+    await expect(anyQualitySlider(frame)).toBeHidden();
     await expect(frame.getByText('Smallest file')).toBeHidden();
-    const file = await saved(page, () => download(frame, 'photo-wide.png').click());
+    const file = await downloadPicture(page, frame, 'photo-wide.png');
     expect(file.name).toBe('photo-wide.png');
     expect(inspectImage(file.path)).toMatchObject({ width: 640, height: 400, png: true });
     expect(network.requests).toEqual([]);
@@ -49,7 +48,7 @@ test.describe('Convert Image', () => {
     const frame = await openTool(page, 'convert-image');
     await chooseFiles(frame, ['see-through.png']);
     await expect(frame.locator('.pictotal .sizeline__extra')).toHaveText('64 × 48');
-    const jpg = await saved(page, () => download(frame, 'see-through.jpg').click());
+    const jpg = await downloadPicture(page, frame, 'see-through.jpg');
     expect(inspectImage(jpg.path)).toMatchObject({ width: 64, height: 48, jpeg: true });
     const flat = readPixels(jpg.path);
     const left = [...flat.data.subarray((24 * 64 + 8) * flat.n, (24 * 64 + 8) * flat.n + 3)];
@@ -58,8 +57,8 @@ test.describe('Convert Image', () => {
     expect(right[0], `the orange half is still orange, got ${right.join(',')}`).toBeGreaterThan(200);
     expect(right[2]).toBeLessThan(90);
 
-    await kind(frame, 'PNG').click();
-    const png = await saved(page, () => download(frame, 'see-through.png').click());
+    await pickKind(frame, 'PNG');
+    const png = await downloadPicture(page, frame, 'see-through.png');
     const kept = readPixels(png.path);
     expect(kept.n).toBe(4);
     expect(kept.data[(24 * 64 + 8) * 4 + 3], 'the left half is still see-through').toBe(0);
@@ -69,29 +68,29 @@ test.describe('Convert Image', () => {
   test('WebP is written where the browser can, opened again at the same size, and a browser that cannot says so and saves a PNG', async ({ page }, testInfo) => {
     const frame = await openTool(page, 'convert-image');
     await chooseFiles(frame, ['see-through.png']);
-    await kind(frame, 'WebP').click();
-    await expect(frame.getByLabel('Quality')).toBeVisible();
+    await pickKind(frame, 'WebP');
+    await expect(await qualitySlider(frame)).toBeVisible();
     if (!(await writesWebp(page))) {
       await expect(frame.locator('.picnote')).toHaveText('This browser cannot write WebP, so these pictures were saved as PNG.');
-      const file = await saved(page, () => download(frame, 'see-through.png').click());
+      const file = await downloadPicture(page, frame, 'see-through.png');
       expect(inspectImage(file.path)).toMatchObject({ width: 64, height: 48, png: true });
       return;
     }
     await expect(frame.locator('.picnote')).toBeHidden();
-    const file = await saved(page, () => download(frame, 'see-through.webp').click());
+    const file = await downloadPicture(page, frame, 'see-through.webp');
     expect(file.name).toBe('see-through.webp');
     expect(isWebp(file.path)).toBe(true);
     // The WebP goes back in, and comes out as a PNG: same size, the left half still see-through.
     test.skip(testInfo.project.name === 'firefox', 'The test tool cannot hand a file from the disk to the sealed frame in Firefox.');
-    await frame.getByRole('button', { name: 'Start again' }).click();
+    await startAgainPictures(frame);
     // The saved file is kept under a temporary name, so it is given its real name first.
     const again = testInfo.outputPath('round-trip.webp');
     copyFileSync(file.path, again);
     await frame.locator('input[type=file]').first().setInputFiles(again);
     await expect(frame.locator('.picrow')).toContainText('round-trip.webp');
     await expect(frame.locator('.pictotal .sizeline__extra')).toHaveText('64 × 48');
-    await kind(frame, 'PNG').click();
-    const back = await saved(page, () => download(frame, 'round-trip.png').click());
+    await pickKind(frame, 'PNG');
+    const back = await downloadPicture(page, frame, 'round-trip.png');
     const dots = readPixels(back.path);
     expect([dots.width, dots.height, dots.n]).toEqual([64, 48, 4]);
     expect(dots.data[(24 * 64 + 8) * 4 + 3], 'the left half is still see-through after WebP').toBe(0);
@@ -102,18 +101,18 @@ test.describe('Convert Image', () => {
     const frame = await openTool(page, 'convert-image');
     await chooseFiles(frame, ['tiny.webp']);
     await expect(frame.locator('.picrow')).toContainText('tiny.webp');
-    const small = await saved(page, () => download(frame, 'tiny.jpg').click());
+    const small = await downloadPicture(page, frame, 'tiny.jpg');
     expect(inspectImage(small.path).jpeg).toBe(true);
     const fetched = () => page.evaluate(() => performance.getEntriesByType('resource').some((entry) => entry.name.includes('/_ondemand/heic-decoder.')));
     expect(await fetched()).toBe(false);
 
-    await frame.getByRole('button', { name: 'Start again' }).click();
+    await startAgainPictures(frame);
     // Stored on its side with the note to turn it, as a phone held upright stores a photo: shown, it is 48 by 64.
     await chooseFiles(frame, ['phone-turned.heic']);
     await expect(frame.locator('.pictotal .sizeline__extra')).toHaveText('48 × 64');
     expect(await fetched()).toBe(true);
-    await kind(frame, 'PNG').click();
-    const file = await saved(page, () => download(frame, 'phone-turned.png').click());
+    await pickKind(frame, 'PNG');
+    const file = await downloadPicture(page, frame, 'phone-turned.png');
     expect(inspectImage(file.path)).toMatchObject({ width: 48, height: 64, png: true });
     // Red at the top left and blue at the bottom left: the right way up.
     const { width, n, data } = readPixels(file.path);
@@ -126,18 +125,17 @@ test.describe('Convert Image', () => {
     const frame = await openTool(page, 'convert-image');
     await chooseFiles(frame, ['scene.png']);
     await expect(frame.locator('.pictotal .sizeline__extra')).toHaveText('1200 × 800');
-    const slider = frame.getByLabel('Quality');
-    const button = download(frame, 'scene.jpg');
+    const slider = await qualitySlider(frame);
     let best = 0;
     await slider.fill('0');
     await expect(async () => {
-      const file = await saved(page, () => button.click());
+      const file = await downloadPicture(page, frame, 'scene.jpg');
       best = readFileSync(file.path).length;
       expect(inspectImage(file.path)).toMatchObject({ width: 1200, height: 800, jpeg: true });
     }).toPass();
-    await slider.fill('100');
+    await (await qualitySlider(frame)).fill('100');
     await expect(async () => {
-      const file = await saved(page, () => button.click());
+      const file = await downloadPicture(page, frame, 'scene.jpg');
       expect(readFileSync(file.path).length).toBeLessThan(best);
       expect(inspectImage(file.path)).toMatchObject({ width: 1200, height: 800, jpeg: true });
     }).toPass();
@@ -148,10 +146,11 @@ test.describe('Convert Image', () => {
     const frame = await openTool(page, 'convert-image');
     await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png', 'phone-upright.heic']);
     await expect(frame.locator('.picrow')).toHaveCount(3);
-    await kind(frame, 'PNG').click();
+    await pickKind(frame, 'PNG');
     await expect(frame.locator('.pictotal .sizeline__extra')).toHaveText('3 pictures');
-    await expect(frame.locator('.picrow').getByRole('button', { name: /^Download .*\.png$/ })).toHaveCount(3);
-    const zip = await saved(page, () => frame.getByRole('button', { name: 'Download all' }).click());
+    // The rows' buttons are counted whether or not they show (a phone covers them with its editor).
+    await expect(frame.locator('.picrow button[aria-label^="Download "][aria-label$=".png"]')).toHaveCount(3);
+    const zip = await downloadAllPictures(page, frame);
     expect(zip.name).toBe('converted-pictures.zip');
     const entries = readZip(zip.path);
     expect(entries.map((e) => e.name)).toEqual(['photo-wide.png', 'photo-tall.png', 'phone-upright.png']);
@@ -167,8 +166,8 @@ test.describe('Convert Image', () => {
     const before = readFileSync(fixture('photo-phone.jpg')).toString('latin1');
     expect(before).toContain('Acme Phone 9');
     for (const [word, name] of [['JPG', 'photo-phone.jpg'], ['PNG', 'photo-phone.png']] as const) {
-      await kind(frame, word).click();
-      const file = await saved(page, () => download(frame, name).click());
+      await pickKind(frame, word);
+      const file = await downloadPicture(page, frame, name);
       const text = readFileSync(file.path).toString('latin1');
       for (const secret of ['Acme', 'Exif', 'GPS']) expect(text, `${word}: ${secret}`).not.toContain(secret);
     }
@@ -179,8 +178,8 @@ test.describe('Convert Image', () => {
     await chooseFiles(frame, ['notes.txt', 'not-really.heic']);
     await expect(frame.locator('.notice-warn')).toContainText('"notes.txt" is not a picture this tool opens, so it was not added. It takes JPG, PNG, WebP and HEIC.');
     await expect(frame.locator('.picrow')).toHaveCount(1);
-    await kind(frame, 'PNG').click();
-    const file = await saved(page, () => download(frame, 'not-really.png').click());
+    await pickKind(frame, 'PNG');
+    const file = await downloadPicture(page, frame, 'not-really.png');
     expect(inspectImage(file.path).png).toBe(true);
   });
 
@@ -189,13 +188,13 @@ test.describe('Convert Image', () => {
     await chooseFiles(frame, ['phone-upright.heic']);
     await expect(frame.locator('.pictotal .sizeline__extra')).toHaveText('64 × 48');
     await context.setOffline(true);
-    await frame.getByRole('button', { name: 'Start again' }).click();
+    await startAgainPictures(frame);
     await chooseFiles(frame, ['photo-wide.jpg', 'phone-turned.heic']);
     await expect(frame.locator('.picrow')).toHaveCount(2);
-    await kind(frame, 'PNG').click();
-    const one = await saved(page, () => download(frame, 'photo-wide.png').click());
+    await pickKind(frame, 'PNG');
+    const one = await downloadPicture(page, frame, 'photo-wide.png');
     expect(inspectImage(one.path)).toMatchObject({ width: 640, height: 400, png: true });
-    const two = await saved(page, () => download(frame, 'phone-turned.png').click());
+    const two = await downloadPicture(page, frame, 'phone-turned.png');
     expect(inspectImage(two.path)).toMatchObject({ width: 48, height: 64, png: true });
     await context.setOffline(false);
   });
@@ -217,8 +216,8 @@ test.describe('Convert Image', () => {
     await chooseFiles(frame, ['photo-wide.jpg', 'see-through.png', 'photo-tall.png']);
     await expect(frame.locator('.picrow')).toHaveCount(3);
     await small('three pictures as JPG');
-    await kind(frame, 'PNG').click();
-    await expect(frame.locator('.picrow').getByRole('button', { name: /\.png$/ })).toHaveCount(3);
+    await pickKind(frame, 'PNG');
+    await expect(frame.locator('.picrow button[aria-label^="Download "][aria-label$=".png"]')).toHaveCount(3);
     await small('three pictures as PNG');
   });
 });

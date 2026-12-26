@@ -32,7 +32,9 @@ async function expectSize(line: ReturnType<FrameLocator['locator']>, options: { 
   if (options.smaller) {
     await expect(line.locator('.sizeline__saved')).toHaveText(/^\d+% smaller$/);
     await expect(line.locator('.sizeline__saved')).toHaveCSS('color', 'rgb(9, 107, 71)');
-    await expect(line.locator('.sizeline__old')).toBeVisible();
+    // The old size is there. On a phone the editor covers the page's own line (its line has the size), so it is read, not seen.
+    if (await line.isVisible()) await expect(line.locator('.sizeline__old')).toBeVisible();
+    else await expect(line.locator('.sizeline__old')).toHaveText(/[0-9]/);
   }
   // Said once to screen readers, in a short line. The drawn numbers are hidden from them, so nothing is read twice.
   await expect(line.locator('.sizeline__drawn')).toHaveAttribute('aria-hidden', 'true');
@@ -47,13 +49,20 @@ test.describe('Results show the size, and a ring while it is worked out', () => 
     const total = frame.locator('.pictotal .sizeline');
     await expectSize(total, { smaller: true });
     await expect(frame.locator('.pictotal [role="status"]')).toHaveText(/smaller, was/);
-    // The size sits above the slider, so a thumb on the slider does not hide it.
-    const sizeBox = (await total.boundingBox())!;
-    const sliderBox = (await frame.getByLabel('Compress how much?').boundingBox())!;
-    expect(sizeBox.y + sizeBox.height).toBeLessThanOrEqual(sliderBox.y);
-    // One picture is shown large, to judge it.
-    await expect(frame.locator('.picpreview')).toBeVisible();
-    await frame.getByLabel('Compress how much?').fill('95');
+    if (await frame.locator('.pe').isVisible()) {
+      // On a phone the picture fills the editor, and the new size and the saving are at the slider's right.
+      await expect(frame.locator('.pe__picture')).toBeVisible();
+      await expect(frame.locator('.pe__slim .pe__result')).toHaveText(/^[\d.,]+\s?[KM]?B · −\d+%$/);
+      await frame.locator('#pe-step').fill('95');
+    } else {
+      // The size sits above the slider, so a thumb on the slider does not hide it.
+      const sizeBox = (await total.boundingBox())!;
+      const sliderBox = (await frame.getByLabel('Compress how much?').boundingBox())!;
+      expect(sizeBox.y + sizeBox.height).toBeLessThanOrEqual(sliderBox.y);
+      // One picture is shown large, to judge it.
+      await expect(frame.locator('.picpreview')).toBeVisible();
+      await frame.getByLabel('Compress how much?').fill('95');
+    }
     await expectSize(total, { smaller: true });
     expect(await rings(frame)).toEqual(expect.arrayContaining(['size:waiting']));
     // No sentence that repeats the numbers.
@@ -66,7 +75,9 @@ test.describe('Results show the size, and a ring while it is worked out', () => 
     await watchRings(page);
     const frame = await openTool(page, 'resize-image');
     await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
-    await frame.getByRole('button', { name: 'By percent' }).click();
+    await expect(frame.locator('.picrow')).toHaveCount(2);
+    if (await frame.locator('.pe').isVisible()) await frame.locator('.studio__opt[data-opt="percent"]').click();
+    else await frame.getByRole('button', { name: 'By percent' }).click();
     await expectSize(frame.locator('.pictotal .sizeline'), { smaller: true });
     await expect(frame.locator('.pictotal .sizeline__extra')).toHaveText('2 pictures');
     const wide = frame.locator('.picrow', { hasText: 'photo-wide.jpg' });
@@ -88,7 +99,9 @@ test.describe('Results show the size, and a ring while it is worked out', () => 
     await expect(frame.locator('.smallwork')).not.toContainText('Working out the size');
   });
 
-  test('Remove Photo Location: the ring while a photo is cleaned, then the clean copy\'s size', async ({ page }) => {
+  test('Remove Photo Location: the ring while a photo is cleaned, then the clean copy\'s size', async ({ page, isMobile }) => {
+    // On a phone the photo is in the phone editor, and its size is in the Save bar's line (remove-photo-location.spec.ts).
+    test.skip(isMobile, 'The phone editor covers the rows.');
     await watchRings(page);
     const frame = await openTool(page, 'remove-photo-location');
     await chooseFiles(frame, ['photo-phone.jpg']);
@@ -98,7 +111,9 @@ test.describe('Results show the size, and a ring while it is worked out', () => 
     await expect(frame.locator('.photowork')).not.toContainText('Looking inside');
   });
 
-  test('Passport Photo: the photo\'s size and dimensions under it, and the country\'s rules fold away', async ({ page }) => {
+  test('Passport Photo: the photo\'s size and dimensions under it, and the country\'s rules fold away', async ({ page, isMobile }) => {
+    // On a phone the photo is in the phone editor, the country and size in its line (passport-photo.spec.ts).
+    test.skip(isMobile, 'The phone editor covers the page.');
     await watchRings(page);
     const frame = await openTool(page, 'passport-photo');
     await frame.getByLabel('Country').selectOption('uk');
@@ -120,7 +135,9 @@ test.describe('Results show the size, and a ring while it is worked out', () => 
     ['Remove PDF Metadata', 'remove-pdf-metadata', ['details.pdf'], 'Remove these details', 'Your PDF is ready'],
     ['Redact PDF', 'redact-pdf', ['alpha.pdf'], 'Redact this part', 'Your PDF is ready'],
   ] as const) {
-    test(`${name}: the result card shows the size large`, async ({ page }) => {
+    test(`${name}: the result card shows the size large`, async ({ page, isMobile }) => {
+      // On a phone Blur Image has the phone editor: its file's size is in the Save bar's line (blur-image.spec.ts).
+      test.skip(isMobile && id === 'blur-image', 'The phone editor has no result card.');
       await watchRings(page);
       const frame = await openTool(page, id);
       await chooseFiles(frame, [...files]);

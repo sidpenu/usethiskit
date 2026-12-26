@@ -22,7 +22,7 @@ import { zipStore } from '@usethiskit/tool-sdk/zip';
 import { TEMPLATES, type Template } from '@usethiskit/tool-sdk/templates';
 import { msg, t } from '@usethiskit/tool-sdk/i18n';
 import manifest from './manifest.ts';
-import { createCropBox } from './cropbox.ts';
+import { createCropBox } from '@usethiskit/tool-sdk/cropbox';
 import { createStageZoom } from '@usethiskit/tool-sdk/stagezoom';
 import { createMenu, createOptionBar, type Entry } from '@usethiskit/tool-sdk/phonebars';
 import { currentAdjust, History, MAX_STRAIGHTEN, NO_ADJUST, putLast, sizeAfter, withAdjust, type Adjust, type HideBox, type HideStyle, type Step } from './steps.ts';

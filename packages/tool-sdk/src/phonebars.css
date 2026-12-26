@@ -42,4 +42,20 @@
   /* A dot: a change in the picture or page comes from this option. */
   .studio__opt .studio__dot { position: absolute; display: none; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: #8fb2ff; }
   .studio__opt.has-change .studio__dot { display: block; top: 0.25rem; right: 0.625rem; }
+  /* Find faces in the slim line: the download as it goes, then the answer in a few words, which opens to the whole of it. */
+  .studio__slim .facefind { flex: 1 1 auto; display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+  .studio__slim .facefind__row { display: none; }
+  /* The first words go once the finder shows its own progress or its answer. */
+  .studio__slim:has(.facefind__ready:not([hidden]), .facefind__working:not([hidden]) .progress, .facefind__answer > *) .studio__facesstart { display: none; }
+  .studio__slim .facefind__ready { gap: 0.5rem; }
+  .studio__slim .facefind__ready .readyring { width: 2rem; height: 2rem; }
+  .studio__slim .facefind__readywords { font-size: var(--fs-13); }
+  /* One line: the size as it comes in. The longer sentence stays for screen readers. */
+  .studio__slim .ready__detail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .studio__slim .facefind__working { flex: 1 1 auto; min-width: 0; }
+  .studio__slim .facefind .progress { padding: 0; }
+  .studio__slim .facefind__answer { flex: 1 1 auto; min-width: 0; }
+  .studio__slim .facefind__answer .notice { padding: 0.25rem 0.5rem; font-size: var(--fs-13); }
+  .facefind__brief { display: block; width: 100%; min-height: var(--tap); padding: 0.25rem 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-13); line-height: 1.3; text-align: left; cursor: pointer; }
+  .facefind__brief[aria-expanded='false'] { text-decoration: underline dotted; text-underline-offset: 3px; }
 }

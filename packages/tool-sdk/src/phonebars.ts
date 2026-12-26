@@ -92,6 +92,8 @@ function draw(entry: Entry, after: () => void): HTMLButtonElement {
     'button',
     { class: 'studio__opt', type: 'button', dataset: { opt: entry.id } },
     h('span', { class: 'studio__opticon', 'aria-hidden': 'true' }, art),
+    // A space between the picture and the word, so a size drawn as the picture (1080×1080) reads apart from the word.
+    ' ',
     h('span', { class: 'studio__optlabel', text: entry.label }),
     h('span', { class: 'studio__dot', 'aria-hidden': 'true' }),
   ) as HTMLButtonElement;

@@ -2,7 +2,8 @@
 // The screen shared by Resize Image, Compress Image, HEIC to JPG and Convert Image. Pictures are opened and written by the
 // browser itself, so no outside code touches them. The one exception is HEIC to JPG, whose photos most
 // browsers cannot open: it hands in its own way to open a file (`open`), which runs in its worker.
-// The sizes come from imagemath.ts.
+// The sizes come from imagemath.ts. On a phone, once a picture is chosen, the shared phone editor (phoneeditor.ts):
+// the picture, "2 of 5", one bar of the tool's options, a slim line where a number or a slider is needed, and Save.
 // Plain DOM, like every tool screen (docs/ARCHITECTURE.md#no-framework).
 
 import type { FrameContext } from './frame.ts';
@@ -15,6 +16,8 @@ import { createCropFrame } from './cropframe.ts';
 import { outputSize } from './cropmath.ts';
 import { TEMPLATES, type Template } from './templates.ts';
 import { t } from './i18n.ts';
+import { formatBytes } from './ui.ts';
+import { createPhoneEditor, phoneWindow, type Entry } from './phoneeditor.ts';
 
 export interface ImageToolConfig {
   /** 'convert' saves each picture as another kind at its full size: a quality slider, and JPG or PNG. */
@@ -30,6 +33,8 @@ export interface ImageToolConfig {
   kinds?: readonly PictureKind[];
   /** For 'convert': the name of the ZIP that holds several results. Left out: converted-photos.zip. */
   zipName?: string;
+  /** The tool's short name, on the phone editor's top bar. Left out: `name`. */
+  shortName?: string;
 }
 
 export type PictureKind = 'image/jpeg' | 'image/png' | 'image/webp';
@@ -85,6 +90,9 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
   const preview = h('img', { class: 'picpreview', alt: '', decoding: 'async', hidden: true });
   const addInput = fileInput(config.accepts, true, addFiles);
   const allButton = button(t('Download all'), { kind: 'primary', size: 'lg', icon: 'download', onClick: downloadAll });
+  /** Bring the settings on the page up to date. Set where the settings are drawn, just below, so declared first. */
+  let sync: () => void = () => {};
+  let setFormat: (kind: PictureKind) => void = () => {};
   const settings = h('div', { class: 'picsettings' }, h('div', { class: 'pictotal' }, total.element, totalNote), ...(resize ? resizeSettings() : compressSettings()));
   const zone = dropZone({
     title: t('Drop pictures here'),
@@ -133,12 +141,40 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
   );
   const chooser = resize ? templateChooser() : null;
 
-  const view = h('section', { class: 'work picwork', 'aria-label': config.name }, problems, zone, chooser, filled, resize ? tplEditor : null);
+  // ---------- the phone editor ----------
+  /** The picture shown, of several. */
+  let at = 0;
+  /** A bar in place of the tool's own: the sizes for social media and screens (Resize), the quality line (Convert). */
+  let phoneSub: '' | 'more' | 'quality' = '';
+  /** Save was tapped: the bar holds the ways to save. */
+  let saving = false;
+  /** Save saved this file in its press, or is waiting for it to be made (then Download is the bright one to tap). */
+  let savedOnce = false;
+  let awaiting = false;
+  /** A change waits to be made (a short pause): the file there is for the settings before it. */
+  let pending = false;
+  const pe = createPhoneEditor({
+    name: config.shortName ?? config.name,
+    root,
+    onBack: () => (saving ? leaveSaving() : template ? (resetSingle(), chooseTemplate(null), reset()) : reset()),
+    onSave: () => saveNow(),
+    onChange: () => renderPhone(),
+    menu: [
+      { label: t('Add pictures'), icon: 'plus', run: () => addInput.click(), hidden: () => !!template },
+      { label: t('Remove this picture'), icon: 'trash', run: () => items[at] && remove(items[at]), hidden: () => !!template || items.length < 2 },
+      { label: t('Start again'), icon: 'start-over', run: () => (template ? (resetSingle(), chooseTemplate(null), reset()) : reset()) },
+    ],
+    pager: { prev: () => showAt(at - 1), next: () => showAt(at + 1) },
+  });
+  const phonePicture = h('img', { class: 'pe__picture', alt: '', decoding: 'async' });
+  pe.view.prepend(phonePicture);
+  const view = h('section', { class: 'work picwork', 'aria-label': config.name }, problems, zone, chooser, filled, resize ? tplEditor : null, pe.element);
   root.append(view);
   acceptDrops(filled, config.accepts, addFiles);
   if (resize) acceptDrops(tplEditor, config.accepts, addFiles);
   host.onFiles((files) => addFiles(files));
   host.primary(null);
+  matchMedia('(min-width: 64rem)').addEventListener('change', () => refresh());
 
   function templateChooser(): HTMLElement {
     const select = h(
@@ -209,7 +245,12 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
     if (tplShare) tplShare.disabled = true;
     host.primary(null);
     clearTimeout(tplTimer);
-    tplTimer = setTimeout(makeTemplate, pause) as unknown as number;
+    pending = true;
+    tplTimer = setTimeout(() => {
+      pending = false;
+      void makeTemplate();
+    }, pause) as unknown as number;
+    renderPhone();
   }
 
   /** Cuts the part in the frame out of the full picture, at the template's size or smaller. */
@@ -246,6 +287,7 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
         : '';
       tplDownload.disabled = false;
       if (tplShare) tplShare.disabled = false;
+      renderPhone();
       host.primary({ label: t('Download'), enabled: true, run: saveTemplate, element: tplDownload });
     } catch (error) {
       if (mine !== tplRun) return;
@@ -263,7 +305,32 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
   function later(pause = 250) {
     clearTimeout(timer);
     // A short pause, so that typing a number or sliding quickly does not start the work over and over.
-    timer = setTimeout(redo, pause) as unknown as number;
+    pending = true;
+    timer = setTimeout(() => {
+      pending = false;
+      void redo();
+    }, pause) as unknown as number;
+    renderPhone();
+  }
+
+  // The phone sets the same settings as the page's controls do; the page's controls follow (sync).
+  function setHow(next: 'longest' | 'percent') {
+    how = next;
+    sync();
+    later();
+    renderPhone();
+  }
+  function setNumber(v: number, draw = true) {
+    if (how === 'longest') longest = Math.min(20000, v);
+    else percent = Math.min(100, v);
+    sync();
+    later();
+    if (draw) renderPhone();
+  }
+  function setStep(v: number) {
+    step = v;
+    sync();
+    later(120);
   }
 
   function resizeSettings(): HTMLElement[] {
@@ -293,6 +360,10 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
     // Tapping into the box selects the number in it, so typing replaces it.
     number.addEventListener('focus', () => number.select());
     describe();
+    sync = () => {
+      modes.forEach((b, i) => b.setAttribute('aria-pressed', String((['longest', 'percent'] as const)[i] === how)));
+      describe();
+    };
     return [h('div', { class: 'picsettings__row' }, h('div', { class: 'segmented', role: 'group', 'aria-label': t('How to set the new size') }, ...modes)), h('div', { class: 'picsettings__row' }, label, number), presets];
   }
 
@@ -331,6 +402,14 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
     };
     const formats = kinds.map(([value, word]) => h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === format), onclick: () => choose(value) }, word));
     describe();
+    sync = () => {
+      slider.value = String(step);
+      describe();
+    };
+    setFormat = (kind) => {
+      choose(kind);
+      renderPhone();
+    };
     return [
       stepLabel,
       slider,
@@ -345,6 +424,9 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
 
   function reset() {
     run++;
+    at = 0;
+    saving = false;
+    phoneSub = '';
     for (const item of items) {
       item.bitmap?.close();
       if (item.out) URL.revokeObjectURL(item.out.url);
@@ -387,6 +469,7 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
     if (item.out) URL.revokeObjectURL(item.out.url);
     items.splice(items.indexOf(item), 1);
     item.row.remove();
+    at = Math.min(at, items.length - 1);
     refresh();
   }
 
@@ -506,6 +589,7 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
       filled.hidden = true;
       tplEditor.hidden = !single;
       host.busy(!!single);
+      renderPhone();
       return;
     }
     tplEditor.hidden = true;
@@ -539,6 +623,164 @@ export function mountImageTool({ root, host }: FrameContext, config: ImageToolCo
         totalNote.textContent = t('This browser cannot write WebP, so these pictures were saved as PNG.');
       }
     }
+    renderPhone();
+  }
+
+  // ---------- the phone editor: the picture, its bar and its line ----------
+
+  function showAt(n: number) {
+    at = Math.max(0, Math.min(items.length - 1, n));
+    saving = false;
+    savedOnce = false;
+    awaiting = false;
+    renderPhone();
+  }
+  function leaveSaving() {
+    saving = false;
+    savedOnce = false;
+    awaiting = false;
+    renderPhone();
+  }
+
+  /** Save: this picture is saved inside the press when it is made; otherwise the Save bar says Preparing, then offers Download. */
+  function saveNow() {
+    const item = template ? null : items[at];
+    const out = pending ? null : template ? singleOut : item?.out && !item.kept && !item.busy ? item.out : null;
+    saving = true;
+    if (out) {
+      host.save(out.name, out.bytes, out.mime);
+      savedOnce = true;
+      awaiting = false;
+    } else awaiting = true;
+    renderPhone();
+  }
+  const sizeOf = (out: { size: Size }) => `${out.size.width} × ${out.size.height}`;
+
+  function renderPhone() {
+    const on = phoneWindow() && (template ? !!single : items.length > 0);
+    // In a size from the list, the picture with its frame is in the editor; otherwise in the page.
+    const framed = on && !!template && !!single;
+    if (framed && crop.element.parentElement !== pe.view) pe.view.prepend(crop.element);
+    if (!framed && crop.element.parentElement !== tplEditor) tplEditor.prepend(crop.element);
+    if (!(on && framed && !saving) && crop.sizeControl.parentElement !== tplEditor) tplEditor.insertBefore(crop.sizeControl, tplEditor.querySelector('.picsettings__hint'));
+    pe.show(on);
+    if (!on) {
+      saving = false;
+      phoneSub = '';
+      return;
+    }
+    at = Math.max(0, Math.min(items.length - 1, at));
+    const item = template ? null : items[at];
+    phonePicture.hidden = framed;
+    if (item?.out && phonePicture.getAttribute('src') !== item.out.url) phonePicture.src = item.out.url;
+    if (!item?.out && !item?.busy) phonePicture.removeAttribute('src');
+    pe.pager(at, template ? 1 : items.length);
+    // Save is on for a picture that can be saved, made or still being made: pressed early, it says Preparing.
+    pe.setSave(template ? !!single : !!item && !item.kept && !item.error, !pending && (template ? !!singleOut : !!item?.out && !item.busy && !item.kept));
+    if (saving) return renderSaving(item);
+    if (item?.error) pe.words(item.error);
+
+    if (resize && template) {
+      // A size from the list: Custom first, then the sizes; the line says the size and how large the file is.
+      pe.bar([
+        { id: 'custom', label: t('Custom'), aria: t('Custom size, for one picture or many'), icon: 'back', run: () => chooseTemplate(null) },
+        ...TEMPLATES.map((tpl): Entry => ({ id: `tpl-${tpl.id}`, label: t(tpl.label), glyph: `${tpl.width}×${tpl.height}`, aria: `${tpl.width}×${tpl.height} ${t(tpl.label)}`, pressed: tpl === template, run: () => chooseTemplate(tpl) })),
+      ], t('Choose a size'));
+      // The frame's size slider, moved from the page, with the size it makes at its right.
+      pe.line(
+        'template',
+        () => [crop.sizeControl, h('span', { class: 'studio__slimvalue pe__result', role: 'status' })],
+        () => (pe.slim.querySelector('.pe__result')!.textContent = singleOut ? (tplSize.element.querySelector('.sizeline__extra')?.textContent ?? '') : '…'),
+      );
+    } else if (resize && phoneSub === 'more') {
+      pe.bar([
+        { id: 'more-back', label: t('Back'), aria: t('Back to the sizes'), icon: 'back', run: () => (phoneSub = '') },
+        ...TEMPLATES.map((tpl): Entry => ({ id: `tpl-${tpl.id}`, label: t(tpl.label), glyph: `${tpl.width}×${tpl.height}`, aria: `${tpl.width}×${tpl.height} ${t(tpl.label)}`, run: () => { phoneSub = ''; chooseTemplate(tpl); } })),
+      ], t('Choose a size'));
+      if (!item?.error) pe.line('');
+    } else if (resize) {
+      const presets = how === 'longest' ? [640, 1080, 1920, 2560] : [75, 50, 25];
+      pe.bar([
+        { id: 'longest', label: t('Side'), aria: t('Longest side, in dots'), icon: 'ruler', pressed: how === 'longest', run: () => setHow('longest') },
+        { id: 'percent', label: t('Percent'), aria: t('By percent'), icon: 'percent', pressed: how === 'percent', run: () => setHow('percent') },
+        ...presets.map((v): Entry => ({ id: `preset-${v}`, label: how === 'longest' ? String(v) : `${v}%`, aria: how === 'longest' ? t('{n} dots', { n: v }) : t('{n} percent', { n: v }), icon: 'resize', pressed: (how === 'longest' ? longest : percent) === v, run: () => setNumber(v) })),
+        { id: 'more', label: t('More'), aria: t('Sizes for social media and screens'), icon: 'menu', run: () => (phoneSub = 'more') },
+      ], t('How to set the new size'));
+      if (!item?.error) numberLine(item);
+    } else if (convert) {
+      const offered: readonly PictureKind[] = config.kinds ?? ['image/jpeg', 'image/png'];
+      pe.bar([
+        ...offered.map((kind): Entry => ({ id: `kind-${EXT[kind]}`, label: KIND_WORDS[kind], icon: EXT[kind] as Entry['icon'], pressed: format === kind, run: () => setFormat(kind) })),
+        { id: 'quality', label: t('Quality'), icon: 'quality', pressed: phoneSub === 'quality', disabled: format === 'image/png', run: () => (phoneSub = phoneSub === 'quality' ? '' : 'quality') },
+      ], t('Kind of picture to save'));
+      if (!item?.error) {
+        if (phoneSub === 'quality' && format !== 'image/png') qualityLine(item, t('Quality'));
+        else pe.line('');
+      }
+    } else {
+      // Compress: no bar, one slider.
+      pe.bar([]);
+      if (!item?.error) qualityLine(item, t('Smaller'));
+    }
+  }
+
+  /** The ways to save: Download and Share for this picture, All as a ZIP, and the kinds (Compress). */
+  function renderSaving(item: Item | null) {
+    const out = template ? singleOut : item?.out ?? null;
+    const name = template ? singleOut?.name : item?.out?.name;
+    const ready = items.filter((i) => i.out && !i.kept);
+    const kept = !!item?.kept;
+    pe.bar([
+      { id: 'save-back', label: t('Back'), icon: 'back', run: leaveSaving },
+      { id: 'download', label: savedOnce ? t('Download again') : t('Download'), icon: 'download', primary: awaiting, disabled: !out || kept || !!item?.busy || pending, run: () => { if (out && name) host.save(name, out.bytes, out.mime); savedOnce = true; awaiting = false; renderPhone(); } },
+      ...(host.canShare ? [{ id: 'share', label: t('Share'), icon: 'share' as const, disabled: !out || kept, run: () => out && name && host.share(name, out.bytes, out.mime) }] : []),
+      ...(!template && ready.length > 1 ? [{ id: 'all', label: t('All'), aria: t('Save all as one ZIP'), icon: 'zip' as const, run: downloadAll }] : []),
+      ...(!resize && !convert ? (['image/jpeg', 'image/webp'] as const).map((kind): Entry => ({ id: `kind-${EXT[kind]}`, label: KIND_WORDS[kind], icon: EXT[kind] as Entry['icon'], pressed: format === kind, run: () => setFormat(kind) })) : []),
+    ], t('Save'));
+    if (kept) pe.words(t('Keep your original: this one is no better.'));
+    else if (out && name && !item?.busy && !pending) pe.words(`${name} · ${'size' in out ? sizeOf(out as { size: Size }) + ' · ' : ''}${formatBytes(out.bytes.length)}`);
+    else pe.words(t('Preparing…'));
+  }
+
+  /** Resize's line: the number, its unit, and the size it makes. */
+  function numberLine(item: Item | null) {
+    pe.line(
+      `number-${how}`,
+      () => {
+        const input = h('input', { class: 'picnumber studio__slimnumber', id: 'pe-number', type: 'number', inputMode: 'numeric', min: '1', max: how === 'longest' ? '20000' : '100' });
+        input.addEventListener('input', () => {
+          const v = Math.round(Number(input.value));
+          if (v >= 1) setNumber(v, false);
+        });
+        input.addEventListener('focus', () => input.select());
+        return [h('label', { class: 'studio__slimlabel', for: 'pe-number', text: how === 'longest' ? t('Longest side') : t('Percent') }), input, h('span', { class: 'studio__slimunit', text: how === 'longest' ? t('dots') : '%' }), h('span', { class: 'studio__slimvalue pe__result', role: 'status' })];
+      },
+      () => {
+        const input = pe.slim.querySelector<HTMLInputElement>('#pe-number')!;
+        if (document.activeElement !== input) input.value = String(how === 'longest' ? longest : percent);
+        pe.slim.querySelector('.pe__result')!.textContent = item?.out ? (item.kept ? `${item.original.width} × ${item.original.height}` : sizeOf(item.out)) : '…';
+      },
+    );
+  }
+
+  /** The quality slider (Compress, Convert), with the new file's size at its right. */
+  function qualityLine(item: Item | null, label: string) {
+    pe.line(
+      'quality',
+      () => {
+        const input = h('input', { class: 'studio__slider', id: 'pe-step', type: 'range', min: '0', max: '100', step: '1' });
+        input.addEventListener('input', () => setStep(Number(input.value)));
+        return [h('label', { class: 'studio__slimlabel', for: 'pe-step', text: label }), input, h('span', { class: 'studio__slimvalue pe__result', role: 'status' })];
+      },
+      () => {
+        const input = pe.slim.querySelector<HTMLInputElement>('#pe-step')!;
+        if (document.activeElement !== input) input.value = String(step);
+        input.setAttribute('aria-valuetext', t('{step} of 100. {words}', { step, words: t(qualityWords(step)) }));
+        const out = item?.out;
+        const less = out && !convert && item!.file.size > 0 ? Math.round((1 - out.bytes.length / item!.file.size) * 100) : 0;
+        pe.slim.querySelector('.pe__result')!.textContent = !out ? '…' : item!.kept ? t('No smaller') : convert ? formatBytes(out.bytes.length) : `${formatBytes(out.bytes.length)} · −${less}%`;
+      },
+    );
   }
 
   function downloadAll() {

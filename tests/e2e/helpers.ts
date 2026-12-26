@@ -260,3 +260,77 @@ export function unpack(testInfo: TestInfo, entry: { name: string; bytes: Buffer 
 
 /** The labels under the page cards, in the order shown. */
 export const pageLabels = (frame: FrameLocator) => frame.locator('.pagecard__label');
+
+// ---------- the phone editor of the single-job picture tools (packages/tool-sdk/src/phoneeditor.ts) ----------
+// On a phone, once a picture is chosen, those tools show only their phone editor: the page's own buttons are covered.
+// These helpers do a job through whichever of the two shows.
+
+/** True once a tool's phone editor shows (a phone, with a picture). */
+export const phoneEditor = (frame: FrameLocator) => frame.locator('.pe').isVisible();
+
+/** Leaves the phone editor's Save bar, if it shows. */
+async function leaveSaveBar(frame: FrameLocator) {
+  const back = frame.locator('.studio__opt[data-opt="save-back"]');
+  if (await back.isVisible()) await back.click();
+}
+
+/** On a phone: one press on the editor's Save, once the file it saves is made (Save carries data-ready then). It saves at once. */
+export async function phoneSave(page: Page, frame: FrameLocator) {
+  await expect(frame.locator('.pe__save')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
+  return saved(page, () => frame.locator('.pe__save').click());
+}
+
+/** Downloads one picture by the name it is saved as: its row's button, or, on a phone, one press on Save for that picture. */
+export async function downloadPicture(page: Page, frame: FrameLocator, name: string) {
+  if (!(await phoneEditor(frame))) return saved(page, () => frame.locator('.picrow').getByRole('button', { name: `Download ${name}`, exact: true }).click());
+  // The picture is turned to with the one after until Save saves it.
+  for (let i = 0; i < 8; i++) {
+    await leaveSaveBar(frame);
+    const file = await phoneSave(page, frame);
+    if (file.name === name) return file;
+    await leaveSaveBar(frame);
+    const after = frame.getByRole('button', { name: 'The picture after' });
+    if (!(await after.isVisible())) throw new Error(`Save saved ${file.name}, not ${name}`);
+    if (await after.isDisabled()) await frame.getByRole('button', { name: 'The picture before' }).click();
+    else await after.click();
+  }
+  throw new Error(`No picture was saved as ${name}`);
+}
+
+/** Downloads all as one ZIP: the page's button, or All in the phone's Save bar. */
+export async function downloadAllPictures(page: Page, frame: FrameLocator) {
+  if (!(await phoneEditor(frame))) return saved(page, () => frame.getByRole('button', { name: 'Download all' }).click());
+  await leaveSaveBar(frame);
+  await phoneSave(page, frame);
+  return saved(page, () => frame.locator('.studio__opt[data-opt="all"]').click());
+}
+
+/** A kind of picture to save (JPG, PNG, WebP): the page's buttons, or the phone editor's bar. */
+export async function pickKind(frame: FrameLocator, word: 'JPG' | 'PNG' | 'WebP') {
+  if (!(await phoneEditor(frame))) return frame.getByRole('group', { name: 'Kind of picture to save' }).getByRole('button', { name: word, exact: true }).click();
+  await leaveSaveBar(frame);
+  await frame.locator('.pe__opts').getByRole('button', { name: word, exact: true }).click();
+}
+
+/** The quality slider, shown: the page's, or the phone editor's, opened with Quality in its bar. */
+export async function qualitySlider(frame: FrameLocator) {
+  if (!(await phoneEditor(frame))) return frame.getByLabel('Quality');
+  await leaveSaveBar(frame);
+  const slider = frame.locator('#pe-step');
+  if (!(await slider.isVisible())) await frame.locator('.studio__opt[data-opt="quality"]').click();
+  return slider;
+}
+
+/** The quality slider wherever it is, without opening it: for checking that it is not offered. */
+export const anyQualitySlider = (frame: FrameLocator) => frame.locator('#pic-step:visible, #pe-step:visible');
+
+/** Starts again with no pictures: the page's Start again, or Back on a phone. */
+export async function startAgainPictures(frame: FrameLocator) {
+  if (!(await phoneEditor(frame))) return frame.getByRole('button', { name: 'Start again' }).click();
+  await leaveSaveBar(frame);
+  await frame.getByRole('button', { name: 'Close the editor' }).click();
+}
+
+/** The button of a kind of picture, to see whether it is chosen: the page's, or the phone editor's bar. */
+export const kindButton = (frame: FrameLocator, word: 'JPG' | 'PNG' | 'WebP') =>
+  frame.locator('[role="group"][aria-label="Kind of picture to save"]:visible, .pe__opts:visible').getByRole('button', { name: word, exact: true });

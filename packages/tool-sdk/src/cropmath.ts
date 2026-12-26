@@ -90,3 +90,43 @@ export function outputSize(part: Size, wanted: Size): { size: Size; smaller: boo
   const scale = Math.min(part.width / wanted.width, part.height / wanted.height);
   return { size: { width: Math.max(1, Math.floor(wanted.width * scale)), height: Math.max(1, Math.floor(wanted.height * scale)) }, smaller: true };
 }
+
+/** A crop as whole dots inside a picture of this size, and at least one dot. */
+export function cropInside(rect: Rect, size: Size): Rect {
+  const x = clamp(Math.round(rect.x), 0, size.width - 1);
+  const y = clamp(Math.round(rect.y), 0, size.height - 1);
+  return { x, y, width: clamp(Math.round(rect.width), 1, size.width - x), height: clamp(Math.round(rect.height), 1, size.height - y) };
+}
+
+// ---------- the crop frame ----------
+
+export type Corner = 'nw' | 'ne' | 'sw' | 'se';
+
+/** The frame a crop starts with: the whole picture when free, or the largest frame of the shape, in the middle. */
+export const startFrame = (size: Size, ratio: number | null): Rect => (ratio ? largestFrame(size, ratio) : { x: 0, y: 0, width: size.width, height: size.height });
+
+/**
+ * A frame after one of its corners was dragged to a point. The opposite corner stays where it is. With a
+ * ratio, the frame keeps that shape. The frame stays inside the picture and is never smaller than `least` dots.
+ */
+export function dragCorner(frame: Rect, corner: Corner, px: number, py: number, size: Size, ratio: number | null, least = 8): Rect {
+  const west = corner === 'nw' || corner === 'sw';
+  const north = corner === 'nw' || corner === 'ne';
+  // The corner that stays.
+  const ax = west ? frame.x + frame.width : frame.x;
+  const ay = north ? frame.y + frame.height : frame.y;
+  // How much room there is from that corner to the picture's edge, in the direction dragged.
+  const roomX = west ? ax : size.width - ax;
+  const roomY = north ? ay : size.height - ay;
+  const min = Math.min(least, roomX, roomY);
+  let w = clamp(west ? ax - px : px - ax, min, roomX);
+  let h = clamp(north ? ay - py : py - ay, min, roomY);
+  if (ratio) {
+    // The larger of the two asks wins, then both are cut down to fit the room.
+    w = Math.max(w, h * ratio);
+    w = Math.min(w, roomX, roomY * ratio);
+    w = Math.max(w, Math.min(min, roomX, roomY * ratio));
+    h = w / ratio;
+  }
+  return { x: west ? ax - w : ax, y: north ? ay - h : ay, width: w, height: h };
+}

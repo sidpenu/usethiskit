@@ -30,7 +30,7 @@ export function mount(ctx: FrameContext): void {
   start().catch(() => {});
 
   mountImageTool(ctx, {
-    mode: 'convert',
+    mode: 'convert', shortName: t('HEIC to JPG'),
     name: t('HEIC to JPG'),
     accepts: manifest.accepts,
     dropHint: t('HEIC photos from an iPhone. They become JPG pictures that open anywhere.'),

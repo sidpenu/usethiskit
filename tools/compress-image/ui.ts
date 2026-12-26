@@ -6,5 +6,5 @@ import { t } from '@usethiskit/tool-sdk/i18n';
 import manifest from './manifest.ts';
 
 export function mount(ctx: FrameContext): void {
-  mountImageTool(ctx, { mode: 'compress', name: t('Compress Image'), accepts: manifest.accepts, dropHint: t('JPG, PNG or WebP. Move one slider and see how small each picture gets.') });
+  mountImageTool(ctx, { mode: 'compress', shortName: t('Compress'), name: t('Compress Image'), accepts: manifest.accepts, dropHint: t('JPG, PNG or WebP. Move one slider and see how small each picture gets.') });
 }

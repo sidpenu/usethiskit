@@ -6,6 +6,7 @@
     "Change pictures between JPG, PNG and WebP, and turn iPhone HEIC photos into any of them. One picture or many, at full size. Nothing is uploaded.": "Переводите изображения между JPG, PNG и WebP, а фото HEIC с iPhone в любой из них. Одно изображение или много, в полном размере. Ничего не загружается.",
     "Change a picture into the kind a website, a print shop or a program asks for: JPG, PNG or WebP. iPhone HEIC photos open too. Your pictures never leave this device.": "Переведите изображение в тот вид, который просит сайт, типография или программа: JPG, PNG или WebP. Фото HEIC с iPhone тоже открываются. Ваши изображения не покидают это устройство.",
     "JPG, PNG, WebP or iPhone HEIC. Each is saved as the kind you choose, at its full size.": "JPG, PNG, WebP или HEIC с iPhone. Каждое сохраняется в выбранном виде, в полном размере.",
-    "\"{name}\" is not a picture this tool opens, so it was not added. It takes JPG, PNG, WebP and HEIC.": "«{name}» не изображение, которое открывает этот инструмент, поэтому оно не добавлено. Подходят JPG, PNG, WebP и HEIC."
+    "\"{name}\" is not a picture this tool opens, so it was not added. It takes JPG, PNG, WebP and HEIC.": "«{name}» не изображение, которое открывает этот инструмент, поэтому оно не добавлено. Подходят JPG, PNG, WebP и HEIC.",
+    "Convert": "Формат"
   }
 }

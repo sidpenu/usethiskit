@@ -30,7 +30,7 @@ export function mount(ctx: FrameContext): void {
       }));
 
   mountImageTool(ctx, {
-    mode: 'convert',
+    mode: 'convert', shortName: t('Convert'),
     name: t('Convert Image'),
     accepts: manifest.accepts,
     kinds: ['image/jpeg', 'image/png', 'image/webp'],

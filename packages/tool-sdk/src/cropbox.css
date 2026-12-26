@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The crop frame of Image Studio and Crop Image (cropbox.ts). */
+/* The crop frame. The part outside it is dimmed, so the part that will be kept stands out. */
+.cropbox { position: absolute; inset: 0; touch-action: none; }
+.cropbox__frame { position: absolute; box-sizing: border-box; border: 2px solid #fff; outline: 1px solid rgba(17, 24, 39, 0.6); box-shadow: 0 0 0 100vmax rgba(17, 24, 39, 0.5); cursor: move; touch-action: none; }
+.cropbox__frame:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cropbox__third { position: absolute; background: rgba(255, 255, 255, 0.55); pointer-events: none; }
+.cropbox__third--v1, .cropbox__third--v2 { top: 0; bottom: 0; width: 1px; }
+.cropbox__third--v1 { left: 33.333%; }
+.cropbox__third--v2 { left: 66.667%; }
+.cropbox__third--h1, .cropbox__third--h2 { left: 0; right: 0; height: 1px; }
+.cropbox__third--h1 { top: 33.333%; }
+.cropbox__third--h2 { top: 66.667%; }
+.cropbox__handle { position: absolute; width: 1.25rem; height: 1.25rem; border: 3px solid #fff; border-radius: 0.25rem; background: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+/* The part a finger can catch is larger than the part that is drawn. */
+.cropbox__handle::after { content: ''; position: absolute; inset: -0.75rem; }
+/* Inside the corners, so a frame as large as the picture still shows all four. */
+.cropbox__handle--nw { left: -3px; top: -3px; cursor: nwse-resize; }
+.cropbox__handle--ne { right: -3px; top: -3px; cursor: nesw-resize; }
+.cropbox__handle--sw { left: -3px; bottom: -3px; cursor: nesw-resize; }
+.cropbox__handle--se { right: -3px; bottom: -3px; cursor: nwse-resize; }
+.studio__stage .cropbox { overflow: visible; }

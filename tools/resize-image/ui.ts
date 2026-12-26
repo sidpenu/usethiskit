@@ -6,5 +6,5 @@ import { t } from '@usethiskit/tool-sdk/i18n';
 import manifest from './manifest.ts';
 
 export function mount(ctx: FrameContext): void {
-  mountImageTool(ctx, { mode: 'resize', name: t('Resize Image'), accepts: manifest.accepts, dropHint: t('JPG, PNG or WebP. Set the size once, and every picture is made to fit it.') });
+  mountImageTool(ctx, { mode: 'resize', shortName: t('Resize'), name: t('Resize Image'), accepts: manifest.accepts, dropHint: t('JPG, PNG or WebP. Set the size once, and every picture is made to fit it.') });
 }

@@ -15,6 +15,8 @@ export default defineTool({
   produces: [JPG, PNG, WEBP, ZIP],
   needs: { wasm: false, assets: [] },
   status: 'ready',
+  // On a phone, once a picture is chosen, only the editor shows, edge to edge (shell.ts).
+  phoneEditor: true,
   related: ['crop-image', 'image-studio', 'compress-image', 'heic-to-jpg', 'blur-image', 'jpg-to-pdf'],
   license: 'AGPL-3.0-or-later',
   credits: [],

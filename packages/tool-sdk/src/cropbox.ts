@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The crop frame of Image Studio: lies over the picture, can be moved, and resized from any of its four
+// The crop frame of Image Studio and Crop Image: lies over the picture, can be moved, and resized from any of its four
 // corners, free or at a fixed shape. Works with a mouse, a finger and the keyboard. The arithmetic is in
 // steps.ts (dragCorner) and the shared cropmath.ts. Plain DOM (docs/ARCHITECTURE.md#no-framework).
 
-import { h } from '@usethiskit/tool-sdk/ui';
-import { t } from '@usethiskit/tool-sdk/i18n';
-import { keepInside, moveFrame, type Rect } from '@usethiskit/tool-sdk/cropmath';
-import type { Size } from '@usethiskit/tool-sdk/imagemath';
-import { cropInside, dragCorner, startFrame, type Corner } from './steps.ts';
+import { h } from './ui.ts';
+import { t } from './i18n.ts';
+import { cropInside, dragCorner, keepInside, moveFrame, startFrame, type Corner, type Rect } from './cropmath.ts';
+import type { Size } from './imagemath.ts';
 
 export interface CropBox {
   element: HTMLElement;

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
+@import './phoneeditor.css';
 /* The screen shared by Resize Image and Compress Image. Shared pieces (drop, btn, notice, segmented) are in components.css. */
 @import './cropframe.css';
 
@@ -49,3 +50,13 @@
 /* Resize Image: the list of sizes, and the frame for a size from the list. */
 .picchooser { display: grid; gap: var(--s-1); padding: var(--s-2) var(--s-2) 0; }
 .pictemplate[hidden] { display: none; }
+
+/* On a phone, in the phone editor: the picture, or the picture with its frame (a size from the list), as large as the room allows. */
+@media (max-width: 63.99rem) {
+  .pe__view > .pe__picture[hidden] { display: none; }
+  .pe__view > .cropframe { flex: 1 1 auto; align-self: stretch; max-height: 100%; }
+  /* The frame's size slider, in the slim line. */
+  .pe__slim > .cropframe__size { flex: 1 1 auto; display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+  .pe__slim > .cropframe__size .cropframe__label { color: var(--ink); font-size: var(--fs-14); font-weight: 700; white-space: nowrap; }
+  .pe__slim > .cropframe__size input { flex: 1 1 auto; min-width: 0; height: var(--tap); margin: 0; accent-color: #8fb2ff; }
+}
