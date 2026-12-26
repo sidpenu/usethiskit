@@ -104,12 +104,36 @@ export function mount({ root, host, engine }: FrameContext): void {
   let comparing = false;
   /** The full picture after its steps, kept while the Save panel is open so that changing the quality is quick. */
   let rendered: { key: string; canvas: HTMLCanvasElement } | null = null;
-  let encoded: { key: string; bytes: Uint8Array; mime: Mime; name: string } | null = null;
+  let encoded: { key: string; bytes: Uint8Array; mime: Mime; quality: number; name: string } | null = null;
   let drawing = false;
   let drawAgain = false;
   let saveRun = 0;
   /** Save was pressed while the file was still being made: Download is offered, bright, the moment it is ready. */
   let saveWhenReady = false;
+  /** When Save was last pressed and found no file ready: a file made within a second may still be saved by itself. */
+  let pressedAt = 0;
+  /**
+   * The file Save would save is out of date: it goes, with Save's ready mark, and a file being made for the old
+   * settings is dropped when it is done. Called in the same tick as every change (steps, kind of file, quality).
+   */
+  function invalidate() {
+    encoded = null;
+    saveRun++;
+    delete saveTop.dataset.ready;
+  }
+  /** What a file is made for: the picture and its steps, the kind of file, the quality. */
+  const wanted = () => (current ? { key: `${current.id}:${JSON.stringify(current.history.steps)}`, mime: saveMime, quality } : null);
+  /**
+   * A save a moment after the press: allowed where the browser still counts the press (navigator.userActivation).
+   * Not on Safari's engine (iPhone, iPad, a Mac), where a save after a wait may be dropped without a word: there the
+   * bright Download is the way, so one more tap always saves.
+   */
+  const lateSaveAllowed = () => {
+    const ua = navigator.userAgent;
+    const apple = /iPhone|iPad|iPod|Macintosh/.test(ua) && /AppleWebKit/.test(ua) && !/Chrome\/|Chromium\//.test(ua);
+    const active = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation?.isActive === true;
+    return !apple && active;
+  };
   /** On a phone, Save has saved this picture once: the Save bar offers to download it again. */
   let savedOnce = false;
 
@@ -861,8 +885,7 @@ function openPictures() {
     await engine.call('setBase', { id: item.id, data: copy, width: preview.width, height: preview.height, full: item.full }, { transfer: [copy.buffer] });
     live = null;
     rendered = null;
-    encoded = null;
-    delete saveTop.dataset.ready;
+    invalidate();
     savedOnce = false;
     showStrip();
     const shrunk = item.full.width < item.original.width;
@@ -916,9 +939,8 @@ function openPictures() {
     redoButton.disabled = !current.history.canRedo;
     startOverButton.disabled = steps().length === 0;
     rendered = null;
-    encoded = null;
+    invalidate();
     savedOnce = false;
-    delete saveTop.dataset.ready;
     showDots();
     syncPanel();
     void draw();
@@ -1298,8 +1320,7 @@ function openPictures() {
       redoButton.disabled = !current.history.canRedo;
       startOverButton.disabled = steps().length === 0;
       rendered = null;
-      encoded = null;
-      delete saveTop.dataset.ready;
+      invalidate();
       if (phone()) prepareSoon();
       savedOnce = false;
       showDots();
@@ -1410,6 +1431,12 @@ function openPictures() {
   let kindFor: Item | null = null;
   /** The kind of file a picture is saved as: its own the first time, then what was chosen for it. */
   function settleKind(kind: Tool) {
+    const before = saveMime;
+    settleKindOnly(kind);
+    // A different kind of file: the file made for the old one goes at once, with Save's mark.
+    if (saveMime !== before) invalidate();
+  }
+  function settleKindOnly(kind: Tool) {
     if (current && current !== kindFor) {
       kindFor = current;
       const own = mimeOf(current.file);
@@ -1421,12 +1448,13 @@ function openPictures() {
   function savePanel(kind: Tool): HTMLElement[] {
     settleKind(kind);
     const kinds: [Mime, string][] = [['image/jpeg', 'JPG'], ['image/png', 'PNG'], ...(canWebp ? [['image/webp', 'WebP'] as [Mime, string]] : [])];
-    const kindButtons = kinds.map(([value, label]) => h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === saveMime), onclick: () => { saveMime = value; kindButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(kinds[i][0] === saveMime))); qualityRow.hidden = saveMime === 'image/png'; showSave(); void encode(); } }, label));
+    const kindButtons = kinds.map(([value, label]) => h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(value === saveMime), onclick: () => { saveMime = value; invalidate(); kindButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(kinds[i][0] === saveMime))); qualityRow.hidden = saveMime === 'image/png'; showSave(); void encode(); } }, label));
     const slider = h('input', { class: 'studio__slider', id: 'studio-quality', type: 'range', min: '40', max: '100', step: '1', value: String(quality) });
     const out = h('output', { class: 'studio__value', for: 'studio-quality', text: `${quality}%` });
     let timer = 0;
     slider.addEventListener('input', () => {
       quality = Number(slider.value);
+      invalidate();
       out.textContent = `${quality}%`;
       clearTimeout(timer);
       timer = setTimeout(() => void encode(), 150) as unknown as number;
@@ -1501,25 +1529,31 @@ function openPictures() {
   /** Save, on a phone: the file as it is now is saved at once, or the moment it is made; the Save bar then shows. */
   function saveNow() {
     if (!current) return;
-    const key = `${current.id}:${JSON.stringify(current.history.steps)}`;
-    const kindBefore = saveMime;
-    const ready = encoded && encoded.key === key ? encoded : null;
+    const now = wanted()!;
+    const ready = encoded && encoded.key === now.key && encoded.quality === now.quality && (encoded.mime === now.mime || !canWebp) ? encoded : null;
     if (!(tool === 'save' && panelOpen && !editor.dataset.sheet)) choose('save');
-    // Saved inside the press when the file is ready and of the kind chosen. Otherwise it is not saved after the wait (a
-    // phone may not count that as the tap, and say nothing): the bar says "Preparing…", then offers a bright Download.
-    if (ready && saveMime === kindBefore && (ready.mime === saveMime || !canWebp)) {
+    // Saved inside the press when the file is ready for the settings now. Otherwise the bar says "Preparing…"; when the
+    // file is made, it is saved by itself if the browser still counts the press (lateSaveAllowed), or a bright Download
+    // is offered, so one more tap always saves.
+    if (ready && saveMime === now.mime) {
       host.save(ready.name, ready.bytes, ready.mime);
       savedOnce = true;
       renderPhone();
-    } else saveWhenReady = true;
+    } else {
+      saveWhenReady = true;
+      pressedAt = performance.now();
+    }
   }
 
   async function encode() {
     // On a phone the file is also made while another tool is open, ready for Save (prepareSoon).
     if (!current || (!SAVING.includes(tool) && !phone())) return;
+    const want = wanted()!;
+    // A file already made for exactly these settings stays, with its mark; anything else is dropped at once.
+    if (!(encoded && encoded.key === want.key && encoded.mime === want.mime && encoded.quality === want.quality)) invalidate();
     const mine = ++saveRun;
     const item = current;
-    const key = `${item.id}:${JSON.stringify(item.history.steps)}`;
+    const key = want.key;
     downloadButton.disabled = true;
     if (shareButton) shareButton.disabled = true;
     host.primary(null);
@@ -1528,11 +1562,18 @@ function openPictures() {
     try {
       if (!rendered || rendered.key !== key) rendered = { key, canvas: await renderFull(item, bitmap) };
       if (mine !== saveRun) return;
-      const { bytes, mime } = await write(rendered.canvas, saveMime);
-      if (mine !== saveRun) return;
-      encoded = { key, bytes, mime, name: fileName(item, mime) };
+      const { bytes, mime } = await write(rendered.canvas, want.mime);
+      // Anything changed while it was made (invalidate() moves saveRun on): this file is for the old settings.
+      if (mine !== saveRun || item !== current) return;
+      encoded = { key, bytes, mime, quality: want.quality, name: fileName(item, mime) };
       // The file Save would save is made: a press now saves it at once.
       saveTop.dataset.ready = 'true';
+      // Pressed a moment ago, and the browser still counts that press: saved now, as the press asked.
+      if (saveWhenReady && performance.now() - pressedAt < 1000 && lateSaveAllowed()) {
+        saveWhenReady = false;
+        savedOnce = true;
+        host.save(encoded.name, encoded.bytes, encoded.mime);
+      }
       const saving = savedPercent(item.file.size, bytes.length);
       showSaveInfo(formatBytes(bytes.length), saving ? t('{n}% smaller', { n: saving }) : '', `${encoded.name} · ${sizeText(rendered.canvas)}`);
       downloadButton.disabled = false;

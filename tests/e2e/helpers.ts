@@ -288,6 +288,22 @@ async function leaveSaveBar(frame: FrameLocator) {
   if (await back.isVisible()) await back.click();
 }
 
+/**
+ * Image Studio's Save on a phone. One press saves the file when it is ready (the common way). Pressed just as the
+ * picture changed, Save says "Preparing…" and then offers a bright Download, or, where the browser still counts the
+ * press, saves by itself: either is accepted here, and the download is returned.
+ */
+export async function studioSave(frame: FrameLocator): Promise<Download> {
+  const page = frame.owner().page();
+  await expect(frame.locator('.studio__savetop')).toHaveAttribute('data-ready', 'true');
+  const made = page.waitForEvent('download');
+  await frame.locator('.studio__savetop').click();
+  const offered = frame.locator('.studio__opt[data-opt="download"].is-primary:not(:disabled)');
+  const first = await Promise.race([made.then(() => 'saved'), offered.waitFor({ timeout: 30_000 }).then(() => 'offered', () => 'none')]);
+  if (first === 'offered') await offered.click();
+  return made;
+}
+
 /** On a phone: one press on the editor's Save, once the file it saves is made (Save carries data-ready then). It saves at once. */
 export async function phoneSave(page: Page, frame: FrameLocator) {
   await expect(frame.locator('.pe__save')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });

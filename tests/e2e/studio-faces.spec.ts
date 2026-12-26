@@ -5,7 +5,7 @@
 // they say nothing about real photos of real people.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
 import { FACE_PICTURES } from '../faces-fixture.mjs';
-import { chooseFiles, fixture, offlineCopy, offlineReady, openTool, readPixels, saved, startSite, watchProblems } from './helpers';
+import { chooseFiles, fixture, offlineCopy, offlineReady, openTool, readPixels, saved, startSite, studioSave, watchProblems } from './helpers';
 
 const isOnDemand = (path: string) => path.startsWith('/_ondemand/');
 /** Finding takes a moment, longer the first time: the finder is downloaded and started. */
@@ -19,10 +19,7 @@ async function tool(frame: FrameLocator, id: string) {
   if (id === 'save' && !(await button.isVisible())) {
     // On a phone one press on Save saves the file at once (and then shows the Save bar): that download is waited for,
     // so a later download in the test is the one it asks for.
-    await expect(frame.locator('.studio__savetop')).toHaveAttribute('data-ready', 'true');
-    const made = frame.owner().page().waitForEvent('download');
-    await frame.locator('.studio__savetop').click();
-    await made;
+    await studioSave(frame);
     return;
   }
   if ((await button.getAttribute('aria-pressed')) === 'true') return;

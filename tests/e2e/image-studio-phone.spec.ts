@@ -335,6 +335,34 @@ test.describe('Image Studio on a phone', () => {
     await expect(opt(frame, 'download')).not.toHaveClass(/is-primary/);
   });
 
+  test('Save is never marked ready for a file that no longer matches the picture, even while one is being made', async ({ page }) => {
+    const frame = await openEditor(page);
+    const save = frame.locator('.studio__savetop');
+    await expect(save).toHaveAttribute('data-ready', 'true');
+    // The browser writes files slowly from now on, so a file is still being made when the picture changes again.
+    await frame.locator('body').evaluate(() => {
+      const write = HTMLCanvasElement.prototype.toBlob;
+      HTMLCanvasElement.prototype.toBlob = function (this: HTMLCanvasElement, ...args: Parameters<HTMLCanvasElement['toBlob']>) {
+        setTimeout(() => write.apply(this, args), 2500);
+      };
+    });
+    await toolButton(frame, 'rotate').click();
+    await opt(frame, 'right').click();
+    // The mark goes in the same moment as the change.
+    await expect(save).not.toHaveAttribute('data-ready', 'true', { timeout: 100 });
+    // The file for one turn is being made (it starts 0.7 s after the change) when the second turn comes.
+    await page.waitForTimeout(1200);
+    await opt(frame, 'right').click();
+    await expect(save).not.toHaveAttribute('data-ready', 'true', { timeout: 100 });
+    // The file for one turn is done by now; it is not marked ready, as it is out of date.
+    await page.waitForTimeout(2600);
+    await expect(save).not.toHaveAttribute('data-ready', 'true', { timeout: 100 });
+    // Then the file for both turns: one press saves it, the right way round.
+    await expect(save).toHaveAttribute('data-ready', 'true', { timeout: 15_000 });
+    const file = await saved(page, () => save.click());
+    expect(inspectImage(file.path)).toMatchObject({ width: 1200, height: 800, png: true });
+  });
+
   test('after Compress, one press on Save saves the smaller JPG that Compress shows', async ({ page }) => {
     const frame = await openEditor(page);
     await toolButton(frame, 'compress').click();

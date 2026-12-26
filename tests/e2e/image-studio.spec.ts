@@ -2,7 +2,7 @@
 // Image Studio (docs/ARCHITECTURE.md#the-two-studios): open, crop, turn, flip, adjust, hide, undo and redo, save one picture and
 // several. Each saved file is opened again by a separate program and its dots are checked.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
-import { chooseFiles, fixture, inspectImage, openTool, readPixels, readZip, saved, unpack, watchNetwork, watchProblems } from './helpers';
+import { chooseFiles, fixture, inspectImage, openTool, readPixels, readZip, saved, studioSave, unpack, watchNetwork, watchProblems } from './helpers';
 
 /**
  * Opens a tool's panel. On a phone the panel starts closed and a second tap on a tool closes it, so a tool that is
@@ -13,10 +13,7 @@ async function tool(frame: FrameLocator, id: string) {
   if (id === 'save' && !(await button.isVisible())) {
     // On a phone one press on Save saves the file at once (and then shows the Save bar): that download is waited for,
     // so a later download in the test is the one it asks for.
-    await expect(frame.locator('.studio__savetop')).toHaveAttribute('data-ready', 'true');
-    const made = frame.owner().page().waitForEvent('download');
-    await frame.locator('.studio__savetop').click();
-    await made;
+    await studioSave(frame);
     return;
   }
   // Chosen already: on a computer its panel shows; on a phone only if its bar or line is open (a tap would close them).
