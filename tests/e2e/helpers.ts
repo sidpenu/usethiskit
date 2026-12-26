@@ -289,8 +289,18 @@ export const pageLabels = (frame: FrameLocator) => frame.locator('.pagecard__lab
 // On a phone, once a picture is chosen, those tools show only their phone editor: the page's own buttons are covered.
 // These helpers do a job through whichever of the two shows.
 
-/** True once a tool's phone editor shows (a phone, with a picture). */
-export const phoneEditor = (frame: FrameLocator) => frame.locator('.pe').isVisible();
+/**
+ * True once a tool's phone editor shows (a phone, with a picture). Told by the window's width and by the editor being
+ * switched on, and then waited for: the editor is out of sight for a moment while it takes its height.
+ */
+export async function phoneEditor(frame: FrameLocator): Promise<boolean> {
+  const on = await frame.locator('html').evaluate(() => {
+    const editor = document.querySelector<HTMLElement>('.pe');
+    return !matchMedia('(min-width: 64rem)').matches && !!editor && !editor.hidden;
+  });
+  if (on) await expect(frame.locator('.pe')).toBeVisible();
+  return on;
+}
 
 /** Leaves the phone editor's Save bar, if it shows. */
 async function leaveSaveBar(frame: FrameLocator) {
