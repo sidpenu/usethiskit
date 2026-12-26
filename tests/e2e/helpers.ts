@@ -197,12 +197,22 @@ export async function saved(page: Page, press: () => Promise<unknown>): Promise<
 }
 
 /**
+ * True when a PDF tool shows its phone editor (docs/DESIGN.md): the dark screen with Save on top. Told by the window's
+ * width, as the tools do, and then waited for: the editor is out of sight for a moment while it takes its height.
+ */
+export async function inPhoneEditor(frame: FrameLocator): Promise<boolean> {
+  const narrow = await frame.locator('html').evaluate(() => !matchMedia('(min-width: 64rem)').matches);
+  if (narrow) await expect(frame.locator('.pp__save')).toBeVisible();
+  return narrow;
+}
+
+/**
  * Makes a PDF tool's result and downloads it. On a computer: the tool's main button, then Download. In the phone
  * editor (docs/DESIGN.md): one press on Save, once the file has been made ahead of the press.
  */
 export async function makeAndSave(page: Page, frame: FrameLocator, main: string | RegExp, download: string | RegExp = 'Download'): Promise<{ path: string; name: string; download: Download }> {
   const save = frame.locator('.pp__save');
-  if (await save.isVisible()) {
+  if (await inPhoneEditor(frame)) {
     await expect(save).toHaveAttribute('data-ready', 'true');
     return saved(page, () => save.click());
   }

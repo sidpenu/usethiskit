@@ -247,6 +247,12 @@ test.describe('accessibility checks', () => {
       await ppOpt(frame, 'look-ink').click();
       await expect(ppOpt(frame, 'look-ink')).toHaveAttribute('aria-pressed', 'true');
     }, 'phone'],
+    ['Scan to PDF on a phone, the paper sizes', 'scan-to-pdf', async (frame) => {
+      await chooseFiles(frame, ['page-1.png', 'page-2.png']);
+      await ppOpt(frame, 'paper').click();
+      await ppOpt(frame, 'paper-a4').click();
+      await expect(ppOpt(frame, 'edge-24')).toBeVisible();
+    }, 'phone'],
     ['JPG to PDF on a phone, the paper sizes', 'jpg-to-pdf', async (frame) => {
       await chooseFiles(frame, ['photo-wide.jpg', 'photo-tall.png']);
       await ppOpt(frame, 'paper').click();
@@ -885,6 +891,10 @@ test.describe('accessibility checks', () => {
     await chooseFiles(frame, ['page-1.png', 'page-2.png']);
     await expect(ppOpt(frame, 'look-grey')).toHaveAttribute('aria-pressed', 'true');
     await measure('Scan to PDF, pages');
+    await ppOpt(frame, 'paper').click();
+    await ppOpt(frame, 'paper-a4').click();
+    await expect(ppOpt(frame, 'edge-24')).toBeVisible();
+    await measure('Scan to PDF, the paper sizes');
     frame = await openTool(page, 'jpg-to-pdf');
     await chooseFiles(frame, ['photo-wide.jpg']);
     await ppOpt(frame, 'paper').click();

@@ -6,7 +6,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { chooseFiles, edit, fixture, inspectPdf, makeAndSave, offlineCopy, offlineReady, openTool, PAGES, startSite } from './helpers';
+import { chooseFiles, edit, fixture, inPhoneEditor, inspectPdf, makeAndSave, offlineCopy, offlineReady, openTool, PAGES, startSite } from './helpers';
 
 /**
  * The PDF engine: the one large file, which must be downloaded once only. The same folder also holds
@@ -210,7 +210,7 @@ test.describe('The offline copy', () => {
       await chooseFiles(frame, ['alpha.pdf']);
       await expect(frame.locator('.filerow')).toHaveCount(1);
       // On a phone the tool's editor fills the screen while a file is open: it is closed, so the page's note shows.
-      if (await frame.locator('.pp').isVisible()) await frame.getByRole('button', { name: 'Close the editor' }).click();
+      if (await inPhoneEditor(frame)) await frame.getByRole('button', { name: 'Close the editor' }).click();
       await offlineReady(page);
       expect(site.asked.filter(isEngine).length, 'the copy took the engine from the browser, which already had it').toBe(1);
     } finally {
@@ -242,7 +242,7 @@ test.describe('The offline copy', () => {
       await chooseFiles(frame, ['alpha.pdf']);
       await expect(frame.locator('.filerow')).toHaveCount(1);
       // On a phone the tool's editor fills the screen while a file is open: it is closed, so the page's note shows.
-      if (await frame.locator('.pp').isVisible()) await frame.getByRole('button', { name: 'Close the editor' }).click();
+      if (await inPhoneEditor(frame)) await frame.getByRole('button', { name: 'Close the editor' }).click();
       await offlineReady(page);
       expect(site.asked.filter(isEngine).length, 'the page fetched the engine, and the copy took it from the page').toBe(1);
     } finally {

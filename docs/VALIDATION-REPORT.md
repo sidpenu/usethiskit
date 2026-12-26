@@ -53,7 +53,7 @@ Nine tools share one screen ([workspace.ts](../packages/pdf-engine/src/workspace
 
 **Found by the tests and fixed.**
 
-- **The editor stayed 420 px tall on the Android target**, four runs in five: the frame grows when the page hides its own bars, and Chromium told the frame so 1.5 s late. The editor now takes its height again five times in the two seconds after it is shown.
+- **The editor stayed 420 px tall on the Android target**, four runs in five: the frame grows when the page hides its own bars, and Chromium told the frame so 1.5 s late. The editor now follows the window's height itself, and is drawn only once that height has stopped changing ([phone-height.ts](../packages/pdf-engine/src/phone-height.ts)), so its bars never move under a finger.
 - **A label in the slim line was cut in Russian** ("Страниц в каждом файле"). The number in Split's "Every N" line no longer has a label of its own; the pressed option says what it is for.
 - **The accessibility scan refused the page buttons:** the visible "A1" was not part of the spoken name "page 1 of file A". The number moved under the button.
 - **The phone test of tap sizes** opens every tool in every state and was near its time limit. It is now seven tests, one for each family of tools.

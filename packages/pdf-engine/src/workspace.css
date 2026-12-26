@@ -284,6 +284,10 @@ button.pagecard__main:hover { border-color: var(--ink-3); }
   }
   .pp > input[type='file'] { display: none; }
 
+  /* Nothing glides while the editor is drawn: a bar that is still moving is not where the finger lands. */
+  html:has(.pp), html:has(.ppage), .pp, .pp *, .ppage, .ppage * { scroll-behavior: auto; }
+  /* A press on the picture or the word inside a button of the bars is a press on the button itself. */
+  .pp__top button > *, .pp__bars button > * { pointer-events: none; }
   /* The bar on top. */
   .pp__top { flex: none; display: flex; align-items: center; gap: 0.25rem; min-height: 3rem; padding: 0.125rem 0.25rem; }
   .pp__top .iconbtn, .pp__bars .iconbtn { color: var(--ink); background: transparent; }

@@ -14,6 +14,7 @@ import type { FinishOptions, FinishReport, PagePick, PdfInfo, Thumbnail, Turn } 
 import { pictureSetting } from './compress-steps.ts';
 import { chunk, describeRanges, padded, parseRanges } from './pages.ts';
 import { applyLook, type ScanLook } from './scanlook.ts';
+import { showAtFinalHeight } from './phone-height.ts';
 
 export type PdfMode = 'merge' | 'organize' | 'insert' | 'delete' | 'extract' | 'rotate' | 'to-images' | 'from-images';
 
@@ -1539,9 +1540,12 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
     if (!baseKey) baseKey = stateKey();
     pNotes.replaceChildren(...noticeList(), ...passwordRows());
     pBody.replaceChildren(mode === 'merge' ? phoneFiles() : phoneGrid());
-    if (pShell.parentElement !== view) show(pShell);
+    const fresh = pShell.parentElement !== view;
+    if (fresh) show(pShell);
     paintPhone();
-    fitSoon();
+    // Newly shown, the editor appears only at its final height, so its bars never move under a finger (phone-height.ts).
+    if (fresh) showAtFinalHeight(pShell, fitPhone);
+    else fitPhone();
     prepareSoon();
   }
 
@@ -1552,14 +1556,6 @@ export function mountPdfTool(ctx: FrameContext, config: PdfToolConfig): void {
     const own = pShell.getBoundingClientRect().height;
     // The frame reports its content 4 px taller than it is (frame.ts): the editor leaves those 4 px.
     pShell.style.height = `${Math.max(420, Math.floor(own + innerHeight - app - 4))}px`;
-  }
-  /**
-   * The frame grows when the page hides its own bars for the editor, and a browser may tell the frame so late or not
-   * at all (Chromium was seen to wait 1.5 s). So the height is taken now and a few more times in the next second.
-   */
-  function fitSoon() {
-    fitPhone();
-    for (const ms of [60, 200, 500, 1000, 2000]) setTimeout(fitPhone, ms);
   }
   addEventListener('resize', () => fitPhone());
   narrow.addEventListener('change', () => {

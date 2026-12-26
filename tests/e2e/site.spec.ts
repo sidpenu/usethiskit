@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // The pages around the tools: what a visitor and a search engine get.
 import { expect, test } from '@playwright/test';
-import { PAGES, TOOLS, fixture, watchProblems } from './helpers';
+import { PAGES, TOOLS, fixture, inPhoneEditor, watchProblems } from './helpers';
 
 test.describe('Site', () => {
   test('the homepage links to every finished tool and loads nothing from another site', async ({ page, baseURL }) => {
@@ -93,7 +93,7 @@ test.describe('Site', () => {
     const frame = page.frameLocator('iframe.toolframe__frame');
     // A computer names the file above its pages. A phone shows the pages in its editor.
     await expect(frame.locator('.pagecard')).toHaveCount(3);
-    if (await frame.locator('.pp').isVisible()) await expect(frame.locator('.pp__name')).toHaveText('Split');
+    if (await inPhoneEditor(frame)) await expect(frame.locator('.pp__name')).toHaveText('Split');
     else await expect(frame.locator('.pdfbar__name')).toHaveText('alpha.pdf');
   });
 

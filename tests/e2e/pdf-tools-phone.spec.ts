@@ -4,7 +4,8 @@
 // one slim line; and one bar of options, icon over one word. One press on Save saves the file. Every job the
 // computer's screen does is done here through the bar, and the saved files are read back with a separate program.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
-import { chooseFiles, colourOnPage, inspectImage, inspectPdf, openTool, pageLabels, readZip, saved, unpack, watchNetwork, watchProblems } from './helpers';
+import { readFileSync } from 'node:fs';
+import { chooseFiles, colourOnPage, engineArrived, inspectImage, inspectPdf, openTool, pageLabels, readZip, saved, unpack, watchNetwork, watchProblems } from './helpers';
 
 const opt = (frame: FrameLocator, id: string) => frame.locator(`.pp .studio__opt[data-opt="${id}"]`);
 const labels = (frame: FrameLocator) => frame.locator('.pp .studio__opts .studio__optlabel');
@@ -173,6 +174,7 @@ test.describe('The PDF tools on a phone', () => {
     const parts = readZip((await save(page, frame)).path);
     expect(parts.map((e) => e.name)).toEqual(['long-part-1-pages-1-5.pdf', 'long-part-2-pages-6-10.pdf', 'long-part-3-pages-11-12.pdf']);
     expect(parts.map((e) => inspectPdf(unpack(testInfo, e)).pageCount)).toEqual([5, 5, 2]);
+    expect(texts(unpack(testInfo, parts[2]))).toEqual(['LONG page 11', 'LONG page 12']);
   });
 
   test('Organize PDF: picked pages are moved, turned and deleted from the bar, and saved that way', async ({ page }) => {
@@ -635,6 +637,192 @@ test.describe('The PDF tools on a phone', () => {
         }
       }
     }
+  });
+  // ----- what the computer's tests of these tools check, on a phone (they do not run there: the layout differs) -----
+
+  test('Merge PDF: files it cannot use are named with the reason, and a damaged one is never taken silently', async ({ page }) => {
+    const frame = await openEditor(page, 'merge-pdf', ['alpha.pdf', 'picture-named.pdf', 'empty.pdf', 'cut-short.pdf']);
+    const notes = frame.locator('.pp__notes .notice');
+    await expect(notes.filter({ hasText: 'picture-named.pdf' })).toContainText('not a PDF');
+    await expect(notes.filter({ hasText: 'empty.pdf' })).toContainText('empty');
+    // A damaged file is either refused with a reason or repaired and flagged.
+    const warning = notes.filter({ hasText: 'cut-short.pdf' });
+    await expect(warning).toHaveCount(1);
+    if (await frame.locator('.filerow').filter({ hasText: 'cut-short.pdf' }).count()) await expect(warning).toContainText('damaged');
+    await expect(frame.locator('.filerow').filter({ hasText: 'alpha.pdf' })).toHaveCount(1);
+    await expect(frame.locator('.filerow').filter({ hasText: /picture-named|empty\.pdf/ })).toHaveCount(0);
+  });
+
+  test('Merge PDF and Scan to PDF keep working with the connection off, and one press still saves', async ({ page, context }) => {
+    let frame = await openEditor(page, 'merge-pdf', ['charlie.pdf']);
+    await engineArrived(page);
+    await context.setOffline(true);
+    await opt(frame, 'add').click();
+    await addFiles(frame, ['alpha.pdf']);
+    await expect(frame.locator('.filerow')).toHaveCount(2);
+    const merged = inspectPdf((await save(page, frame)).path);
+    expect(merged.pageCount).toBe(4);
+    expect(merged.pages[0]).toMatchObject({ text: 'CHARLIE page 1', width: 842, height: 595 });
+    await context.setOffline(false);
+
+    frame = await openTool(page, 'scan-to-pdf');
+    await engineArrived(page);
+    await context.setOffline(true);
+    await chooseFiles(frame, ['page-1.png', 'page-2.png']);
+    await expect(frame.locator('.pp')).toBeVisible();
+    const scan = await save(page, frame);
+    expect(inspectPdf(scan.path).pageCount).toBe(2);
+    expect(colourOnPage(scan.path, 0).count).toBe(0);
+    await context.setOffline(false);
+  });
+
+  test('Scan to PDF: pages in another order and turned, on A4 paper, under a typed name; nothing is sent anywhere', async ({ page }) => {
+    const problems = watchProblems(page);
+    const frame = await openEditor(page, 'scan-to-pdf', ['page-3.png', 'page-1.png']);
+    const network = watchNetwork(page);
+    await opt(frame, 'paper').click();
+    await opt(frame, 'paper-a4').click();
+    await opt(frame, 'back').click();
+    await card(frame, 2).click();
+    await opt(frame, 'move').click();
+    await frame.getByRole('button', { name: 'Move them here, before picture 1', exact: true }).click();
+    await clearPicked(frame);
+    await card(frame, 2).click();
+    await opt(frame, 'turn').click();
+    await frame.locator('.studio__menubtn').click();
+    await frame.getByRole('menuitem', { name: 'File name' }).click();
+    await frame.getByLabel('File name').fill('contract');
+    const file = await save(page, frame);
+    expect(file.name).toBe('contract.pdf');
+    // The first page stands upright on A4. The second was turned, and its paper lies on its side to suit it.
+    expect(inspectPdf(file.path).pages.map((p) => [p.width, p.height])).toEqual([[595, 842], [842, 595]]);
+    const [first, second] = [colourOnPage(file.path, 0), colourOnPage(file.path, 1)];
+    // Page 1 (3 lines) now comes before page 3 (9 lines), and both are grey.
+    expect(second.tones.dark).toBeGreaterThan(first.tones.dark * 2);
+    expect(first.count + second.count).toBe(0);
+    expect(network.requests, 'making and saving the scan must not use the network').toEqual([]);
+    expect(problems.list).toEqual([]);
+  });
+
+  test('Scan to PDF: a photo stored on its side comes out the same way up in every look, and where it was taken is not in a grey PDF', async ({ page }) => {
+    // photo-phone.jpg is stored as 480 by 640 with the note to turn it, and names a camera and a place.
+    const frame = await openEditor(page, 'scan-to-pdf', ['photo-phone.jpg']);
+    await opt(frame, 'look-photo').click();
+    const untouched = await save(page, frame);
+    const asIs = inspectPdf(untouched.path).pages[0];
+    expect([asIs.width, asIs.height]).toEqual([480, 360]);
+    expect(readFileSync(untouched.path).toString('latin1')).toContain('Acme');
+    await frame.getByRole('button', { name: 'Back to pictures' }).click();
+    await opt(frame, 'look-grey').click();
+    const file = await save(page, frame);
+    const grey = inspectPdf(file.path).pages[0];
+    expect([grey.width, grey.height]).toEqual([480, 360]);
+    const text = readFileSync(file.path).toString('latin1');
+    for (const secret of ['Acme', 'Exif', 'GPS']) expect(text, secret).not.toContain(secret);
+  });
+
+  test('Scan to PDF: a file that is no picture is left out by name, and a picture can be removed again', async ({ page }) => {
+    const frame = await openEditor(page, 'scan-to-pdf', ['notes.txt', 'page-1.png', 'page-2.png']);
+    await expect(frame.locator('.pp__notes .notice')).toContainText('"notes.txt" is not a JPG, PNG or WebP picture, so it was left out.');
+    await expect(pageLabels(frame)).toHaveText(['1', '2']);
+    await card(frame, 1).click();
+    await opt(frame, 'delete').click();
+    await expect(pageLabels(frame)).toHaveText(['1']);
+    const file = await save(page, frame);
+    expect(file.name).toBe('page-2.pdf');
+    expect(inspectPdf(file.path).pageCount).toBe(1);
+  });
+
+  test('Split PDF: a page moved in Arrange keeps its new place, and a page that is not picked stays out of the files', async ({ page }, testInfo) => {
+    const frame = await openEditor(page, 'split-pdf', ['alpha.pdf']);
+    await opt(frame, 'arrange').click();
+    await expect(labels(frame)).toHaveText(['Done', 'Turn', 'Move', 'All']);
+    await card(frame, 3).click();
+    await opt(frame, 'move').click();
+    await frame.getByRole('button', { name: 'Move them here, before page 1', exact: true }).click();
+    await opt(frame, 'done').click();
+    await expect(pageLabels(frame)).toHaveText(['3', '1', '2']);
+    await opt(frame, 'make-each').click();
+    // A tap picks a page: only the picked ones become files. Page 2 is left out.
+    await card(frame, 1).click();
+    await card(frame, 2).click();
+    await expect(slim(frame)).toContainText('2 pages picked');
+    const entries = readZip((await save(page, frame)).path);
+    expect(entries.map((e) => texts(unpack(testInfo, e)))).toEqual([['ALPHA page 3'], ['ALPHA page 1']]);
+    await expect(frame.getByText('Your 2 PDFs are ready')).toBeVisible();
+  });
+
+  for (const id of ['rotate-pdf', 'delete-pdf-pages']) {
+    test(`moving a page alone is enough to save, in /${id}/`, async ({ page }) => {
+      const frame = await openEditor(page, id, ['alpha.pdf']);
+      // Nothing is changed yet: Save says what to do, and saves nothing.
+      let downloads = 0;
+      page.on('download', () => downloads++);
+      await saveButton(frame).click();
+      await expect(slim(frame)).toBeVisible();
+      expect(downloads).toBe(0);
+      await opt(frame, 'arrange').click();
+      await card(frame, 3).click();
+      await opt(frame, 'move').click();
+      await frame.getByRole('button', { name: 'Move them here, before page 1', exact: true }).click();
+      await opt(frame, 'done').click();
+      expect(texts((await save(page, frame)).path)).toEqual(['ALPHA page 3', 'ALPHA page 1', 'ALPHA page 2']);
+    });
+  }
+
+  test('with the keyboard alone: a page is picked, moved and the file saved, without one tap', async ({ page }) => {
+    const frame = await openEditor(page, 'organize-pdf', ['alpha.pdf']);
+    await expect(pageLabels(frame)).toHaveText(['1', '2', '3']);
+    await card(frame, 3).focus();
+    await page.keyboard.press('Enter');
+    await expect(slim(frame)).toContainText('1 page picked');
+    // The bar is one stop: the arrow keys reach Move from Turn.
+    await opt(frame, 'turn').focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(opt(frame, 'move')).toBeFocused();
+    await page.keyboard.press('Enter');
+    const place = frame.getByRole('button', { name: 'Move them here, before page 1', exact: true });
+    await place.focus();
+    await page.keyboard.press('Enter');
+    await expect(pageLabels(frame)).toHaveText(['3', '1', '2']);
+    // Escape closes the menu, and Enter on Save saves.
+    await frame.locator('.studio__menubtn').focus();
+    await page.keyboard.press('Enter');
+    await expect(frame.getByRole('menu')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(frame.getByRole('menu')).toBeHidden();
+    await expect(saveButton(frame)).toHaveAttribute('data-ready', 'true');
+    await saveButton(frame).focus();
+    const file = await saved(page, () => page.keyboard.press('Enter'));
+    expect(texts(file.path)).toEqual(['ALPHA page 3', 'ALPHA page 1', 'ALPHA page 2']);
+  });
+
+  test('a long document: a page far down is removed, and the saved file is the rest in order', async ({ page }) => {
+    const frame = await openEditor(page, 'delete-pdf-pages', ['big.pdf']);
+    await expect(frame.locator('.pp-card')).toHaveCount(80);
+    await card(frame, 2).click();
+    await card(frame, 80).scrollIntoViewIfNeeded();
+    await card(frame, 80).click();
+    await expect(slim(frame)).toContainText('2 pages to remove');
+    const result = inspectPdf((await save(page, frame)).path);
+    expect(result.pageCount).toBe(78);
+    expect(result.pages[1].text).toBe('BIG page 3');
+    expect(result.pages[77].text).toBe('BIG page 79');
+    // The result is on the screen, not below it.
+    await expect(frame.getByText('Your PDF is saved')).toBeInViewport();
+  });
+
+  test('only pages near the screen get a preview drawn', async ({ page }) => {
+    const frame = await openEditor(page, 'split-pdf', ['big.pdf']);
+    await expect(frame.locator('.pp-card')).toHaveCount(80);
+    await expect(frame.locator('.pagecard__img:not([hidden])').first()).toBeVisible();
+    await page.waitForTimeout(1500);
+    const drawn = await frame.locator('.pagecard__img:not([hidden])').count();
+    expect(drawn, 'the pages at the top have previews').toBeGreaterThan(0);
+    expect(drawn, 'pages far below are left until they are scrolled to').toBeLessThan(80);
+    await frame.locator('.pp-card').last().scrollIntoViewIfNeeded();
+    await expect(frame.locator('.pp-card').last().locator('.pagecard__img:not([hidden])')).toBeVisible();
   });
 });
 
