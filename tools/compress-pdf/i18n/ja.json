@@ -40,6 +40,10 @@
     "Zoom in": "拡大",
     "Fit": "全体",
     "Zoom": "拡大率",
-    "{n}%": "{n}%"
+    "{n}%": "{n}%",
+    "Compress": "圧縮",
+    "Smaller": "縮小",
+    "Fit: the whole page": "全体表示: ページ全体",
+    "Again": "もう一度"
   }
 }

@@ -46,6 +46,7 @@ async function fingers(frame: FrameLocator, paths: { x: number; y: number }[][])
 }
 
 test.describe('Compress PDF preview: zoom and move', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-form-tools-phone.spec.ts.');
   test('the buttons and the slider zoom in and out, and the part on screen is drawn sharp', async ({ page }) => {
     const problems = watchProblems(page);
     const frame = await openPreview(page);

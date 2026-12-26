@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { chooseFiles, fixture, inspectPdf, openTool, saved, watchNetwork, watchProblems } from './helpers';
 
 test.describe('Remove PDF Metadata', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-form-tools-phone.spec.ts.');
   test('shows what the PDF says about itself and saves a copy without it', async ({ page }) => {
     const problems = watchProblems(page);
     const frame = await openTool(page, 'remove-pdf-metadata');
@@ -52,6 +53,6 @@ test.describe('Remove PDF Metadata', () => {
     await chooseFiles(frame, ['locked.pdf']);
     await frame.locator('.pwrow__input').fill('open-sesame');
     await frame.getByRole('button', { name: 'Open' }).click();
-    await expect(frame.locator('.metafound')).toBeVisible();
+    await expect(frame.locator('.metafound').filter({ hasText: 'locked.pdf' })).toBeVisible();
   });
 });

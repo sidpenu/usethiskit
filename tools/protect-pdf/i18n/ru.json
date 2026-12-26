@@ -20,6 +20,12 @@
     "Lock a PDF with a password, or remove the password from one.": "Поставьте на PDF пароль или снимите его.",
     "Protect a PDF with a password, or remove the password": "Защитить PDF паролем или снять пароль",
     "Lock a PDF so it cannot be opened without a password, or remove the password from one you can open. The file and the password never leave your device.": "Защитите PDF, чтобы его нельзя было открыть без пароля, или снимите пароль с того, который можете открыть. Файл и пароль не покидают ваше устройство.",
-    "Lock a PDF with a password before you send it, or take the password off one you can already open. The file and the password never leave this device.": "Поставьте пароль на PDF перед отправкой или снимите его с файла, который уже можете открыть. Файл и пароль не покидают это устройство."
+    "Lock a PDF with a password before you send it, or take the password off one you can already open. The file and the password never leave this device.": "Поставьте пароль на PDF перед отправкой или снимите его с файла, который уже можете открыть. Файл и пароль не покидают это устройство.",
+    "Hide the password": "Скрыть пароль",
+    "Protect": "Защитить",
+    "It opens with a password now. Save makes a copy without one.": "Сейчас он открывается с паролем. «Сохранить» делает копию без пароля.",
+    "Type the password that will open the copy.": "Введите пароль, которым будет открываться копия.",
+    "Your locked PDF is saved": "Защищённый PDF сохранён",
+    "Your unlocked PDF is saved": "PDF без пароля сохранён"
   }
 }

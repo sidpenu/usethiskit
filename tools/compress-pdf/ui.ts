@@ -10,8 +10,10 @@
 // same slider (batch.ts). One PDF keeps this screen.
 
 import type { FrameContext } from '@usethiskit/tool-sdk/frame';
-import { acceptDrops, button, cleanFileName, dropZone, fileInput, h, icon, messageOf, notice, plural, sizeLine } from '@usethiskit/tool-sdk/ui';
+import { acceptDrops, button, cleanFileName, dropZone, fileInput, formatBytes, h, icon, messageOf, notice, plural, sizeLine } from '@usethiskit/tool-sdk/ui';
 import { oneFile } from '@usethiskit/pdf-engine/onefile';
+import type { Entry } from '@usethiskit/tool-sdk/phonebars';
+import { createPhoneShell } from '@usethiskit/pdf-engine/phone-shell';
 import { pictureSetting } from '@usethiskit/pdf-engine/compress-steps';
 import type { CompressMakeup, CompressReport, Thumbnail } from '@usethiskit/pdf-engine';
 import { msg, t } from '@usethiskit/tool-sdk/i18n';
@@ -116,13 +118,15 @@ export function mount(ctx: FrameContext): void {
   const previewButtons = (['smaller', 'original'] as const).map((which) =>
     h('button', { class: 'segmented__item', type: 'button', 'aria-pressed': String(which === previewOf), onclick: () => { previewOf = which; void showPreview(); } }, which === 'smaller' ? t('Compressed') : t('Original')),
   );
+  /** Previous, the page number, Next. On a computer they lie in the toolbar as before; on a phone they go to the page's corner. */
+  const previewPager = h('span', { class: 'smallpreview__pager' }, previewPrev, previewWhere, previewNext);
   // Zoom and move by hand, to judge letters and photos up close (zoom.ts).
   const zoom = createPageZoom({ image: previewImg, part: sharpPart });
   const preview = h(
     'div',
     { class: 'smallpreview', hidden: true },
     h('p', { class: 'smallpreview__title', text: t('Preview') }),
-    h('div', { class: 'toolbar' }, h('div', { class: 'segmented', role: 'group', 'aria-label': t('Which version to show') }, ...previewButtons), h('span', { class: 'toolbar__gap' }), previewPrev, previewWhere, previewNext),
+    h('div', { class: 'toolbar' }, h('div', { class: 'segmented', role: 'group', 'aria-label': t('Which version to show') }, ...previewButtons), h('span', { class: 'toolbar__gap' }), previewPager),
     zoom.element,
   );
   const sliderSlot = h('div', { class: 'smallslot' });
@@ -165,14 +169,84 @@ export function mount(ctx: FrameContext): void {
     if (!report) void measure();
   });
 
+  // On a phone, with one PDF open, the form is a dark editor (phone-shell.ts, docs/DESIGN.md): the page of the
+  // compressed copy in the middle, the slider with the new size and the saving as the slim line, and Compressed,
+  // Original and Zoom in the bar. The slider and the zoom are the computer's own. One press on Save saves the copy,
+  // which is made each time the slider is let go; the bar then has Download again and Share.
+  let measuring = false;
+  let savedOnce = false;
+  const phoneSize = h('span', { class: 'studio__slimvalue', role: 'status' });
+  const zoomButton = (name: string) => zoom.element.querySelector<HTMLButtonElement>(`.zoombar button[aria-label="${CSS.escape(name)}"]`);
+  const phone = createPhoneShell<CompressReport>({
+    ctx,
+    editor: form,
+    name: t('Compress'),
+    stage: zoom.element,
+    pager: previewPager,
+    menu: [
+      { label: t('Add more PDFs'), icon: 'add-file', run: () => moreInput.click() },
+      { label: t('Choose another PDF'), icon: 'open', run: () => reset() },
+    ],
+    changed: () => false,
+    close: () => reset(),
+    entries: (): Entry[] => {
+      // A PDF that cannot be made smaller: what the screen says about it takes the page's place.
+      if (nothingToGain) phone.lend(nothing, phone.over);
+      phone.cover(nothingToGain);
+      if (nothingToGain) return [];
+      phone.line(
+        'slider',
+        () => {
+          phone.lend(slider, phone.slim);
+          return [h('label', { class: 'studio__slimlabel', for: 'small-step', text: t('Smaller') }), slider, phoneSize];
+        },
+        () => {
+          const after = report?.after ?? estimate();
+          const saving = after !== null && after <= size * 0.98 ? Math.round((1 - after / size) * 100) : 0;
+          phoneSize.textContent = after === null ? t('Working…') : `${report ? '' : '≈ '}${formatBytes(after)}${saving ? ` · −${saving}%` : ''}`;
+        },
+        true,
+      );
+      const fit = zoom.element.querySelector<HTMLButtonElement>('.zoombar__fit');
+      return [
+        { id: 'smaller', label: t('Compressed'), icon: 'stack', pressed: previewOf === 'smaller', disabled: !report, run: () => { previewOf = 'smaller'; void showPreview(); } },
+        { id: 'original', label: t('Original'), icon: 'pdf', pressed: previewOf === 'original', disabled: !report, run: () => { previewOf = 'original'; void showPreview(); } },
+        { id: 'zoom', label: t('Zoom'), aria: t('Zoom in'), icon: 'zoom-in', disabled: !report || !!zoomButton(t('Zoom in'))?.disabled, run: () => zoomButton(t('Zoom in'))?.click() },
+        { id: 'fit', label: t('Fit'), aria: t('Fit: the whole page'), icon: 'zoom-out', disabled: !report || !!fit?.disabled, run: () => fit?.click() },
+        ...(savedOnce && report ? [{ id: 'again', label: t('Again'), aria: t('Download again'), icon: 'download' as const, run: () => void save() }] : []),
+        ...(savedOnce && report && host.canShare ? [{ id: 'share', label: t('Share'), icon: 'share' as const, run: () => report && host.share(outName, report.bytes, MIME) }] : []),
+      ];
+    },
+    save: {
+      key: () => `${fileTurn}:${value}:${report ? 'made' : ''}`,
+      missing: () => (nothingToGain ? t('This PDF cannot be made noticeably smaller.') : !report && !measuring ? text.textContent ?? '' : ''),
+      // The copy is made by the slider itself, each time it is let go: nothing more to make ahead.
+      cheap: () => !!report,
+      make: async () => {
+        if (!report) await measure();
+        if (!report) throw new Error(text.textContent || t('This setting did not work'));
+        return report;
+      },
+      file: (made) => ({ name: outName, bytes: made.bytes, mime: MIME }),
+      show: () => {
+        savedOnce = true;
+      },
+      fail: (error) => problems.replaceChildren(notice('error', messageOf(error))),
+      stay: true,
+    },
+  });
+
   function show(mode: 'empty' | 'locked' | 'form' | 'many') {
     zone.hidden = mode !== 'empty';
     locked.hidden = mode !== 'locked';
     form.hidden = mode !== 'form';
     batch.element.hidden = mode !== 'many';
+    // The slider goes back into its box before the box is moved: on a phone the editor had it in its slim line.
+    if (mode !== 'form') phone.release();
     // One slider, in whichever screen is showing.
     (mode === 'many' ? batch.sliderSlot : sliderSlot).append(sliderBox);
     host.busy(mode !== 'empty');
+    if (mode === 'form') phone.sync();
   }
 
   /** One PDF opens this screen. Two or more, or one more while a PDF is open, go to the list. */
@@ -234,6 +308,8 @@ export function mount(ctx: FrameContext): void {
       }
     }
     if (key !== `${previewOf}:${previewPage}`) return;
+    // In the phone editor the page is as wide as its shape lets it be in the room there is.
+    zoom.element.style.setProperty('--ratio', (drawn.width / drawn.height).toFixed(4));
     zoom.show(drawn.url, drawn.width, drawn.height);
     previewImg.alt = previewOf === 'smaller' ? t('Page {n}, compressed', { n: previewPage + 1 }) : t('Page {n}, original', { n: previewPage + 1 });
   }
@@ -264,6 +340,9 @@ export function mount(ctx: FrameContext): void {
     sliderBox.hidden = false;
     nothing.hidden = true;
     result.hidden = false;
+    savedOnce = false;
+    measuring = false;
+    phone.reset();
   }
 
   /**
@@ -287,6 +366,7 @@ export function mount(ctx: FrameContext): void {
       h('p', { text: t('Keep your original. It is already about as small as it can be.') }),
     );
     nothing.hidden = false;
+    phone.paint();
   }
   function reset() {
     current = null;
@@ -356,7 +436,8 @@ export function mount(ctx: FrameContext): void {
   function ready(on: boolean) {
     downloadButton.disabled = !on;
     if (shareButton) shareButton.disabled = !on;
-    host.primary(on ? { label: t('Download'), enabled: true, run: save, element: downloadButton } : null);
+    if (phone.on()) phone.paint();
+    else host.primary(on ? { label: t('Download'), enabled: true, run: save, element: downloadButton } : null);
   }
 
   /** The size at this point, read off the nearest points measured so far. Null when there are none on both sides. */
@@ -388,12 +469,16 @@ export function mount(ctx: FrameContext): void {
   function showEstimate() {
     paint(estimate(), false);
     text.textContent = '';
+    savedOnce = false;
+    if (phone.on()) phone.paint();
   }
 
   async function measure() {
     const mine = ++run;
     const at = value;
     report = null;
+    measuring = true;
+    savedOnce = false;
     ready(false);
     paint(estimate(), false);
     text.textContent = '';
@@ -403,6 +488,7 @@ export function mount(ctx: FrameContext): void {
       measured.set(at, out.after);
       makeup = out.makeup;
       if (mine !== run) return;
+      measuring = false;
       size = out.before;
       checkNothingToGain();
       if (nothingToGain) return;
@@ -411,6 +497,7 @@ export function mount(ctx: FrameContext): void {
       if (out.after > out.before * 0.98) {
         preview.hidden = true;
         text.textContent = at < 100 ? t('This setting does not make the file smaller. Move the slider to the right, or keep your original.') : t('This PDF is already about as small as it can be. Keep your original.');
+        if (phone.on()) phone.paint();
         return;
       }
       report = out;
@@ -420,8 +507,10 @@ export function mount(ctx: FrameContext): void {
       void showPreview();
     } catch (error) {
       if (mine !== run) return;
+      measuring = false;
       sizeNow.clear();
       text.textContent = t('This setting did not work');
+      if (phone.on()) phone.paint();
       problems.replaceChildren(notice('error', messageOf(error)));
     }
   }

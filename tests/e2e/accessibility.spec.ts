@@ -323,17 +323,26 @@ test.describe('accessibility checks', () => {
       await chooseFiles(frame, ['locked.pdf']);
       await expect(frame.locator('.pwrow')).toBeVisible();
     }],
-    ['Remove PDF Metadata with the details listed', 'remove-pdf-metadata', async (frame) => {
+    ['Remove PDF Metadata with the details listed', 'remove-pdf-metadata', async (frame, phone) => {
       await chooseFiles(frame, ['details.pdf']);
-      await expect(frame.locator('.metalist')).toBeVisible();
+      // On a phone the list is shown over the page, from Details in the bar.
+      if (phone) await ppOpt(frame, 'details').click();
+      await expect(frame.locator('.metalist:visible')).toHaveCount(1);
     }],
-    ['Remove PDF Metadata result', 'remove-pdf-metadata', async (frame) => {
+    ['Remove PDF Metadata result', 'remove-pdf-metadata', async (frame, phone) => {
       await chooseFiles(frame, ['details.pdf']);
+      if (phone) return ppSave(frame, 'Your PDF is saved');
       await frame.getByRole('button', { name: 'Remove these details' }).click();
       await expect(frame.getByText('Your PDF is ready')).toBeVisible();
     }],
-    ['Protect PDF with two passwords that differ', 'protect-pdf', async (frame) => {
+    ['Protect PDF with two passwords that differ', 'protect-pdf', async (frame, phone) => {
       await chooseFiles(frame, ['alpha.pdf']);
+      if (phone) {
+        // A phone has one field, shown as it is typed: what it refuses is said under it.
+        await frame.locator('#pp-password').fill('four, words');
+        await expect(frame.locator('.pp__problem')).toContainText('comma');
+        return;
+      }
       await frame.getByLabel('Password', { exact: true }).fill('four words in a row');
       await frame.getByLabel('Type it again').fill('four words');
       await expect(frame.locator('.lockstate')).toContainText('not the same');
@@ -419,27 +428,55 @@ test.describe('accessibility checks', () => {
       await chooseFiles(frame, ['locked.pdf']);
       await expect(frame.locator('.pwrow__input')).toBeVisible();
     }],
-    ['Unlock PDF result', 'unlock-pdf', async (frame) => {
+    ['Unlock PDF on a phone, the unlocked page before the copy is saved', 'unlock-pdf', async (frame) => {
       await chooseFiles(frame, ['locked.pdf']);
       await frame.locator('.pwrow__input').fill('open-sesame');
       await frame.getByRole('button', { name: 'Open' }).click();
+      await expect(frame.locator('.pp__view img[src]')).toBeVisible();
+    }, 'phone'],
+    ['Unlock PDF result', 'unlock-pdf', async (frame, phone) => {
+      await chooseFiles(frame, ['locked.pdf']);
+      await frame.locator('.pwrow__input').fill('open-sesame');
+      await frame.getByRole('button', { name: 'Open' }).click();
+      if (phone) return ppSave(frame, 'Your unlocked PDF is saved');
       await expect(frame.getByText('Your PDF now opens without a password')).toBeVisible();
     }],
     ['Unlock PDF with a PDF that has no password', 'unlock-pdf', async (frame) => {
       await chooseFiles(frame, ['alpha.pdf']);
       await expect(frame.getByText('nothing to remove')).toBeVisible();
     }],
-    ['Protect PDF result', 'protect-pdf', async (frame) => {
+    ['Protect PDF result', 'protect-pdf', async (frame, phone) => {
       await chooseFiles(frame, ['alpha.pdf']);
+      if (phone) {
+        await frame.locator('#pp-password').fill('four words in a row');
+        return ppSave(frame, 'Your locked PDF is saved');
+      }
       await frame.getByLabel('Password', { exact: true }).fill('four words in a row');
       await frame.getByLabel('Type it again').fill('four words in a row');
       await frame.getByRole('button', { name: 'Lock this PDF' }).click();
       await expect(frame.getByText('Your locked PDF is ready')).toBeVisible();
     }],
-    ['Compress PDF with the size worked out', 'compress-pdf', async (frame) => {
+    ['Compress PDF with the size worked out', 'compress-pdf', async (frame, phone) => {
       await chooseFiles(frame, ['scan.pdf']);
       await expect(frame.locator('.smallresult .sizeline__saved')).toContainText('% smaller');
+      // On a phone the page of the compressed copy is in the middle, and the size is beside the slider.
+      if (phone) await expect(frame.locator('.pp__bars .studio__slimvalue')).toContainText('%');
     }],
+    ['Compress PDF on a phone, saved, with the original shown zoomed in', 'compress-pdf', async (frame) => {
+      await chooseFiles(frame, ['scan.pdf']);
+      await expect(frame.locator('.pp__save')).toHaveAttribute('data-ready', 'true');
+      await frame.locator('.pp__save').click();
+      await expect(ppOpt(frame, 'again')).toBeVisible();
+      await ppOpt(frame, 'original').click();
+      await ppOpt(frame, 'zoom').click();
+      await expect(ppOpt(frame, 'fit')).toBeEnabled();
+    }, 'phone'],
+    ['PDF to Text on a phone, a page at a time, saved as a text file', 'pdf-to-text', async (frame) => {
+      await chooseFiles(frame, ['alpha.pdf']);
+      await ppOpt(frame, 'one').click();
+      await frame.locator('.pp__save').click();
+      await expect(frame.locator('.pp__bars .studio__slim')).toContainText('Saved as alpha-page-1.txt.');
+    }, 'phone'],
     ['Compress PDF with several PDFs, one of them locked', 'compress-pdf', async (frame) => {
       await chooseFiles(frame, ['scan.pdf', 'long.pdf', 'locked.pdf']);
       await expect(frame.locator('.manyrow')).toHaveCount(3);
@@ -1000,30 +1037,56 @@ test.describe('accessibility checks', () => {
     let frame: FrameLocator;
     frame = await openTool(page, 'remove-pdf-metadata');
     await chooseFiles(frame, ['details.pdf']);
-    await expect(frame.locator('.metalist')).toBeVisible();
-    await measure('Remove PDF Metadata, details');
+    await expect(ppOpt(frame, 'details')).toBeVisible();
+    await measure('Remove PDF Metadata, the page and the bar');
+    await ppOpt(frame, 'details').click();
+    await expect(frame.locator('.metalist:visible')).toHaveCount(1);
+    await measure('Remove PDF Metadata, the details over the page');
+    await ppOpt(frame, 'details').click();
+    await ppSave(frame, 'Your PDF is saved');
+    await measure('Remove PDF Metadata, saved');
     frame = await openTool(page, 'protect-pdf');
     await chooseFiles(frame, ['alpha.pdf']);
-    await expect(frame.getByLabel('Type it again')).toBeVisible();
-    await measure('Protect PDF, form');
+    await frame.locator('#pp-password').fill('four, words');
+    await expect(frame.locator('.pp__problem')).toContainText('comma');
+    await measure('Protect PDF, the password and what it refuses');
+    await frame.locator('#pp-password').fill('four words in a row');
+    await ppSave(frame, 'Your locked PDF is saved');
+    await measure('Protect PDF, saved');
     frame = await openTool(page, 'pdf-to-text');
     await chooseFiles(frame, ['mixed.pdf']);
     await expect(frame.getByLabel('The words of the PDF')).toHaveValue(/TYPED page 1/);
     await measure('PDF to Text, words and a note about a picture page');
     await frame.getByRole('button', { name: 'One page at a time' }).click();
     await measure('PDF to Text, one page at a time');
+    await frame.locator('.pp__save').click();
+    await expect(frame.locator('.pp__bars .studio__slim')).toContainText('Saved as');
+    await measure('PDF to Text, saved');
+    frame = await openTool(page, 'pdf-to-text');
+    await chooseFiles(frame, ['scan-two.pdf']);
+    await expect(frame.getByText('This PDF is made of pictures of pages')).toBeVisible();
+    await measure('PDF to Text, a scanned PDF');
     frame = await openTool(page, 'unlock-pdf');
     await chooseFiles(frame, ['locked.pdf']);
     await expect(frame.locator('.pwrow__input')).toBeVisible();
     await measure('Unlock PDF, password');
     await frame.locator('.pwrow__input').fill('open-sesame');
     await frame.getByRole('button', { name: 'Open' }).click();
-    await expect(frame.getByText('Your PDF now opens without a password')).toBeVisible();
+    await expect(frame.locator('.pp__view img[src]')).toBeVisible();
+    await measure('Unlock PDF, the unlocked page');
+    await ppSave(frame, 'Your unlocked PDF is saved');
     await measure('Unlock PDF, result');
     frame = await openTool(page, 'compress-pdf');
     await chooseFiles(frame, ['scan.pdf']);
     await expect(frame.locator('.smallresult .sizeline__saved')).toContainText('% smaller');
-    await measure('Compress PDF, slider');
+    await measure('Compress PDF, the page and the slider');
+    await expect(frame.locator('.pp__save')).toHaveAttribute('data-ready', 'true');
+    await frame.locator('.pp__save').click();
+    await expect(ppOpt(frame, 'again')).toBeVisible();
+    await ppOpt(frame, 'zoom').click();
+    await measure('Compress PDF, saved and zoomed in');
+    await frame.locator('.studio__menubtn').click();
+    await measure('Compress PDF, the menu');
     expect(small).toEqual([]);
   });
 

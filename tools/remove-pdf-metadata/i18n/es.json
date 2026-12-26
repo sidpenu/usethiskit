@@ -29,6 +29,11 @@
     "The pages were not changed. Names written on a page or on a comment are still there.": "Las páginas no han cambiado. Los nombres escritos en una página o en un comentario siguen ahí.",
     "Remove metadata from a PDF: author, dates and hidden details": "Quitar metadatos de un PDF: autor, fechas y datos ocultos",
     "See what a PDF says about itself: author, title, programs used, dates and attached files. Save a copy without them. Pages stay the same. Nothing is uploaded.": "Mira lo que un PDF dice de sí mismo: autor, título, programas, fechas y adjuntos. Guarda una copia sin ellos. Las páginas no cambian. No se sube nada.",
-    "A PDF can name its author, the program it was written in and the day it was made. See what yours says, and save a copy without it. Your PDF never leaves this device.": "Un PDF puede decir quién lo escribió, con qué programa y qué día se hizo. Mira lo que dice el tuyo y guarda una copia sin eso. Tu PDF nunca sale de este dispositivo."
+    "A PDF can name its author, the program it was written in and the day it was made. See what yours says, and save a copy without it. Your PDF never leaves this device.": "Un PDF puede decir quién lo escribió, con qué programa y qué día se hizo. Mira lo que dice el tuyo y guarda una copia sin eso. Tu PDF nunca sale de este dispositivo.",
+    "Clean": "Limpiar",
+    "{kinds} of detail found. Save removes them.": "Se han encontrado {kinds} de datos. Guardar los quita.",
+    "Details": "Datos",
+    "Details: what this PDF says about itself": "Datos: lo que este PDF dice de sí mismo",
+    "Attached": "Adjuntos"
   }
 }

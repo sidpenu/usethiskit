@@ -29,6 +29,11 @@
     "See who wrote a PDF and with what, and save a copy without those details.": "देखें PDF किसने और किससे लिखी, और उस जानकारी के बिना कॉपी सेव करें।",
     "Remove metadata from a PDF: author, dates and hidden details": "PDF से मेटाडेटा हटाएँ: लेखक, तारीख़ें और छिपी जानकारी",
     "See what a PDF says about itself: author, title, programs used, dates and attached files. Save a copy without them. Pages stay the same. Nothing is uploaded.": "देखें PDF अपने बारे में क्या बताती है: लेखक, टाइटल, प्रोग्राम, तारीख़ें और अटैच फ़ाइलें। उनके बिना कॉपी सेव करें। पेज वही रहते हैं। कुछ भी अपलोड नहीं होता।",
-    "A PDF can name its author, the program it was written in and the day it was made. See what yours says, and save a copy without it. Your PDF never leaves this device.": "PDF में उसका लेखक, लिखने वाला प्रोग्राम और बनने का दिन लिखा हो सकता है। देखें आपकी PDF क्या बताती है, और उसके बिना कॉपी सेव करें। आपकी PDF इस डिवाइस से कभी बाहर नहीं जाती।"
+    "A PDF can name its author, the program it was written in and the day it was made. See what yours says, and save a copy without it. Your PDF never leaves this device.": "PDF में उसका लेखक, लिखने वाला प्रोग्राम और बनने का दिन लिखा हो सकता है। देखें आपकी PDF क्या बताती है, और उसके बिना कॉपी सेव करें। आपकी PDF इस डिवाइस से कभी बाहर नहीं जाती।",
+    "Clean": "साफ़ करें",
+    "{kinds} of detail found. Save removes them.": "{kinds} मिली। सहेजें दबाने पर हट जाएँगी।",
+    "Details": "जानकारी",
+    "Details: what this PDF says about itself": "जानकारी: यह PDF अपने बारे में क्या बताती है",
+    "Attached": "संलग्न"
   }
 }

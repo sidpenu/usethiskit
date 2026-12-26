@@ -24,7 +24,12 @@
     "Pages {list} are pictures and hold no words. The words of the other pages are below.": "{list} ページは画像で、文字がありません。ほかのページの文字は下にあります。",
     "This page is a picture. It holds no words.": "このページは画像です。文字はありません。",
     "This page has no words.": "このページには文字がありません。",
-    "Copy this page": "このページをコピー"
+    "Copy this page": "このページをコピー",
+    "To text": "テキスト化",
+    "Saved as {name}.": "{name} として保存しました。",
+    "One page": "1 ページ",
+    "Marks": "区切り",
+    "There are no words to save.": "保存する文字がありません。"
   },
   "plurals": {
     "word": {

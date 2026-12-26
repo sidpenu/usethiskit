@@ -86,3 +86,14 @@
   .manyrow { grid-template-columns: auto minmax(0, 1fr) auto; }
   .manyrow__actions { grid-column: auto; }
 }
+
+/* The pager of the preview: part of the toolbar on a computer, on the page's corner in the phone editor. */
+.smallpreview__pager { display: contents; }
+/* On a phone, with one PDF open, the form is the dark editor (phone-shell.ts): the page with its own zoom in the middle,
+   the slider as the slim line. The zoom's own bar is out of sight: Zoom and Fit are in the editor's bar. */
+@media (max-width: 63.99rem) {
+  .pp__view > .zoombox { width: min(100cqw, 100cqh * var(--ratio, 0.707)); }
+  .pp__view > .zoombox > .zoombar { display: none; }
+  .pp__bars #small-step { flex: 1 1 5rem; min-width: 0; height: var(--tap); margin: 0; cursor: pointer; }
+  .pp__over > .smallnothing { padding: 1rem; border-radius: 0.75rem; background: var(--surface); color: var(--ink); }
+}

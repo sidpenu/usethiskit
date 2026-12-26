@@ -29,6 +29,11 @@
     "See who wrote a PDF and with what, and save a copy without those details.": "Voyez qui a écrit un PDF et avec quoi, et enregistrez une copie sans ces informations.",
     "Remove metadata from a PDF: author, dates and hidden details": "Supprimer les métadonnées d’un PDF : auteur, dates, infos",
     "See what a PDF says about itself: author, title, programs used, dates and attached files. Save a copy without them. Pages stay the same. Nothing is uploaded.": "Voyez ce qu’un PDF dit de lui-même : auteur, titre, logiciels, dates et pièces jointes. Enregistrez une copie sans. Les pages restent les mêmes. Rien n’est envoyé.",
-    "A PDF can name its author, the program it was written in and the day it was made. See what yours says, and save a copy without it. Your PDF never leaves this device.": "Un PDF peut indiquer son auteur, le logiciel utilisé et le jour de sa création. Voyez ce que dit le vôtre, et enregistrez une copie sans. Votre PDF ne quitte jamais cet appareil."
+    "A PDF can name its author, the program it was written in and the day it was made. See what yours says, and save a copy without it. Your PDF never leaves this device.": "Un PDF peut indiquer son auteur, le logiciel utilisé et le jour de sa création. Voyez ce que dit le vôtre, et enregistrez une copie sans. Votre PDF ne quitte jamais cet appareil.",
+    "Clean": "Nettoyer",
+    "{kinds} of detail found. Save removes them.": "{kinds} d’informations trouvés. Enregistrer les supprime.",
+    "Details": "Détails",
+    "Details: what this PDF says about itself": "Détails : ce que ce PDF dit de lui-même",
+    "Attached": "Pièces jointes"
   }
 }

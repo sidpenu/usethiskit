@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Screenshots of the single-job PDF tools' phone editor (packages/pdf-engine/src/workspace.ts, docs/DESIGN.md) at
-// iPhone and Android screen sizes: each page-grid tool and each one-page tool (Edit, Redact, Sign, Watermark) with a file open, the states of its bar and slim line, the
+// iPhone and Android screen sizes: each page-grid tool, each one-page tool (Edit, Redact, Sign, Watermark) and each tool
+// with one setting (Compress, Protect, Unlock, Clean, To text) with a file open, the states of its bar and slim line, the
 // result after Save, and two tools in Russian for the longest words. The PDFs are printed here by the browser: a
 // report of six pages with headings, paragraphs and a table, and two short letters for Merge PDF. The pictures for
 // Scan to PDF and JPG to PDF are the test fixtures (node tests/make-fixtures.mjs).
@@ -204,6 +205,34 @@ try {
 
     await openPage('/ru/watermark-pdf/');
     await shot('29-ru-watermark');
+
+    // The tools with one setting: a page in the middle, the slim line, a short bar or none.
+    const openForm = async (path, file = report) => {
+      await page.goto(`${origin}${path}`);
+      await frame.locator('.drop').first().waitFor();
+      await frame.locator('input[type=file]').first().setInputFiles([file]);
+      await frame.locator('.ppage').waitFor();
+      await page.waitForTimeout(1500);
+    };
+    await openForm('/compress-pdf/', fx('scan.pdf'));
+    await ready();
+    await shot('30-compress');
+    await openForm('/protect-pdf/');
+    await frame.locator('#pp-password').fill('sunny-river-42');
+    await shot('31-protect');
+    await openForm('/remove-pdf-metadata/', fx('details.pdf'));
+    await shot('32-clean');
+    await option('details').click();
+    await shot('33-clean-details');
+    await openForm('/pdf-to-text/');
+    await shot('34-to-text');
+    await page.goto(`${origin}/unlock-pdf/`);
+    await frame.locator('.drop').first().waitFor();
+    await frame.locator('input[type=file]').first().setInputFiles([fx('locked.pdf')]);
+    await frame.locator('.pwrow__input').fill('open-sesame');
+    await frame.locator('.pwrow__input').press('Enter');
+    await frame.locator('.pp__view img[src]').waitFor();
+    await shot('35-unlock');
 
     await open('/ru/split-pdf/', [report]);
     await card(2).click();

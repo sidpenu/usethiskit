@@ -24,7 +24,12 @@
     "Pages {list} are pictures and hold no words. The words of the other pages are below.": "पेज {list} तस्वीरें हैं और उनमें शब्द नहीं हैं। बाक़ी पेजों के शब्द नीचे हैं।",
     "This page is a picture. It holds no words.": "यह पेज एक तस्वीर है। इसमें शब्द नहीं हैं।",
     "This page has no words.": "इस पेज में कोई शब्द नहीं है।",
-    "Copy this page": "यह पेज कॉपी करें"
+    "Copy this page": "यह पेज कॉपी करें",
+    "To text": "टेक्स्ट में",
+    "Saved as {name}.": "{name} नाम से सहेजा गया।",
+    "One page": "एक पेज",
+    "Marks": "निशान",
+    "There are no words to save.": "सहेजने के लिए कोई शब्द नहीं हैं।"
   },
   "plurals": {
     "word": {

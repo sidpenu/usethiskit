@@ -20,6 +20,12 @@
     "Lock a PDF with a password, or remove the password from one.": "PDF をパスワードでロックしたり、パスワードを外したりします。",
     "Protect a PDF with a password, or remove the password": "PDF にパスワードを設定・解除",
     "Lock a PDF so it cannot be opened without a password, or remove the password from one you can open. The file and the password never leave your device.": "PDF をパスワードなしでは開けないようにロック。開ける PDF のパスワードを外すこともできます。ファイルもパスワードも端末から出ません。",
-    "Lock a PDF with a password before you send it, or take the password off one you can already open. The file and the password never leave this device.": "送る前に PDF をパスワードでロックしたり、すでに開ける PDF のパスワードを外したりします。ファイルもパスワードもこの端末から出ません。"
+    "Lock a PDF with a password before you send it, or take the password off one you can already open. The file and the password never leave this device.": "送る前に PDF をパスワードでロックしたり、すでに開ける PDF のパスワードを外したりします。ファイルもパスワードもこの端末から出ません。",
+    "Hide the password": "パスワードを隠す",
+    "Protect": "保護",
+    "It opens with a password now. Save makes a copy without one.": "今はパスワードで開きます。「保存」でパスワードなしのコピーを作ります。",
+    "Type the password that will open the copy.": "コピーを開くためのパスワードを入力してください。",
+    "Your locked PDF is saved": "ロックした PDF を保存しました",
+    "Your unlocked PDF is saved": "パスワードを外した PDF を保存しました"
   }
 }

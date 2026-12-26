@@ -20,6 +20,12 @@
     "Lock a PDF with a password, or remove the password from one.": "Verrouillez un PDF avec un mot de passe, ou retirez-le.",
     "Protect a PDF with a password, or remove the password": "Protéger un PDF par mot de passe, ou retirer le mot de passe",
     "Lock a PDF so it cannot be opened without a password, or remove the password from one you can open. The file and the password never leave your device.": "Verrouillez un PDF par mot de passe, ou retirez le mot de passe d’un PDF que vous pouvez ouvrir. Fichier et mot de passe ne quittent jamais votre appareil.",
-    "Lock a PDF with a password before you send it, or take the password off one you can already open. The file and the password never leave this device.": "Verrouillez un PDF avec un mot de passe avant de l’envoyer, ou retirez le mot de passe d’un PDF que vous pouvez déjà ouvrir. Le fichier et le mot de passe ne quittent jamais cet appareil."
+    "Lock a PDF with a password before you send it, or take the password off one you can already open. The file and the password never leave this device.": "Verrouillez un PDF avec un mot de passe avant de l’envoyer, ou retirez le mot de passe d’un PDF que vous pouvez déjà ouvrir. Le fichier et le mot de passe ne quittent jamais cet appareil.",
+    "Hide the password": "Masquer le mot de passe",
+    "Protect": "Protéger",
+    "It opens with a password now. Save makes a copy without one.": "Il s’ouvre avec un mot de passe. Enregistrer crée une copie sans mot de passe.",
+    "Type the password that will open the copy.": "Saisissez le mot de passe qui ouvrira la copie.",
+    "Your locked PDF is saved": "Votre PDF verrouillé est enregistré",
+    "Your unlocked PDF is saved": "Votre PDF déverrouillé est enregistré"
   }
 }

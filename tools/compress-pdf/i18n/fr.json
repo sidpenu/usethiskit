@@ -40,6 +40,10 @@
     "Zoom in": "Zoomer",
     "Fit": "Ajuster",
     "Zoom": "Zoom",
-    "{n}%": "{n} %"
+    "{n}%": "{n} %",
+    "Compress": "Compresser",
+    "Smaller": "Réduire",
+    "Fit: the whole page": "Ajuster : toute la page",
+    "Again": "Encore"
   }
 }

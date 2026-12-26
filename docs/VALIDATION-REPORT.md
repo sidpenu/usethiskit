@@ -7,6 +7,7 @@ This report says what was run, what it found, and what was **not** tested. Every
 ## The short version
 
 - **The PDF tools that show files or pages got a phone editor on 26 December 2026** (Merge, Split, Organize, Delete Pages, Add Pages, Rotate, PDF to JPG, Scan to PDF, JPG to PDF), on the branch `claude/pdf-tools-phone`. It has a section of its own below.
+- **Compress, Protect, Unlock, Remove PDF Metadata and PDF to Text got the same phone editor on 26 December 2026**, with a section of their own below.
 - **Edit, Redact, Sign and Watermark got the same phone editor on 26 December 2026**, and a press on its bars can no longer be lost. Both have sections of their own below.
 - **Crop Image was added on 25 December 2026**, on the branch `claude/crop-image` cut from main at `d4f3b9a`, and has a section of its own below.
 - **PDF to Text was added on 25 December 2026**, the sixth tool built on `claude/more-tools`, and has a section of its own below.
@@ -111,6 +112,37 @@ Edit, Redact, Sign and Watermark use the same dark editor through one shared she
 **Not tested.** No real phone. The whole browser suite was not run. The follow-up commit was not run on its own after three test files were corrected in it; they ran with this change on top.
 
 Screenshots are in [docs/design/pdf-tools-phone](design/pdf-tools-phone/) (states 21 to 29), from the real build of this commit.
+
+## The PDF tools with one setting, on a phone (26 December 2026, branch `claude/pdf-tools-phone`)
+
+Compress, Protect, Unlock, Remove PDF Metadata ("Clean") and PDF to Text use the same dark editor through the shared shell ([phone-shell.ts](../packages/pdf-engine/src/phone-shell.ts)). A page of the PDF fills the middle; the one setting is the slim line (the slider and the new size, the password); PDF to Text shows the words in place of the page. No new dependency and no new door. A computer keeps its layout.
+
+**What was run**, on the owner's PC, at the commit that holds this change, on main at `48e9a40`:
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | exit 0 |
+| `pnpm test` | 351 of 351 passed. [keep.test.ts](../packages/pdf-engine/src/keep.test.ts) is untouched |
+| `pnpm build:test` and `pnpm build` | exit 0 |
+| `node scripts/i18n-check.mjs --strict` | exit 0, nothing missing |
+| `node packages/tool-sdk/src/notices.mjs --check` | the notices match the inventory |
+| [pdf-form-tools-phone.spec.ts](../tests/e2e/pdf-form-tools-phone.spec.ts), on the two phone targets | First run: 16 passed, 2 skipped on purpose, 6 failed: the finding below, and a test that looked for "Password" and also found the button "Hide the password". After the fixes: 22 passed, 2 skipped on purpose |
+| [pdf-tools-press.spec.ts](../tests/e2e/pdf-tools-press.spec.ts), all eighteen tools, on WebKit in a 900 × 700 window and on the iPhone target | First run: 35 of 36 passed, with the five tools of this change among them. In Sign PDF on the iPhone target, the fifth load's press was never made: see below. Sign PDF alone, eight more times on the iPhone target: 8 of 8 (160 presses). The whole file again: 36 of 36 (720 presses) |
+| The specs of Compress (three files), Protect, Unlock, Remove PDF Metadata and PDF to Text, with [ready-ring.spec.ts](../tests/e2e/ready-ring.spec.ts), on the five targets | 188 passed, 99 skipped on purpose, 3 failed: one test on the three computers found two boxes of one class where it expected one. The test now names its box; Remove PDF Metadata's spec again on the five targets: 12 passed, 8 skipped on purpose |
+| [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts), all of it, on the two phone targets | 282 passed, 12 skipped on purpose |
+| accessibility.spec.ts on Chromium, Firefox and WebKit | 303 passed, 115 skipped on purpose. 23 Firefox scans lost their page and passed when tried again ([testing](TESTING.md#known-limits-of-the-test-set-up-in-firefox)) |
+| [site](../tests/e2e/site.spec.ts), [sealed-frame](../tests/e2e/sealed-frame.spec.ts), [screens](../tests/e2e/screens.spec.ts), [full-screen](../tests/e2e/full-screen.spec.ts), [first-screen](../tests/e2e/first-screen.spec.ts) and [tool-edges](../tests/e2e/tool-edges.spec.ts), on the five targets | 263 passed, 107 skipped on purpose |
+| [languages](../tests/e2e/languages.spec.ts) and [offline](../tests/e2e/offline.spec.ts), on the five targets | 106 passed, 4 skipped on purpose |
+
+**Found by the tests and fixed.**
+
+- **PDF to Text offered Save for a scanned PDF of several pages.** The page marks ("--- Page 1 ---") counted as words, so a press saved a file that held marks and nothing else. A PDF with no words now has nothing to save, and Save says so, as on a computer.
+
+**The press that was never made.** In one run of the stress test, the test tool waited 234 s to press Sign PDF's "Type" button on the iPhone target and never pressed it. The recording of the screen shows the editor fully drawn, with the button in its place, and no change on the screen during the wait. No press was sent, so none was lost; why the tool held the button to be not ready is not known. It did not happen again in 880 further presses. The test now gives up such a press after 10 s and reports where the button was then and half a second later, what was at its middle, whether it and the editor were in sight, and whether the frame was still being given animation frames.
+
+**Not tested.** No real phone. The whole browser suite was not run.
+
+Screenshots are in [docs/design/pdf-tools-phone](design/pdf-tools-phone/) (states 30 to 35), from the real build of this commit.
 
 ## Crop Image (25 December 2026, branch `claude/crop-image`)
 

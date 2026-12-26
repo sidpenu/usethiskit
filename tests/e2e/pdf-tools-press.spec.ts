@@ -14,6 +14,43 @@ const word = (frame: FrameLocator, text: string) => frame.locator('.pp__bars .st
 const pressed = (button: Locator, note: string) => expect(button, note).toHaveAttribute('aria-pressed', 'true', { timeout: 3_000 });
 const shown = (thing: Locator, note: string) => expect(thing, note).toBeVisible({ timeout: 3_000 });
 
+/**
+ * What a button that could not be pressed was doing, for the failure's message: where it was at the start and half a
+ * second later, what was at its middle, whether it and the editor were in sight, and whether the frame was being
+ * given animation frames (the test tool waits for two of them before it presses).
+ */
+function state(button: Locator): Promise<string> {
+  return button.evaluate(async (el) => {
+    const box = () => {
+      const r = el.getBoundingClientRect();
+      return [r.x, r.y, r.width, r.height].map((v) => Math.round(v * 10) / 10).join(',');
+    };
+    const first = box();
+    const r = el.getBoundingClientRect();
+    const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    const frames = await new Promise<number>((done) => {
+      let count = 0;
+      const tick = () => { count++; requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+      setTimeout(() => done(count), 500);
+    });
+    const editor = el.closest('.pp, .ppage') as HTMLElement | null;
+    return JSON.stringify({
+      box: first,
+      boxLater: box(),
+      atItsMiddle: at ? `${at.tagName.toLowerCase()}.${at.className}` : 'nothing',
+      buttonVisibility: getComputedStyle(el).visibility,
+      editorVisibility: editor ? getComputedStyle(editor).visibility : 'no editor',
+      editorHeight: editor?.style.height ?? '',
+      disabled: (el as HTMLButtonElement).disabled,
+      inert: !!el.closest('[inert]'),
+      framesInHalfASecond: frames,
+      page: document.visibilityState,
+      window: `${innerWidth}x${innerHeight}`,
+    });
+  }, undefined, { timeout: 5_000 }).catch((e: Error) => `The frame did not answer: ${e.message.split('\n')[0]}`);
+}
+
 interface Case {
   id: string;
   files: string[];
@@ -41,6 +78,22 @@ const CASES: Case[] = [
   { id: 'redact-pdf', files: ['alpha.pdf'], button: (f) => opt(f, 'oval'), did: (_f, b, note) => pressed(b, note) },
   { id: 'sign-pdf', files: ['alpha.pdf'], button: (f) => opt(f, 'type'), did: (f, _b, note) => shown(opt(f, 'back'), note) },
   { id: 'watermark-pdf', files: ['alpha.pdf'], button: (f) => word(f, 'Colour'), did: (f, _b, note) => shown(word(f, 'Red'), note) },
+  // The tools with one setting (phone-shell.ts).
+  { id: 'compress-pdf', files: ['scan.pdf'], button: (f) => opt(f, 'original'), did: (_f, b, note) => pressed(b, note) },
+  { id: 'remove-pdf-metadata', files: ['details.pdf'], button: (f) => opt(f, 'details'), did: (_f, b, note) => pressed(b, note) },
+  { id: 'pdf-to-text', files: ['alpha.pdf'], button: (f) => opt(f, 'one'), did: (_f, b, note) => pressed(b, note) },
+  // Protect and Unlock have no bar of options: the press is on the menu in the bar on top.
+  { id: 'protect-pdf', files: ['alpha.pdf'], button: (f) => f.locator('.pp__top .studio__menubtn'), did: (_f, b, note) => expect(b, note).toHaveAttribute('aria-expanded', 'true', { timeout: 3_000 }) },
+  {
+    id: 'unlock-pdf',
+    files: ['locked.pdf'],
+    first: async (f) => {
+      await f.locator('.pwrow__input').fill('open-sesame');
+      await f.locator('.pwrow__input').press('Enter');
+    },
+    button: (f) => f.locator('.pp__top .studio__menubtn'),
+    did: (_f, b, note) => expect(b, note).toHaveAttribute('aria-expanded', 'true', { timeout: 3_000 }),
+  },
 ];
 
 test.describe('The PDF tools on a phone: the bars take every press, as soon as they show', () => {
@@ -58,7 +111,9 @@ test.describe('The PDF tools on a phone: the bars take every press, as soon as t
         await c.first?.(frame);
         const button = c.button(frame);
         // No waiting for the pages: the press is made the moment the button can be pressed.
-        await button.click();
+        await button.click({ timeout: 10_000 }).catch(async (error: Error) => {
+          throw new Error(`load ${n}: the press in ${c.id} could not be made. ${await state(button)}\n${error.message}`);
+        });
         await c.did(frame, button, `load ${n}: the press in ${c.id} did its job`);
       }
     });

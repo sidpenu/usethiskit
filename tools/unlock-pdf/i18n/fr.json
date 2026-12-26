@@ -13,6 +13,8 @@
     "Your PDF now opens without a password": "Votre PDF s'ouvre maintenant sans mot de passe",
     "Unlock another PDF": "Déverrouiller un autre PDF",
     "The copy was opened again and checked: it opens with no password and has every page.": "La copie a été rouverte et vérifiée : elle s'ouvre sans mot de passe et contient toutes les pages.",
-    "Anyone who gets this copy can read it, so keep it somewhere safe. Your locked original is unchanged.": "Quiconque obtient cette copie peut la lire : gardez-la en lieu sûr. Votre original verrouillé est inchangé."
+    "Anyone who gets this copy can read it, so keep it somewhere safe. Your locked original is unchanged.": "Quiconque obtient cette copie peut la lire : gardez-la en lieu sûr. Votre original verrouillé est inchangé.",
+    "The password was right. Save makes a copy that opens without it.": "Le mot de passe était le bon. Enregistrer crée une copie qui s’ouvre sans lui.",
+    "Your unlocked PDF is saved": "Votre PDF déverrouillé est enregistré"
   }
 }

@@ -5,6 +5,7 @@ import { chooseFiles, inspectPdf, openTool, saved, watchNetwork, watchProblems }
 const PASSWORD = 'four words in a row';
 
 test.describe('Protect PDF', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-form-tools-phone.spec.ts.');
   test('a locked copy needs the password, and opens with it', async ({ page }) => {
     const problems = watchProblems(page);
     const frame = await openTool(page, 'protect-pdf');

@@ -29,6 +29,11 @@
     "See who wrote a PDF and with what, and save a copy without those details.": "Узнайте, кто и в чём создал PDF, и сохраните копию без этих сведений.",
     "Remove metadata from a PDF: author, dates and hidden details": "Удалить метаданные PDF: автор, даты и скрытые сведения",
     "See what a PDF says about itself: author, title, programs used, dates and attached files. Save a copy without them. Pages stay the same. Nothing is uploaded.": "Узнайте, что PDF сообщает о себе: автор, название, программы, даты и вложения. Сохраните копию без них. Страницы не меняются. Ничего не загружается.",
-    "A PDF can name its author, the program it was written in and the day it was made. See what yours says, and save a copy without it. Your PDF never leaves this device.": "PDF может сообщать имя автора, программу, в которой его создали, и дату. Посмотрите, что сообщает ваш, и сохраните копию без этого. PDF не покидает это устройство."
+    "A PDF can name its author, the program it was written in and the day it was made. See what yours says, and save a copy without it. Your PDF never leaves this device.": "PDF может сообщать имя автора, программу, в которой его создали, и дату. Посмотрите, что сообщает ваш, и сохраните копию без этого. PDF не покидает это устройство.",
+    "Clean": "Очистить",
+    "{kinds} of detail found. Save removes them.": "Найдено сведений: {kinds}. «Сохранить» удаляет их.",
+    "Details": "Сведения",
+    "Details: what this PDF says about itself": "Сведения: что этот PDF сообщает о себе",
+    "Attached": "Вложения"
   }
 }

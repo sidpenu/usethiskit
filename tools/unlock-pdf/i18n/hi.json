@@ -13,6 +13,8 @@
     "Your PDF now opens without a password": "आपकी PDF अब बिना पासवर्ड के खुलती है",
     "Unlock another PDF": "दूसरी PDF अनलॉक करें",
     "The copy was opened again and checked: it opens with no password and has every page.": "कॉपी को दोबारा खोलकर जाँचा गया: वह बिना पासवर्ड के खुलती है और उसमें हर पेज है।",
-    "Anyone who gets this copy can read it, so keep it somewhere safe. Your locked original is unchanged.": "जिसके हाथ यह कॉपी लगे वह इसे पढ़ सकता है, इसलिए इसे सुरक्षित जगह रखें। आपकी लॉक की हुई मूल फ़ाइल नहीं बदली है।"
+    "Anyone who gets this copy can read it, so keep it somewhere safe. Your locked original is unchanged.": "जिसके हाथ यह कॉपी लगे वह इसे पढ़ सकता है, इसलिए इसे सुरक्षित जगह रखें। आपकी लॉक की हुई मूल फ़ाइल नहीं बदली है।",
+    "The password was right. Save makes a copy that opens without it.": "पासवर्ड सही था। सहेजें दबाने पर ऐसी कॉपी बनती है जो उसके बिना खुलती है।",
+    "Your unlocked PDF is saved": "आपकी बिना पासवर्ड की PDF सहेज ली गई"
   }
 }

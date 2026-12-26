@@ -367,8 +367,18 @@ button.pagecard__main:hover { border-color: var(--ink-3); }
   .pp__view { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0.5rem 0.5rem 3.5rem; container-type: size; }
   /* Two classes: a tool's own style for its page (width: 100%), loaded later, must not win over the room's size. */
   .pp__mid > .pp__view > * { flex: none; width: min(100cqw, 100cqh * var(--ratio, 0.707)); max-width: none !important; transform-origin: 0 0; box-shadow: none; }
+  /* A middle that is not a page takes all the room. */
+  .pp__view--fill { padding: 0.5rem; align-items: stretch; }
+  .pp__mid > .pp__view--fill > * { width: 100%; max-width: none !important; }
+  .pp__mid > .pp__view--fill > textarea { height: 100%; resize: none; border-color: var(--line-strong); background: var(--surface); color: var(--ink); font-size: 16px; }
+  /* A list or a note over the page (what a PDF says about itself, why there are no words). */
+  .pp__over > .pp__sheetlist, .pp__over > .wordsnotes { width: 100%; max-height: 100%; overflow-y: auto; padding: 0.75rem; border-radius: 0.75rem; background: var(--surface); color: var(--ink); }
+  .pp__over .notice { background: var(--bg-soft); color: var(--ink); }
+  /* A look at a page of the open PDF (createPagePreview). */
+  .pp__paper { background: #fff; }
+  .pp__sheet { display: block; width: 100%; height: auto; }
   /* Which page, on the page's corner: Previous, "Page 3 of 12", Next. */
-  .pp__mid > .pp__pager { position: absolute; right: 0.5rem; bottom: 0.5rem; z-index: 3; gap: 0; padding: 0; border-radius: 999px; background: rgba(35, 40, 53, 0.94); }
+  .pp__mid > .pp__pager { display: flex; align-items: center; position: absolute; right: 0.5rem; bottom: 0.5rem; z-index: 3; gap: 0; padding: 0; border-radius: 999px; background: rgba(35, 40, 53, 0.94); }
   .pp__mid > .pp__pager[hidden] { display: none; }
   .pp__mid > .pp__pager .btn { width: var(--tap); min-width: var(--tap); min-height: var(--tap); padding: 0; justify-content: center; border-radius: 50%; background: transparent; border-color: transparent; color: var(--ink); }
   .pp__mid > .pp__pager .btn:disabled { opacity: 0.35; }

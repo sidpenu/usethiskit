@@ -15,6 +15,8 @@ export default defineTool({
   produces: [PDF],
   needs: { wasm: true, assets: [{ name: 'mupdf', package: 'mupdf', file: 'dist/mupdf-wasm.wasm' }] },
   status: 'ready',
+  // On a phone, the tool is an editor that fills the screen while a file is open (docs/DESIGN.md).
+  phoneEditor: true,
   related: ['unlock-pdf', 'watermark-pdf', 'pdf-studio', 'redact-pdf', 'password-generator'],
   license: 'AGPL-3.0-or-later',
   credits: [{ name: 'MuPDF', license: 'AGPL-3.0-or-later', url: 'https://mupdf.com' }],

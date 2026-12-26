@@ -29,6 +29,11 @@
     "See who wrote a PDF and with what, and save a copy without those details.": "PDF を誰が何で作ったかを確認し、その情報を除いたコピーを保存します。",
     "Remove metadata from a PDF: author, dates and hidden details": "PDF のメタデータ削除：作成者・日付・隠れた情報",
     "See what a PDF says about itself: author, title, programs used, dates and attached files. Save a copy without them. Pages stay the same. Nothing is uploaded.": "PDF の作成者、タイトル、ソフト、日付、添付ファイルを確認し、それらを除いたコピーを保存。ページはそのまま。アップロードなし。",
-    "A PDF can name its author, the program it was written in and the day it was made. See what yours says, and save a copy without it. Your PDF never leaves this device.": "PDF には作成者、作成ソフト、作成日が書かれていることがあります。自分の PDF に何があるかを確認し、それを除いたコピーを保存。PDF はこの端末から出ません。"
+    "A PDF can name its author, the program it was written in and the day it was made. See what yours says, and save a copy without it. Your PDF never leaves this device.": "PDF には作成者、作成ソフト、作成日が書かれていることがあります。自分の PDF に何があるかを確認し、それを除いたコピーを保存。PDF はこの端末から出ません。",
+    "Clean": "情報削除",
+    "{kinds} of detail found. Save removes them.": "{kinds}の情報が見つかりました。「保存」で削除します。",
+    "Details": "詳細",
+    "Details: what this PDF says about itself": "詳細: この PDF が自身について持つ情報",
+    "Attached": "添付"
   }
 }

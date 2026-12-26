@@ -14,6 +14,7 @@ const type = async (frame: FrameLocator, password: string) => {
 };
 
 test.describe('Unlock PDF', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-form-tools-phone.spec.ts.');
   test('the right password, typed once, gives a copy that opens without one; nothing is sent', async ({ page }) => {
     const problems = watchProblems(page);
     const frame = await openTool(page, 'unlock-pdf');

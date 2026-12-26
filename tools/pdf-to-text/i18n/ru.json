@@ -24,7 +24,12 @@
     "Pages {list} are pictures and hold no words. The words of the other pages are below.": "Страницы {list} являются изображениями, слов в них нет. Слова остальных страниц ниже.",
     "This page is a picture. It holds no words.": "Эта страница является изображением. Слов в ней нет.",
     "This page has no words.": "На этой странице нет слов.",
-    "Copy this page": "Скопировать эту страницу"
+    "Copy this page": "Скопировать эту страницу",
+    "To text": "В текст",
+    "Saved as {name}.": "Сохранено как {name}.",
+    "One page": "Одна",
+    "Marks": "Метки",
+    "There are no words to save.": "Нет слов для сохранения."
   },
   "plurals": {
     "word": {

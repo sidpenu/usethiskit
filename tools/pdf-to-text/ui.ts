@@ -6,6 +6,8 @@
 import type { FrameContext } from '@usethiskit/tool-sdk/frame';
 import { acceptDrops, button, cleanFileName, dropZone, h, icon, messageOf, notice, plural, progressBar } from '@usethiskit/tool-sdk/ui';
 import { oneFile } from '@usethiskit/pdf-engine/onefile';
+import type { Entry } from '@usethiskit/tool-sdk/phonebars';
+import { createPhoneShell, type ReadyFile } from '@usethiskit/pdf-engine/phone-shell';
 import { formatNumber, msg, t } from '@usethiskit/tool-sdk/i18n';
 import { countWords, joinPages, kindOf, listPages, picturePages, textFile, type PageWords } from './words.ts';
 import manifest from './manifest.ts';
@@ -74,16 +76,66 @@ export function mount(ctx: FrameContext): void {
   const view_ = h('section', { class: 'work wordswork', 'aria-label': t('PDF to Text') }, problems, zone, locked, working, reader);
   root.append(view_);
 
+  // On a phone the reader is a dark screen: the words fill it, and one bar has All pages, One page, Marks and Copy
+  // (phone-shell.ts, docs/DESIGN.md). One press on Save saves the text file; the editor stays, and says what was saved.
+  let savedAs = '';
+  const phone = createPhoneShell<ReadyFile>({
+    ctx,
+    editor: reader,
+    name: t('To text'),
+    stage: box,
+    pager,
+    fill: true,
+    menu: [{ label: t('Choose another PDF'), icon: 'open', run: () => reset() }],
+    changed: () => false,
+    close: () => reset(),
+    entries: (): Entry[] => {
+      const kind = kindOf(pages);
+      const several = pages.length > 1;
+      // A PDF of pictures has no words to show: what the screen says about it takes the place of the words.
+      const none = kind === 'all-pictures' || kind === 'empty';
+      if (none) phone.lend(remark, phone.over);
+      phone.cover(none);
+      if (none) return [];
+      if (savedAs) phone.words('saved', t('Saved as {name}.', { name: savedAs }));
+      else phone.words('summary', kind === 'some-pictures' ? `${summary.textContent} ${remark.textContent}` : summary.textContent ?? '');
+      return [
+        ...(several
+          ? [
+              { id: 'all', label: t('All pages'), icon: 'pages' as const, pressed: view === 'all', run: () => setView('all') },
+              { id: 'one', label: t('One page'), aria: t('One page at a time'), icon: 'blank' as const, pressed: view === 'one', run: () => setView('one') },
+            ]
+          : []),
+        ...(several && view === 'all' ? [{ id: 'marks', label: t('Marks'), aria: t('Show where each page starts'), icon: 'text' as const, pressed: marks, run: () => { marksBox.checked = !marks; marks = marksBox.checked; savedAs = ''; refresh(); } }] : []),
+        { id: 'copy', label: copyButton.textContent ?? t('Copy'), icon: 'copy', disabled: !shown(), run: () => void copy() },
+      ];
+    },
+    save: {
+      key: () => `${view}:${current}:${marks}`,
+      // Page marks alone are not words: a PDF of pictures has nothing to save.
+      missing: () => (kindOf(pages) !== 'all-pictures' && kindOf(pages) !== 'empty' && shown() ? '' : t('There are no words to save.')),
+      make: async () => textNow(),
+      instant: () => textNow(),
+      file: (made) => made,
+      show: (made) => (savedAs = made.name),
+      fail: (error) => problems.replaceChildren(notice('error', messageOf(error))),
+      stay: true,
+    },
+  });
+
   function show(mode: 'empty' | 'locked' | 'working' | 'read') {
     zone.hidden = mode !== 'empty';
     locked.hidden = mode !== 'locked';
     working.hidden = mode !== 'working';
     reader.hidden = mode !== 'read';
     host.busy(mode !== 'empty');
+    if (mode === 'read') phone.sync();
   }
   function reset() {
     pages = [];
     box.value = '';
+    savedAs = '';
+    phone.reset();
     engine.call('reset').catch(() => {});
     problems.replaceChildren();
     remark.replaceChildren();
@@ -133,12 +185,14 @@ export function mount(ctx: FrameContext): void {
 
   function setView(next: View) {
     view = next;
+    savedAs = '';
     viewButtons.forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0 ? 'all' : 'one') === view)));
     refresh();
   }
   function showPage(index: number) {
     if (index < 0 || index >= pages.length) return;
     current = index;
+    savedAs = '';
     refresh();
   }
 
@@ -181,7 +235,8 @@ export function mount(ctx: FrameContext): void {
     saveButton.disabled = !text;
     const label = copyButton.querySelector('span')!;
     label.textContent = view === 'one' && several ? t('Copy this page') : t('Copy');
-    host.primary(hasWords ? { label: label.textContent, enabled: !!text, run: () => void copy(), element: copyButton } : null);
+    if (phone.on()) phone.paint();
+    else host.primary(hasWords ? { label: label.textContent, enabled: !!text, run: () => void copy(), element: copyButton } : null);
   }
 
   async function copy() {
@@ -195,13 +250,19 @@ export function mount(ctx: FrameContext): void {
       box.focus();
       box.select();
     }
-    setTimeout(() => (label.textContent = usual), 1600);
+    if (phone.on()) phone.paint();
+    setTimeout(() => {
+      label.textContent = usual;
+      if (phone.on()) phone.paint();
+    }, 1600);
   }
 
+  /** The text file of what is in the box now. */
+  const textNow = (): ReadyFile => ({ name: cleanFileName(view === 'one' && pages.length > 1 ? `${baseName}-page-${current + 1}.txt` : `${baseName}.txt`, 'document.txt'), bytes: textFile(shown()), mime: 'text/plain' });
+
   function save() {
-    const text = shown();
-    if (!text) return;
-    const file = cleanFileName(view === 'one' && pages.length > 1 ? `${baseName}-page-${current + 1}.txt` : `${baseName}.txt`, 'document.txt');
-    host.save(file, textFile(text), 'text/plain');
+    if (!shown()) return;
+    const file = textNow();
+    host.save(file.name, file.bytes, file.mime);
   }
 }

@@ -13,6 +13,8 @@
     "Your PDF now opens without a password": "Ваш PDF теперь открывается без пароля",
     "Unlock another PDF": "Снять пароль с другого PDF",
     "The copy was opened again and checked: it opens with no password and has every page.": "Копию открыли снова и проверили: она открывается без пароля и содержит все страницы.",
-    "Anyone who gets this copy can read it, so keep it somewhere safe. Your locked original is unchanged.": "Эту копию прочтёт любой, к кому она попадёт, поэтому храните её в надёжном месте. Ваш защищённый оригинал не изменился."
+    "Anyone who gets this copy can read it, so keep it somewhere safe. Your locked original is unchanged.": "Эту копию прочтёт любой, к кому она попадёт, поэтому храните её в надёжном месте. Ваш защищённый оригинал не изменился.",
+    "The password was right. Save makes a copy that opens without it.": "Пароль верный. «Сохранить» делает копию, которая открывается без него.",
+    "Your unlocked PDF is saved": "PDF без пароля сохранён"
   }
 }

@@ -13,6 +13,8 @@
     "Your PDF now opens without a password": "PDF はパスワードなしで開くようになりました",
     "Unlock another PDF": "別の PDF のロックを外す",
     "The copy was opened again and checked: it opens with no password and has every page.": "コピーをもう一度開いて確かめました。パスワードなしで開き、すべてのページがあります。",
-    "Anyone who gets this copy can read it, so keep it somewhere safe. Your locked original is unchanged.": "このコピーは手に入れた人なら誰でも読めます。安全な場所に保管してください。ロックされた元のファイルは変わっていません。"
+    "Anyone who gets this copy can read it, so keep it somewhere safe. Your locked original is unchanged.": "このコピーは手に入れた人なら誰でも読めます。安全な場所に保管してください。ロックされた元のファイルは変わっていません。",
+    "The password was right. Save makes a copy that opens without it.": "パスワードは合っていました。「保存」でパスワードなしで開くコピーを作ります。",
+    "Your unlocked PDF is saved": "パスワードを外した PDF を保存しました"
   }
 }

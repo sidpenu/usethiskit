@@ -16,6 +16,7 @@ const fileText = (path: string) => {
 };
 
 test.describe('PDF to Text', () => {
+  test.skip(({ isMobile }) => isMobile, 'The computer\'s layout. The phone editor of this tool is tested in pdf-form-tools-phone.spec.ts.');
   test('the words of every page are in the box at once, and the copied and downloaded text is what the box shows; nothing is sent', async ({ page, browserName, context }) => {
     const problems = watchProblems(page);
     const frame = await openTool(page, 'pdf-to-text');

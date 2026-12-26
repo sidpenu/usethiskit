@@ -24,7 +24,12 @@
     "Pages {list} are pictures and hold no words. The words of the other pages are below.": "Les pages {list} sont des images et ne contiennent pas de mots. Les mots des autres pages sont ci-dessous.",
     "This page is a picture. It holds no words.": "Cette page est une image. Elle ne contient pas de mots.",
     "This page has no words.": "Cette page ne contient aucun mot.",
-    "Copy this page": "Copier cette page"
+    "Copy this page": "Copier cette page",
+    "To text": "En texte",
+    "Saved as {name}.": "Enregistré sous {name}.",
+    "One page": "Une page",
+    "Marks": "Repères",
+    "There are no words to save.": "Il n’y a pas de texte à enregistrer."
   },
   "plurals": {
     "word": {

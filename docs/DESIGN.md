@@ -134,6 +134,16 @@ Every control takes taps of 44 px, words keep at least 4.5 : 1 against the dark 
 
 [pdf-page-tools-phone.spec.ts](../tests/e2e/pdf-page-tools-phone.spec.ts) checks these four.
 
+**The tools with one setting** (Compress PDF, Protect PDF, Unlock PDF, Remove PDF Metadata, PDF to Text) use the same shell. They show a page of the PDF in the middle, which their computer screen does not, and the one thing they need is the slim line. A tool with one setting has no bar.
+
+- **Compress PDF:** the page of the compressed copy, with the tool's own zoom. The slim line is the slider, with the new size and the saving beside it. The bar has Compressed, Original, Zoom and Fit. Save saves the copy that the slider made; the editor stays, and the bar then also has Again and Share. Add more PDFs is in the menu, and several PDFs keep their list. A PDF that cannot be made smaller says why in place of the page.
+- **Protect PDF:** the slim line is the password, shown as it is typed, with an eye to hide it. There is one field, which is why it shows. A comma is refused under the field. A PDF that was opened with its password gets a few words instead, and Save makes the copy without one.
+- **Unlock PDF:** the password is asked as on a computer. Once it is right, the editor shows the unlocked page and a few words, and Save makes the copy that opens without it. A computer shows the result at once.
+- **Remove PDF Metadata:** the slim line says how many kinds of detail were found. Details shows the list over the page, and Attached says whether attached files go too.
+- **PDF to Text:** the words fill the middle. The bar has All pages, One page, Marks and Copy; one page at a time has the pager on the corner. Save saves the text file at once and the editor stays, saying what was saved. A PDF of scanned pages is told for what it is, in place of the words.
+
+[pdf-form-tools-phone.spec.ts](../tests/e2e/pdf-form-tools-phone.spec.ts) checks these five.
+
 ## The tool shelf
 
 One shelf of tools everywhere (`/apps/`, `/tools/`, the homepage, the family pages; [ToolShelf.astro](../apps/web/src/components/ToolShelf.astro)):
